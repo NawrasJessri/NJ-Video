@@ -112,3 +112,14 @@ object NjKids {
         enabled.value = v
     }
 }
+
+/** Haftungsausschluss: muss beim ersten Start bestätigt werden. */
+object NjDisclaimer {
+    private const val KEY = "nj_disclaimer_accepted"
+    val accepted = MutableStateFlow(KEY.getBoolean())
+
+    fun accept() {
+        KEY.updateBoolean(true)
+        accepted.value = true
+    }
+}

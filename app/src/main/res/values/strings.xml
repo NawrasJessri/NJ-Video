@@ -567,4 +567,8 @@
     <string name="nj_clip_from">From</string>
     <string name="nj_clip_to">To</string>
     <string name="nj_clip_invalid">Please enter a valid time range</string>
+    <string name="nj_name">Nawras Jessri</string>
+    <string name="nj_disclaimer_title">Disclaimer</string>
+    <string name="nj_disclaimer_text">NJ Video is a private tool for personal use within the family. Every user is personally responsible for downloading only content for which they hold the necessary rights (e.g. their own videos, freely licensed content or content with the permission of the rights holders). Downloading copyrighted content without permission and violating the terms of use of the respective platform are prohibited. The developer accepts no liability for any unlawful use of the app.</string>
+    <string name="nj_accept">I agree</string>
 </resources>

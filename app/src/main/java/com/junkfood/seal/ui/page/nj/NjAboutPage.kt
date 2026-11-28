@@ -59,7 +59,10 @@ fun NjAboutPage(onBack: () -> Unit, onCheckUpdate: () -> Unit, onOpenLicenses: (
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 NjAvatar(size = 132.dp, modifier = Modifier.border(4.dp, GlassPalette.Gold, CircleShape))
-                Text("Nawras Jessri", color = c.ink, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 8.dp))
+                val name = stringResource(R.string.nj_name)
+                Text(name, color = c.ink, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 8.dp))
+                if (name != "Nawras Jessri")
+                    Text("Nawras Jessri", color = c.inkSoft, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 Text(stringResource(R.string.nj_about_role), color = c.inkSoft, fontSize = 14.sp, textAlign = TextAlign.Center)
                 Text(
                     "NJ Video · v${App.packageInfo.versionName}",
@@ -79,6 +82,17 @@ fun NjAboutPage(onBack: () -> Unit, onCheckUpdate: () -> Unit, onOpenLicenses: (
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = 10.dp),
                 )
+            }
+        }
+        GlassCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    stringResource(R.string.nj_disclaimer_title),
+                    color = c.ink,
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                )
+                Text(stringResource(R.string.nj_disclaimer_text), color = c.inkSoft, fontSize = 13.5.sp)
             }
         }
         GlassCard(Modifier.fillMaxWidth()) {

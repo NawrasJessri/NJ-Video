@@ -1,13 +1,10 @@
-## NJ Video 2.3.0 – Phase 3
+## NJ Video 2.3.1
 
-**Neu**
-- **Kindermodus**: vier große Tasten (Meine Filme, Lieder, Favoriten, Neu), Einstellungen versteckt; Verlassen nur durch langes Drücken auf das Schloss + PIN
-- **Ausschnitt eines Videos speichern**: in der Qualitätsauswahl „Nur Ausschnitt speichern“ mit Von/Bis
-- **Favoritenlisten**: Stern im Download-Verlauf, eigene Listen anlegen und löschen
-- **Speicheranzeige**: belegter Platz für Video/Audio, freier Speicher, größte Dateien löschen, fehlende Einträge aufräumen
-- **App-Sperre per PIN oder Fingerabdruck** (sperrt nach 30 Sekunden im Hintergrund)
-- **Über die App**: Foto, Name und Versionsnummer
+- **Haftungsausschluss**: wird beim ersten Start angezeigt und muss bestätigt werden; außerdem auf der Seite „Über die App“
+- Arabische Oberfläche: Name jetzt auch auf Arabisch – **نورس جسري**
 
 Für die meisten Handys: Datei mit **arm64-v8a** herunterladen.
+
+**Haftungsausschluss:** NJ Video ist ein privates Werkzeug für den persönlichen Gebrauch in der Familie. Jede Nutzerin und jeder Nutzer ist selbst dafür verantwortlich, nur Inhalte herunterzuladen, für die sie oder er die nötigen Rechte besitzt. Der Entwickler übernimmt keine Haftung für eine rechtswidrige Nutzung der App.
 
 NJ Video – für die Familie. Basiert auf Seal (GPLv3), Quellcode in diesem Repository.

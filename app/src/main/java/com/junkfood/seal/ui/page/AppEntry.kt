@@ -52,6 +52,8 @@ import com.junkfood.seal.ui.page.nj.NjFavoritesPage
 import com.junkfood.seal.ui.page.nj.NjHomePage
 import com.junkfood.seal.ui.page.nj.NjAboutPage
 import com.junkfood.seal.ui.page.nj.NjKids
+import com.junkfood.seal.ui.page.nj.NjDisclaimer
+import androidx.compose.foundation.verticalScroll
 import com.junkfood.seal.ui.page.nj.NjKidsPage
 import com.junkfood.seal.ui.page.nj.NjLock
 import com.junkfood.seal.ui.page.nj.NjLockScreen
@@ -304,6 +306,34 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
                     NjPlayerPage(path = item.first, title = item.second, onBack = { kidsPlayer = null })
                 }
             }
+        }
+
+        // Haftungsausschluss beim ersten Start
+        val disclaimerOk by NjDisclaimer.accepted.collectAsStateWithLifecycle()
+        if (!disclaimerOk) {
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = {},
+                properties =
+                    androidx.compose.ui.window.DialogProperties(
+                        dismissOnBackPress = false,
+                        dismissOnClickOutside = false,
+                    ),
+                title = { Text(stringResource(R.string.nj_disclaimer_title)) },
+                text = {
+                    Text(
+                        stringResource(R.string.nj_disclaimer_text),
+                        modifier =
+                            Modifier.verticalScroll(
+                                androidx.compose.foundation.rememberScrollState()
+                            ),
+                    )
+                },
+                confirmButton = {
+                    androidx.compose.material3.TextButton(onClick = { NjDisclaimer.accept() }) {
+                        Text(stringResource(R.string.nj_accept))
+                    }
+                },
+            )
         }
 
         // Sperre per PIN oder Fingerabdruck

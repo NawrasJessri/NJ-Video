@@ -557,4 +557,8 @@
     <string name="nj_clip_from">Von</string>
     <string name="nj_clip_to">Bis</string>
     <string name="nj_clip_invalid">Bitte einen gültigen Zeitraum eingeben</string>
+    <string name="nj_name">Nawras Jessri</string>
+    <string name="nj_disclaimer_title">Haftungsausschluss</string>
+    <string name="nj_disclaimer_text">NJ Video ist ein privates Werkzeug für den persönlichen Gebrauch in der Familie. Jede Nutzerin und jeder Nutzer ist selbst dafür verantwortlich, nur Inhalte herunterzuladen, für die sie oder er die nötigen Rechte besitzt (z. B. eigene Videos, frei lizenzierte Inhalte oder Inhalte mit Erlaubnis der Rechteinhaber). Das Herunterladen urheberrechtlich geschützter Inhalte ohne Erlaubnis sowie Verstöße gegen die Nutzungsbedingungen der jeweiligen Plattform sind untersagt. Der Entwickler übernimmt keine Haftung für eine rechtswidrige Nutzung der App.</string>
+    <string name="nj_accept">Ich stimme zu</string>
 </resources>

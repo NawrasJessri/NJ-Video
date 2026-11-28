@@ -451,7 +451,7 @@
     <string name="issue_tracker">متتبع المشكلة</string>
     <string name="issue_tracker_hint">هل واجهت خطًأ؟ قبل الإبلاغ عن مشكلة جديدة، يرجى البحث في أداة تتبع المشاكل لدينا. لقد عولجت العديد من المشاكل الشائعة وتوثيقها بالفعل هناك.</string>
     <string name="media_info">معلومات الوسائط</string>
-    <string name="nj_author">إعداد: Nawras Jessri</string>
+    <string name="nj_author">إعداد: نورس جسري</string>
     <string name="nj_hint">شارك رابط الفيديو مع NJ Video من أي تطبيق، أو الصقه هنا.</string>
     <string name="nj_tab_home">الرئيسية</string>
     <string name="nj_tab_downloads">التنزيلات</string>
@@ -568,4 +568,8 @@
     <string name="nj_clip_from">من</string>
     <string name="nj_clip_to">إلى</string>
     <string name="nj_clip_invalid">يرجى إدخال فترة زمنية صحيحة</string>
+    <string name="nj_name">نورس جسري</string>
+    <string name="nj_disclaimer_title">إخلاء مسؤولية</string>
+    <string name="nj_disclaimer_text">تطبيق NJ Video أداة خاصة للاستخدام الشخصي داخل العائلة. كل مستخدم مسؤول بنفسه عن تنزيل المحتوى الذي يملك حق تنزيله فقط، مثل فيديوهاته الخاصة أو المحتوى ذي الترخيص الحر أو المحتوى المأذون به من أصحاب الحقوق. يُمنع تنزيل المحتوى المحمي بحقوق المؤلف دون إذن، كما يُمنع مخالفة شروط استخدام المنصّات. لا يتحمّل المطوّر أي مسؤولية عن الاستخدام غير القانوني للتطبيق.</string>
+    <string name="nj_accept">أوافق</string>
 </resources>
