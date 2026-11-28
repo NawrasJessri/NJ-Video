@@ -93,7 +93,7 @@ fun NjHistoryPage(
     onBack: () -> Unit,
     onPlay: (DownloadedVideoInfo) -> Unit,
     onOpenClassic: () -> Unit,
-    trailing: @Composable RowScope.(DownloadedVideoInfo) -> Unit = {},
+    trailing: @Composable RowScope.(DownloadedVideoInfo) -> Unit = { NjFavoriteStar(it) },
 ) {
     val c = LocalGlassColors.current
     val context = LocalContext.current
@@ -220,7 +220,10 @@ fun NjHistoryPage(
             title = info.videoTitle,
             onDismiss = { toDelete = null },
         ) { deleteFile ->
-            scope.launch { DatabaseUtil.deleteInfoList(listOf(info), deleteFile = deleteFile) }
+            scope.launch {
+                DatabaseUtil.deleteInfoList(listOf(info), deleteFile = deleteFile)
+                NjFavorites.removeEverywhere(info.id)
+            }
             toDelete = null
         }
     }

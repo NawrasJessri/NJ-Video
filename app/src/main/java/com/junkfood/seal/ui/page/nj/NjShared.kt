@@ -8,7 +8,11 @@ import com.junkfood.seal.util.PreferenceUtil.getInt
 import com.junkfood.seal.util.PreferenceUtil.updateBoolean
 import com.junkfood.seal.util.PreferenceUtil.updateInt
 import com.junkfood.seal.util.UpdateUtil
+import com.junkfood.seal.util.ToastUtil
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Gemeinsamer Zustand zwischen Activity, Navigation und den neuen NJ-Seiten. */
 object NjBus {
@@ -71,10 +75,14 @@ object NjDownloads {
         urls: List<String>,
         quality: NjQuality,
         subtitles: Boolean = false,
+        clip: com.junkfood.seal.util.VideoClip? = null,
     ) {
         NJ_LAST_QUALITY.updateInt(quality.code)
         NJ_SUBTITLES.updateBoolean(subtitles)
-        val prefs = videoPreferences(quality, subtitles)
+        val prefs =
+            videoPreferences(quality, subtitles).run {
+                if (clip != null) copy(videoClips = listOf(clip)) else this
+            }
         urls.forEach { downloader.enqueue(Task(url = it, preferences = prefs)) }
     }
 
@@ -82,4 +90,25 @@ object NjDownloads {
         val prefs = audioPreferences()
         urls.forEach { downloader.enqueue(Task(url = it, preferences = prefs)) }
     }
+}
+
+/** Sucht auf GitHub nach einer neuen Version und öffnet ggf. den Update-Dialog. */
+fun njCheckForUpdate(context: android.content.Context, scope: kotlinx.coroutines.CoroutineScope) {
+    scope.launch {
+        val release =
+            withContext(Dispatchers.IO) { runCatching { UpdateUtil.checkForUpdate() }.getOrNull() }
+        if (release != null) {
+            NjBus.availableRelease.value = release
+            NjBus.showUpdateDialog.value = true
+        } else ToastUtil.makeToast(context.getString(com.junkfood.seal.R.string.nj_up_to_date))
+    }
+}
+
+/** „1:30“, „90“ oder „1:02:03“ → Sekunden; null bei ungültiger Eingabe. */
+fun parseTime(text: String): Int? {
+    val parts = text.trim().split(':', '.').filter { it.isNotEmpty() }
+    if (parts.isEmpty() || parts.size > 3) return null
+    var sec = 0
+    for (p in parts) sec = sec * 60 + (p.toIntOrNull() ?: return null)
+    return sec
 }

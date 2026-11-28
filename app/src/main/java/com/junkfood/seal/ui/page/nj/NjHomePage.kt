@@ -6,6 +6,8 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.outlined.ClosedCaption
+import androidx.compose.material.icons.outlined.ContentCut
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material.icons.outlined.SignalCellularAlt
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
@@ -462,6 +464,12 @@ fun NjHomePage(
         val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         var quality by remember { mutableStateOf(NjQuality.last()) }
         var subtitles by remember { mutableStateOf(NJ_SUBTITLES.getBoolean()) }
+        var clipOn by remember { mutableStateOf(false) }
+        var clipFrom by remember { mutableStateOf("0:00") }
+        var clipTo by remember { mutableStateOf("") }
+        val clipStart = parseTime(clipFrom)
+        val clipEnd = parseTime(clipTo)
+        val clipValid = !clipOn || (clipStart != null && clipEnd != null && clipEnd > clipStart)
         ModalBottomSheet(
             onDismissRequest = { showQuality = false },
             sheetState = sheetState,
@@ -469,7 +477,9 @@ fun NjHomePage(
             shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp),
         ) {
             Column(
-                Modifier.padding(horizontal = 18.dp).padding(bottom = 26.dp),
+                Modifier.verticalScroll(rememberScrollState())
+                    .padding(horizontal = 18.dp)
+                    .padding(bottom = 26.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 Row(
@@ -524,12 +534,49 @@ fun NjHomePage(
                 ) {
                     subtitles = !subtitles
                 }
+                GlassRow(
+                    icon = Icons.Outlined.ContentCut,
+                    tint = GlassTint.Rose,
+                    title = stringResource(R.string.nj_clip),
+                    subtitle = stringResource(R.string.nj_clip_desc),
+                    checked = clipOn,
+                    modifier = Modifier.clip(RoundedCornerShape(18.dp)).background(c.chip),
+                ) {
+                    clipOn = !clipOn
+                }
+                AnimatedVisibility(visible = clipOn) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        listOf(
+                                Triple(R.string.nj_clip_from, clipFrom) { v: String -> clipFrom = v },
+                                Triple(R.string.nj_clip_to, clipTo) { v: String -> clipTo = v },
+                            )
+                            .forEach { (label, value, set) ->
+                                OutlinedTextField(
+                                    value = value,
+                                    onValueChange = { set(it.filter { ch -> ch.isDigit() || ch == ':' }.take(8)) },
+                                    label = { Text(stringResource(label)) },
+                                    placeholder = { Text("1:30") },
+                                    singleLine = true,
+                                    isError = clipOn && parseTime(value) == null && value.isNotEmpty(),
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                    textStyle = TextStyle(color = c.ink, fontSize = 18.sp, textDirection = TextDirection.Ltr),
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                    }
+                }
                 GlassPrimaryButton(
                     text = stringResource(R.string.nj_start_download),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
+                    if (!clipValid) {
+                        ToastUtil.makeToast(context.getString(R.string.nj_clip_invalid))
+                        return@GlassPrimaryButton
+                    }
+                    val clip =
+                        if (clipOn) com.junkfood.seal.util.VideoClip(clipStart!!, clipEnd!!) else null
                     val start = {
-                        NjDownloads.enqueueVideo(downloader, urls, quality, subtitles)
+                        NjDownloads.enqueueVideo(downloader, urls, quality, subtitles, clip)
                         ToastUtil.makeToast(context.getString(R.string.nj_added_to_queue))
                         text = ""
                         onOpenDownloads()

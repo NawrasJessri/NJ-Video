@@ -43,12 +43,22 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.StarOutline
 import com.junkfood.seal.App
 import com.junkfood.seal.ui.glass.GlassBackground
+import com.junkfood.seal.ui.glass.blockTouches
 import com.junkfood.seal.ui.glass.GlassBottomBar
 import com.junkfood.seal.ui.glass.GlassNavItem
 import com.junkfood.seal.ui.page.nj.NjBus
 import com.junkfood.seal.ui.page.nj.NjDownloadsPage
 import com.junkfood.seal.ui.page.nj.NjFavoritesPage
 import com.junkfood.seal.ui.page.nj.NjHomePage
+import com.junkfood.seal.ui.page.nj.NjAboutPage
+import com.junkfood.seal.ui.page.nj.NjKids
+import com.junkfood.seal.ui.page.nj.NjKidsPage
+import com.junkfood.seal.ui.page.nj.NjLock
+import com.junkfood.seal.ui.page.nj.NjLockScreen
+import com.junkfood.seal.ui.page.nj.NjStoragePage
+import com.junkfood.seal.ui.page.nj.njCheckForUpdate
+import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.remember
 import com.junkfood.seal.ui.page.nj.NjHistoryPage
 import com.junkfood.seal.ui.page.nj.NjPlayerPage
 import com.junkfood.seal.ui.page.nj.NjSettingsPage
@@ -171,6 +181,7 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
         }
     }
 
+    val scope = rememberCoroutineScope()
     val openPlayer: (String, String) -> Unit = { path, title ->
         NjBus.playerItem.value = path to title
         navController.navigate(Route.NJ_PLAYER) { launchSingleTop = true }
@@ -196,12 +207,31 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
                     onPlay = openPlayer,
                 )
             }
-            animatedComposable(Route.NJ_FAVORITES) { NjFavoritesPage(bottomPadding = barPadding) }
+            animatedComposable(Route.NJ_FAVORITES) {
+                NjFavoritesPage(
+                    bottomPadding = barPadding,
+                    onPlay = { openPlayer(it.videoPath, it.videoTitle) },
+                )
+            }
+            animatedComposable(Route.NJ_STORAGE) {
+                NjStoragePage(
+                    onBack = onNavigateBack,
+                    onPlay = { openPlayer(it.videoPath, it.videoTitle) },
+                )
+            }
+            animatedComposable(Route.NJ_ABOUT) {
+                NjAboutPage(
+                    onBack = onNavigateBack,
+                    onCheckUpdate = { njCheckForUpdate(context, scope) },
+                    onOpenLicenses = { navController.navigate(Route.ABOUT) },
+                )
+            }
             animatedComposable(Route.NJ_SETTINGS) {
                 NjSettingsPage(
                     bottomPadding = barPadding,
                     onOpenAllSettings = { navController.navigate(Route.SETTINGS_PAGE) },
-                    onOpenAbout = { navController.navigate(Route.ABOUT) },
+                    onOpenAbout = { navController.navigate(Route.NJ_ABOUT) },
+                    onOpenStorage = { navController.navigate(Route.NJ_STORAGE) },
                 )
             }
             animatedComposable(Route.NJ_HISTORY) {
@@ -257,6 +287,31 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
 
         AppUpdater()
         YtdlpUpdater()
+
+        // Kindermodus: eigene, einfache Oberfläche ohne Einstellungen
+        val kids by NjKids.enabled.collectAsStateWithLifecycle()
+        if (kids) {
+            var kidsPlayer by remember { mutableStateOf<Pair<String, String>?>(null) }
+            GlassBackground(Modifier.blockTouches()) {
+                val item = kidsPlayer
+                if (item == null)
+                    NjKidsPage(
+                        onPlay = { kidsPlayer = it.videoPath to it.videoTitle },
+                        onExit = { NjKids.set(false) },
+                    )
+                else {
+                    BackHandler { kidsPlayer = null }
+                    NjPlayerPage(path = item.first, title = item.second, onBack = { kidsPlayer = null })
+                }
+            }
+        }
+
+        // Sperre per PIN oder Fingerabdruck
+        val unlocked by NjLock.isUnlocked.collectAsStateWithLifecycle()
+        if (NjLock.lockEnabled() && !unlocked) {
+            BackHandler {}
+            NjLockScreen(onUnlocked = { NjLock.unlock() })
+        }
     }
 }
 

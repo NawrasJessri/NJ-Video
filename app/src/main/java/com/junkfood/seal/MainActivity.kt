@@ -13,6 +13,7 @@ import com.junkfood.seal.ui.common.LocalDarkTheme
 import com.junkfood.seal.ui.common.SettingsProvider
 import com.junkfood.seal.ui.page.AppEntry
 import com.junkfood.seal.ui.page.nj.NjBus
+import com.junkfood.seal.ui.page.nj.NjLock
 import com.junkfood.seal.ui.page.downloadv2.configure.DownloadDialogViewModel
 import com.junkfood.seal.ui.theme.SealTheme
 import com.junkfood.seal.util.PreferenceUtil
@@ -51,6 +52,16 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        NjLock.onBackground()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        NjLock.onForeground()
     }
 
     override fun onNewIntent(intent: Intent) {

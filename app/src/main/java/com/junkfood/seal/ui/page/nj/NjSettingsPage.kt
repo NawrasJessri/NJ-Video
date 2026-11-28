@@ -10,6 +10,12 @@ import androidx.compose.material.icons.outlined.FolderSpecial
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Wifi
+import androidx.compose.material.icons.outlined.ChildCare
+import androidx.compose.material.icons.outlined.Fingerprint
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Password
+import androidx.compose.material.icons.outlined.Storage
+import androidx.compose.runtime.collectAsState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -72,6 +78,7 @@ fun NjSettingsPage(
     bottomPadding: Dp,
     onOpenAllSettings: () -> Unit,
     onOpenAbout: () -> Unit,
+    onOpenStorage: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -88,6 +95,12 @@ fun NjSettingsPage(
         mutableStateOf(AppCompatDelegate.getApplicationLocales()[0]?.language ?: "")
     }
     val darkValue = LocalDarkTheme.current.darkThemeValue
+    val activity = context as? androidx.fragment.app.FragmentActivity
+    val bioAvailable = remember { biometricAvailable(activity) }
+    var lockOn by remember { mutableStateOf(NjLock.lockEnabled()) }
+    var bioOn by remember { mutableStateOf(NJ_LOCK_BIOMETRIC.getBoolean()) }
+    val kidsOn by NjKids.enabled.collectAsState()
+    var pinThen by remember { mutableStateOf<(() -> Unit)?>(null) }
 
     Column(
         modifier =
@@ -229,9 +242,71 @@ fun NjSettingsPage(
             }
         }
 
+        GlassSectionTitle(stringResource(R.string.nj_section_family))
+        GlassCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(6.dp)) {
+                GlassRow(
+                    icon = Icons.Outlined.ChildCare,
+                    tint = GlassTint.Green,
+                    title = stringResource(R.string.nj_kids_title),
+                    subtitle = stringResource(R.string.nj_kids_desc),
+                    checked = kidsOn,
+                ) {
+                    val enable = { NjKids.set(true) }
+                    if (!kidsOn) {
+                        if (NjLock.hasPin()) enable() else pinThen = enable
+                    }
+                }
+                GlassRow(
+                    icon = Icons.Outlined.Lock,
+                    tint = GlassTint.Rose,
+                    title = stringResource(R.string.nj_lock),
+                    subtitle = stringResource(R.string.nj_lock_desc),
+                    checked = lockOn,
+                ) {
+                    if (lockOn) {
+                        lockOn = false
+                        NjLock.setLockEnabled(false)
+                    } else {
+                        val enable = {
+                            lockOn = true
+                            NjLock.setLockEnabled(true)
+                            NjLock.unlock()
+                        }
+                        if (NjLock.hasPin()) enable() else pinThen = enable
+                    }
+                }
+                if (bioAvailable)
+                    GlassRow(
+                        icon = Icons.Outlined.Fingerprint,
+                        tint = GlassTint.Teal,
+                        title = stringResource(R.string.nj_fingerprint),
+                        checked = bioOn,
+                    ) {
+                        bioOn = !bioOn
+                        NJ_LOCK_BIOMETRIC.updateBoolean(bioOn)
+                    }
+                if (NjLock.hasPin() || lockOn)
+                    GlassRow(
+                        icon = Icons.Outlined.Password,
+                        tint = GlassTint.Slate,
+                        title = stringResource(R.string.nj_change_pin),
+                    ) {
+                        pinThen = {}
+                    }
+            }
+        }
+
         GlassSectionTitle(stringResource(R.string.nj_section_more))
         GlassCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(6.dp)) {
+                GlassRow(
+                    icon = Icons.Outlined.Storage,
+                    tint = GlassTint.Blue,
+                    title = stringResource(R.string.nj_storage),
+                    subtitle = stringResource(R.string.nj_storage_desc),
+                    onClick = onOpenStorage,
+                )
                 GlassRow(
                     icon = Icons.Outlined.SettingsSuggest,
                     tint = GlassTint.Navy,
@@ -242,13 +317,20 @@ fun NjSettingsPage(
                 GlassRow(
                     icon = Icons.Outlined.Info,
                     tint = GlassTint.Slate,
-                    title = stringResource(R.string.about),
+                    title = stringResource(R.string.nj_about),
                     onClick = onOpenAbout,
                 )
             }
         }
     }
 
+    pinThen?.let { then ->
+        NjSetPinDialog(onDismiss = { pinThen = null }) {
+            pinThen = null
+            then()
+            ToastUtil.makeToast(context.getString(R.string.nj_pin_saved))
+        }
+    }
     if (showLang)
         NjChoiceDialog(
             title = stringResource(R.string.nj_language),

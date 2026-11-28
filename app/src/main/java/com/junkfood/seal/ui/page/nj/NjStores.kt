@@ -1,0 +1,114 @@
+package com.junkfood.seal.ui.page.nj
+
+import com.junkfood.seal.util.PreferenceUtil.getBoolean
+import com.junkfood.seal.util.PreferenceUtil.getString
+import com.junkfood.seal.util.PreferenceUtil.updateBoolean
+import com.junkfood.seal.util.PreferenceUtil.updateString
+import java.security.MessageDigest
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+
+private const val NJ_FAVORITES = "nj_favorites"
+private const val NJ_PIN_HASH = "nj_pin_hash"
+const val NJ_LOCK_ENABLED = "nj_lock_enabled"
+const val NJ_LOCK_BIOMETRIC = "nj_lock_biometric"
+const val NJ_KIDS_MODE = "nj_kids_mode"
+
+/** Favoritenlisten: Name der Liste → IDs aus dem Download-Verlauf. */
+object NjFavorites {
+    const val DEFAULT = "★"
+    private val json = Json { ignoreUnknownKeys = true }
+
+    private val state = MutableStateFlow(load())
+    val lists: StateFlow<Map<String, List<Int>>> = state.asStateFlow()
+
+    private fun load(): Map<String, List<Int>> =
+        runCatching {
+                json.decodeFromString<Map<String, List<Int>>>(NJ_FAVORITES.getString("{}"))
+            }
+            .getOrDefault(emptyMap())
+            .ifEmpty { mapOf(DEFAULT to emptyList()) }
+
+    private fun save(map: Map<String, List<Int>>) {
+        state.value = map
+        NJ_FAVORITES.updateString(json.encodeToString(map))
+    }
+
+    fun isFavorite(id: Int) = state.value.values.any { id in it }
+
+    fun listsOf(id: Int) = state.value.filterValues { id in it }.keys
+
+    fun setMembership(id: Int, list: String, member: Boolean) {
+        val map = state.value.toMutableMap()
+        val cur = map[list].orEmpty()
+        map[list] = if (member) (cur - id) + id else cur - id
+        save(map)
+    }
+
+    fun toggleDefault(id: Int) {
+        if (isFavorite(id)) listsOf(id).forEach { setMembership(id, it, false) }
+        else setMembership(id, DEFAULT, true)
+    }
+
+    fun addList(name: String) {
+        if (name.isBlank() || state.value.containsKey(name)) return
+        save(state.value + (name.trim() to emptyList()))
+    }
+
+    fun removeList(name: String) {
+        val map = state.value - name
+        save(map.ifEmpty { mapOf(DEFAULT to emptyList()) })
+    }
+
+    fun removeEverywhere(id: Int) {
+        save(state.value.mapValues { it.value - id })
+    }
+}
+
+/** Sperre per PIN (als SHA-256 gespeichert) und optional Fingerabdruck. */
+object NjLock {
+    private val unlocked = MutableStateFlow(false)
+    val isUnlocked: StateFlow<Boolean> = unlocked.asStateFlow()
+    private var lastBackground = 0L
+
+    private fun hash(pin: String): String =
+        MessageDigest.getInstance("SHA-256")
+            .digest(("nj-video:" + pin).toByteArray())
+            .joinToString("") { "%02x".format(it) }
+
+    fun hasPin() = NJ_PIN_HASH.getString().isNotEmpty()
+
+    fun setPin(pin: String) = NJ_PIN_HASH.updateString(hash(pin))
+
+    fun check(pin: String) = hasPin() && hash(pin) == NJ_PIN_HASH.getString()
+
+    fun lockEnabled() = NJ_LOCK_ENABLED.getBoolean() && hasPin()
+
+    fun setLockEnabled(v: Boolean) = NJ_LOCK_ENABLED.updateBoolean(v)
+
+    fun unlock() {
+        unlocked.value = true
+    }
+
+    /** Beim Verlassen der App merken; nach 30 Sekunden im Hintergrund wieder sperren. */
+    fun onBackground() {
+        lastBackground = System.currentTimeMillis()
+    }
+
+    fun onForeground() {
+        if (lastBackground != 0L && System.currentTimeMillis() - lastBackground > 30_000)
+            unlocked.value = false
+    }
+}
+
+object NjKids {
+    val enabled = MutableStateFlow(NJ_KIDS_MODE.getBoolean())
+
+    fun set(v: Boolean) {
+        NJ_KIDS_MODE.updateBoolean(v)
+        enabled.value = v
+    }
+}

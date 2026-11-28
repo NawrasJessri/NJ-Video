@@ -30,7 +30,6 @@ import com.junkfood.seal.ui.glass.GlassBottomBar
 import com.junkfood.seal.ui.glass.GlassNavItem
 import com.junkfood.seal.ui.page.downloadv2.configure.DownloadDialogViewModel
 import com.junkfood.seal.ui.page.nj.NjDownloadsPage
-import com.junkfood.seal.ui.page.nj.NjFavoritesPage
 import com.junkfood.seal.ui.page.nj.NjHomePage
 import com.junkfood.seal.ui.page.nj.NjQuality
 import com.junkfood.seal.ui.theme.SealTheme
@@ -163,14 +162,14 @@ class NjScreenshotTest {
                     1 -> Frame(dark.value, Route.NJ_DOWNLOADS) {
                         NjDownloadsPage(bottomPadding = 100.dp, onOpenHistory = {}, downloader = list)
                     }
-                    else -> Frame(dark.value, Route.NJ_FAVORITES) { NjFavoritesPage(bottomPadding = 100.dp) }
+                    else -> {}
                 }
             }
         }
         rule.mainClock.autoAdvance = false
         for (d in listOf(false, true)) {
             val mode = if (d) "dark" else "light"
-            for ((i, name) in listOf("home", "downloads", "favorites").withIndex()) {
+            for ((i, name) in listOf("home", "downloads").withIndex()) {
                 rule.runOnUiThread {
                     dark.value = d
                     page.intValue = i

@@ -9,6 +9,8 @@ object Route {
     const val CLASSIC_HOME = "classic_home"
     const val NJ_HISTORY = "nj_history"
     const val NJ_PLAYER = "nj_player"
+    const val NJ_STORAGE = "nj_storage"
+    const val NJ_ABOUT = "nj_about"
     const val DOWNLOADS = "download_history"
     const val PLAYLIST = "playlist"
     const val SETTINGS = "settings"

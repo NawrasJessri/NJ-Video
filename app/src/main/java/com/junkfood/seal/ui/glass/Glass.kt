@@ -569,3 +569,8 @@ fun GlassBottomBar(
 fun GlassDot(color: Color, modifier: Modifier = Modifier) {
     Box(modifier.size(9.dp).clip(CircleShape).background(color))
 }
+
+/** Fängt alle Berührungen ab (für Vollbild-Ebenen wie Sperre und Kindermodus). */
+@Composable
+fun Modifier.blockTouches(): Modifier =
+    this.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}

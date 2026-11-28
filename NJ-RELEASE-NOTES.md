@@ -1,16 +1,12 @@
-## NJ Video 2.2.0 – Phase 2
+## NJ Video 2.3.0 – Phase 3
 
 **Neu**
-- **Untertitel Arabisch/Deutsch** mitladen (Schalter in der Qualitätsauswahl und in den Einstellungen)
-- **Interner Player** mit Geschwindigkeit (0,5× bis 2×), ±10 Sekunden und **Wiederholung**
-- **Download-Verlauf mit Suche** und Filter Alle/Video/Audio, Teilen und Löschen
-- **Automatische Ordner**: „NJ Video/Video“ und „NJ Video/Audio“
-- **Sprache der App** wählbar: Arabisch, Deutsch oder System
-- **Benachrichtigung bei Abschluss** (ein-/ausschaltbar, Android 13+ fragt einmal nach Erlaubnis)
-- **Pause und Fortsetzen** – einzeln oder für alle Downloads gleichzeitig
-- **Mehrere Links gleichzeitig**: einfach mehrere Links ins Feld einfügen
-- **Nur über WLAN laden** – mit Rückfrage, wenn gerade mobile Daten genutzt werden
-- **Dunkler Modus**: System, Hell oder Dunkel
+- **Kindermodus**: vier große Tasten (Meine Filme, Lieder, Favoriten, Neu), Einstellungen versteckt; Verlassen nur durch langes Drücken auf das Schloss + PIN
+- **Ausschnitt eines Videos speichern**: in der Qualitätsauswahl „Nur Ausschnitt speichern“ mit Von/Bis
+- **Favoritenlisten**: Stern im Download-Verlauf, eigene Listen anlegen und löschen
+- **Speicheranzeige**: belegter Platz für Video/Audio, freier Speicher, größte Dateien löschen, fehlende Einträge aufräumen
+- **App-Sperre per PIN oder Fingerabdruck** (sperrt nach 30 Sekunden im Hintergrund)
+- **Über die App**: Foto, Name und Versionsnummer
 
 Für die meisten Handys: Datei mit **arm64-v8a** herunterladen.
 
