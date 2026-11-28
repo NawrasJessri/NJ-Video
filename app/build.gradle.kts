@@ -47,7 +47,7 @@ android {
         applicationId = "com.nawrasjessri.njvideo"
         minSdk = 24
         targetSdk = 35
-        versionCode = 200_010_400
+        versionCode = 201_000_400
         check(versionCode == currentVersionCode)
 
         versionName = baseVersionName
@@ -134,6 +134,8 @@ android {
         }
     }
 
+    testOptions { unitTests.isIncludeAndroidResources = true }
+
     lint { disable.addAll(listOf("MissingTranslation", "ExtraTranslation", "MissingQuantity")) }
 
     applicationVariants.all {
@@ -187,6 +189,10 @@ dependencies {
     implementation(libs.mmkv)
 
     testImplementation(libs.junit4)
+    testImplementation(libs.robolectric)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
     androidTestImplementation(libs.androidx.test.ext)
     androidTestImplementation(libs.androidx.test.espresso.core)
     implementation(libs.androidx.compose.ui.tooling)

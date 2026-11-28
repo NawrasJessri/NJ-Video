@@ -31,7 +31,25 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.navigation.navigation
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.StarOutline
 import com.junkfood.seal.App
+import com.junkfood.seal.ui.glass.GlassBackground
+import com.junkfood.seal.ui.glass.GlassBottomBar
+import com.junkfood.seal.ui.glass.GlassNavItem
+import com.junkfood.seal.ui.page.nj.NjBus
+import com.junkfood.seal.ui.page.nj.NjDownloadsPage
+import com.junkfood.seal.ui.page.nj.NjFavoritesPage
+import com.junkfood.seal.ui.page.nj.NjHomePage
+import com.junkfood.seal.ui.page.nj.NjSettingsPage
 import com.junkfood.seal.R
 import com.junkfood.seal.ui.common.HapticFeedback.slightHapticFeedback
 import com.junkfood.seal.ui.common.LocalWindowWidthState
@@ -72,22 +90,16 @@ import org.koin.androidx.compose.koinViewModel
 private const val TAG = "HomeEntry"
 
 private val TopDestinations =
-    listOf(Route.HOME, Route.TASK_LIST, Route.SETTINGS_PAGE, Route.DOWNLOADS)
+    listOf(Route.HOME, Route.NJ_DOWNLOADS, Route.NJ_FAVORITES, Route.NJ_SETTINGS)
 
 @Composable
 fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
 
     val navController = rememberNavController()
     val context = LocalContext.current
-    val view = LocalView.current
-    val windowWidth = LocalWindowWidthState.current
     val sheetState by dialogViewModel.sheetStateFlow.collectAsStateWithLifecycle()
     val cookiesViewModel: CookiesViewModel = koinViewModel()
 
-    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
-    val versionReport = App.packageInfo.versionName.toString()
-    val appName = stringResource(R.string.app_name)
-    val scope = rememberCoroutineScope()
 
     val onNavigateBack: () -> Unit = {
         with(navController) {
@@ -97,7 +109,11 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
         }
     }
 
-    if (sheetState is DownloadDialogViewModel.SheetState.Configure) {
+    val sheetValue by dialogViewModel.sheetValueFlow.collectAsStateWithLifecycle()
+    if (
+        sheetState is DownloadDialogViewModel.SheetState.Configure &&
+            sheetValue == DownloadDialogViewModel.SheetValue.Expanded
+    ) {
         if (navController.currentDestination?.route != Route.HOME) {
             navController.popBackStack(route = Route.HOME, inclusive = false, saveState = true)
         }
@@ -112,75 +128,114 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        NavigationDrawer(
-            windowWidth = windowWidth,
-            drawerState = drawerState,
-            currentRoute = currentRoute,
-            currentTopDestination = currentTopDestination,
-            showQuickSettings = true,
-            gesturesEnabled = currentRoute == Route.HOME,
-            onDismissRequest = { drawerState.close() },
-            onNavigateToRoute = {
-                if (currentRoute != it) {
-                    navController.navigate(it) {
-                        launchSingleTop = true
-                        popUpTo(route = Route.HOME)
-                    }
-                }
-            },
-            footer = {
-                Text(
-                    appName + "\n" + versionReport + "\n" + currentRoute,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 12.dp),
-                )
-            },
-        ) {
-            NavHost(
-                modifier = Modifier.align(Alignment.Center),
-                navController = navController,
-                startDestination = Route.HOME,
-            ) {
-                animatedComposable(Route.HOME) {
-                    DownloadPageV2(
-                        dialogViewModel = dialogViewModel,
-                        onMenuOpen = {
-                            view.slightHapticFeedback()
-                            scope.launch { drawerState.open() }
-                        },
-                    )
-                }
-                animatedComposable(Route.DOWNLOADS) { VideoListPage { onNavigateBack() } }
-                animatedComposableVariant(Route.TASK_LIST) {
-                    TaskListPage(
-                        onNavigateBack = onNavigateBack,
-                        onNavigateToDetail = { navController.navigate(Route.TASK_LOG id it) },
-                    )
-                }
-                slideInVerticallyComposable(
-                    Route.TASK_LOG arg Route.TASK_HASHCODE,
-                    arguments = listOf(navArgument(Route.TASK_HASHCODE) { type = NavType.IntType }),
-                ) {
-                    TaskLogPage(
-                        onNavigateBack = onNavigateBack,
-                        taskHashCode = it.arguments?.getInt(Route.TASK_HASHCODE) ?: -1,
-                    )
-                }
+    val sharedUrl by NjBus.sharedUrl.collectAsStateWithLifecycle()
+    LaunchedEffect(sharedUrl) {
+        if (sharedUrl != null && navController.currentDestination?.route != Route.HOME) {
+            navController.navigate(Route.HOME) {
+                launchSingleTop = true
+                popUpTo(Route.HOME)
+            }
+        }
+    }
 
-                settingsGraph(
+    val navItems =
+        listOf(
+            GlassNavItem(Route.HOME, stringResource(R.string.nj_tab_home), Icons.Outlined.Home),
+            GlassNavItem(
+                Route.NJ_DOWNLOADS,
+                stringResource(R.string.nj_tab_downloads),
+                Icons.Outlined.Download,
+            ),
+            GlassNavItem(
+                Route.NJ_FAVORITES,
+                stringResource(R.string.nj_tab_favorites),
+                Icons.Outlined.StarOutline,
+            ),
+            GlassNavItem(
+                Route.NJ_SETTINGS,
+                stringResource(R.string.nj_tab_settings),
+                Icons.Outlined.Settings,
+            ),
+        )
+    val showBar = currentRoute == null || navItems.any { it.route == currentRoute }
+    val barPadding = 100.dp
+
+    val navigateTab: (String) -> Unit = { route ->
+        if (currentRoute != route) {
+            navController.navigate(route) {
+                launchSingleTop = true
+                popUpTo(route = Route.HOME)
+            }
+        }
+    }
+
+    GlassBackground {
+        NavHost(
+            modifier = Modifier.align(Alignment.Center),
+            navController = navController,
+            startDestination = Route.HOME,
+        ) {
+            animatedComposable(Route.HOME) {
+                NjHomePage(
+                    dialogViewModel = dialogViewModel,
+                    onOpenDownloads = { navigateTab(Route.NJ_DOWNLOADS) },
+                    bottomPadding = barPadding,
+                )
+            }
+            animatedComposable(Route.NJ_DOWNLOADS) {
+                NjDownloadsPage(
+                    bottomPadding = barPadding,
+                    onOpenHistory = { navController.navigate(Route.DOWNLOADS) },
+                )
+            }
+            animatedComposable(Route.NJ_FAVORITES) { NjFavoritesPage(bottomPadding = barPadding) }
+            animatedComposable(Route.NJ_SETTINGS) {
+                NjSettingsPage(
+                    bottomPadding = barPadding,
+                    onOpenAllSettings = { navController.navigate(Route.SETTINGS_PAGE) },
+                    onOpenAbout = { navController.navigate(Route.ABOUT) },
+                )
+            }
+            animatedComposable(Route.CLASSIC_HOME) {
+                DownloadPageV2(dialogViewModel = dialogViewModel, onMenuOpen = onNavigateBack)
+            }
+            animatedComposable(Route.DOWNLOADS) { VideoListPage { onNavigateBack() } }
+            animatedComposableVariant(Route.TASK_LIST) {
+                TaskListPage(
                     onNavigateBack = onNavigateBack,
-                    onNavigateTo = { route ->
-                        navController.navigate(route = route) { launchSingleTop = true }
-                    },
-                    cookiesViewModel = cookiesViewModel,
+                    onNavigateToDetail = { navController.navigate(Route.TASK_LOG id it) },
+                )
+            }
+            slideInVerticallyComposable(
+                Route.TASK_LOG arg Route.TASK_HASHCODE,
+                arguments = listOf(navArgument(Route.TASK_HASHCODE) { type = NavType.IntType }),
+            ) {
+                TaskLogPage(
+                    onNavigateBack = onNavigateBack,
+                    taskHashCode = it.arguments?.getInt(Route.TASK_HASHCODE) ?: -1,
                 )
             }
 
-            AppUpdater()
-            YtdlpUpdater()
+            settingsGraph(
+                onNavigateBack = onNavigateBack,
+                onNavigateTo = { route ->
+                    navController.navigate(route = route) { launchSingleTop = true }
+                },
+                cookiesViewModel = cookiesViewModel,
+            )
         }
+
+        AnimatedVisibility(
+            visible = showBar,
+            modifier = Modifier.align(Alignment.BottomCenter),
+            enter = slideInVertically { it } + fadeIn(),
+            exit = slideOutVertically { it } + fadeOut(),
+        ) {
+            GlassBottomBar(items = navItems, currentRoute = currentRoute, onSelect = navigateTab)
+        }
+
+        AppUpdater()
+        YtdlpUpdater()
     }
 }
 

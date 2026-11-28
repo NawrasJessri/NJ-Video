@@ -3,10 +3,25 @@
 package com.junkfood.seal.ui.theme
 
 import androidx.compose.material3.Typography
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
+import androidx.compose.ui.text.font.FontWeight
+import com.junkfood.seal.R
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextDirection
+
+private fun cairo(weight: Int) =
+    Font(
+        R.font.cairo,
+        weight = FontWeight(weight),
+        variationSettings = FontVariation.Settings(FontVariation.weight(weight)),
+    )
+
+/** Cairo: gut lesbar für Arabisch (RTL) und Deutsch. */
+val CairoFamily = FontFamily(cairo(400), cairo(500), cairo(600), cairo(700), cairo(800))
 
 val Typography =
     Typography().run {
@@ -32,4 +47,4 @@ val Typography =
 private fun TextStyle.applyLinebreak(): TextStyle = this.copy(lineBreak = LineBreak.Paragraph)
 
 private fun TextStyle.applyTextDirection(): TextStyle =
-    this.copy(textDirection = TextDirection.Content)
+    this.copy(textDirection = TextDirection.Content, fontFamily = CairoFamily)

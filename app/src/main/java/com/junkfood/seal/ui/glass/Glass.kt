@@ -1,0 +1,571 @@
+package com.junkfood.seal.ui.glass
+
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.junkfood.seal.ui.common.HapticFeedback.slightHapticFeedback
+import com.junkfood.seal.ui.common.LocalDarkTheme
+
+/** Farbwerte des Glas-Designs (abgeleitet vom App-Icon: Marineblau + Gold). */
+@Immutable
+data class GlassColors(
+    val isDark: Boolean,
+    val bg1: Color,
+    val bg2: Color,
+    val bg3: Color,
+    val glass: Color,
+    val glassStrong: Color,
+    val stroke: Color,
+    val ink: Color,
+    val inkSoft: Color,
+    val chip: Color,
+    val shadow: Color,
+)
+
+object GlassPalette {
+    val Navy = Color(0xFF0F2A4A)
+    val Gold = Color(0xFFD9A441)
+    val Teal = Color(0xFF2BB3A9)
+
+    val Light =
+        GlassColors(
+            isDark = false,
+            bg1 = Color(0xFFDBE9FF),
+            bg2 = Color(0xFFF7E7D2),
+            bg3 = Color(0xFFCFEEE9),
+            glass = Color.White.copy(alpha = .58f),
+            glassStrong = Color.White.copy(alpha = .80f),
+            stroke = Color.White.copy(alpha = .80f),
+            ink = Color(0xFF12223B),
+            inkSoft = Color(0xFF4F5D75),
+            chip = Color(0xFF0F2A4A).copy(alpha = .07f),
+            shadow = Color(0xFF0F2A4A).copy(alpha = .22f),
+        )
+
+    val Dark =
+        GlassColors(
+            isDark = true,
+            bg1 = Color(0xFF0B1D36),
+            bg2 = Color(0xFF1C1340),
+            bg3 = Color(0xFF06343A),
+            glass = Color.White.copy(alpha = .09f),
+            glassStrong = Color(0xFF1B2640).copy(alpha = .94f),
+            stroke = Color.White.copy(alpha = .16f),
+            ink = Color(0xFFF1F4FA),
+            inkSoft = Color(0xFFA9B6CC),
+            chip = Color.White.copy(alpha = .08f),
+            shadow = Color.Black.copy(alpha = .5f),
+        )
+}
+
+/** Farbverläufe für die Glas-Icons – alle Icons nutzen dieselbe Form und Größe. */
+enum class GlassTint(val c1: Color, val c2: Color) {
+    Blue(Color(0xFF5AA9FF), Color(0xFF1F5FD1)),
+    Gold(Color(0xFFF6CF72), Color(0xFFD48A1C)),
+    Teal(Color(0xFF48D6C5), Color(0xFF128A86)),
+    Rose(Color(0xFFFF8FA8), Color(0xFFE0426B)),
+    Violet(Color(0xFFB49BFF), Color(0xFF6A4FE0)),
+    Navy(Color(0xFF4C74A8), Color(0xFF0F2A4A)),
+    Green(Color(0xFF7BE08F), Color(0xFF25A24A)),
+    Slate(Color(0xFFA3B0C4), Color(0xFF5C6B84)),
+}
+
+val LocalGlassColors = staticCompositionLocalOf { GlassPalette.Light }
+
+@Composable
+fun rememberGlassColors(): GlassColors {
+    val dark = LocalDarkTheme.current.isDarkTheme()
+    return if (dark) GlassPalette.Dark else GlassPalette.Light
+}
+
+/** Weicher Farbverlauf mit zwei unscharfen Farbflecken – Grundlage aller Glas-Seiten. */
+@Composable
+fun GlassBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
+    val colors = rememberGlassColors()
+    CompositionLocalProvider(
+        LocalGlassColors provides colors,
+        LocalTextStyle provides LocalTextStyle.current.copy(lineHeight = TextUnit.Unspecified),
+    ) {
+        Box(
+            modifier =
+                modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.linearGradient(
+                            0f to colors.bg1,
+                            0.55f to colors.bg2,
+                            1f to colors.bg3,
+                            start = Offset.Zero,
+                            end = Offset(900f, 2200f),
+                        )
+                    )
+        ) {
+            val goldAlpha = if (colors.isDark) .22f else .45f
+            val tealAlpha = if (colors.isDark) .25f else .35f
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val r1 = size.minDimension * .75f
+                drawCircle(
+                    brush =
+                        Brush.radialGradient(
+                            listOf(Color(0xFFF3CF7A).copy(alpha = goldAlpha), Color.Transparent),
+                            center = Offset(size.width * .95f, size.height * .02f),
+                            radius = r1,
+                        ),
+                    radius = r1,
+                    center = Offset(size.width * .95f, size.height * .02f),
+                )
+                val r2 = size.minDimension * .85f
+                drawCircle(
+                    brush =
+                        Brush.radialGradient(
+                            listOf(GlassPalette.Teal.copy(alpha = tealAlpha), Color.Transparent),
+                            center = Offset(0f, size.height * .78f),
+                            radius = r2,
+                        ),
+                    radius = r2,
+                    center = Offset(0f, size.height * .78f),
+                )
+            }
+            content()
+        }
+    }
+}
+
+/** Halbtransparente Glas-Karte mit heller Kante und weichem Schatten. */
+@Composable
+fun GlassCard(
+    modifier: Modifier = Modifier,
+    shape: Shape = RoundedCornerShape(24.dp),
+    strong: Boolean = false,
+    onClick: (() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val c = LocalGlassColors.current
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by
+        animateFloatAsState(
+            if (pressed) .97f else 1f,
+            spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+            label = "cardScale",
+        )
+    val view = LocalView.current
+    Column(
+        modifier =
+            modifier
+                .scale(scale)
+                .shadow(14.dp, shape, ambientColor = c.shadow, spotColor = c.shadow)
+                .clip(shape)
+                .background(if (strong) c.glassStrong else c.glass)
+                .border(1.dp, c.stroke, shape)
+                .then(
+                    if (onClick != null)
+                        Modifier.clickable(interactionSource = interaction, indication = null) {
+                            view.slightHapticFeedback()
+                            onClick()
+                        }
+                    else Modifier
+                ),
+        content = content,
+    )
+}
+
+/** Einheitliches Glas-Icon: abgerundetes Quadrat mit Farbverlauf, Glanzkante und weißem Symbol. */
+@Composable
+fun GlassIcon(
+    icon: ImageVector,
+    tint: GlassTint,
+    modifier: Modifier = Modifier,
+    size: Dp = 44.dp,
+    contentDescription: String? = null,
+) {
+    val shape = RoundedCornerShape(size * 0.32f)
+    Box(
+        modifier =
+            modifier
+                .size(size)
+                .shadow(6.dp, shape, ambientColor = tint.c2, spotColor = tint.c2)
+                .clip(shape)
+                .background(Brush.linearGradient(listOf(tint.c1, tint.c2)))
+                .border(1.dp, Color.White.copy(alpha = .55f), shape),
+        contentAlignment = Alignment.Center,
+    ) {
+        // Glanz in der oberen Hälfte
+        Box(
+            Modifier.align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .height(size / 2)
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color.White.copy(alpha = .45f), Color.White.copy(alpha = 0f))
+                    )
+                )
+        )
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            tint = Color.White,
+            modifier = Modifier.size(size * 0.5f),
+        )
+    }
+}
+
+/** Große Haupttaste (Video / Audio) mit Farbverlauf und Feder-Animation beim Tippen. */
+@Composable
+fun GlassBigButton(
+    text: String,
+    subText: String?,
+    icon: ImageVector,
+    tint: GlassTint,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by
+        animateFloatAsState(
+            if (pressed) .93f else 1f,
+            spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+            label = "bigScale",
+        )
+    val shape = RoundedCornerShape(28.dp)
+    val view = LocalView.current
+    Column(
+        modifier =
+            modifier
+                .scale(scale)
+                .shadow(16.dp, shape, ambientColor = tint.c2, spotColor = tint.c2)
+                .clip(shape)
+                .background(Brush.linearGradient(listOf(tint.c1, tint.c2)))
+                .border(1.dp, Color.White.copy(alpha = .35f), shape)
+                .clickable(
+                    interactionSource = interaction,
+                    indication = null,
+                    enabled = enabled,
+                ) {
+                    view.slightHapticFeedback()
+                    onClick()
+                }
+                .padding(vertical = 20.dp, horizontal = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Box(
+            Modifier.size(64.dp)
+                .clip(RoundedCornerShape(20.dp))
+                .background(Color.White.copy(alpha = .2f))
+                .border(1.dp, Color.White.copy(alpha = .4f), RoundedCornerShape(20.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, null, tint = Color.White, modifier = Modifier.size(32.dp))
+        }
+        Text(
+            text,
+            color = Color.White,
+            fontSize = 21.sp,
+            fontWeight = FontWeight.ExtraBold,
+            textAlign = TextAlign.Center,
+        )
+        if (subText != null)
+            Text(
+                subText,
+                color = Color.White.copy(alpha = .85f),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
+    }
+}
+
+/** Breite Aktionstaste (z. B. „Download starten“). */
+@Composable
+fun GlassPrimaryButton(
+    text: String,
+    modifier: Modifier = Modifier,
+    tint: GlassTint = GlassTint.Navy,
+    icon: ImageVector? = null,
+    onClick: () -> Unit,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (pressed) .96f else 1f, label = "btnScale")
+    val shape = RoundedCornerShape(20.dp)
+    val view = LocalView.current
+    val brush =
+        if (tint == GlassTint.Navy) Brush.linearGradient(listOf(Color(0xFF2F6FE0), Color(0xFF0F2A4A)))
+        else Brush.linearGradient(listOf(tint.c1, tint.c2))
+    Row(
+        modifier =
+            modifier
+                .scale(scale)
+                .shadow(10.dp, shape)
+                .clip(shape)
+                .background(brush)
+                .clickable(interactionSource = interaction, indication = null) {
+                    view.slightHapticFeedback()
+                    onClick()
+                }
+                .padding(vertical = 15.dp, horizontal = 18.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (icon != null) {
+            Icon(icon, null, tint = Color.White, modifier = Modifier.size(22.dp))
+            Spacer(Modifier.width(8.dp))
+        }
+        Text(text, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+    }
+}
+
+/** Zeile in einer Glas-Gruppe: Icon, Titel, Untertitel, optional Schalter oder Wert. */
+@Composable
+fun GlassRow(
+    icon: ImageVector,
+    tint: GlassTint,
+    title: String,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    value: String? = null,
+    checked: Boolean? = null,
+    onClick: (() -> Unit)? = null,
+) {
+    val c = LocalGlassColors.current
+    val view = LocalView.current
+    Row(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(18.dp))
+                .then(
+                    if (onClick != null)
+                        Modifier.clickable {
+                            view.slightHapticFeedback()
+                            onClick()
+                        }
+                    else Modifier
+                )
+                .padding(horizontal = 10.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        GlassIcon(icon, tint, size = 38.dp)
+        Column(Modifier.weight(1f)) {
+            Text(title, color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            if (subtitle != null)
+                Text(
+                    subtitle,
+                    color = c.inkSoft,
+                    fontSize = 12.5.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+        }
+        if (value != null)
+            Text(value, color = c.inkSoft, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+        if (checked != null)
+            Switch(
+                checked = checked,
+                onCheckedChange = { onClick?.invoke() },
+                colors =
+                    SwitchDefaults.colors(
+                        checkedTrackColor = GlassPalette.Teal,
+                        checkedThumbColor = Color.White,
+                        checkedBorderColor = Color.Transparent,
+                    ),
+            )
+    }
+}
+
+@Composable
+fun GlassSectionTitle(text: String, modifier: Modifier = Modifier) {
+    val c = LocalGlassColors.current
+    Text(
+        text,
+        modifier = modifier.padding(horizontal = 6.dp),
+        color = c.inkSoft,
+        fontSize = 14.sp,
+        fontWeight = FontWeight.ExtraBold,
+    )
+}
+
+@Composable
+fun GlassPageTitle(text: String, modifier: Modifier = Modifier) {
+    val c = LocalGlassColors.current
+    Text(
+        text,
+        modifier = modifier,
+        color = c.ink,
+        fontSize = 28.sp,
+        fontWeight = FontWeight.ExtraBold,
+    )
+}
+
+/** Auswahl-Chip (z. B. Qualität 360p/720p/1080p). */
+@Composable
+fun GlassChoice(
+    title: String,
+    subtitle: String?,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val c = LocalGlassColors.current
+    val shape = RoundedCornerShape(18.dp)
+    val view = LocalView.current
+    val scale by animateFloatAsState(if (selected) 1.04f else 1f, label = "choice")
+    Column(
+        modifier =
+            modifier
+                .scale(scale)
+                .clip(shape)
+                .background(if (selected) GlassPalette.Gold.copy(alpha = .22f) else c.chip)
+                .border(2.dp, if (selected) GlassPalette.Gold else Color.Transparent, shape)
+                .clickable {
+                    view.slightHapticFeedback()
+                    onClick()
+                }
+                .padding(vertical = 14.dp, horizontal = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(title, color = c.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+        if (subtitle != null)
+            Text(subtitle, color = c.inkSoft, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+data class GlassNavItem(val route: String, val label: String, val icon: ImageVector)
+
+/** Untere Leiste mit vier Icons; das aktive Icon sitzt in einer goldenen Glas-Pille. */
+@Composable
+fun GlassBottomBar(
+    items: List<GlassNavItem>,
+    currentRoute: String?,
+    modifier: Modifier = Modifier,
+    onSelect: (String) -> Unit,
+) {
+    val c = rememberGlassColors()
+    val shape = RoundedCornerShape(30.dp)
+    val view = LocalView.current
+    Row(
+        modifier =
+            modifier
+                .navigationBarsPadding()
+                .padding(horizontal = 14.dp, vertical = 10.dp)
+                .fillMaxWidth()
+                .shadow(18.dp, shape, ambientColor = c.shadow, spotColor = c.shadow)
+                .clip(shape)
+                .background(c.glassStrong)
+                .border(1.dp, c.stroke, shape)
+                .padding(vertical = 8.dp, horizontal = 4.dp),
+        horizontalArrangement = Arrangement.SpaceAround,
+    ) {
+        items.forEach { item ->
+            val selected = item.route == currentRoute
+            val pillScale by
+                animateFloatAsState(
+                    if (selected) 1f else .85f,
+                    spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+                    label = "pill",
+                )
+            Column(
+                modifier =
+                    Modifier.weight(1f)
+                        .clip(RoundedCornerShape(18.dp))
+                        .clickable {
+                            view.slightHapticFeedback()
+                            onSelect(item.route)
+                        }
+                        .padding(vertical = 2.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Box(
+                    Modifier.scale(pillScale)
+                        .clip(RoundedCornerShape(16.dp))
+                        .then(
+                            if (selected)
+                                Modifier.background(
+                                    Brush.linearGradient(
+                                        listOf(GlassTint.Gold.c1, GlassTint.Gold.c2)
+                                    )
+                                )
+                            else Modifier
+                        )
+                        .padding(horizontal = 16.dp, vertical = 6.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        item.icon,
+                        contentDescription = item.label,
+                        tint = if (selected) Color.White else c.inkSoft,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+                Text(
+                    item.label,
+                    color = if (selected) c.ink else c.inkSoft,
+                    fontSize = 11.5.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
+/** Kleiner pulsierender Punkt (z. B. für „Link erkannt“ oder „Update verfügbar“). */
+@Composable
+fun GlassDot(color: Color, modifier: Modifier = Modifier) {
+    Box(modifier.size(9.dp).clip(CircleShape).background(color))
+}

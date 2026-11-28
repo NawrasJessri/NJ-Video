@@ -56,7 +56,5 @@ jobs:
         with:
           tag_name: v${{ steps.ver.outputs.version }}
           name: v${{ steps.ver.outputs.version }}
-          body: |
-            NJ Video – für die Familie. Basiert auf Seal (GPLv3), Quellcode in diesem Repository.
-            Für die meisten Handys: Datei mit „arm64-v8a“ herunterladen.
+          body_path: NJ-RELEASE-NOTES.md
           files: app/build/outputs/apk/generic/release/*.apk

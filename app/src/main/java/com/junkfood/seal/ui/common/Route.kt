@@ -3,6 +3,10 @@ package com.junkfood.seal.ui.common
 object Route {
 
     const val HOME = "home"
+    const val NJ_DOWNLOADS = "nj_downloads"
+    const val NJ_FAVORITES = "nj_favorites"
+    const val NJ_SETTINGS = "nj_settings"
+    const val CLASSIC_HOME = "classic_home"
     const val DOWNLOADS = "download_history"
     const val PLAYLIST = "playlist"
     const val SETTINGS = "settings"

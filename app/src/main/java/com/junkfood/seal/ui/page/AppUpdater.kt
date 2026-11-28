@@ -1,5 +1,8 @@
 package com.junkfood.seal.ui.page
 
+import androidx.compose.runtime.collectAsState
+import com.junkfood.seal.ui.page.nj.NjBus
+
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
@@ -60,18 +63,30 @@ fun AppUpdater() {
         }
 
     LaunchedEffect(Unit) {
-        if (
-            !PreferenceUtil.isNetworkAvailableForDownload() || !PreferenceUtil.isAutoUpdateEnabled()
-        )
+        // Hinweis auf neue Version: immer prüfen (sofern Netz verfügbar);
+        // den Dialog nur automatisch öffnen, wenn „Automatisch aktualisieren“ aktiv ist.
+        if (!PreferenceUtil.isNetworkAvailableForDownload() || com.junkfood.seal.App.isFDroidBuild())
             return@LaunchedEffect
         withContext(Dispatchers.IO) {
             runCatching {
                     UpdateUtil.checkForUpdate()?.let {
                         release = it
-                        showUpdateDialog = true
+                        NjBus.availableRelease.value = it
+                        if (PreferenceUtil.isAutoUpdateEnabled()) showUpdateDialog = true
                     }
                 }
                 .onFailure { it.printStackTrace() }
+        }
+    }
+
+    val requestDialog by NjBus.showUpdateDialog.collectAsState()
+    LaunchedEffect(requestDialog) {
+        if (requestDialog) {
+            NjBus.availableRelease.value?.let {
+                release = it
+                showUpdateDialog = true
+            }
+            NjBus.showUpdateDialog.value = false
         }
     }
 

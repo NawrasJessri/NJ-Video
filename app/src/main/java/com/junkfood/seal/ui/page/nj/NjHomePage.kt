@@ -1,0 +1,503 @@
+package com.junkfood.seal.ui.page.nj
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ContentPaste
+import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.MusicNote
+import androidx.compose.material.icons.outlined.SystemUpdate
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.Videocam
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.junkfood.seal.R
+import com.junkfood.seal.download.DownloaderV2
+import com.junkfood.seal.ui.component.NjAvatar
+import com.junkfood.seal.ui.glass.GlassCard
+import com.junkfood.seal.ui.glass.GlassChoice
+import com.junkfood.seal.ui.glass.GlassDot
+import com.junkfood.seal.ui.glass.GlassIcon
+import com.junkfood.seal.ui.glass.GlassBigButton
+import com.junkfood.seal.ui.glass.GlassPalette
+import com.junkfood.seal.ui.glass.GlassPrimaryButton
+import com.junkfood.seal.ui.glass.GlassTint
+import com.junkfood.seal.ui.glass.LocalGlassColors
+import com.junkfood.seal.ui.page.downloadv2.configure.DownloadDialogViewModel
+import com.junkfood.seal.util.ToastUtil
+import com.junkfood.seal.util.findURLsFromString
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.launch
+import org.koin.compose.koinInject
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun NjHomePage(
+    dialogViewModel: DownloadDialogViewModel,
+    onOpenDownloads: () -> Unit,
+    bottomPadding: androidx.compose.ui.unit.Dp,
+    downloader: DownloaderV2 = koinInject(),
+    initialText: String = "",
+    hostDialogs: Boolean = true,
+) {
+    val c = LocalGlassColors.current
+    val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
+    val windowInfo = LocalWindowInfo.current
+    val scope = rememberCoroutineScope()
+
+    var text by rememberSaveable { mutableStateOf(initialText) }
+    var clipboardUrl by remember { mutableStateOf<String?>(null) }
+    var dismissedClip by rememberSaveable { mutableStateOf("") }
+    var showMore by rememberSaveable { mutableStateOf(false) }
+    var showQuality by remember { mutableStateOf(false) }
+    var fromShare by remember { mutableStateOf(false) }
+
+    val release by NjBus.availableRelease.collectAsState()
+    val sharedUrl by NjBus.sharedUrl.collectAsState()
+
+    // Link aus „Teilen“ übernehmen
+    LaunchedEffect(sharedUrl) {
+        sharedUrl?.let {
+            text = it
+            fromShare = true
+            NjBus.sharedUrl.value = null
+        }
+    }
+
+    // Kopierten Link automatisch erkennen, sobald die App im Vordergrund ist
+    LaunchedEffect(Unit) {
+        snapshotFlow { windowInfo.isWindowFocused }
+            .filter { it }
+            .collect {
+                val clip = runCatching { clipboard.getText()?.text }.getOrNull().orEmpty()
+                val url = findURLsFromString(clip, firstMatchOnly = true).firstOrNull()
+                clipboardUrl =
+                    url?.takeIf { it != dismissedClip && !text.contains(it) }
+            }
+    }
+
+    val urls = remember(text) { findURLsFromString(text) }
+
+    fun requireUrls(): List<String>? {
+        if (urls.isEmpty()) {
+            ToastUtil.makeToast(context.getString(R.string.nj_no_link))
+            return null
+        }
+        return urls
+    }
+
+    Column(
+        modifier =
+            Modifier.fillMaxSize()
+                .statusBarsPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 18.dp)
+                .padding(top = 10.dp, bottom = bottomPadding + 12.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        // Kopfzeile: Foto, Name, Update-Hinweis
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            NjAvatar(
+                size = 46.dp,
+                modifier = Modifier.border(2.dp, GlassPalette.Gold, RoundedCornerShape(50)),
+            )
+            Spacer(Modifier.size(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.app_name),
+                    color = c.ink,
+                    fontSize = 21.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                )
+                Text(
+                    stringResource(R.string.nj_author),
+                    color = c.inkSoft,
+                    fontSize = 12.5.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+        }
+
+        // Hinweis auf neue Version
+        AnimatedVisibility(
+            visible = release != null,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically(),
+        ) {
+            GlassCard(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = { NjBus.showUpdateDialog.value = true },
+            ) {
+                Row(
+                    Modifier.padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    GlassIcon(Icons.Outlined.SystemUpdate, GlassTint.Gold, size = 40.dp)
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            stringResource(
+                                R.string.nj_update_available,
+                                release?.name.orEmpty(),
+                            ),
+                            color = c.ink,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            stringResource(R.string.nj_update_tap),
+                            color = c.inkSoft,
+                            fontSize = 12.5.sp,
+                        )
+                    }
+                    GlassDot(GlassPalette.Gold)
+                }
+            }
+        }
+
+        // Großes Link-Feld
+        GlassCard(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                Modifier.padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text(
+                    stringResource(
+                        if (fromShare) R.string.nj_link_from_share else R.string.nj_paste_hint
+                    ),
+                    color = c.inkSoft,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+                Row(
+                    Modifier.fillMaxWidth()
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(c.glassStrong)
+                        .border(1.dp, c.stroke, RoundedCornerShape(18.dp))
+                        .padding(start = 8.dp, end = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    GlassIcon(Icons.Outlined.Link, GlassTint.Blue, size = 36.dp)
+                    TextField(
+                        value = text,
+                        onValueChange = {
+                            text = it
+                            fromShare = false
+                        },
+                        modifier = Modifier.weight(1f),
+                        placeholder = {
+                            Text("https://…", color = c.inkSoft, fontSize = 16.sp)
+                        },
+                        textStyle =
+                            TextStyle(
+                                color = c.ink,
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                textDirection = TextDirection.Ltr,
+                            ),
+                        maxLines = 3,
+                        keyboardOptions =
+                            KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
+                        colors =
+                            TextFieldDefaults.colors(
+                                focusedContainerColor = Color.Transparent,
+                                unfocusedContainerColor = Color.Transparent,
+                                focusedIndicatorColor = Color.Transparent,
+                                unfocusedIndicatorColor = Color.Transparent,
+                                cursorColor = GlassPalette.Gold,
+                            ),
+                    )
+                    if (text.isNotEmpty())
+                        IconButton(onClick = { text = "" }) {
+                            Icon(Icons.Rounded.Close, stringResource(R.string.clear), tint = c.inkSoft)
+                        }
+                    else
+                        IconButton(
+                            onClick = {
+                                text = clipboard.getText()?.text.orEmpty()
+                                clipboardUrl = null
+                            }
+                        ) {
+                            Icon(
+                                Icons.Outlined.ContentPaste,
+                                stringResource(R.string.paste),
+                                tint = c.inkSoft,
+                            )
+                        }
+                }
+
+                AnimatedVisibility(
+                    visible = clipboardUrl != null,
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut() + shrinkVertically(),
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(GlassPalette.Teal.copy(alpha = .2f))
+                            .clickable {
+                                clipboardUrl?.let { text = it }
+                                fromShare = false
+                                clipboardUrl = null
+                            }
+                            .padding(horizontal = 12.dp, vertical = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        GlassDot(GlassPalette.Teal)
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                stringResource(R.string.nj_clipboard_found),
+                                color = c.ink,
+                                fontSize = 13.5.sp,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                clipboardUrl.orEmpty(),
+                                color = c.inkSoft,
+                                fontSize = 11.5.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                style = TextStyle(textDirection = TextDirection.Ltr),
+                            )
+                        }
+                        Icon(
+                            Icons.Rounded.Close,
+                            null,
+                            tint = c.inkSoft,
+                            modifier =
+                                Modifier.size(20.dp).clickable {
+                                    dismissedClip = clipboardUrl.orEmpty()
+                                    clipboardUrl = null
+                                },
+                        )
+                    }
+                }
+                if (urls.size > 1)
+                    Text(
+                        stringResource(R.string.nj_links_count, urls.size),
+                        color = GlassPalette.Teal,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+            }
+        }
+
+        // Zwei große Tasten
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            GlassBigButton(
+                text = stringResource(R.string.nj_video),
+                subText = "MP4",
+                icon = Icons.Outlined.Videocam,
+                tint = GlassTint.Blue,
+                modifier = Modifier.weight(1f),
+            ) {
+                if (requireUrls() != null) showQuality = true
+            }
+            GlassBigButton(
+                text = stringResource(R.string.nj_audio),
+                subText = "MP3",
+                icon = Icons.Outlined.MusicNote,
+                tint = GlassTint.Gold,
+                modifier = Modifier.weight(1f),
+            ) {
+                requireUrls()?.let {
+                    NjDownloads.enqueueAudio(downloader, it)
+                    ToastUtil.makeToast(context.getString(R.string.nj_added_to_queue))
+                    text = ""
+                    onOpenDownloads()
+                }
+            }
+        }
+
+        // Weitere Optionen erst nach Antippen
+        val arrow by animateFloatAsState(if (showMore) 180f else 0f, label = "arrow")
+        Row(
+            Modifier.fillMaxWidth()
+                .clip(RoundedCornerShape(14.dp))
+                .clickable { showMore = !showMore }
+                .padding(8.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(R.string.nj_more_options),
+                color = c.inkSoft,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+            )
+            Icon(Icons.Outlined.ExpandMore, null, tint = c.inkSoft, modifier = Modifier.rotate(arrow))
+        }
+        AnimatedVisibility(
+            visible = showMore,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically(),
+        ) {
+            GlassCard(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = {
+                    dialogViewModel.postAction(
+                        DownloadDialogViewModel.Action.ShowSheet(urls.ifEmpty { null })
+                    )
+                },
+            ) {
+                Row(
+                    Modifier.padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    GlassIcon(Icons.Outlined.Tune, GlassTint.Violet, size = 40.dp)
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            stringResource(R.string.nj_advanced_download),
+                            color = c.ink,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            stringResource(R.string.nj_advanced_download_desc),
+                            color = c.inkSoft,
+                            fontSize = 12.5.sp,
+                        )
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(4.dp))
+    }
+
+    // Qualitätsauswahl vor dem Video-Download
+    if (showQuality) {
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        var quality by remember { mutableStateOf(NjQuality.last()) }
+        ModalBottomSheet(
+            onDismissRequest = { showQuality = false },
+            sheetState = sheetState,
+            containerColor = c.glassStrong,
+            shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp),
+        ) {
+            Column(
+                Modifier.padding(horizontal = 18.dp).padding(bottom = 26.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    GlassIcon(Icons.Outlined.Videocam, GlassTint.Blue)
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            stringResource(R.string.nj_quality),
+                            color = c.ink,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                        )
+                        Text(
+                            urls.firstOrNull().orEmpty() +
+                                if (urls.size > 1) "  (+${urls.size - 1})" else "",
+                            color = c.inkSoft,
+                            fontSize = 12.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = TextStyle(textDirection = TextDirection.Ltr),
+                        )
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    NjQuality.entries.forEach { q ->
+                        GlassChoice(
+                            title = q.label,
+                            subtitle =
+                                stringResource(
+                                    when (q) {
+                                        NjQuality.Q360 -> R.string.nj_q_small
+                                        NjQuality.Q720 -> R.string.nj_q_good
+                                        NjQuality.Q1080 -> R.string.nj_q_best
+                                    }
+                                ),
+                            selected = quality == q,
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            quality = q
+                        }
+                    }
+                }
+                GlassPrimaryButton(
+                    text = stringResource(R.string.nj_start_download),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    NjDownloads.enqueueVideo(downloader, urls, quality)
+                    ToastUtil.makeToast(context.getString(R.string.nj_added_to_queue))
+                    scope
+                        .launch { sheetState.hide() }
+                        .invokeOnCompletion {
+                            showQuality = false
+                            text = ""
+                            onOpenDownloads()
+                        }
+                }
+            }
+        }
+    }
+
+    // Bestehende erweiterte Download-Dialoge (alle Formate, Playlist, Befehle)
+    if (hostDialogs) NjDialogHost(dialogViewModel = dialogViewModel)
+}

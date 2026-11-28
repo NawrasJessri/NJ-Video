@@ -1,0 +1,394 @@
+package com.junkfood.seal.ui.page.nj
+
+import android.content.Intent
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.CleaningServices
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.MusicNote
+import androidx.compose.material.icons.outlined.Pause
+import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.Videocam
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.junkfood.seal.R
+import com.junkfood.seal.download.DownloaderV2
+import com.junkfood.seal.download.Task
+import com.junkfood.seal.download.Task.DownloadState
+import com.junkfood.seal.ui.common.AsyncImageImpl
+import com.junkfood.seal.ui.common.HapticFeedback.slightHapticFeedback
+import com.junkfood.seal.ui.glass.GlassCard
+import com.junkfood.seal.ui.glass.GlassIcon
+import com.junkfood.seal.ui.glass.GlassPageTitle
+import com.junkfood.seal.ui.glass.GlassPalette
+import com.junkfood.seal.ui.glass.GlassTint
+import com.junkfood.seal.ui.glass.LocalGlassColors
+import com.junkfood.seal.util.FileUtil
+import com.junkfood.seal.util.makeToast
+import org.koin.compose.koinInject
+
+@Composable
+fun NjDownloadsPage(
+    bottomPadding: Dp,
+    onOpenHistory: () -> Unit,
+    downloader: DownloaderV2 = koinInject(),
+) {
+    val c = LocalGlassColors.current
+    val context = LocalContext.current
+    val taskMap = downloader.getTaskStateMap()
+    val tasks = taskMap.toList().sortedByDescending { it.first.timeCreated }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().statusBarsPadding(),
+        contentPadding =
+            PaddingValues(start = 18.dp, end = 18.dp, top = 10.dp, bottom = bottomPadding + 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                GlassPageTitle(stringResource(R.string.nj_tab_downloads), Modifier.weight(1f))
+                if (tasks.any { it.second.downloadState is DownloadState.Completed })
+                    SmallGlassAction(Icons.Outlined.CleaningServices, GlassTint.Teal) {
+                        tasks
+                            .filter { it.second.downloadState is DownloadState.Completed }
+                            .forEach { downloader.remove(it.first) }
+                    }
+            }
+        }
+        item {
+            GlassCard(Modifier.fillMaxWidth(), onClick = onOpenHistory) {
+                Row(
+                    Modifier.padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    GlassIcon(Icons.Outlined.History, GlassTint.Navy, size = 40.dp)
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            stringResource(R.string.nj_history),
+                            color = c.ink,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            stringResource(R.string.nj_history_desc),
+                            color = c.inkSoft,
+                            fontSize = 12.5.sp,
+                        )
+                    }
+                }
+            }
+        }
+        if (tasks.isEmpty()) {
+            item {
+                GlassCard(Modifier.fillMaxWidth()) {
+                    Column(
+                        Modifier.fillMaxWidth().padding(28.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        GlassIcon(Icons.Rounded.Download, GlassTint.Blue, size = 62.dp)
+                        Text(
+                            stringResource(R.string.nj_downloads_empty),
+                            color = c.ink,
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            stringResource(R.string.nj_downloads_empty_desc),
+                            color = c.inkSoft,
+                            fontSize = 13.sp,
+                        )
+                    }
+                }
+            }
+        }
+        items(tasks, key = { it.first.id }) { (task, state) ->
+            NjTaskItem(
+                task = task,
+                state = state,
+                onPause = { downloader.cancel(task) },
+                onResume = { downloader.restart(task) },
+                onDelete = {
+                    if (state.downloadState is DownloadState.Cancelable) downloader.cancel(task)
+                    downloader.remove(task)
+                },
+                onOpen = { path ->
+                    FileUtil.openFile(path) { context.makeToast(R.string.file_unavailable) }
+                },
+                onShare = { path ->
+                    FileUtil.createIntentForSharingFile(path)?.let {
+                        context.startActivity(
+                            Intent.createChooser(it, context.getString(R.string.share))
+                        )
+                    }
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun SmallGlassAction(icon: ImageVector, tint: GlassTint, onClick: () -> Unit) {
+    val view = LocalView.current
+    Box(
+        Modifier.clip(RoundedCornerShape(14.dp)).clickable {
+            view.slightHapticFeedback()
+            onClick()
+        }
+    ) {
+        GlassIcon(icon, tint, size = 40.dp)
+    }
+}
+
+@Composable
+private fun NjTaskItem(
+    task: Task,
+    state: Task.State,
+    onPause: () -> Unit,
+    onResume: () -> Unit,
+    onDelete: () -> Unit,
+    onOpen: (String) -> Unit,
+    onShare: (String) -> Unit,
+) {
+    val c = LocalGlassColors.current
+    val ds = state.downloadState
+    val isAudio = task.preferences.extractAudio
+    val title = state.viewState.title.ifEmpty { task.url }
+
+    GlassCard(Modifier.fillMaxWidth().animateContentSize()) {
+        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Box(
+                    Modifier.size(width = 84.dp, height = 52.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(
+                            Brush.linearGradient(
+                                if (isAudio) listOf(GlassTint.Gold.c1, GlassTint.Gold.c2)
+                                else listOf(Color(0xFF355C9A), GlassPalette.Navy)
+                            )
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        if (isAudio) Icons.Outlined.MusicNote else Icons.Outlined.Videocam,
+                        null,
+                        tint = Color.White,
+                    )
+                    val thumb = state.viewState.thumbnailUrl
+                    if (!thumb.isNullOrEmpty() && !isAudio)
+                        AsyncImageImpl(
+                            model = thumb,
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop,
+                        )
+                }
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        title,
+                        color = c.ink,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        statusText(ds, isAudio, task),
+                        color = statusColor(ds, c.inkSoft),
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            when (ds) {
+                is DownloadState.Running ->
+                    GlassProgressBar(progress = ds.progress)
+                is DownloadState.FetchingInfo,
+                DownloadState.Idle,
+                DownloadState.ReadyWithInfo -> GlassProgressBar(progress = -1f)
+                is DownloadState.Canceled -> ds.progress?.let { GlassProgressBar(it, paused = true) }
+                else -> {}
+            }
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            ) {
+                when (ds) {
+                    is DownloadState.Running,
+                    is DownloadState.FetchingInfo ->
+                        TaskButton(Icons.Outlined.Pause, R.string.nj_pause, GlassTint.Gold, onPause)
+                    is DownloadState.Canceled,
+                    is DownloadState.Error ->
+                        TaskButton(
+                            Icons.Outlined.PlayArrow,
+                            R.string.resume,
+                            GlassTint.Teal,
+                            onResume,
+                        )
+                    is DownloadState.Completed -> {
+                        ds.filePath?.let { path ->
+                            TaskButton(
+                                Icons.Outlined.PlayArrow,
+                                R.string.nj_open,
+                                GlassTint.Blue,
+                            ) {
+                                onOpen(path)
+                            }
+                            TaskButton(Icons.Outlined.Share, R.string.share, GlassTint.Violet) {
+                                onShare(path)
+                            }
+                        }
+                    }
+                    else -> {}
+                }
+                TaskButton(Icons.Outlined.DeleteOutline, R.string.delete, GlassTint.Rose, onDelete)
+            }
+        }
+    }
+}
+
+@Composable
+private fun statusText(ds: DownloadState, isAudio: Boolean, task: Task): String {
+    val type =
+        if (isAudio) "MP3"
+        else
+            NjQuality.entries.firstOrNull { it.code == task.preferences.videoResolution }?.label
+                ?: stringResource(R.string.nj_video)
+    val s =
+        when (ds) {
+            DownloadState.Idle,
+            DownloadState.ReadyWithInfo -> stringResource(R.string.nj_status_waiting)
+            is DownloadState.FetchingInfo -> stringResource(R.string.nj_status_fetching)
+            is DownloadState.Running ->
+                if (ds.progress >= 0) "${(ds.progress * 100).toInt()} %  ${ds.progressText}"
+                else stringResource(R.string.nj_status_fetching)
+            is DownloadState.Canceled -> stringResource(R.string.nj_status_paused)
+            is DownloadState.Error -> stringResource(R.string.nj_status_error)
+            is DownloadState.Completed -> stringResource(R.string.nj_status_done)
+        }
+    return "$type · $s"
+}
+
+private fun statusColor(ds: DownloadState, default: Color): Color =
+    when (ds) {
+        is DownloadState.Error -> Color(0xFFE0426B)
+        is DownloadState.Completed -> GlassPalette.Teal
+        else -> default
+    }
+
+@Composable
+private fun TaskButton(icon: ImageVector, label: Int, tint: GlassTint, onClick: () -> Unit) {
+    val view = LocalView.current
+    Box(
+        Modifier.clip(RoundedCornerShape(14.dp)).clickable {
+            view.slightHapticFeedback()
+            onClick()
+        }
+    ) {
+        GlassIcon(icon, tint, size = 40.dp, contentDescription = stringResource(label))
+    }
+}
+
+/** Fortschrittsbalken mit sanfter Animation und Glanzlauf; -1 = unbestimmt. */
+@Composable
+fun GlassProgressBar(progress: Float, modifier: Modifier = Modifier, paused: Boolean = false) {
+    val c = LocalGlassColors.current
+    val animated by animateFloatAsState(progress.coerceIn(0f, 1f), tween(450), label = "prog")
+    val transition = rememberInfiniteTransition(label = "shine")
+    val shift by
+        transition.animateFloat(
+            initialValue = -1f,
+            targetValue = 2f,
+            animationSpec = infiniteRepeatable(tween(1400, easing = LinearEasing), RepeatMode.Restart),
+            label = "shift",
+        )
+    val brush =
+        if (paused) Brush.horizontalGradient(listOf(GlassTint.Slate.c1, GlassTint.Slate.c2))
+        else Brush.horizontalGradient(listOf(GlassPalette.Teal, Color(0xFF5AA9FF)))
+    BoxWithConstraints(
+        modifier.fillMaxWidth().height(9.dp).clip(RoundedCornerShape(9.dp)).background(c.chip)
+    ) {
+        val fraction = if (progress < 0) .35f else animated
+        val barWidth = maxWidth * fraction
+        val offset = if (progress < 0) maxWidth * ((shift + 1f) / 3f * 1.35f - .35f) else 0.dp
+        Box(
+            Modifier.offset(x = offset)
+                .width(barWidth)
+                .fillMaxHeight()
+                .clip(RoundedCornerShape(9.dp))
+                .background(brush)
+        ) {
+            if (!paused && progress >= 0)
+                Box(
+                    Modifier.fillMaxHeight()
+                        .width(40.dp)
+                        .offset(x = barWidth * shift.coerceIn(-1f, 1f))
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(
+                                    Color.Transparent,
+                                    Color.White.copy(alpha = .55f),
+                                    Color.Transparent,
+                                )
+                            )
+                        )
+                )
+        }
+    }
+}
+
