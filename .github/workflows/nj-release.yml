@@ -28,7 +28,7 @@ jobs:
           KEYSTORE_B64: ${{ secrets.NJ_KEYSTORE_B64 }}
           KEYSTORE_PASSWORD: ${{ secrets.NJ_KEYSTORE_PASSWORD }}
         run: |
-          if [ -z "$KEYSTORE_B64" ]; then echo "::error::Secret NJ_KEYSTORE_B64 fehlt"; exit 1; fi
+          if [ -z "$KEYSTORE_B64" ]; then echo "::warning::Secrets fehlen – Testbau ohne Signatur, keine Veröffentlichung"; exit 0; fi
           echo "$KEYSTORE_B64" | base64 -d > app/nj-release.jks
           cat > keystore.properties <<PROPS
           storeFile=nj-release.jks
@@ -43,6 +43,7 @@ jobs:
           ./gradlew assembleGenericRelease
 
       - name: Version ermitteln
+        if: hashFiles('keystore.properties') != ''
         id: ver
         run: |
           APK=$(ls app/build/outputs/apk/generic/release/*universal*.apk | head -1)
@@ -50,6 +51,7 @@ jobs:
           echo "version=$VER" >> "$GITHUB_OUTPUT"
 
       - name: Release veröffentlichen
+        if: hashFiles('keystore.properties') != ''
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.ver.outputs.version }}-nj${{ github.run_number }}
