@@ -1,0 +1,18 @@
+# NJ Video – Hinweise für Claude
+
+## Feste Regeln
+- App-Icon und Signatur nie verändern; bestehende Funktionen erhalten.
+- Neue Version: `buildSrc/src/main/kotlin/Version.kt` **und** `versionCode` in `app/build.gradle.kts` erhöhen,
+  `NJ-RELEASE-NOTES.md` aktualisieren. Ein Push auf `main` baut die APK und veröffentlicht das Release.
+- Texte immer in `values` (en), `values-de` und `values-ar` pflegen.
+- Berichte an den Nutzer auf Arabisch.
+
+## Nach jedem Release: Erklärvideo erstellen
+Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, max. 60 s) erzeugen und dem Nutzer schicken:
+1. Screenshots aktualisieren: `./gradlew testGenericDebugUnitTest --tests "*NjScreenshotTest*" -PnoSplits`,
+   dann `app/build/nj-shots/ar_home_light.png` und `ar_downloads_dark.png` nach `tools/promo-video/shots/` kopieren.
+2. In `tools/promo-video/video.html` die Szene „جديد في الإصدار“ an die neuen Funktionen anpassen
+   (Aufbau: Einleitung mit Foto/Name „نورس جسري“, „مدرّس وفاحص لغة ألمانية ومستشار اندماج“,
+   „يقدّم لعائلة الجسري تطبيق NJ Video“ → Link kopieren aus YouTube/Facebook und einfügen →
+   Teilen an NJ Video → Video/Audio + Qualität → Downloads → Neu in dieser Version → Abschluss).
+3. `node tools/promo-video/render.js NJ-Video-<version>-Erklaervideo.mp4` (Versionsnummer wird automatisch eingesetzt).

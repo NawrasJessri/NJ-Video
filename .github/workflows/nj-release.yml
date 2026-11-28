@@ -3,6 +3,10 @@ name: NJ Video – APK bauen
 on:
   push:
     branches: [ main ]
+    paths-ignore:
+      - 'tools/**'
+      - 'CLAUDE.md'
+      - 'NJ-README.md'
   workflow_dispatch:
 
 permissions:

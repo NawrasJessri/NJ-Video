@@ -1,0 +1,45 @@
+// Erzeugt das Erklärvideo als MP4 (720x1280, 25 fps) aus video.html.
+// Aufruf:  node tools/promo-video/render.js [ausgabe.mp4] [--preview]
+// Benötigt: Playwright (Chromium) und ffmpeg. Die Versionsnummer wird aus buildSrc gelesen.
+const { chromium } = require('playwright');
+const { execFileSync } = require('child_process');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+const root = path.resolve(__dirname, '../..');
+const versionKt = fs.readFileSync(path.join(root, 'buildSrc/src/main/kotlin/Version.kt'), 'utf8');
+const m = versionKt.match(/Version\.Stable\(versionMajor = (\d+), versionMinor = (\d+), versionPatch = (\d+)\)/);
+const version = m ? `${m[1]}.${m[2]}.${m[3]}` : '';
+const args = process.argv.slice(2);
+const preview = args.includes('--preview');
+const out = path.resolve(args.find((a) => !a.startsWith('--')) || `NJ-Video-${version}-Erklaervideo.mp4`);
+
+(async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'njvid-'));
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
+  await page.goto('file://' + path.join(__dirname, 'video.html') + '?v=' + version);
+  await page.evaluate(() => document.fonts.ready);
+  const total = await page.evaluate(() => window.TOTAL_MS);
+  if (preview) {
+    for (const t of [3000, 8500, 12500, 19000, 23000, 30500, 36000, 46500, 55000]) {
+      await page.evaluate((t) => seek(t), t);
+      await page.screenshot({ path: out.replace(/\.mp4$/, '') + `_${t}.jpg`, type: 'jpeg', quality: 80 });
+    }
+  } else {
+    const fps = 25;
+    for (let i = 0; (i * 1000) / fps <= total; i++) {
+      await page.evaluate((t) => seek(t), (i * 1000) / fps);
+      await page.screenshot({ path: path.join(dir, `f_${String(i).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 90 });
+    }
+  }
+  await browser.close();
+  if (!preview) {
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '25', '-i', path.join(dir, 'f_%05d.jpg'),
+      '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo', '-shortest', '-c:v', 'libx264', '-pix_fmt', 'yuv420p',
+      '-crf', '20', '-preset', 'medium', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '96k', out]);
+    console.log('Video:', out, 'Version', version);
+  }
+  fs.rmSync(dir, { recursive: true, force: true });
+})();
