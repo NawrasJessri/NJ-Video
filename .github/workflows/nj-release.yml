@@ -20,7 +20,7 @@ jobs:
           distribution: 'temurin'
           cache: gradle
 
-      - uses: android-actions/setup-android@v3
+      # Android SDK ist auf ubuntu-latest bereits installiert
       - uses: gradle/actions/setup-gradle@v3
 
       - name: Signaturschlüssel einrichten
