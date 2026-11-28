@@ -410,4 +410,6 @@
     <string name="remux_container_mkv_desc">Remux відео в контейнер MKV для кращої сумісності</string>
     <string name="cookies_in_database">Всього %1$d файлів cookie з %2$d вебсайтів</string>
     <string name="every_day">Щодня</string>
+    <string name="nj_author">від Nawras Jessri</string>
+    <string name="nj_hint">Поділіться посиланням на відео з NJ Video або вставте його тут.</string>
 </resources>

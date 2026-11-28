@@ -411,4 +411,6 @@
     <string name="every_day">كل يوم</string>
     <string name="every_week">كل اسبوع</string>
     <string name="every_month">كل شهر</string>
+    <string name="nj_author">إعداد: Nawras Jessri</string>
+    <string name="nj_hint">شارك رابط الفيديو مع NJ Video من أي تطبيق، أو الصقه هنا.</string>
 </resources>

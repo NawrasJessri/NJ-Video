@@ -455,4 +455,6 @@
         <item quantity="one">%d item</item>
         <item quantity="other">%d items</item>
     </plurals>
+    <string name="nj_author">by Nawras Jessri</string>
+    <string name="nj_hint">Share a video link with NJ Video, or paste it below.</string>
 </resources>

@@ -408,4 +408,6 @@
     <string name="every_day">Jeden Tag</string>
     <string name="every_week">Jede Woche</string>
     <string name="every_month">Jeder Monat</string>
+    <string name="nj_author">von Nawras Jessri</string>
+    <string name="nj_hint">Teilen Sie einen Videolink mit NJ Video oder fügen Sie ihn hier ein.</string>
 </resources>

@@ -1,5 +1,8 @@
 package com.junkfood.seal.ui.page.download
 
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.shape.CircleShape
 import android.Manifest
 import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
@@ -587,13 +590,28 @@ fun TitleWithProgressIndicator(
             modifier = Modifier
                 .clip(MaterialTheme.shapes.extraLarge)
                 .padding(horizontal = 12.dp)
-                .padding(top = 12.dp, bottom = 3.dp)
+                .padding(top = 12.dp, bottom = 3.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                modifier = Modifier,
-                text = stringResource(R.string.app_name),
-                style = MaterialTheme.typography.displaySmall
+            Image(
+                painter = painterResource(id = R.drawable.nj_profile),
+                contentDescription = stringResource(R.string.nj_author),
+                modifier = Modifier
+                    .size(64.dp)
+                    .clip(CircleShape)
             )
+            Column(modifier = Modifier.padding(start = 14.dp)) {
+                Text(
+                    modifier = Modifier,
+                    text = stringResource(R.string.app_name),
+                    style = MaterialTheme.typography.headlineLarge
+                )
+                Text(
+                    text = stringResource(R.string.nj_author),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
             AnimatedVisibility(visible = showProgressIndicator) {
                 Column(
                     modifier = Modifier.padding(start = 12.dp)
@@ -604,6 +622,12 @@ fun TitleWithProgressIndicator(
                 }
             }
         }
+        Text(
+            text = stringResource(R.string.nj_hint),
+            modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 6.dp),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
         AnimatedVisibility(visible = showDownloadText) {
             Text(
                 if (isDownloadingPlaylist) stringResource(R.string.playlist_indicator_text).format(
