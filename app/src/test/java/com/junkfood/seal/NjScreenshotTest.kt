@@ -96,7 +96,10 @@ class NjScreenshotTest {
 
     @Composable
     private fun Frame(dark: Boolean, tab: String, content: @Composable () -> Unit) {
+        val base = androidx.compose.ui.platform.LocalContext.current
+        val ctx = androidx.compose.runtime.remember(base) { ReleaseNameContext(base) }
         CompositionLocalProvider(
+            androidx.compose.ui.platform.LocalContext provides ctx,
             LocalDarkTheme provides
                 DarkThemePreference(if (dark) DarkThemePreference.ON else DarkThemePreference.OFF)
         ) {
@@ -197,4 +200,19 @@ class NjTestApp : Application() {
                 )
             }
     }
+}
+
+/** Zeigt in Screenshots „NJ Video“ statt des Debug-Namens. */
+@Suppress("DEPRECATION")
+private class ReleaseNameContext(base: android.content.Context) : android.content.ContextWrapper(base) {
+    private val res =
+        object : android.content.res.Resources(base.resources.assets, base.resources.displayMetrics, base.resources.configuration) {
+            override fun getString(id: Int): String =
+                if (id == R.string.app_name) "NJ Video" else super.getString(id)
+
+            override fun getText(id: Int): CharSequence =
+                if (id == R.string.app_name) "NJ Video" else super.getText(id)
+        }
+
+    override fun getResources(): android.content.res.Resources = res
 }
