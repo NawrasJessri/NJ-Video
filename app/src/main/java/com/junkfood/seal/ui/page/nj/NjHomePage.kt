@@ -7,6 +7,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.outlined.ClosedCaption
 import androidx.compose.material.icons.outlined.ContentCut
+import androidx.compose.material.icons.outlined.PlaylistPlay
+import kotlinx.coroutines.Dispatchers
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material.icons.outlined.SignalCellularAlt
 import androidx.compose.material3.AlertDialog
@@ -124,6 +126,7 @@ fun NjHomePage(
     var dismissedClip by rememberSaveable { mutableStateOf("") }
     var showMore by rememberSaveable { mutableStateOf(false) }
     var showQuality by remember { mutableStateOf(false) }
+    var sheetAudio by remember { mutableStateOf(false) }
     var fromShare by remember { mutableStateOf(false) }
     var pendingCellular by remember { mutableStateOf<(() -> Unit)?>(null) }
     val notifLauncher =
@@ -217,7 +220,10 @@ fun NjHomePage(
         ) {
             GlassCard(
                 modifier = Modifier.fillMaxWidth(),
-                onClick = { NjBus.showUpdateDialog.value = true },
+                onClick = {
+                    NjBus.oneTapUpdate.value = true
+                    NjBus.showUpdateDialog.value = true
+                },
             ) {
                 Row(
                     Modifier.padding(12.dp),
@@ -383,7 +389,10 @@ fun NjHomePage(
                 tint = GlassTint.Blue,
                 modifier = Modifier.weight(1f),
             ) {
-                if (requireUrls() != null) showQuality = true
+                if (requireUrls() != null) {
+                    sheetAudio = false
+                    showQuality = true
+                }
             }
             GlassBigButton(
                 text = stringResource(R.string.nj_audio),
@@ -393,6 +402,11 @@ fun NjHomePage(
                 modifier = Modifier.weight(1f),
             ) {
                 requireUrls()?.let {
+                    if (it.any(::isPlaylistUrl)) {
+                        sheetAudio = true
+                        showQuality = true
+                        return@let
+                    }
                     guarded {
                         NjDownloads.enqueueAudio(downloader, it)
                         ToastUtil.makeToast(context.getString(R.string.nj_added_to_queue))
@@ -465,6 +479,8 @@ fun NjHomePage(
         var quality by remember { mutableStateOf(NjQuality.last()) }
         var subtitles by remember { mutableStateOf(NJ_SUBTITLES.getBoolean()) }
         var clipOn by remember { mutableStateOf(false) }
+        val hasPlaylist = urls.any(::isPlaylistUrl)
+        var wholePlaylist by remember { mutableStateOf(hasPlaylist) }
         var clipFrom by remember { mutableStateOf("0:00") }
         var clipTo by remember { mutableStateOf("") }
         val clipStart = parseTime(clipFrom)
@@ -486,10 +502,13 @@ fun NjHomePage(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    GlassIcon(Icons.Outlined.Videocam, GlassTint.Blue)
+                    GlassIcon(
+                        if (sheetAudio) Icons.Outlined.MusicNote else Icons.Outlined.Videocam,
+                        if (sheetAudio) GlassTint.Gold else GlassTint.Blue,
+                    )
                     Column(Modifier.weight(1f)) {
                         Text(
-                            stringResource(R.string.nj_quality),
+                            stringResource(if (sheetAudio) R.string.nj_audio else R.string.nj_quality),
                             color = c.ink,
                             fontSize = 20.sp,
                             fontWeight = FontWeight.ExtraBold,
@@ -505,7 +524,18 @@ fun NjHomePage(
                         )
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (hasPlaylist)
+                    GlassRow(
+                        icon = Icons.Outlined.PlaylistPlay,
+                        tint = GlassTint.Teal,
+                        title = stringResource(R.string.nj_whole_playlist),
+                        subtitle = stringResource(R.string.nj_whole_playlist_desc),
+                        checked = wholePlaylist,
+                        modifier = Modifier.clip(RoundedCornerShape(18.dp)).background(c.chip),
+                    ) {
+                        wholePlaylist = !wholePlaylist
+                    }
+                if (!sheetAudio) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     NjQuality.entries.forEach { q ->
                         GlassChoice(
                             title = q.label,
@@ -524,7 +554,7 @@ fun NjHomePage(
                         }
                     }
                 }
-                GlassRow(
+                if (!sheetAudio) GlassRow(
                     icon = Icons.Outlined.ClosedCaption,
                     tint = GlassTint.Violet,
                     title = stringResource(R.string.nj_subtitles),
@@ -534,7 +564,7 @@ fun NjHomePage(
                 ) {
                     subtitles = !subtitles
                 }
-                GlassRow(
+                if (!sheetAudio && !(hasPlaylist && wholePlaylist)) GlassRow(
                     icon = Icons.Outlined.ContentCut,
                     tint = GlassTint.Rose,
                     title = stringResource(R.string.nj_clip),
@@ -544,7 +574,7 @@ fun NjHomePage(
                 ) {
                     clipOn = !clipOn
                 }
-                AnimatedVisibility(visible = clipOn) {
+                AnimatedVisibility(visible = clipOn && !sheetAudio && !(hasPlaylist && wholePlaylist)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         listOf(
                                 Triple(R.string.nj_clip_from, clipFrom) { v: String -> clipFrom = v },
@@ -569,15 +599,43 @@ fun NjHomePage(
                     text = stringResource(R.string.nj_start_download),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    if (!clipValid) {
+                    if (!clipValid && !sheetAudio && !(hasPlaylist && wholePlaylist)) {
                         ToastUtil.makeToast(context.getString(R.string.nj_clip_invalid))
                         return@GlassPrimaryButton
                     }
                     val clip =
-                        if (clipOn) com.junkfood.seal.util.VideoClip(clipStart!!, clipEnd!!) else null
+                        if (clipOn && !sheetAudio && !(hasPlaylist && wholePlaylist))
+                            com.junkfood.seal.util.VideoClip(clipStart!!, clipEnd!!)
+                        else null
+                    val audioMode = sheetAudio
+                    val playlistMode = hasPlaylist && wholePlaylist
+                    val list = urls
                     val start = {
-                        NjDownloads.enqueueVideo(downloader, urls, quality, subtitles, clip)
-                        ToastUtil.makeToast(context.getString(R.string.nj_added_to_queue))
+                        val singles = if (playlistMode) list.filterNot(::isPlaylistUrl) else list
+                        if (singles.isNotEmpty()) {
+                            if (audioMode) NjDownloads.enqueueAudio(downloader, singles)
+                            else NjDownloads.enqueueVideo(downloader, singles, quality, subtitles, clip)
+                        }
+                        if (playlistMode) {
+                            val prefs =
+                                if (audioMode) NjDownloads.audioPreferences()
+                                else NjDownloads.videoPreferences(quality, subtitles)
+                            list.filter(::isPlaylistUrl).forEach { pl ->
+                                scope.launch(Dispatchers.IO) {
+                                    NjDownloads.enqueuePlaylist(downloader, pl, prefs)
+                                        .onSuccess { n ->
+                                            ToastUtil.makeToastSuspend(
+                                                context.getString(R.string.nj_playlist_added, n)
+                                            )
+                                        }
+                                        .onFailure {
+                                            ToastUtil.makeToastSuspend(
+                                                context.getString(R.string.nj_playlist_failed)
+                                            )
+                                        }
+                                }
+                            }
+                        } else ToastUtil.makeToast(context.getString(R.string.nj_added_to_queue))
                         text = ""
                         onOpenDownloads()
                     }

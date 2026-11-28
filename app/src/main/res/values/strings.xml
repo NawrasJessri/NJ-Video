@@ -571,4 +571,20 @@
     <string name="nj_disclaimer_title">Disclaimer</string>
     <string name="nj_disclaimer_text">NJ Video is a private tool for personal use within the family. Every user is personally responsible for downloading only content for which they hold the necessary rights (e.g. their own videos, freely licensed content or content with the permission of the rights holders). Downloading copyrighted content without permission and violating the terms of use of the respective platform are prohibited. The developer accepts no liability for any unlawful use of the app.</string>
     <string name="nj_accept">I agree</string>
+    <string name="nj_whole_playlist">Download whole playlist</string>
+    <string name="nj_whole_playlist_desc">All videos of the list are queued</string>
+    <string name="nj_playlist_added">%1$d items from the playlist added</string>
+    <string name="nj_playlist_failed">Could not load the playlist</string>
+    <string name="nj_compress">Make smaller</string>
+    <string name="nj_compress_desc">Creates a smaller copy, e.g. for WhatsApp. The original stays.</string>
+    <string name="nj_compress_small">smallest</string>
+    <string name="nj_compress_medium">balanced</string>
+    <string name="nj_compress_start">Start</string>
+    <string name="nj_compress_running">Making smaller… please keep the app open</string>
+    <string name="nj_compress_done">Done: %1$s → %2$s</string>
+    <string name="nj_compress_failed">Could not make the video smaller</string>
+    <string name="nj_widget_title">NJ Video – paste &amp; download</string>
+    <string name="nj_widget_desc">Downloads the copied link with one tap</string>
+    <string name="nj_widget_no_link">No link copied – copy a video link first</string>
+    <string name="nj_widget_no_wifi">No Wi-Fi – please open NJ Video to download anyway</string>
 </resources>

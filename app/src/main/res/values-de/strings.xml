@@ -561,4 +561,20 @@
     <string name="nj_disclaimer_title">Haftungsausschluss</string>
     <string name="nj_disclaimer_text">NJ Video ist ein privates Werkzeug für den persönlichen Gebrauch in der Familie. Jede Nutzerin und jeder Nutzer ist selbst dafür verantwortlich, nur Inhalte herunterzuladen, für die sie oder er die nötigen Rechte besitzt (z. B. eigene Videos, frei lizenzierte Inhalte oder Inhalte mit Erlaubnis der Rechteinhaber). Das Herunterladen urheberrechtlich geschützter Inhalte ohne Erlaubnis sowie Verstöße gegen die Nutzungsbedingungen der jeweiligen Plattform sind untersagt. Der Entwickler übernimmt keine Haftung für eine rechtswidrige Nutzung der App.</string>
     <string name="nj_accept">Ich stimme zu</string>
+    <string name="nj_whole_playlist">Ganze Playlist laden</string>
+    <string name="nj_whole_playlist_desc">Alle Videos der Liste werden eingereiht</string>
+    <string name="nj_playlist_added">%1$d Einträge aus der Playlist hinzugefügt</string>
+    <string name="nj_playlist_failed">Playlist konnte nicht geladen werden</string>
+    <string name="nj_compress">Verkleinern</string>
+    <string name="nj_compress_desc">Erstellt eine kleinere Kopie, z. B. für WhatsApp. Das Original bleibt erhalten.</string>
+    <string name="nj_compress_small">am kleinsten</string>
+    <string name="nj_compress_medium">ausgewogen</string>
+    <string name="nj_compress_start">Starten</string>
+    <string name="nj_compress_running">Wird verkleinert… bitte App geöffnet lassen</string>
+    <string name="nj_compress_done">Fertig: %1$s → %2$s</string>
+    <string name="nj_compress_failed">Video konnte nicht verkleinert werden</string>
+    <string name="nj_widget_title">NJ Video – Einfügen &amp; Laden</string>
+    <string name="nj_widget_desc">Lädt den kopierten Link mit einem Tipp</string>
+    <string name="nj_widget_no_link">Kein Link kopiert – bitte zuerst einen Videolink kopieren</string>
+    <string name="nj_widget_no_wifi">Kein WLAN – zum Laden bitte NJ Video öffnen</string>
 </resources>

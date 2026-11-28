@@ -572,4 +572,20 @@
     <string name="nj_disclaimer_title">إخلاء مسؤولية</string>
     <string name="nj_disclaimer_text">تطبيق NJ Video أداة خاصة للاستخدام الشخصي داخل العائلة. كل مستخدم مسؤول بنفسه عن تنزيل المحتوى الذي يملك حق تنزيله فقط، مثل فيديوهاته الخاصة أو المحتوى ذي الترخيص الحر أو المحتوى المأذون به من أصحاب الحقوق. يُمنع تنزيل المحتوى المحمي بحقوق المؤلف دون إذن، كما يُمنع مخالفة شروط استخدام المنصّات. لا يتحمّل المطوّر أي مسؤولية عن الاستخدام غير القانوني للتطبيق.</string>
     <string name="nj_accept">أوافق</string>
+    <string name="nj_whole_playlist">تنزيل قائمة التشغيل كاملة</string>
+    <string name="nj_whole_playlist_desc">تُضاف كل فيديوهات القائمة للتنزيل</string>
+    <string name="nj_playlist_added">تمت إضافة %1$d عنصرًا من قائمة التشغيل</string>
+    <string name="nj_playlist_failed">تعذّر تحميل قائمة التشغيل</string>
+    <string name="nj_compress">تصغير الحجم</string>
+    <string name="nj_compress_desc">يُنشئ نسخة أصغر، مثلًا لواتساب. يبقى الأصل محفوظًا.</string>
+    <string name="nj_compress_small">الأصغر</string>
+    <string name="nj_compress_medium">متوازن</string>
+    <string name="nj_compress_start">ابدأ</string>
+    <string name="nj_compress_running">جارٍ التصغير… يرجى إبقاء التطبيق مفتوحًا</string>
+    <string name="nj_compress_done">تم: %1$s ← %2$s</string>
+    <string name="nj_compress_failed">تعذّر تصغير الفيديو</string>
+    <string name="nj_widget_title">NJ Video – الصق وحمّل</string>
+    <string name="nj_widget_desc">ينزّل الرابط المنسوخ بضغطة واحدة</string>
+    <string name="nj_widget_no_link">لا يوجد رابط منسوخ – انسخ رابط فيديو أولًا</string>
+    <string name="nj_widget_no_wifi">لا يوجد واي فاي – افتح NJ Video للتنزيل على أي حال</string>
 </resources>

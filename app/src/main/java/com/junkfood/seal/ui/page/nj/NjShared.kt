@@ -25,6 +25,9 @@ object NjBus {
     /** Anfrage, den Update-Dialog zu öffnen. */
     val showUpdateDialog = MutableStateFlow(false)
 
+    /** Update sofort herunterladen und installieren (ohne zweiten Tipp). */
+    val oneTapUpdate = MutableStateFlow(false)
+
     /** Datei für den internen Player: Pfad und Titel. */
     val playerItem = MutableStateFlow<Pair<String, String>?>(null)
 }
@@ -50,7 +53,13 @@ enum class NjQuality(val label: String, val code: Int) {
 object NjDownloads {
     private fun base() =
         DownloadUtil.DownloadPreferences.createFromPreferences()
-            .copy(formatIdString = "", videoClips = emptyList(), newTitle = "", formatSorting = false)
+            .copy(
+                formatIdString = "",
+                videoClips = emptyList(),
+                newTitle = "",
+                formatSorting = false,
+                downloadPlaylist = false,
+            )
 
     fun videoPreferences(quality: NjQuality, subtitles: Boolean = false) =
         base()
@@ -86,6 +95,39 @@ object NjDownloads {
         urls.forEach { downloader.enqueue(Task(url = it, preferences = prefs)) }
     }
 
+    /**
+     * Lädt die Liste einer Playlist und reiht alle Einträge ein.
+     *
+     * @return Anzahl der eingereihten Downloads
+     */
+    fun enqueuePlaylist(
+        downloader: DownloaderV2,
+        url: String,
+        preferences: DownloadUtil.DownloadPreferences,
+    ): Result<Int> {
+        val prefs = preferences.copy(downloadPlaylist = true)
+        return DownloadUtil.getPlaylistOrVideoInfo(url, prefs).map { info ->
+            when (info) {
+                is com.junkfood.seal.util.PlaylistResult -> {
+                    val count = info.entries?.size ?: 0
+                    if (count == 0) return@map 0
+                    com.junkfood.seal.download.TaskFactory.createWithPlaylistResult(
+                            playlistUrl = url,
+                            indexList = (1..count).toList(),
+                            playlistResult = info,
+                            preferences = prefs,
+                        )
+                        .forEach { downloader.enqueue(it) }
+                    count
+                }
+                else -> {
+                    downloader.enqueue(Task(url = url, preferences = preferences))
+                    1
+                }
+            }
+        }
+    }
+
     fun enqueueAudio(downloader: DownloaderV2, urls: List<String>) {
         val prefs = audioPreferences()
         urls.forEach { downloader.enqueue(Task(url = it, preferences = prefs)) }
@@ -112,3 +154,7 @@ fun parseTime(text: String): Int? {
     for (p in parts) sec = sec * 60 + (p.toIntOrNull() ?: return null)
     return sec
 }
+
+/** Erkennt Playlist-Links (YouTube „list=“ bzw. „/playlist“). */
+fun isPlaylistUrl(url: String): Boolean =
+    url.contains("list=") || url.contains("/playlist", ignoreCase = true)

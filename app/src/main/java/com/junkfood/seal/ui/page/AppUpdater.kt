@@ -38,7 +38,7 @@ fun AppUpdater() {
         mutableStateOf(UpdateUtil.DownloadStatus.NotYet as UpdateUtil.DownloadStatus)
     }
     val scope = rememberCoroutineScope()
-    var updateJob: Job? = null
+    var updateJob by remember { mutableStateOf<Job?>(null) }
     var release by remember { mutableStateOf(UpdateUtil.Release()) }
     val settings =
         rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -79,25 +79,7 @@ fun AppUpdater() {
         }
     }
 
-    val requestDialog by NjBus.showUpdateDialog.collectAsState()
-    LaunchedEffect(requestDialog) {
-        if (requestDialog) {
-            NjBus.availableRelease.value?.let {
-                release = it
-                showUpdateDialog = true
-            }
-            NjBus.showUpdateDialog.value = false
-        }
-    }
-
-    if (showUpdateDialog) {
-        UpdateDialogImpl(
-            onDismissRequest = {
-                showUpdateDialog = false
-                updateJob?.cancel()
-            },
-            title = release.name.toString(),
-            onConfirmUpdate = {
+    val startUpdate: () -> Unit = {
                 updateJob =
                     scope.launch(Dispatchers.IO) {
                         runCatching {
@@ -120,7 +102,30 @@ fun AppUpdater() {
                                 return@launch
                             }
                     }
+    }
+
+    val requestDialog by NjBus.showUpdateDialog.collectAsState()
+    LaunchedEffect(requestDialog) {
+        if (requestDialog) {
+            NjBus.availableRelease.value?.let {
+                release = it
+                showUpdateDialog = true
+                // Ein Tipp auf den Hinweis: Download startet sofort, danach Installation
+                if (NjBus.oneTapUpdate.value && updateJob?.isActive != true) startUpdate()
+            }
+            NjBus.oneTapUpdate.value = false
+            NjBus.showUpdateDialog.value = false
+        }
+    }
+
+    if (showUpdateDialog) {
+        UpdateDialogImpl(
+            onDismissRequest = {
+                showUpdateDialog = false
+                updateJob?.cancel()
             },
+            title = release.name.toString(),
+            onConfirmUpdate = startUpdate,
             releaseNote = release.body.toString(),
             downloadStatus = currentDownloadStatus,
         )
