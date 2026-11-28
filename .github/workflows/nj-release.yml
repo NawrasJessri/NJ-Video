@@ -40,14 +40,14 @@ jobs:
       - name: APK bauen
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease
+          ./gradlew assembleGenericRelease
 
       - name: Version ermitteln
         if: hashFiles('keystore.properties') != ''
         id: ver
         run: |
-          APK=$(ls app/build/outputs/apk/release/*universal*.apk | head -1)
-          VER=$(basename "$APK" | sed -E 's/^NJ-Video-(.+)-universal-release\.apk$/\1/')
+          APK=$(ls app/build/outputs/apk/generic/release/*universal*.apk | head -1)
+          VER=$(basename "$APK" | sed -E 's/^NJ-Video-([^-]+)-.*/\1/')
           echo "version=$VER" >> "$GITHUB_OUTPUT"
 
       - name: Release veröffentlichen
@@ -59,4 +59,4 @@ jobs:
           body: |
             NJ Video – für die Familie. Basiert auf Seal (GPLv3), Quellcode in diesem Repository.
             Für die meisten Handys: Datei mit „arm64-v8a“ herunterladen.
-          files: app/build/outputs/apk/release/*.apk
+          files: app/build/outputs/apk/generic/release/*.apk
