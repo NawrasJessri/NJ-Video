@@ -1,5 +1,19 @@
 package com.junkfood.seal.ui.page.nj
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.outlined.ClosedCaption
+import androidx.compose.material.icons.outlined.SignalCellularAlt
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.core.content.ContextCompat
+import com.junkfood.seal.ui.glass.GlassRow
+import com.junkfood.seal.util.NOTIFICATION
+import com.junkfood.seal.util.PreferenceUtil
+import com.junkfood.seal.util.PreferenceUtil.getBoolean
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
@@ -109,6 +123,23 @@ fun NjHomePage(
     var showMore by rememberSaveable { mutableStateOf(false) }
     var showQuality by remember { mutableStateOf(false) }
     var fromShare by remember { mutableStateOf(false) }
+    var pendingCellular by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val notifLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+
+    /** Prüft „Nur über WLAN“ und fragt einmalig nach der Benachrichtigungs-Erlaubnis. */
+    fun guarded(action: () -> Unit) {
+        if (
+            Build.VERSION.SDK_INT >= 33 &&
+                NOTIFICATION.getBoolean() &&
+                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+                    PackageManager.PERMISSION_GRANTED
+        ) {
+            notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        if (PreferenceUtil.isNetworkAvailableForDownload()) action()
+        else pendingCellular = action
+    }
 
     val release by NjBus.availableRelease.collectAsState()
     val sharedUrl by NjBus.sharedUrl.collectAsState()
@@ -360,10 +391,12 @@ fun NjHomePage(
                 modifier = Modifier.weight(1f),
             ) {
                 requireUrls()?.let {
-                    NjDownloads.enqueueAudio(downloader, it)
-                    ToastUtil.makeToast(context.getString(R.string.nj_added_to_queue))
-                    text = ""
-                    onOpenDownloads()
+                    guarded {
+                        NjDownloads.enqueueAudio(downloader, it)
+                        ToastUtil.makeToast(context.getString(R.string.nj_added_to_queue))
+                        text = ""
+                        onOpenDownloads()
+                    }
                 }
             }
         }
@@ -428,6 +461,7 @@ fun NjHomePage(
     if (showQuality) {
         val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         var quality by remember { mutableStateOf(NjQuality.last()) }
+        var subtitles by remember { mutableStateOf(NJ_SUBTITLES.getBoolean()) }
         ModalBottomSheet(
             onDismissRequest = { showQuality = false },
             sheetState = sheetState,
@@ -480,22 +514,60 @@ fun NjHomePage(
                         }
                     }
                 }
+                GlassRow(
+                    icon = Icons.Outlined.ClosedCaption,
+                    tint = GlassTint.Violet,
+                    title = stringResource(R.string.nj_subtitles),
+                    subtitle = stringResource(R.string.nj_subtitles_desc),
+                    checked = subtitles,
+                    modifier = Modifier.clip(RoundedCornerShape(18.dp)).background(c.chip),
+                ) {
+                    subtitles = !subtitles
+                }
                 GlassPrimaryButton(
                     text = stringResource(R.string.nj_start_download),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    NjDownloads.enqueueVideo(downloader, urls, quality)
-                    ToastUtil.makeToast(context.getString(R.string.nj_added_to_queue))
+                    val start = {
+                        NjDownloads.enqueueVideo(downloader, urls, quality, subtitles)
+                        ToastUtil.makeToast(context.getString(R.string.nj_added_to_queue))
+                        text = ""
+                        onOpenDownloads()
+                    }
                     scope
                         .launch { sheetState.hide() }
                         .invokeOnCompletion {
                             showQuality = false
-                            text = ""
-                            onOpenDownloads()
+                            guarded(start)
                         }
                 }
             }
         }
+    }
+
+    // Hinweis bei „Nur über WLAN“, wenn gerade mobile Daten genutzt werden
+    pendingCellular?.let { action ->
+        AlertDialog(
+            onDismissRequest = { pendingCellular = null },
+            icon = { Icon(Icons.Outlined.SignalCellularAlt, null) },
+            title = { Text(stringResource(R.string.nj_no_wifi_title)) },
+            text = { Text(stringResource(R.string.nj_no_wifi_text)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        pendingCellular = null
+                        action()
+                    }
+                ) {
+                    Text(stringResource(R.string.nj_download_anyway))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingCellular = null }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            },
+        )
     }
 
     // Bestehende erweiterte Download-Dialoge (alle Formate, Playlist, Befehle)

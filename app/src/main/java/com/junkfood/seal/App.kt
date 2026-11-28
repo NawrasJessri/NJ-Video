@@ -32,6 +32,7 @@ import com.junkfood.seal.util.FileUtil.getExternalDownloadDirectory
 import com.junkfood.seal.util.FileUtil.getExternalPrivateDownloadDirectory
 import com.junkfood.seal.util.NotificationUtil
 import com.junkfood.seal.util.PreferenceUtil
+import com.junkfood.seal.util.PreferenceUtil.getBoolean
 import com.junkfood.seal.util.PreferenceUtil.getString
 import com.junkfood.seal.util.PreferenceUtil.updateString
 import com.junkfood.seal.util.SDCARD_URI
@@ -100,9 +101,7 @@ class App : Application() {
             }
         }
 
-        videoDownloadDir = VIDEO_DIRECTORY.getString(getExternalDownloadDirectory().absolutePath)
-
-        audioDownloadDir = AUDIO_DIRECTORY.getString(File(videoDownloadDir, "Audio").absolutePath)
+        applyNjFolders()
         if (!PreferenceUtil.containsKey(COMMAND_DIRECTORY)) {
             COMMAND_DIRECTORY.updateString(videoDownloadDir)
         }
@@ -125,6 +124,29 @@ class App : Application() {
 
     companion object {
         lateinit var clipboard: ClipboardManager
+        /**
+         * NJ: Automatische Ordner „NJ Video/Video“ und „NJ Video/Audio“, solange kein eigener
+         * Ordner gewählt wurde.
+         */
+        fun applyNjFolders() {
+            val base = FileUtil.getExternalDownloadDirectory()
+            val auto = PreferenceUtil.containsKey(VIDEO_DIRECTORY).not() &&
+                com.junkfood.seal.ui.page.nj.NJ_AUTO_FOLDERS.getBoolean(true)
+            videoDownloadDir =
+                VIDEO_DIRECTORY.getString(
+                    (if (auto) File(base, "Video").also { it.mkdirs() } else base).absolutePath
+                )
+            audioDownloadDir =
+                AUDIO_DIRECTORY.getString(
+                    File(
+                            if (PreferenceUtil.containsKey(VIDEO_DIRECTORY)) File(videoDownloadDir)
+                            else base,
+                            "Audio",
+                        )
+                        .absolutePath
+                )
+        }
+
         lateinit var videoDownloadDir: String
         lateinit var audioDownloadDir: String
         lateinit var applicationScope: CoroutineScope

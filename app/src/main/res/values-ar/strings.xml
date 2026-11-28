@@ -501,4 +501,27 @@
     <string name="nj_ytdlp_failed">فشل التحديث – يرجى التحقق من الاتصال</string>
     <string name="nj_all_settings">كل الإعدادات</string>
     <string name="nj_all_settings_desc">الصيغ، المجلدات، الشبكة، المظهر…</string>
+    <string name="nj_speed">السرعة</string>
+    <string name="nj_repeat">التكرار</string>
+    <string name="nj_repeat_on">مفعّل – يُعاد التشغيل باستمرار</string>
+    <string name="nj_repeat_off">متوقف</string>
+    <string name="nj_classic_view">العرض الكلاسيكي</string>
+    <string name="nj_search_hint">ابحث في التنزيلات…</string>
+    <string name="nj_all">الكل</string>
+    <string name="nj_no_results">لا توجد نتائج</string>
+    <string name="nj_section_look">المظهر</string>
+    <string name="nj_section_downloads">التنزيلات</string>
+    <string name="nj_language">لغة التطبيق</string>
+    <string name="nj_dark_mode">الوضع الداكن</string>
+    <string name="nj_theme_light">فاتح</string>
+    <string name="nj_theme_dark">داكن</string>
+    <string name="nj_wifi_only">التنزيل عبر الواي فاي فقط</string>
+    <string name="nj_wifi_only_desc">يوفّر بيانات الجوال</string>
+    <string name="nj_notify_done">إشعار عند الانتهاء</string>
+    <string name="nj_auto_folders">مجلدات تلقائية (فيديو/صوت)</string>
+    <string name="nj_subtitles">ترجمة (عربي/ألماني)</string>
+    <string name="nj_subtitles_desc">تُنزّل مع الفيديو إن وُجدت</string>
+    <string name="nj_no_wifi_title">لا يوجد واي فاي</string>
+    <string name="nj_no_wifi_text">خيار «التنزيل عبر الواي فاي فقط» مفعّل، لكنك تستخدم بيانات الجوال الآن.</string>
+    <string name="nj_download_anyway">التنزيل على أي حال</string>
 </resources>

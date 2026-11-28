@@ -80,6 +80,7 @@ import org.koin.compose.koinInject
 fun NjDownloadsPage(
     bottomPadding: Dp,
     onOpenHistory: () -> Unit,
+    onPlay: (path: String, title: String) -> Unit = { _, _ -> },
     downloader: DownloaderV2 = koinInject(),
 ) {
     val c = LocalGlassColors.current
@@ -96,6 +97,17 @@ fun NjDownloadsPage(
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 GlassPageTitle(stringResource(R.string.nj_tab_downloads), Modifier.weight(1f))
+                val running = tasks.filter { it.second.downloadState is DownloadState.Cancelable }
+                val paused = tasks.filter { it.second.downloadState is DownloadState.Restartable }
+                if (running.isNotEmpty())
+                    SmallGlassAction(Icons.Outlined.Pause, GlassTint.Gold) {
+                        running.forEach { downloader.cancel(it.first) }
+                    }
+                else if (paused.isNotEmpty())
+                    SmallGlassAction(Icons.Outlined.PlayArrow, GlassTint.Teal) {
+                        paused.forEach { downloader.restart(it.first) }
+                    }
+                androidx.compose.foundation.layout.Spacer(Modifier.width(8.dp))
                 if (tasks.any { it.second.downloadState is DownloadState.Completed })
                     SmallGlassAction(Icons.Outlined.CleaningServices, GlassTint.Teal) {
                         tasks
@@ -162,9 +174,7 @@ fun NjDownloadsPage(
                     if (state.downloadState is DownloadState.Cancelable) downloader.cancel(task)
                     downloader.remove(task)
                 },
-                onOpen = { path ->
-                    FileUtil.openFile(path) { context.makeToast(R.string.file_unavailable) }
-                },
+                onOpen = { path -> onPlay(path, state.viewState.title) },
                 onShare = { path ->
                     FileUtil.createIntentForSharingFile(path)?.let {
                         context.startActivity(

@@ -490,4 +490,27 @@
     <string name="nj_ytdlp_failed">Aktualisierung fehlgeschlagen – bitte Verbindung prüfen</string>
     <string name="nj_all_settings">Alle Einstellungen</string>
     <string name="nj_all_settings_desc">Formate, Ordner, Netzwerk, Darstellung…</string>
+    <string name="nj_speed">Geschwindigkeit</string>
+    <string name="nj_repeat">Wiederholen</string>
+    <string name="nj_repeat_on">An – wird immer wieder abgespielt</string>
+    <string name="nj_repeat_off">Aus</string>
+    <string name="nj_classic_view">Klassische Ansicht</string>
+    <string name="nj_search_hint">Downloads durchsuchen…</string>
+    <string name="nj_all">Alle</string>
+    <string name="nj_no_results">Nichts gefunden</string>
+    <string name="nj_section_look">Darstellung</string>
+    <string name="nj_section_downloads">Downloads</string>
+    <string name="nj_language">Sprache der App</string>
+    <string name="nj_dark_mode">Dunkler Modus</string>
+    <string name="nj_theme_light">Hell</string>
+    <string name="nj_theme_dark">Dunkel</string>
+    <string name="nj_wifi_only">Nur über WLAN laden</string>
+    <string name="nj_wifi_only_desc">Spart mobile Daten</string>
+    <string name="nj_notify_done">Benachrichtigung bei Abschluss</string>
+    <string name="nj_auto_folders">Automatische Ordner (Video/Audio)</string>
+    <string name="nj_subtitles">Untertitel (Arabisch/Deutsch)</string>
+    <string name="nj_subtitles_desc">Werden mitgeladen, wenn vorhanden</string>
+    <string name="nj_no_wifi_title">Kein WLAN</string>
+    <string name="nj_no_wifi_text">„Nur über WLAN laden“ ist aktiv, Sie nutzen aber gerade mobile Daten.</string>
+    <string name="nj_download_anyway">Trotzdem laden</string>
 </resources>

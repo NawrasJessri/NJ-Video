@@ -1,0 +1,321 @@
+package com.junkfood.seal.ui.page.nj
+
+import android.net.Uri
+import android.view.ViewGroup
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Forward10
+import androidx.compose.material.icons.outlined.MusicNote
+import androidx.compose.material.icons.outlined.Pause
+import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.Repeat
+import androidx.compose.material.icons.outlined.RepeatOne
+import androidx.compose.material.icons.outlined.Replay10
+import androidx.compose.material.icons.outlined.Speed
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.PlayerView
+import com.junkfood.seal.R
+import com.junkfood.seal.ui.glass.GlassCard
+import com.junkfood.seal.ui.glass.GlassIcon
+import com.junkfood.seal.ui.glass.GlassPalette
+import com.junkfood.seal.ui.glass.GlassTint
+import com.junkfood.seal.ui.glass.LocalGlassColors
+import java.io.File
+import kotlinx.coroutines.delay
+
+val NjSpeeds = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
+
+fun isAudioFile(path: String): Boolean =
+    path.substringAfterLast('.', "").lowercase() in
+        setOf("mp3", "m4a", "opus", "ogg", "aac", "flac", "wav", "webm_audio")
+
+/** Interner Player mit Geschwindigkeit und Wiederholung. */
+@Composable
+fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
+    val c = LocalGlassColors.current
+    val context = LocalContext.current
+    val audio = remember(path) { isAudioFile(path) }
+
+    val player = remember {
+        ExoPlayer.Builder(context).build().apply {
+            val uri = if (path.startsWith("content://")) Uri.parse(path) else Uri.fromFile(File(path))
+            setMediaItem(MediaItem.fromUri(uri))
+            prepare()
+            playWhenReady = true
+        }
+    }
+    var playing by remember { mutableStateOf(true) }
+    var position by remember { mutableLongStateOf(0L) }
+    var duration by remember { mutableLongStateOf(0L) }
+    var speed by remember { mutableFloatStateOf(1f) }
+    var repeat by remember { mutableStateOf(false) }
+    var dragging by remember { mutableStateOf<Float?>(null) }
+
+    DisposableEffect(player) {
+        val listener =
+            object : Player.Listener {
+                override fun onIsPlayingChanged(isPlaying: Boolean) {
+                    playing = isPlaying
+                }
+            }
+        player.addListener(listener)
+        onDispose {
+            player.removeListener(listener)
+            player.release()
+        }
+    }
+    LaunchedEffect(player) {
+        while (true) {
+            position = player.currentPosition
+            duration = player.duration.coerceAtLeast(0L)
+            delay(250)
+        }
+    }
+
+    Column(
+        Modifier.fillMaxSize()
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) {
+                Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), tint = c.ink)
+            }
+            Text(
+                title,
+                color = c.ink,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+        }
+
+        // Bild bzw. Audio-Cover
+        Box(
+            Modifier.fillMaxWidth()
+                .aspectRatio(16f / 9f)
+                .clip(RoundedCornerShape(26.dp))
+                .background(Color.Black)
+                .border(1.dp, c.stroke, RoundedCornerShape(26.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (audio) {
+                Box(
+                    Modifier.fillMaxSize()
+                        .background(
+                            androidx.compose.ui.graphics.Brush.linearGradient(
+                                listOf(GlassTint.Gold.c1, GlassTint.Gold.c2)
+                            )
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Outlined.MusicNote, null, tint = Color.White, modifier = Modifier.size(80.dp))
+                }
+            } else {
+                AndroidView(
+                    factory = {
+                        PlayerView(it).apply {
+                            useController = false
+                            this.player = player
+                            layoutParams =
+                                ViewGroup.LayoutParams(
+                                    ViewGroup.LayoutParams.MATCH_PARENT,
+                                    ViewGroup.LayoutParams.MATCH_PARENT,
+                                )
+                        }
+                    },
+                    modifier = Modifier.fillMaxSize().clickable {
+                        if (player.isPlaying) player.pause() else player.play()
+                    },
+                )
+            }
+        }
+
+        GlassCard(Modifier.fillMaxWidth(), strong = true) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                // Zeitleiste – immer links→rechts, auch auf Arabisch
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    Column {
+                        Slider(
+                            value = dragging ?: if (duration > 0) position.toFloat() / duration else 0f,
+                            onValueChange = { dragging = it },
+                            onValueChangeFinished = {
+                                dragging?.let { player.seekTo((it * duration).toLong()) }
+                                dragging = null
+                            },
+                            colors =
+                                SliderDefaults.colors(
+                                    thumbColor = GlassPalette.Gold,
+                                    activeTrackColor = GlassPalette.Teal,
+                                ),
+                        )
+                        Row(Modifier.fillMaxWidth()) {
+                            Text(formatTime(position), color = c.inkSoft, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                            Text(formatTime(duration), color = c.inkSoft, fontSize = 12.sp)
+                        }
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceEvenly,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            PlayerButton(Icons.Outlined.Replay10, GlassTint.Slate, 48) {
+                                player.seekTo((player.currentPosition - 10_000).coerceAtLeast(0))
+                            }
+                            PlayerButton(
+                                if (playing) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
+                                GlassTint.Gold,
+                                66,
+                            ) {
+                                if (player.isPlaying) player.pause()
+                                else {
+                                    if (player.playbackState == Player.STATE_ENDED) player.seekTo(0)
+                                    player.play()
+                                }
+                            }
+                            PlayerButton(Icons.Outlined.Forward10, GlassTint.Slate, 48) {
+                                player.seekTo(player.currentPosition + 10_000)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Geschwindigkeit
+        GlassCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    GlassIcon(Icons.Outlined.Speed, GlassTint.Blue, size = 36.dp)
+                    Text(stringResource(R.string.nj_speed), color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                }
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        NjSpeeds.forEach { s ->
+                            val sel = s == speed
+                            Box(
+                                Modifier.weight(1f)
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(if (sel) GlassPalette.Gold.copy(alpha = .25f) else c.chip)
+                                    .border(1.5.dp, if (sel) GlassPalette.Gold else Color.Transparent, RoundedCornerShape(14.dp))
+                                    .clickable {
+                                        speed = s
+                                        player.setPlaybackSpeed(s)
+                                    }
+                                    .padding(vertical = 10.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    (if (s % 1f == 0f) s.toInt().toString() else s.toString()) + "×",
+                                    color = c.ink,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Wiederholung
+        GlassCard(
+            Modifier.fillMaxWidth(),
+            onClick = {
+                repeat = !repeat
+                player.repeatMode = if (repeat) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
+            },
+        ) {
+            Row(
+                Modifier.padding(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                GlassIcon(
+                    if (repeat) Icons.Outlined.RepeatOne else Icons.Outlined.Repeat,
+                    if (repeat) GlassTint.Teal else GlassTint.Slate,
+                    size = 36.dp,
+                )
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.nj_repeat), color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        stringResource(if (repeat) R.string.nj_repeat_on else R.string.nj_repeat_off),
+                        color = c.inkSoft,
+                        fontSize = 12.5.sp,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlayerButton(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    tint: GlassTint,
+    size: Int,
+    onClick: () -> Unit,
+) {
+    Box(Modifier.clip(RoundedCornerShape((size * .32f).dp)).clickable(onClick = onClick)) {
+        GlassIcon(icon, tint, size = size.dp)
+    }
+}
+
+fun formatTime(ms: Long): String {
+    val total = (ms / 1000).coerceAtLeast(0)
+    val h = total / 3600
+    val m = (total % 3600) / 60
+    val s = total % 60
+    return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%d:%02d".format(m, s)
+}

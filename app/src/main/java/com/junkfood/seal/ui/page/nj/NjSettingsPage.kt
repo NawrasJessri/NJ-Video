@@ -1,5 +1,29 @@
 package com.junkfood.seal.ui.page.nj
 
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.outlined.ClosedCaption
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.FolderSpecial
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.NotificationsActive
+import androidx.compose.material.icons.outlined.Wifi
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.sp
+import com.junkfood.seal.ui.common.LocalDarkTheme
+import com.junkfood.seal.util.CELLULAR_DOWNLOAD
+import com.junkfood.seal.util.DarkThemePreference
+import com.junkfood.seal.util.NOTIFICATION
+import com.junkfood.seal.util.PreferenceUtil
+import com.junkfood.seal.util.setLanguage
+import java.util.Locale
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -54,6 +78,16 @@ fun NjSettingsPage(
     var ytdlpAuto by remember { mutableStateOf(YT_DLP_AUTO_UPDATE.getBoolean()) }
     var ytdlpVersion by remember { mutableStateOf(YT_DLP_VERSION.getString()) }
     var busy by remember { mutableStateOf(false) }
+    var wifiOnly by remember { mutableStateOf(!CELLULAR_DOWNLOAD.getBoolean()) }
+    var notify by remember { mutableStateOf(NOTIFICATION.getBoolean()) }
+    var autoFolders by remember { mutableStateOf(NJ_AUTO_FOLDERS.getBoolean(true)) }
+    var subtitles by remember { mutableStateOf(NJ_SUBTITLES.getBoolean()) }
+    var showLang by remember { mutableStateOf(false) }
+    var showTheme by remember { mutableStateOf(false) }
+    var currentLang by remember {
+        mutableStateOf(AppCompatDelegate.getApplicationLocales()[0]?.language ?: "")
+    }
+    val darkValue = LocalDarkTheme.current.darkThemeValue
 
     Column(
         modifier =
@@ -65,6 +99,74 @@ fun NjSettingsPage(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         GlassPageTitle(stringResource(R.string.nj_tab_settings))
+
+        GlassSectionTitle(stringResource(R.string.nj_section_look))
+        GlassCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(6.dp)) {
+                GlassRow(
+                    icon = Icons.Outlined.Language,
+                    tint = GlassTint.Blue,
+                    title = stringResource(R.string.nj_language),
+                    value = languageLabel(currentLang),
+                ) {
+                    showLang = true
+                }
+                GlassRow(
+                    icon = Icons.Outlined.DarkMode,
+                    tint = GlassTint.Violet,
+                    title = stringResource(R.string.nj_dark_mode),
+                    value = themeLabel(darkValue),
+                ) {
+                    showTheme = true
+                }
+            }
+        }
+
+        GlassSectionTitle(stringResource(R.string.nj_section_downloads))
+        GlassCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(6.dp)) {
+                GlassRow(
+                    icon = Icons.Outlined.Wifi,
+                    tint = GlassTint.Teal,
+                    title = stringResource(R.string.nj_wifi_only),
+                    subtitle = stringResource(R.string.nj_wifi_only_desc),
+                    checked = wifiOnly,
+                ) {
+                    wifiOnly = !wifiOnly
+                    CELLULAR_DOWNLOAD.updateBoolean(!wifiOnly)
+                }
+                GlassRow(
+                    icon = Icons.Outlined.NotificationsActive,
+                    tint = GlassTint.Gold,
+                    title = stringResource(R.string.nj_notify_done),
+                    checked = notify,
+                ) {
+                    notify = !notify
+                    NOTIFICATION.updateBoolean(notify)
+                }
+                GlassRow(
+                    icon = Icons.Outlined.FolderSpecial,
+                    tint = GlassTint.Navy,
+                    title = stringResource(R.string.nj_auto_folders),
+                    subtitle = App.videoDownloadDir.substringAfterLast("Download/").ifEmpty { App.videoDownloadDir },
+                    checked = autoFolders,
+                ) {
+                    autoFolders = !autoFolders
+                    NJ_AUTO_FOLDERS.updateBoolean(autoFolders)
+                    App.applyNjFolders()
+                }
+                GlassRow(
+                    icon = Icons.Outlined.ClosedCaption,
+                    tint = GlassTint.Rose,
+                    title = stringResource(R.string.nj_subtitles),
+                    subtitle = stringResource(R.string.nj_subtitles_desc),
+                    checked = subtitles,
+                ) {
+                    subtitles = !subtitles
+                    NJ_SUBTITLES.updateBoolean(subtitles)
+                }
+            }
+        }
 
         GlassSectionTitle(stringResource(R.string.nj_section_updates))
         GlassCard(Modifier.fillMaxWidth()) {
@@ -146,4 +248,80 @@ fun NjSettingsPage(
             }
         }
     }
+
+    if (showLang)
+        NjChoiceDialog(
+            title = stringResource(R.string.nj_language),
+            options = listOf("" to stringResource(R.string.follow_system), "ar" to "العربية", "de" to "Deutsch"),
+            selected = currentLang,
+            onDismiss = { showLang = false },
+        ) {
+            showLang = false
+            currentLang = it
+            setLanguage(if (it.isEmpty()) null else Locale(it))
+        }
+    if (showTheme)
+        NjChoiceDialog(
+            title = stringResource(R.string.nj_dark_mode),
+            options =
+                listOf(
+                    DarkThemePreference.FOLLOW_SYSTEM to stringResource(R.string.follow_system),
+                    DarkThemePreference.OFF to stringResource(R.string.nj_theme_light),
+                    DarkThemePreference.ON to stringResource(R.string.nj_theme_dark),
+                ),
+            selected = darkValue,
+            onDismiss = { showTheme = false },
+        ) {
+            showTheme = false
+            PreferenceUtil.modifyDarkThemePreference(darkThemeValue = it)
+        }
+}
+
+@Composable
+private fun languageLabel(code: String) =
+    when (code) {
+        "ar" -> "العربية"
+        "de" -> "Deutsch"
+        "" -> stringResource(R.string.follow_system)
+        else -> code
+    }
+
+@Composable
+private fun themeLabel(v: Int) =
+    when (v) {
+        DarkThemePreference.ON -> stringResource(R.string.nj_theme_dark)
+        DarkThemePreference.OFF -> stringResource(R.string.nj_theme_light)
+        else -> stringResource(R.string.follow_system)
+    }
+
+/** Einfache Auswahl mit Optionsfeldern. */
+@Composable
+fun <T> NjChoiceDialog(
+    title: String,
+    options: List<Pair<T, String>>,
+    selected: T,
+    onDismiss: () -> Unit,
+    onSelect: (T) -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column {
+                options.forEach { (value, label) ->
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable { onSelect(value) }
+                            .padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = value == selected, onClick = { onSelect(value) })
+                        Text(label, fontSize = 17.sp)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }

@@ -49,6 +49,8 @@ import com.junkfood.seal.ui.page.nj.NjBus
 import com.junkfood.seal.ui.page.nj.NjDownloadsPage
 import com.junkfood.seal.ui.page.nj.NjFavoritesPage
 import com.junkfood.seal.ui.page.nj.NjHomePage
+import com.junkfood.seal.ui.page.nj.NjHistoryPage
+import com.junkfood.seal.ui.page.nj.NjPlayerPage
 import com.junkfood.seal.ui.page.nj.NjSettingsPage
 import com.junkfood.seal.R
 import com.junkfood.seal.ui.common.HapticFeedback.slightHapticFeedback
@@ -169,6 +171,11 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
         }
     }
 
+    val openPlayer: (String, String) -> Unit = { path, title ->
+        NjBus.playerItem.value = path to title
+        navController.navigate(Route.NJ_PLAYER) { launchSingleTop = true }
+    }
+
     GlassBackground {
         NavHost(
             modifier = Modifier.align(Alignment.Center),
@@ -185,7 +192,8 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
             animatedComposable(Route.NJ_DOWNLOADS) {
                 NjDownloadsPage(
                     bottomPadding = barPadding,
-                    onOpenHistory = { navController.navigate(Route.DOWNLOADS) },
+                    onOpenHistory = { navController.navigate(Route.NJ_HISTORY) },
+                    onPlay = openPlayer,
                 )
             }
             animatedComposable(Route.NJ_FAVORITES) { NjFavoritesPage(bottomPadding = barPadding) }
@@ -195,6 +203,19 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
                     onOpenAllSettings = { navController.navigate(Route.SETTINGS_PAGE) },
                     onOpenAbout = { navController.navigate(Route.ABOUT) },
                 )
+            }
+            animatedComposable(Route.NJ_HISTORY) {
+                NjHistoryPage(
+                    onBack = onNavigateBack,
+                    onPlay = { openPlayer(it.videoPath, it.videoTitle) },
+                    onOpenClassic = { navController.navigate(Route.DOWNLOADS) },
+                )
+            }
+            animatedComposable(Route.NJ_PLAYER) {
+                val item by NjBus.playerItem.collectAsStateWithLifecycle()
+                item?.let { (path, title) ->
+                    NjPlayerPage(path = path, title = title, onBack = onNavigateBack)
+                }
             }
             animatedComposable(Route.CLASSIC_HOME) {
                 DownloadPageV2(dialogViewModel = dialogViewModel, onMenuOpen = onNavigateBack)

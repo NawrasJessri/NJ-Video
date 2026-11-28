@@ -500,4 +500,27 @@
     <string name="nj_ytdlp_failed">Update failed – please check the connection</string>
     <string name="nj_all_settings">All settings</string>
     <string name="nj_all_settings_desc">Formats, folders, network, appearance…</string>
+    <string name="nj_speed">Speed</string>
+    <string name="nj_repeat">Repeat</string>
+    <string name="nj_repeat_on">On – plays again and again</string>
+    <string name="nj_repeat_off">Off</string>
+    <string name="nj_classic_view">Classic view</string>
+    <string name="nj_search_hint">Search downloads…</string>
+    <string name="nj_all">All</string>
+    <string name="nj_no_results">Nothing found</string>
+    <string name="nj_section_look">Appearance</string>
+    <string name="nj_section_downloads">Downloads</string>
+    <string name="nj_language">App language</string>
+    <string name="nj_dark_mode">Dark mode</string>
+    <string name="nj_theme_light">Light</string>
+    <string name="nj_theme_dark">Dark</string>
+    <string name="nj_wifi_only">Download only over Wi-Fi</string>
+    <string name="nj_wifi_only_desc">Saves mobile data</string>
+    <string name="nj_notify_done">Notify when finished</string>
+    <string name="nj_auto_folders">Automatic folders (Video/Audio)</string>
+    <string name="nj_subtitles">Subtitles (Arabic/German)</string>
+    <string name="nj_subtitles_desc">Downloaded with the video if available</string>
+    <string name="nj_no_wifi_title">No Wi-Fi</string>
+    <string name="nj_no_wifi_text">“Download only over Wi-Fi” is on, but you are using mobile data.</string>
+    <string name="nj_download_anyway">Download anyway</string>
 </resources>
