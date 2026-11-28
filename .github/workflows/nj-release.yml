@@ -1,0 +1,60 @@
+name: NJ Video – APK bauen
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: gradle
+
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v3
+
+      - name: Signaturschlüssel einrichten
+        env:
+          KEYSTORE_B64: ${{ secrets.NJ_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.NJ_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then echo "::error::Secret NJ_KEYSTORE_B64 fehlt"; exit 1; fi
+          echo "$KEYSTORE_B64" | base64 -d > app/nj-release.jks
+          cat > keystore.properties <<PROPS
+          storeFile=nj-release.jks
+          storePassword=$KEYSTORE_PASSWORD
+          keyAlias=njvideo
+          keyPassword=$KEYSTORE_PASSWORD
+          PROPS
+
+      - name: APK bauen
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleGenericRelease
+
+      - name: Version ermitteln
+        id: ver
+        run: |
+          APK=$(ls app/build/outputs/apk/generic/release/*universal*.apk | head -1)
+          VER=$(basename "$APK" | sed -E 's/^NJ-Video-([^-]+)-.*/\1/')
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+
+      - name: Release veröffentlichen
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.ver.outputs.version }}-nj${{ github.run_number }}
+          name: v${{ steps.ver.outputs.version }}
+          body: |
+            NJ Video – für die Familie. Basiert auf Seal (GPLv3), Quellcode in diesem Repository.
+            Für die meisten Handys: Datei mit „arm64-v8a“ herunterladen.
+          files: app/build/outputs/apk/generic/release/*.apk
