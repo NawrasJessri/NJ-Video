@@ -407,7 +407,7 @@ fun NjSettingsPage(
     if (showLang)
         NjChoiceDialog(
             title = stringResource(R.string.nj_language),
-            options = listOf("" to stringResource(R.string.follow_system), "ar" to "العربية", "de" to "Deutsch"),
+            options = listOf("" to stringResource(R.string.follow_system), "ar" to "العربية", "de" to "Deutsch", "en" to "English"),
             selected = currentLang,
             onDismiss = { showLang = false },
         ) {
@@ -437,6 +437,7 @@ private fun languageLabel(code: String) =
     when (code) {
         "ar" -> "العربية"
         "de" -> "Deutsch"
+        "en" -> "English"
         "" -> stringResource(R.string.follow_system)
         else -> code
     }

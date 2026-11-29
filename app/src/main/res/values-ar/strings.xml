@@ -614,8 +614,10 @@
     <string name="nj_backup_restored">تمت الاستعادة (%1$d إدخال جديد)</string>
     <string name="nj_backup_failed">تعذّرت معالجة ملف النسخة الاحتياطية</string>
     <string name="nj_whats_new_title">الجديد في الإصدار %1$s</string>
-    <string name="nj_whats_new_body">• تكرار مقطع (A–B) في المشغّل – مثالي للتدرّب على الجمل\n• الفيديو والصوت يكملان من حيث توقفت\n• مؤقّت لوضع الأطفال ونسخ احتياطي للمفضلة والإعدادات\n• تحديث صفحة «حول التطبيق»\n• تظهر هذه النافذة مرة واحدة بعد كل تحديث</string>
+    <string name="nj_whats_new_body">• يمكن الآن اختيار الإنجليزية لغةً للتطبيق (الإعدادات ← لغة التطبيق)\n• جديد: NJ Video لويندوز – رابط التحميل في صفحة «حول التطبيق»\n• من الإصدار 2.6: تكرار مقطع (A–B)، الإكمال من حيث توقفت، مؤقّت الأطفال، النسخ الاحتياطي</string>
     <string name="nj_whats_new_greeting">استمتعوا بتطبيق NJ Video! مع أطيب التحيات من المطوّر</string>
     <string name="nj_whats_new_ok">لنبدأ</string>
     <string name="nj_about_dev">فكرة وتطوير</string>
+    <string name="nj_windows">NJ Video لويندوز</string>
+    <string name="nj_windows_desc">تنزيل نسخة الكمبيوتر</string>
 </resources>

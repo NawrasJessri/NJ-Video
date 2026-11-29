@@ -1,4 +1,10 @@
-## NJ Video 2.6.2
+## NJ Video 2.6.3
+
+- **Englisch** als App-Sprache wählbar (zusätzlich zu Arabisch und Deutsch)
+- Neu: **NJ Video für Windows** – Link auf der Seite „Über die App“:
+  https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Setup.exe
+
+**Aus 2.6.2**
 
 - Seite „Über die App“: Name, „Idee & Entwicklung“ und Version (ohne Berufsbezeichnung)
 

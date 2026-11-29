@@ -613,8 +613,10 @@
     <string name="nj_backup_restored">Restored (%1$d new entries)</string>
     <string name="nj_backup_failed">Backup file could not be processed</string>
     <string name="nj_whats_new_title">What\'s new in version %1$s</string>
-    <string name="nj_whats_new_body">• Repeat a section (A–B) in the player – ideal for practicing sentences\n• Videos and audio continue where you stopped\n• Time limit for kids mode and backup of favorites and settings\n• “About the app” page refreshed\n• This overview appears once after every update</string>
+    <string name="nj_whats_new_body">• English can now be chosen as app language (Settings → App language)\n• New: NJ Video for Windows – download link on the “About” page\n• From 2.6: repeat a section (A–B), continue where you stopped, kids timer, backup</string>
     <string name="nj_whats_new_greeting">Enjoy NJ Video! Warm regards from the developer</string>
     <string name="nj_whats_new_ok">Let\'s go</string>
     <string name="nj_about_dev">Idea &amp; development</string>
+    <string name="nj_windows">NJ Video for Windows</string>
+    <string name="nj_windows_desc">Download the PC version</string>
 </resources>

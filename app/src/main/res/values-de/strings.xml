@@ -603,8 +603,10 @@
     <string name="nj_backup_restored">Wiederhergestellt (%1$d neue Einträge)</string>
     <string name="nj_backup_failed">Sicherungsdatei konnte nicht verarbeitet werden</string>
     <string name="nj_whats_new_title">Neu in Version %1$s</string>
-    <string name="nj_whats_new_body">• Abschnitt wiederholen (A–B) im Player – ideal zum Nachsprechen\n• Videos und Audios starten dort, wo Sie aufgehört haben\n• Zeitlimit im Kindermodus sowie Sicherung von Favoriten und Einstellungen\n• Seite „Über die App“ überarbeitet\n• Diese Übersicht erscheint nach jedem Update einmal</string>
+    <string name="nj_whats_new_body">• Englisch ist jetzt als App-Sprache wählbar (Einstellungen → Sprache der App)\n• Neu: NJ Video für Windows – Download-Link auf der Seite „Über die App“\n• Aus 2.6: Abschnitt wiederholen (A–B), Fortsetzen, Zeitlimit im Kindermodus, Sicherung</string>
     <string name="nj_whats_new_greeting">Viel Freude mit NJ Video! Herzliche Grüße vom Entwickler</string>
     <string name="nj_whats_new_ok">Los geht\'s</string>
     <string name="nj_about_dev">Idee &amp; Entwicklung</string>
+    <string name="nj_windows">NJ Video für Windows</string>
+    <string name="nj_windows_desc">PC-Version herunterladen</string>
 </resources>

@@ -14,6 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Computer
 import androidx.compose.material.icons.outlined.Gavel
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material3.Icon
@@ -104,6 +105,15 @@ fun NjAboutPage(onBack: () -> Unit, onCheckUpdate: () -> Unit, onOpenLicenses: (
                     subtitle = stringResource(R.string.nj_check_update_desc),
                     onClick = onCheckUpdate,
                 )
+                val uri = androidx.compose.ui.platform.LocalUriHandler.current
+                GlassRow(
+                    icon = Icons.Outlined.Computer,
+                    tint = GlassTint.Blue,
+                    title = stringResource(R.string.nj_windows),
+                    subtitle = stringResource(R.string.nj_windows_desc),
+                ) {
+                    uri.openUri("https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Setup.exe")
+                }
                 GlassRow(
                     icon = Icons.Outlined.Gavel,
                     tint = GlassTint.Slate,
