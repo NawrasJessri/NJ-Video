@@ -22,3 +22,12 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
    Logo „NJ Video“, „فكرة وتطوير: نورس جسري“ – **keine Berufsbezeichnung** → Link kopieren aus YouTube/Facebook und einfügen →
    Teilen an NJ Video → Video/Audio + Qualität → Downloads → Neu in dieser Version → Abschluss).
 3. `node tools/promo-video/render.js NJ-Video-<version>-Erklaervideo.mp4` (Versionsnummer wird automatisch eingesetzt).
+
+## Windows-Version (`desktop/`, Tauri 2)
+- Oberfläche: `desktop/src` (HTML/CSS/JS, Sprachen ar/de/en in `i18n.js`), Logik: `desktop/src-tauri/src/main.rs` (yt-dlp + FFmpeg).
+- Neue Version: `version` in `desktop/src-tauri/tauri.conf.json`, `Cargo.toml` und `package.json` erhöhen,
+  `whats_new_body` in `i18n.js` (ar/de/en) und `desktop/RELEASE-NOTES.md` anpassen.
+- Push auf `main` mit Änderungen in `desktop/` baut `NJ-Video-Setup.exe` (Workflow `nj-windows.yml`) und aktualisiert
+  das Release mit dem festen Tag `windows` (nicht „latest“, damit der Android-Link stabil bleibt).
+- Direkter Link: https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Setup.exe
+- Vorschau ohne Windows: `desktop/src/index.html` im Browser öffnen (Simulationsmodus in `bridge.js`).
