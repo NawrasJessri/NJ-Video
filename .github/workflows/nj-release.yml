@@ -53,6 +53,10 @@ jobs:
           APK=$(ls app/build/outputs/apk/generic/release/*universal*.apk | head -1)
           VER=$(basename "$APK" | sed -E 's/^NJ-Video-([^-]+)-.*/\1/')
           echo "version=$VER" >> "$GITHUB_OUTPUT"
+          # Feste Dateinamen für direkte Download-Links (…/releases/latest/download/NJ-Video.apk)
+          D=app/build/outputs/apk/generic/release
+          cp "$(ls $D/*arm64-v8a*.apk | head -1)" $D/NJ-Video.apk
+          cp "$APK" $D/NJ-Video-universal.apk
 
       - name: Release veröffentlichen
         if: hashFiles('keystore.properties') != ''
