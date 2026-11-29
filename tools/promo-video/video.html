@@ -108,6 +108,10 @@ html,body{width:720px;height:1280px;overflow:hidden;font-family:Cairo,sans-serif
  <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h11M4 12h11M4 18h7"/><path d="M17 14l4 3-4 3z"/></symbol>
  <symbol id="i-widget" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></symbol>
  <symbol id="i-update" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></symbol>
+ <symbol id="i-loop" viewBox="0 0 24 24"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></symbol>
+ <symbol id="i-resume" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></symbol>
+ <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></symbol>
+ <symbol id="i-backup" viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1-1-9.9A6 6 0 0 1 17.7 8 4.5 4.5 0 0 1 17 18"/><path d="M12 12v9M9 15l3-3 3 3"/></symbol>
  <symbol id="i-compress" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
 </svg>
 
@@ -219,19 +223,14 @@ html,body{width:720px;height:1280px;overflow:hidden;font-family:Cairo,sans-serif
 
 <!-- 6 Neu in dieser Version -->
 <section class="scene" style="animation:show 12s 39.1s both">
-  <div style="margin-top:64px;text-align:center"><span class="badge">جديد في الإصدار <span class="ver"></span></span><div class="t" style="margin-top:8px">أيقونة جديدة وثلاث أدوات</div></div>
-  <div style="display:flex;align-items:center;gap:26px;margin-top:26px;opacity:0;animation:up .6s 39.8s both">
-    <img src="../../app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png" style="width:180px;height:180px;filter:drop-shadow(0 16px 30px rgba(0,0,0,.5))">
-    <div style="text-align:right"><div class="ft" style="font-size:32px;font-weight:800;color:#fff">أيقونة جديدة</div><div class="fs" style="font-size:22px;color:#c7d2e6;font-weight:600">صورتي مع شارة التنزيل الذهبية</div></div>
+  <div style="margin-top:70px;text-align:center"><span class="badge">جديد في الإصدار <span class="ver"></span></span><div class="t" style="margin-top:8px">ميزات للتعلّم والعائلة</div></div>
+  <div class="grid">
+    <div class="feat glass" style="animation:up .6s 39.8s both"><div class="gi" style="background:linear-gradient(145deg,#b49bff,#6a4fe0)"><svg><use href="#i-loop"/></svg></div><div class="ft">تكرار مقطع A–B</div><div class="fs">لتكرار جملة والتدرّب على النطق</div></div>
+    <div class="feat glass" style="animation:up .6s 40.8s both"><div class="gi" style="background:linear-gradient(145deg,#48d6c5,#128a86)"><svg><use href="#i-resume"/></svg></div><div class="ft">أكمل من حيث توقفت</div><div class="fs">يتذكر موضع كل فيديو</div></div>
+    <div class="feat glass" style="animation:up .6s 41.8s both"><div class="gi" style="background:linear-gradient(145deg,#7be08f,#25a24a)"><svg><use href="#i-timer"/></svg></div><div class="ft">مؤقّت للأطفال</div><div class="fs">ينتهي وقت المشاهدة تلقائيًا</div></div>
+    <div class="feat glass" style="animation:up .6s 42.8s both"><div class="gi" style="background:linear-gradient(145deg,#5aa9ff,#1f5fd1)"><svg><use href="#i-backup"/></svg></div><div class="ft">نسخ احتياطي</div><div class="fs">انقل المفضلة والإعدادات لهاتف جديد</div></div>
   </div>
-  <div class="t" style="font-size:30px;margin-top:30px;opacity:0;animation:up .6s 41.2s both">ودجت على الشاشة الرئيسية – اختر ما يناسبك:</div>
-  <div style="display:flex;gap:18px;margin-top:18px;align-items:stretch">
-    <div class="widget" style="margin:0;width:170px;padding:12px;animation:up .6s 42s both"><div class="wb" style="height:150px"><div style="display:grid;place-items:center;background:linear-gradient(135deg,#5aa9ff,#1f5fd1)">فيديو</div></div></div>
-    <div class="widget" style="margin:0;width:170px;padding:12px;animation:up .6s 43s both"><div class="wb" style="height:150px"><div style="display:grid;place-items:center;background:linear-gradient(135deg,#f6cf72,#d48a1c)">صوت</div></div></div>
-  </div>
-  <div class="widget" style="animation:up .6s 44s both;margin-top:18px"><div class="wt">NJ Video – الصق وحمّل</div>
-    <div class="wb"><div style="background:linear-gradient(135deg,#5aa9ff,#1f5fd1)">فيديو</div><div style="background:linear-gradient(135deg,#f6cf72,#d48a1c)">صوت</div></div></div>
-  <div class="also" style="animation:up .6s 45.6s both">انسخ الرابط ثم اضغط على الودجت – يبدأ التنزيل فورًا</div>
+  <div class="also" style="animation:up .6s 44.6s both">وأيضًا: ودجت «الصق وحمّل» · قائمة تشغيل كاملة · تصغير الفيديو · ترجمة عربي/ألماني · وضع الأطفال · قفل بالبصمة</div>
 </section>
 
 <!-- 7 Abschluss -->
