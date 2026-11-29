@@ -1,4 +1,8 @@
-## NJ Video 2.6.1
+## NJ Video 2.6.2
+
+- Seite „Über die App“: Name, „Idee & Entwicklung“ und Version (ohne Berufsbezeichnung)
+
+**Aus 2.6.1**
 
 **Neu**
 - **„Was ist neu“ nach jedem Update**: Beim ersten Start nach einer Aktualisierung zeigt die App einmal, was neu, geändert oder behoben wurde – automatisch in der Sprache des Geräts (Arabisch, Deutsch oder Englisch), mit einem Gruß des Entwicklers

@@ -63,7 +63,7 @@ fun NjAboutPage(onBack: () -> Unit, onCheckUpdate: () -> Unit, onOpenLicenses: (
                 Text(name, color = c.ink, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 8.dp))
                 if (name != "Nawras Jessri")
                     Text("Nawras Jessri", color = c.inkSoft, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                Text(stringResource(R.string.nj_about_role), color = c.inkSoft, fontSize = 14.sp, textAlign = TextAlign.Center)
+                Text(stringResource(R.string.nj_about_dev), color = c.inkSoft, fontSize = 14.sp, textAlign = TextAlign.Center)
                 Text(
                     "NJ Video · v${App.packageInfo.versionName}",
                     color = c.ink,

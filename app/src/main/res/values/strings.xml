@@ -558,7 +558,6 @@
     <string name="nj_fingerprint">Unlock with fingerprint</string>
     <string name="nj_change_pin">Change PIN</string>
     <string name="nj_about">About the app</string>
-    <string name="nj_about_role">German teacher &amp; integration counselor</string>
     <string name="nj_about_text">A simple video and audio downloader for the family.</string>
     <string name="nj_licenses">Licenses &amp; Seal</string>
     <string name="nj_licenses_desc">Based on Seal (GPLv3)</string>
@@ -614,7 +613,8 @@
     <string name="nj_backup_restored">Restored (%1$d new entries)</string>
     <string name="nj_backup_failed">Backup file could not be processed</string>
     <string name="nj_whats_new_title">What\'s new in version %1$s</string>
-    <string name="nj_whats_new_body">• Repeat a section (A–B) in the player – ideal for practicing sentences\n• Videos and audio continue where you stopped\n• Time limit for kids mode (PIN needed to continue)\n• Backup and restore of history, favorites and settings\n• New: this overview appears once after every update</string>
+    <string name="nj_whats_new_body">• Repeat a section (A–B) in the player – ideal for practicing sentences\n• Videos and audio continue where you stopped\n• Time limit for kids mode and backup of favorites and settings\n• “About the app” page refreshed\n• This overview appears once after every update</string>
     <string name="nj_whats_new_greeting">Enjoy NJ Video! Warm regards from the developer</string>
     <string name="nj_whats_new_ok">Let\'s go</string>
+    <string name="nj_about_dev">Idea &amp; development</string>
 </resources>

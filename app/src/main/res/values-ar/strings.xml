@@ -559,7 +559,6 @@
     <string name="nj_fingerprint">الفتح بالبصمة</string>
     <string name="nj_change_pin">تغيير الرمز</string>
     <string name="nj_about">حول التطبيق</string>
-    <string name="nj_about_role">معلّم لغة ألمانية ومستشار اندماج</string>
     <string name="nj_about_text">تطبيق بسيط لتنزيل الفيديو والصوت للعائلة.</string>
     <string name="nj_licenses">التراخيص وSeal</string>
     <string name="nj_licenses_desc">مبني على Seal (GPLv3)</string>
@@ -615,7 +614,8 @@
     <string name="nj_backup_restored">تمت الاستعادة (%1$d إدخال جديد)</string>
     <string name="nj_backup_failed">تعذّرت معالجة ملف النسخة الاحتياطية</string>
     <string name="nj_whats_new_title">الجديد في الإصدار %1$s</string>
-    <string name="nj_whats_new_body">• تكرار مقطع (A–B) في المشغّل – مثالي للتدرّب على الجمل\n• الفيديو والصوت يكملان من حيث توقفت\n• مؤقّت لوضع الأطفال (يلزم الرمز للمتابعة)\n• نسخ احتياطي واستعادة للسجل والمفضلة والإعدادات\n• جديد: تظهر هذه النافذة مرة واحدة بعد كل تحديث</string>
+    <string name="nj_whats_new_body">• تكرار مقطع (A–B) في المشغّل – مثالي للتدرّب على الجمل\n• الفيديو والصوت يكملان من حيث توقفت\n• مؤقّت لوضع الأطفال ونسخ احتياطي للمفضلة والإعدادات\n• تحديث صفحة «حول التطبيق»\n• تظهر هذه النافذة مرة واحدة بعد كل تحديث</string>
     <string name="nj_whats_new_greeting">استمتعوا بتطبيق NJ Video! مع أطيب التحيات من المطوّر</string>
     <string name="nj_whats_new_ok">لنبدأ</string>
+    <string name="nj_about_dev">فكرة وتطوير</string>
 </resources>
