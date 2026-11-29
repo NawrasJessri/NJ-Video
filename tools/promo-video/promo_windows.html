@@ -1,0 +1,230 @@
+<!doctype html>
+<!-- NJ Video für Windows – Werbevideo (16:9, 1280×720 × 1.5 = 1920×1080, ca. 76 s).
+     node tools/promo-video/render.js out.mp4 --html=promo_windows.html --w=1280 --h=720 --scale=1.5 --audio=musik.wav -->
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Cairo;src:url(../../app/src/main/res/font/cairo.ttf);font-weight:100 900}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1280px;height:720px;overflow:hidden;font-family:Cairo,sans-serif;background:#0b1d36}
+#stage{position:relative;width:1280px;height:720px;overflow:hidden;color:#fff;
+  background:radial-gradient(90% 80% at 85% 0%,#2a1d5c 0%,transparent 55%),radial-gradient(80% 70% at 0% 100%,#0a4a4f 0%,transparent 60%),linear-gradient(160deg,#0b1d36,#141a3f 55%,#071f2e)}
+.blob{position:absolute;border-radius:50%;filter:blur(90px)}
+.b1{width:520px;height:520px;background:#d9a441;opacity:.22;top:-200px;left:-140px;animation:drift 76s linear}
+.b2{width:520px;height:520px;background:#2bb3a9;opacity:.25;bottom:-220px;right:-160px;animation:drift2 76s linear}
+@keyframes drift{to{transform:translate(260px,160px)}}@keyframes drift2{to{transform:translate(-300px,-120px)}}
+@keyframes show{0%{opacity:0}5%{opacity:1}95%{opacity:1}100%{opacity:0}}
+@keyframes up{from{transform:translateY(34px);opacity:0}to{transform:none;opacity:1}}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes slidein{from{transform:translateX(-120%);opacity:0}to{transform:none;opacity:1}}
+@keyframes slideup{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+@keyframes ringin{0%{opacity:0;transform:scale(1.1)}12%{opacity:1;transform:none}88%{opacity:1}100%{opacity:0}}
+@keyframes click{0%,100%{transform:scale(1)}50%{transform:scale(.8)}}
+@keyframes zoom{from{transform:scale(1.06)}to{transform:scale(1)}}
+.scene{position:absolute;inset:0;opacity:0}
+.glass{background:rgba(255,255,255,.09);border:1.5px solid rgba(255,255,255,.22);border-radius:24px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.logo{font-weight:800;direction:ltr;background:linear-gradient(90deg,#f6cf72,#fff 45%,#48d6c5);-webkit-background-clip:text;color:transparent}
+.cap{position:absolute;top:0;bottom:0;right:50px;width:390px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.step{align-self:flex-start;font-size:19px;font-weight:800;color:#0b1d36;background:linear-gradient(135deg,#f6cf72,#d48a1c);border-radius:16px;padding:2px 16px}
+.cap h2{font-size:40px;font-weight:800;line-height:1.25}
+.cap p{font-size:21px;color:#c7d2e6;font-weight:600;line-height:1.5}
+.cap .gold{color:#f3cf7a}
+/* Fenster */
+.win{position:absolute;left:50px;top:110px;width:760px;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 40px 90px rgba(0,0,0,.6)}
+.win .tb{height:28px;background:#1b1f29;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:12px;color:#aab;direction:ltr}
+.win .tb span{display:flex;gap:16px}
+.win .body{position:relative;width:760px;height:489px;overflow:hidden;background:#0b1d36}
+.win img.shot{width:100%;height:100%;display:block;position:absolute;inset:0}
+.layer{position:absolute;inset:0;opacity:0}
+.ring{position:absolute;border:4px solid #f3cf7a;border-radius:16px;box-shadow:0 0 0 9999px rgba(5,10,25,.4),0 0 24px #f3cf7a;opacity:0;z-index:5}
+.cursor{position:absolute;width:26px;height:26px;z-index:9;opacity:0;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+.cursor svg{width:26px;height:26px}
+/* Browser-Attrappe */
+.browser{position:absolute;inset:0;background:#202124;display:flex;flex-direction:column}
+.browser .addr{margin:10px 14px;height:34px;border-radius:17px;background:#35363a;display:flex;align-items:center;padding:0 16px;font-size:14px;color:#e8eaed;direction:ltr;gap:8px}
+.browser .addr b{background:#3b6bd6;border-radius:4px;padding:1px 4px;color:#fff;font-weight:600}
+.browser .page{flex:1;margin:0 14px 14px;border-radius:10px;background:#121214;display:flex;gap:16px;padding:16px}
+.browser .player{flex:2;border-radius:10px;background:linear-gradient(135deg,#355c9a,#0F2A4A 60%,#d9a441);display:grid;place-items:center}
+.browser .player i{width:0;height:0;border-style:solid;border-width:22px 0 22px 36px;border-color:transparent transparent transparent #fff}
+.browser .side{flex:1;display:flex;flex-direction:column;gap:10px}.browser .side div{flex:1;border-radius:8px;background:#1f1f23}
+.keys{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);display:flex;gap:8px;direction:ltr;opacity:0;z-index:6}
+.keys span{min-width:56px;padding:8px 14px;border-radius:10px;background:#f4f4f7;color:#111;font-weight:800;font-size:20px;text-align:center;box-shadow:0 5px 0 #b9bcc6}
+/* Hinweisfenster */
+.ntoast{position:absolute;right:14px;bottom:14px;width:300px;border-radius:14px;padding:12px;opacity:0;z-index:7;
+  background:linear-gradient(155deg,#0b1d36,#1c1340 60%,#06343a);border:1px solid rgba(255,255,255,.2);box-shadow:0 20px 40px rgba(0,0,0,.6)}
+.ntoast .h{display:flex;gap:10px;align-items:center}.ntoast img{width:34px;height:34px}
+.ntoast b{font-size:14px}.ntoast small{display:block;font-size:11px;color:#c7d2e6;direction:ltr;text-align:right}
+.ntoast .q{font-size:12px;color:#c7d2e6;margin:6px 0}
+.ntoast .bs{display:flex;gap:6px}.ntoast .bs div{flex:1;text-align:center;border-radius:10px;padding:6px;font-size:13px;font-weight:800}
+/* Windows-Benachrichtigung (neutral) */
+.wnotif{position:absolute;right:14px;bottom:14px;width:320px;border-radius:10px;padding:12px 14px;background:#2b2b2b;border:1px solid #444;opacity:0;z-index:7;box-shadow:0 20px 40px rgba(0,0,0,.6);direction:rtl}
+.wnotif .h{display:flex;gap:8px;align-items:center;font-size:12px;color:#bbb}.wnotif img{width:18px;height:18px}
+.wnotif b{display:block;font-size:14px;margin-top:6px}.wnotif span{font-size:13px;color:#ddd}
+/* Taskleiste */
+.desk{position:absolute;inset:0;background:linear-gradient(135deg,#1e3c72,#2a5298 50%,#0f2a4a)}
+.taskbar{position:absolute;left:0;right:0;bottom:0;height:44px;background:rgba(20,22,30,.92);display:flex;align-items:center;justify-content:flex-end;gap:14px;padding:0 14px;direction:ltr;font-size:12px;color:#ddd}
+.taskbar .tray{display:flex;gap:10px;align-items:center}
+.taskbar .tray img{width:22px;height:22px}
+.traymenu{position:absolute;right:60px;bottom:52px;width:300px;border-radius:10px;background:#2b2b2b;border:1px solid #444;padding:6px;opacity:0;z-index:6;direction:rtl;box-shadow:0 20px 40px rgba(0,0,0,.6)}
+.traymenu div{padding:9px 12px;border-radius:6px;font-size:14px}
+.traymenu div.hl{background:#3d6fd6}
+/* Karten */
+.cards{position:absolute;left:50px;top:120px;width:780px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{padding:18px;text-align:center;opacity:0}
+.gi{width:62px;height:62px;margin:0 auto 10px;border-radius:18px;display:grid;place-items:center;position:relative;overflow:hidden;border:2px solid rgba(255,255,255,.5);box-shadow:0 10px 22px rgba(0,0,0,.35)}
+.gi::after{content:"";position:absolute;inset:0 0 50% 0;background:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,0))}
+.gi svg{width:32px;height:32px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;position:relative;z-index:1}
+.card b{font-size:22px;display:block}.card span{font-size:15px;color:#c7d2e6;font-weight:600}
+/* SmartScreen-Attrappe (neutral) */
+.ss{position:absolute;left:70px;top:150px;width:520px;background:#1b5fb4;border-radius:6px;padding:26px 28px;opacity:0;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+.ss h3{font-size:24px;font-weight:700}.ss p{font-size:15px;margin-top:10px;color:#e6eefc;line-height:1.6}
+.ss .lnk{text-decoration:underline;font-weight:800;color:#fff}
+.ss .btn{display:inline-block;margin-top:16px;padding:6px 18px;border:2px solid #fff;font-weight:800;font-size:15px}
+</style></head>
+<body><div id="stage">
+<div class="blob b1"></div><div class="blob b2"></div>
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="i-cur" viewBox="0 0 24 24"><path d="M4 2l16 10-7 1.5L9.5 21z" fill="#fff" stroke="#111" stroke-width="1.5"/></symbol>
+ <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
+ <symbol id="i-compress" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
+ <symbol id="i-update" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></symbol>
+ <symbol id="i-usb" viewBox="0 0 24 24"><rect x="7" y="9" width="10" height="13" rx="2"/><path d="M9 9V3h6v6M11 5h0M13 5h0"/></symbol>
+ <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+</svg>
+
+<!-- 1 Aufhänger -->
+<section class="scene" style="animation:show 6.2s 0s both">
+  <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px">
+    <img src="../../app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png" style="width:150px;height:150px;animation:pop .9s .2s both cubic-bezier(.2,1.4,.4,1);filter:drop-shadow(0 20px 36px rgba(0,0,0,.5))">
+    <div class="logo" style="font-size:96px;animation:up .7s .8s both">NJ Video</div>
+    <div style="font-size:46px;font-weight:800;animation:up .7s 1.3s both">الآن على <span style="color:#f3cf7a">ويندوز</span>!</div>
+    <div style="font-size:22px;color:#c7d2e6;font-weight:600;animation:up .7s 1.9s both">مجاني · بدون إعلانات · العربية · Deutsch · English</div>
+  </div>
+</section>
+
+<!-- 2 Vorstellung -->
+<section class="scene" style="animation:show 5.8s 6s both">
+  <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:44px">
+    <img src="photo_hq.png" style="width:250px;height:250px;border-radius:50%;border:8px solid #d9a441;box-shadow:0 0 0 14px rgba(217,164,65,.18),0 30px 70px rgba(0,0,0,.5);object-fit:cover;animation:pop .9s 6.2s both cubic-bezier(.2,1.4,.4,1)">
+    <div>
+      <div style="font-size:72px;font-weight:800;animation:up .7s 6.7s both">نورس جسري</div>
+      <div style="font-size:26px;color:#c7d2e6;font-weight:700;direction:ltr;text-align:right;animation:up .7s 6.9s both">Nawras Jessri</div>
+      <div style="font-size:36px;color:#f3cf7a;font-weight:800;margin-top:14px;animation:up .7s 7.4s both">حلّك البسيط لتنزيل الفيديو</div>
+      <div style="font-size:22px;color:#c7d2e6;font-weight:600;animation:up .7s 7.9s both">فكرة وتطوير: نورس جسري</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 Link kopieren → Hinweisfenster -->
+<section class="scene" style="animation:show 9.6s 11.6s both">
+  <div class="cap"><span class="step">١ · انسخ الرابط</span><h2>انسخ رابط الفيديو<br>من المتصفح…</h2><p>يظهر اقتراح التنزيل <span class="gold">فورًا</span> في زاوية الشاشة – بدون فتح البرنامج</p></div>
+  <div class="win" style="animation:zoom 1s 11.6s both"><div class="tb"><span>● ● ●</span><span>Browser</span><span></span></div><div class="body">
+    <div class="browser"><div class="addr">🔒 <b>youtube.com/watch?v=Kd8xYz</b></div><div class="page"><div class="player"><i></i></div><div class="side"><div></div><div></div><div></div></div></div></div>
+    <div class="keys" style="animation:show 2.4s 12.6s both"><span>Ctrl</span><span>+</span><span>C</span></div>
+    <div class="ntoast" style="animation:slideup .5s 15.4s both">
+      <div class="h"><img src="../../app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png"><div style="min-width:0"><b>تم نسخ رابط فيديو</b><small>youtube.com/watch?v=Kd8xYz</small></div></div>
+      <div class="q">هل تريد تنزيله؟</div>
+      <div class="bs"><div style="background:linear-gradient(135deg,#5aa9ff,#1f5fd1)">فيديو</div><div style="background:linear-gradient(135deg,#f6cf72,#d48a1c)">صوت</div><div style="background:rgba(255,255,255,.12)">تجاهل</div></div>
+    </div>
+    <div class="cursor" style="left:640px;top:440px;animation:show 3.4s 16.8s both,click .4s 18.4s"><svg><use href="#i-cur"/></svg></div>
+  </div></div>
+</section>
+
+<!-- 4 Vorschau, Qualität, Format -->
+<section class="scene" style="animation:show 8s 21.2s both">
+  <div class="cap"><span class="step">٢ · اختر</span><h2>معاينة، جودة<br>وصيغة</h2><p>حتى 1080p وأفضل · MP4 <span class="gold">(موصى بها – تعمل على كل الأجهزة)</span> · MKV · WEBM<br>وللصوت: MP3 · M4A · OPUS · WAV · FLAC</p></div>
+  <div class="win" style="animation:zoom 1s 21.2s both"><div class="tb"><span>— ▢ ✕</span><span>NJ Video</span><span></span></div><div class="body">
+    <img class="shot" src="shots/w_sheet.png">
+    <div class="ring" style="left:208px;top:134px;width:343px;height:65px;animation:ringin 2.6s 22s both"></div>
+    <div class="ring" style="left:208px;top:197px;width:343px;height:62px;animation:ringin 2.6s 24.6s both"></div>
+    <div class="ring" style="left:208px;top:256px;width:343px;height:44px;animation:ringin 2.6s 26.6s both"></div>
+  </div></div>
+</section>
+
+<!-- 5 Downloads + Benachrichtigung -->
+<section class="scene" style="animation:show 7.4s 29.2s both">
+  <div class="cap"><span class="step">٣ · حمّل</span><h2>عدة تنزيلات معًا</h2><p>إيقاف واستئناف · قوائم تشغيل كاملة<br><span class="gold">وإشعار من ويندوز عند الانتهاء</span></p></div>
+  <div class="win" style="animation:zoom 1s 29.2s both"><div class="tb"><span>— ▢ ✕</span><span>NJ Video</span><span></span></div><div class="body">
+    <img class="shot" src="shots/w_downloads.png">
+    <div class="wnotif" style="animation:slideup .5s 32.4s both"><div class="h"><img src="../../app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png">NJ Video</div><b>اكتمل التنزيل</b><span>درس ألماني A2 – الأفعال المنفصلة</span></div>
+  </div></div>
+</section>
+
+<!-- 6 Tray -->
+<section class="scene" style="animation:show 6.8s 36.6s both">
+  <div class="cap"><span class="step">أسرع</span><h2>أيقونة بجانب الساعة</h2><p>انسخ الرابط ثم من الأيقونة:<br><span class="gold">«تنزيل الرابط المنسوخ كفيديو / كصوت»</span></p></div>
+  <div class="win"><div class="tb"><span></span><span>Windows</span><span></span></div><div class="body">
+    <div class="desk"></div>
+    <div class="traymenu" style="animation:show 2.8s 37.8s both">
+      <div>فتح NJ Video</div><div class="hl">تنزيل الرابط المنسوخ كفيديو</div><div>تنزيل الرابط المنسوخ كصوت</div><div>إنهاء</div>
+    </div>
+    <div class="taskbar"><div class="tray"><span>^</span><img src="../../app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png"><span>ENG</span><span style="text-align:center;line-height:1.2">15:42<br>29.11.2026</span></div></div>
+    <div class="cursor" style="left:520px;top:400px;animation:show 4.4s 37.4s both,click .4s 39.6s"><svg><use href="#i-cur"/></svg></div>
+    <div class="wnotif" style="animation:slideup .5s 40.6s both;bottom:56px"><div class="h"><img src="../../app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png">NJ Video</div><b>تمت إضافة التنزيل</b></div>
+  </div></div>
+</section>
+
+<!-- 7 Ziehen & Ablegen -->
+<section class="scene" style="animation:show 5.8s 43.4s both">
+  <div class="cap"><span class="step">أو</span><h2>اسحب الرابط<br>وأفلته</h2><p>من المتصفح إلى نافذة NJ Video مباشرة</p></div>
+  <div class="win"><div class="tb"><span>— ▢ ✕</span><span>NJ Video</span><span></span></div><div class="body">
+    <img class="shot" src="shots/w_drop.png">
+    <div style="position:absolute;left:-40px;top:60px;padding:6px 12px;border-radius:10px;background:#3b6bd6;color:#fff;font-size:14px;font-weight:700;direction:ltr;opacity:0;animation:slidein 1.4s 44s both;transform-origin:left">🔗 youtube.com/watch?v=Kd8xYz</div>
+  </div></div>
+</section>
+
+<!-- 8 Player -->
+<section class="scene" style="animation:show 6.6s 49.2s both">
+  <div class="cap"><span class="step">للتعلّم</span><h2>مشغّل داخلي</h2><p>السرعة من 0.5× إلى 2× · <span class="gold">تكرار مقطع A–B</span><br>ويكمل من حيث توقفت – مثالي لتعلّم اللغة</p></div>
+  <div class="win" style="animation:zoom 1s 49.2s both"><div class="tb"><span>— ▢ ✕</span><span>NJ Video</span><span></span></div><div class="body">
+    <img class="shot" src="shots/w_player.png">
+    <div style="position:absolute;left:24px;top:74px;width:552px;height:220px;border-radius:10px;background:linear-gradient(135deg,#355c9a,#0F2A4A 60%,#d9a441);display:grid;place-items:center"><div style="width:0;height:0;border-style:solid;border-width:26px 0 26px 42px;border-color:transparent transparent transparent #fff"></div></div>
+  </div></div>
+</section>
+
+<!-- 9 Weitere Funktionen -->
+<section class="scene" style="animation:show 6.2s 55.8s both">
+  <div class="cap"><span class="step">والمزيد</span><h2>كل ما تحتاجه<br>في برنامج واحد</h2></div>
+  <div class="cards">
+    <div class="card glass" style="animation:up .5s 56.2s both"><div class="gi" style="background:linear-gradient(145deg,#f6cf72,#d48a1c)"><svg><use href="#i-star"/></svg></div><b>المفضلة</b><span>ملفاتك المهمة في مكان واحد</span></div>
+    <div class="card glass" style="animation:up .5s 56.7s both"><div class="gi" style="background:linear-gradient(145deg,#48d6c5,#128a86)"><svg><use href="#i-compress"/></svg></div><b>تصغير الفيديو</b><span>لإرساله على واتساب</span></div>
+    <div class="card glass" style="animation:up .5s 57.2s both"><div class="gi" style="background:linear-gradient(145deg,#5aa9ff,#1f5fd1)"><svg><use href="#i-update"/></svg></div><b>تحديث بضغطة</b><span>من داخل البرنامج</span></div>
+    <div class="card glass" style="animation:up .5s 57.7s both"><div class="gi" style="background:linear-gradient(145deg,#a3b0c4,#5c6b84)"><svg><use href="#i-usb"/></svg></div><b>نسخة محمولة</b><span>تعمل بدون تثبيت</span></div>
+    <div class="card glass" style="animation:up .5s 58.2s both"><div class="gi" style="background:linear-gradient(145deg,#b49bff,#6a4fe0)"><svg><use href="#i-globe"/></svg></div><b>3 لغات</b><span>العربية · Deutsch · English</span></div>
+    <div class="card glass" style="animation:up .5s 58.7s both"><div class="gi" style="background:linear-gradient(145deg,#4c74a8,#0F2A4A)"><svg><use href="#i-moon"/></svg></div><b>وضع داكن</b><span>وفاتح حسب رغبتك</span></div>
+  </div>
+</section>
+
+<!-- 10 Download + Hinweis SmartScreen -->
+<section class="scene" style="animation:show 8.2s 62s both">
+  <div class="cap"><span class="step">مجانًا</span><h2>حمّل الآن<br>لويندوز 10 و11</h2>
+    <div style="display:flex;gap:16px;align-items:center;margin-top:6px"><div style="background:#fff;border-radius:16px;padding:8px"><img src="qr_windows.png" style="width:150px;height:150px;display:block"></div>
+    <p style="font-size:15px;direction:ltr;text-align:right;color:#f3cf7a;font-weight:800;word-break:break-all">github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Setup.exe</p></div></div>
+  <div class="ss" style="animation:slideup .6s 63.2s both">
+    <h3>حمى Windows جهاز الكمبيوتر الخاص بك</h3>
+    <p>هذا التحذير طبيعي لأن البرنامج جديد وغير موقّع بشهادة مدفوعة.</p>
+    <p>١) اضغط <span class="lnk">مزيد من المعلومات</span></p>
+    <p>٢) ثم <span class="btn">التشغيل على أي حال</span></p>
+  </div>
+  <div class="cursor" style="left:300px;top:330px;animation:show 3.6s 64.6s both,click .4s 66.4s"><svg><use href="#i-cur"/></svg></div>
+</section>
+
+<!-- 11 Abschluss -->
+<section class="scene" style="animation:show 6s 70.2s both">
+  <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:40px">
+    <img src="photo_hq.png" style="width:210px;height:210px;border-radius:50%;border:7px solid #d9a441;object-fit:cover;animation:pop .8s 70.4s both cubic-bezier(.2,1.4,.4,1)">
+    <div>
+      <div class="logo" style="font-size:72px;text-align:right;animation:up .6s 70.8s both">NJ Video</div>
+      <div style="font-size:38px;font-weight:800;animation:up .6s 71.1s both">نورس جسري</div>
+      <div style="font-size:20px;color:#c7d2e6;font-weight:600;animation:up .6s 71.4s both">متوفر لويندوز وأندرويد · شاركوا الفيديو مع من تحبّون</div>
+    </div>
+  </div>
+  <div style="position:absolute;bottom:22px;left:0;right:0;text-align:center;font-size:14px;color:#97a5bf;animation:up .6s 71.8s both">للاستخدام الشخصي فقط · كل مستخدم مسؤول عمّا ينزّله · يُرجى احترام حقوق المؤلف وشروط المنصّات</div>
+</section>
+</div>
+<script>
+document.getAnimations().forEach(a=>a.pause());
+window.seek=(ms)=>{document.getAnimations().forEach(a=>{a.currentTime=ms});};
+window.TOTAL_MS=76200;
+</script>
+</body></html>

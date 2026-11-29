@@ -17,12 +17,14 @@ const opt = (k, d) => (args.find((a) => a.startsWith(`--${k}=`)) || `=${d}`).spl
 const htmlFile = opt('html', 'video.html');
 const scale = parseFloat(opt('scale', '1'));
 const audio = opt('audio', '');
+const vw = parseInt(opt('w', '720'), 10);
+const vh = parseInt(opt('h', '1280'), 10);
 const out = path.resolve(args.find((a) => !a.startsWith('--')) || `NJ-Video-${version}-Erklaervideo.mp4`);
 
 (async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'njvid-'));
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 720, height: 1280 }, deviceScaleFactor: scale });
+  const page = await browser.newPage({ viewport: { width: vw, height: vh }, deviceScaleFactor: scale });
   await page.goto('file://' + path.join(__dirname, htmlFile) + '?v=' + version);
   await page.evaluate(() => document.fonts.ready);
   const total = await page.evaluate(() => window.TOTAL_MS);
