@@ -9,6 +9,9 @@
   dieser Version aktualisieren – der Dialog „Was ist neu“ erscheint nach dem Update einmal
   (in der Gerätesprache, mit Gruß des Entwicklers „نورس جسري“ / „Nawras Jessri“).
 - Berichte an den Nutzer auf Arabisch.
+- In **allen Designs** (Videos, Plakate, Beiträge) immer das Foto des Nutzers verwenden
+  (`tools/promo-video/photo_hq.png` bzw. `app/src/main/res/drawable-nodpi/nj_profile.png`), Name „نورس جسري“ / „Nawras Jessri“,
+  **keine Berufsbezeichnung**. Plakat: `node tools/promo-video/poster.js <datei>.png 4` (3840×4800).
 
 ## Nach jedem Release: Erklärvideo erstellen
 Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, max. 60 s) erzeugen und dem Nutzer schicken:
