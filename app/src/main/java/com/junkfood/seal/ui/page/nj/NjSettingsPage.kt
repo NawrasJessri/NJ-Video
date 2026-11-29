@@ -10,6 +10,11 @@ import androidx.compose.material.icons.outlined.FolderSpecial
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Wifi
+import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material.icons.outlined.Upload
+import androidx.compose.material.icons.outlined.Download
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.outlined.ChildCare
 import androidx.compose.material.icons.outlined.Fingerprint
 import androidx.compose.material.icons.outlined.Lock
@@ -101,6 +106,29 @@ fun NjSettingsPage(
     var bioOn by remember { mutableStateOf(NJ_LOCK_BIOMETRIC.getBoolean()) }
     val kidsOn by NjKids.enabled.collectAsState()
     var pinThen by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var kidsTimer by remember { mutableStateOf(NjKids.timerMinutes) }
+    var showTimer by remember { mutableStateOf(false) }
+    val exportLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+            uri ?: return@rememberLauncherForActivityResult
+            scope.launch {
+                val r = withContext(Dispatchers.IO) { runCatching { NjBackup.export(context, uri) } }
+                ToastUtil.makeToast(
+                    r.fold({ context.getString(R.string.nj_backup_saved, it) }, { context.getString(R.string.nj_backup_failed) })
+                )
+            }
+        }
+    val importLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            uri ?: return@rememberLauncherForActivityResult
+            scope.launch {
+                val r = withContext(Dispatchers.IO) { runCatching { NjBackup.import(context, uri) } }
+                kidsTimer = NjKids.timerMinutes
+                ToastUtil.makeToast(
+                    r.fold({ context.getString(R.string.nj_backup_restored, it) }, { context.getString(R.string.nj_backup_failed) })
+                )
+            }
+        }
 
     Column(
         modifier =
@@ -294,6 +322,37 @@ fun NjSettingsPage(
                     ) {
                         pinThen = {}
                     }
+                GlassRow(
+                    icon = Icons.Outlined.Timer,
+                    tint = GlassTint.Violet,
+                    title = stringResource(R.string.nj_kids_timer),
+                    subtitle = stringResource(R.string.nj_kids_timer_desc),
+                    value = if (kidsTimer == 0) stringResource(R.string.nj_off) else stringResource(R.string.nj_minutes, kidsTimer),
+                ) {
+                    showTimer = true
+                }
+            }
+        }
+
+        GlassSectionTitle(stringResource(R.string.nj_section_backup))
+        GlassCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(6.dp)) {
+                GlassRow(
+                    icon = Icons.Outlined.Upload,
+                    tint = GlassTint.Teal,
+                    title = stringResource(R.string.nj_backup_export),
+                    subtitle = stringResource(R.string.nj_backup_export_desc),
+                ) {
+                    exportLauncher.launch("NJ-Video-Sicherung.json")
+                }
+                GlassRow(
+                    icon = Icons.Outlined.Download,
+                    tint = GlassTint.Blue,
+                    title = stringResource(R.string.nj_backup_import),
+                    subtitle = stringResource(R.string.nj_backup_import_desc),
+                ) {
+                    importLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+                }
             }
         }
 
@@ -331,6 +390,20 @@ fun NjSettingsPage(
             ToastUtil.makeToast(context.getString(R.string.nj_pin_saved))
         }
     }
+    if (showTimer)
+        NjChoiceDialog(
+            title = stringResource(R.string.nj_kids_timer),
+            options = listOf(0, 15, 30, 45, 60, 90).map {
+                it to if (it == 0) stringResource(R.string.nj_off) else stringResource(R.string.nj_minutes, it)
+            },
+            selected = kidsTimer,
+            onDismiss = { showTimer = false },
+        ) {
+            showTimer = false
+            kidsTimer = it
+            NjKids.timerMinutes = it
+            NjKids.resetTimer()
+        }
     if (showLang)
         NjChoiceDialog(
             title = stringResource(R.string.nj_language),

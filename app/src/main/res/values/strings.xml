@@ -592,4 +592,25 @@
     <string name="nj_widget_video_desc">Downloads the copied link as video</string>
     <string name="nj_widget_audio_desc">Downloads the copied link as MP3</string>
     <string name="nj_widget_paste_short">paste &amp; download</string>
+    <string name="nj_resumed_at">Continued from %1$s</string>
+    <string name="nj_ab_repeat">Repeat a section (A–B)</string>
+    <string name="nj_ab_desc">Tap A at the start and B at the end – ideal for practicing a sentence</string>
+    <string name="nj_ab_set_b">Now tap B at the end of the section</string>
+    <string name="nj_ab_active">Repeating %1$s – %2$s</string>
+    <string name="nj_kids_timer">Kids mode timer</string>
+    <string name="nj_kids_timer_desc">After this time, a PIN is needed to continue</string>
+    <string name="nj_off">Off</string>
+    <string name="nj_minutes">%1$d min</string>
+    <string name="nj_kids_time_up">Time is up!</string>
+    <string name="nj_kids_time_up_desc">Watching time is over for now. Ask a parent to continue.</string>
+    <string name="nj_kids_more_time">More time</string>
+    <string name="nj_kids_exit">Exit kids mode</string>
+    <string name="nj_section_backup">Backup</string>
+    <string name="nj_backup_export">Create backup</string>
+    <string name="nj_backup_export_desc">History, favorites and settings as a file</string>
+    <string name="nj_backup_import">Restore backup</string>
+    <string name="nj_backup_import_desc">e.g. on a new phone (copy the video files too)</string>
+    <string name="nj_backup_saved">Backup saved (%1$d entries)</string>
+    <string name="nj_backup_restored">Restored (%1$d new entries)</string>
+    <string name="nj_backup_failed">Backup file could not be processed</string>
 </resources>

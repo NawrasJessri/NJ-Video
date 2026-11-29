@@ -22,6 +22,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Forward10
+import androidx.compose.material.icons.outlined.Loop
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
@@ -97,6 +98,12 @@ fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
     var speed by remember { mutableFloatStateOf(1f) }
     var repeat by remember { mutableStateOf(false) }
     var dragging by remember { mutableStateOf<Float?>(null) }
+    // A–B-Wiederholung (z. B. einen Satz zum Nachsprechen)
+    var pointA by remember { mutableStateOf<Long?>(null) }
+    var pointB by remember { mutableStateOf<Long?>(null) }
+    // Fortsetzen an der zuletzt gesehenen Stelle
+    val resumeAt = remember(path) { NjResume.get(path) }
+    var resumedHint by remember { mutableStateOf(false) }
 
     DisposableEffect(player) {
         val listener =
@@ -107,15 +114,26 @@ fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
             }
         player.addListener(listener)
         onDispose {
+            NjResume.save(path, player.currentPosition, player.duration)
             player.removeListener(listener)
             player.release()
         }
     }
     LaunchedEffect(player) {
+        if (resumeAt > 0) {
+            player.seekTo(resumeAt)
+            resumedHint = true
+        }
+        var tick = 0
         while (true) {
             position = player.currentPosition
             duration = player.duration.coerceAtLeast(0L)
-            delay(250)
+            val a = pointA
+            val b = pointB
+            if (a != null && b != null && b > a && position >= b) player.seekTo(a)
+            if (++tick % 40 == 0) NjResume.save(path, position, player.duration)
+            if (tick == 24) resumedHint = false
+            delay(if (a != null && b != null) 80 else 125)
         }
     }
 
@@ -269,6 +287,56 @@ fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
             }
         }
 
+        if (resumedHint)
+            Text(
+                stringResource(R.string.nj_resumed_at, formatTime(resumeAt)),
+                color = GlassPalette.Teal,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+            )
+
+        // A–B-Wiederholung
+        GlassCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    GlassIcon(Icons.Outlined.Loop, if (pointA != null && pointB != null) GlassTint.Teal else GlassTint.Violet, size = 36.dp)
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.nj_ab_repeat), color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Text(
+                            when {
+                                pointA != null && pointB != null ->
+                                    stringResource(R.string.nj_ab_active, formatTime(pointA!!), formatTime(pointB!!))
+                                pointA != null -> stringResource(R.string.nj_ab_set_b)
+                                else -> stringResource(R.string.nj_ab_desc)
+                            },
+                            color = c.inkSoft,
+                            fontSize = 12.5.sp,
+                        )
+                    }
+                }
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        AbButton("A", pointA != null, Modifier.weight(1f)) {
+                            pointA = player.currentPosition
+                            pointB = null
+                        }
+                        AbButton("B", pointB != null, Modifier.weight(1f)) {
+                            val a = pointA
+                            if (a != null && player.currentPosition > a + 300) {
+                                pointB = player.currentPosition
+                                player.seekTo(a)
+                                if (!player.isPlaying) player.play()
+                            }
+                        }
+                        AbButton("✕", false, Modifier.weight(1f)) {
+                            pointA = null
+                            pointB = null
+                        }
+                    }
+                }
+            }
+        }
+
         // Wiederholung
         GlassCard(
             Modifier.fillMaxWidth(),
@@ -318,4 +386,34 @@ fun formatTime(ms: Long): String {
     val m = (total % 3600) / 60
     val s = total % 60
     return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%d:%02d".format(m, s)
+}
+
+@Composable
+private fun AbButton(label: String, active: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val c = LocalGlassColors.current
+    Box(
+        modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(if (active) GlassPalette.Teal.copy(alpha = .3f) else c.chip)
+            .border(1.5.dp, if (active) GlassPalette.Teal else Color.Transparent, RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick)
+            .padding(vertical = 12.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, color = c.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+    }
+}
+
+/** Merkt sich pro Datei die zuletzt gesehene Stelle. */
+object NjResume {
+    private fun key(path: String) = "nj_pos_" + path.hashCode()
+
+    fun get(path: String): Long =
+        com.junkfood.seal.util.PreferenceUtil.run { key(path).getLong(0L) }
+
+    fun save(path: String, pos: Long, duration: Long) {
+        val k = key(path)
+        val keep = pos > 5_000 && (duration <= 0 || pos < duration - 5_000)
+        com.junkfood.seal.util.PreferenceUtil.run { k.updateLong(if (keep) pos else 0L) }
+    }
 }

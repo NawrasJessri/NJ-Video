@@ -582,4 +582,25 @@
     <string name="nj_widget_video_desc">Lädt den kopierten Link als Video</string>
     <string name="nj_widget_audio_desc">Lädt den kopierten Link als MP3</string>
     <string name="nj_widget_paste_short">Einfügen &amp; Laden</string>
+    <string name="nj_resumed_at">Fortgesetzt bei %1$s</string>
+    <string name="nj_ab_repeat">Abschnitt wiederholen (A–B)</string>
+    <string name="nj_ab_desc">A am Anfang und B am Ende tippen – ideal zum Nachsprechen</string>
+    <string name="nj_ab_set_b">Jetzt B am Ende des Abschnitts tippen</string>
+    <string name="nj_ab_active">Wiederholt %1$s – %2$s</string>
+    <string name="nj_kids_timer">Zeitlimit im Kindermodus</string>
+    <string name="nj_kids_timer_desc">Danach ist zum Weiterschauen die PIN nötig</string>
+    <string name="nj_off">Aus</string>
+    <string name="nj_minutes">%1$d Min.</string>
+    <string name="nj_kids_time_up">Die Zeit ist um!</string>
+    <string name="nj_kids_time_up_desc">Die Zeit zum Schauen ist vorbei. Bitte Mama oder Papa fragen.</string>
+    <string name="nj_kids_more_time">Mehr Zeit</string>
+    <string name="nj_kids_exit">Kindermodus beenden</string>
+    <string name="nj_section_backup">Sicherung</string>
+    <string name="nj_backup_export">Sicherung erstellen</string>
+    <string name="nj_backup_export_desc">Verlauf, Favoriten und Einstellungen als Datei</string>
+    <string name="nj_backup_import">Sicherung wiederherstellen</string>
+    <string name="nj_backup_import_desc">z. B. auf einem neuen Handy (Videodateien mitkopieren)</string>
+    <string name="nj_backup_saved">Sicherung gespeichert (%1$d Einträge)</string>
+    <string name="nj_backup_restored">Wiederhergestellt (%1$d neue Einträge)</string>
+    <string name="nj_backup_failed">Sicherungsdatei konnte nicht verarbeitet werden</string>
 </resources>

@@ -105,11 +105,33 @@ object NjLock {
 }
 
 object NjKids {
+    private const val TIMER = "nj_kids_timer_min"
+    private const val START = "nj_kids_start"
     val enabled = MutableStateFlow(NJ_KIDS_MODE.getBoolean())
 
     fun set(v: Boolean) {
         NJ_KIDS_MODE.updateBoolean(v)
+        if (v) resetTimer()
         enabled.value = v
+    }
+
+    /** Erlaubte Minuten im Kindermodus (0 = unbegrenzt). */
+    var timerMinutes: Int
+        get() = com.junkfood.seal.util.PreferenceUtil.run { TIMER.getInt(0) }
+        set(v) = com.junkfood.seal.util.PreferenceUtil.run { TIMER.updateInt(v) }
+
+    /** Startzeit wird gespeichert, damit ein Neustart der App die Zeit nicht zurücksetzt. */
+    fun resetTimer() = com.junkfood.seal.util.PreferenceUtil.run { START.updateLong(System.currentTimeMillis()) }
+
+    fun isTimeUp(): Boolean {
+        val min = timerMinutes
+        if (min <= 0) return false
+        val start = com.junkfood.seal.util.PreferenceUtil.run { START.getLong(0L) }
+        if (start == 0L) {
+            resetTimer()
+            return false
+        }
+        return System.currentTimeMillis() - start > min * 60_000L
     }
 }
 

@@ -31,6 +31,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Bedtime
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.MusicNote
@@ -233,3 +234,35 @@ private fun KidsTile(info: DownloadedVideoInfo, tint: GlassTint, onClick: () -> 
         Text(info.videoTitle, color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
+
+/** Bildschirm „Zeit ist um“: weiter nur mit PIN (setzt den Zeitraum neu). */
+@Composable
+fun NjKidsTimeUp(onContinue: () -> Unit, onExit: () -> Unit) {
+    val c = LocalGlassColors.current
+    var askPin by remember { mutableStateOf<String?>(null) }
+    Column(
+        Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(28.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically),
+    ) {
+        GlassIcon(Icons.Outlined.Bedtime, GlassTint.Violet, size = 110.dp)
+        Text(stringResource(R.string.nj_kids_time_up), color = c.ink, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+        Text(stringResource(R.string.nj_kids_time_up_desc), color = c.inkSoft, fontSize = 17.sp, textAlign = TextAlign.Center)
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(
+                Modifier.clip(RoundedCornerShape(18.dp)).background(c.chip).combinedClickableCompat { askPin = "more" }.padding(horizontal = 18.dp, vertical = 12.dp)
+            ) { Text(stringResource(R.string.nj_kids_more_time), color = c.ink, fontWeight = FontWeight.Bold) }
+            Box(
+                Modifier.clip(RoundedCornerShape(18.dp)).background(c.chip).combinedClickableCompat { askPin = "exit" }.padding(horizontal = 18.dp, vertical = 12.dp)
+            ) { Text(stringResource(R.string.nj_kids_exit), color = c.ink, fontWeight = FontWeight.Bold) }
+        }
+    }
+    askPin?.let { action ->
+        NjCheckPinDialog(onDismiss = { askPin = null }) {
+            askPin = null
+            if (action == "exit") onExit() else onContinue()
+        }
+    }
+}
+
+private fun Modifier.combinedClickableCompat(onClick: () -> Unit) = this.clickable(onClick = onClick)

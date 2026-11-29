@@ -55,6 +55,7 @@ import com.junkfood.seal.ui.page.nj.NjKids
 import com.junkfood.seal.ui.page.nj.NjDisclaimer
 import androidx.compose.foundation.verticalScroll
 import com.junkfood.seal.ui.page.nj.NjKidsPage
+import com.junkfood.seal.ui.page.nj.NjKidsTimeUp
 import com.junkfood.seal.ui.page.nj.NjLock
 import com.junkfood.seal.ui.page.nj.NjLockScreen
 import com.junkfood.seal.ui.page.nj.NjStoragePage
@@ -294,9 +295,24 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
         val kids by NjKids.enabled.collectAsStateWithLifecycle()
         if (kids) {
             var kidsPlayer by remember { mutableStateOf<Pair<String, String>?>(null) }
+            var timeUp by remember { mutableStateOf(NjKids.isTimeUp()) }
+            LaunchedEffect(Unit) {
+                while (true) {
+                    timeUp = NjKids.isTimeUp()
+                    kotlinx.coroutines.delay(10_000)
+                }
+            }
             GlassBackground(Modifier.blockTouches()) {
                 val item = kidsPlayer
-                if (item == null)
+                if (timeUp)
+                    NjKidsTimeUp(
+                        onContinue = {
+                            NjKids.resetTimer()
+                            timeUp = false
+                        },
+                        onExit = { NjKids.set(false) },
+                    )
+                else if (item == null)
                     NjKidsPage(
                         onPlay = { kidsPlayer = it.videoPath to it.videoTitle },
                         onExit = { NjKids.set(false) },

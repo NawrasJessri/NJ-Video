@@ -593,4 +593,25 @@
     <string name="nj_widget_video_desc">ينزّل الرابط المنسوخ كفيديو</string>
     <string name="nj_widget_audio_desc">ينزّل الرابط المنسوخ كملف MP3</string>
     <string name="nj_widget_paste_short">الصق وحمّل</string>
+    <string name="nj_resumed_at">تم الاستئناف من %1$s</string>
+    <string name="nj_ab_repeat">تكرار مقطع (A–B)</string>
+    <string name="nj_ab_desc">اضغط A عند البداية وB عند النهاية – مثالي لتكرار جملة</string>
+    <string name="nj_ab_set_b">اضغط الآن B عند نهاية المقطع</string>
+    <string name="nj_ab_active">يتكرر %1$s – %2$s</string>
+    <string name="nj_kids_timer">مؤقّت وضع الأطفال</string>
+    <string name="nj_kids_timer_desc">بعدها يلزم الرمز للمتابعة</string>
+    <string name="nj_off">متوقف</string>
+    <string name="nj_minutes">%1$d دقيقة</string>
+    <string name="nj_kids_time_up">انتهى الوقت!</string>
+    <string name="nj_kids_time_up_desc">انتهى وقت المشاهدة الآن. اطلب من أحد الوالدين للمتابعة.</string>
+    <string name="nj_kids_more_time">وقت إضافي</string>
+    <string name="nj_kids_exit">الخروج من وضع الأطفال</string>
+    <string name="nj_section_backup">النسخ الاحتياطي</string>
+    <string name="nj_backup_export">إنشاء نسخة احتياطية</string>
+    <string name="nj_backup_export_desc">السجل والمفضلة والإعدادات في ملف</string>
+    <string name="nj_backup_import">استعادة نسخة احتياطية</string>
+    <string name="nj_backup_import_desc">مثلًا على هاتف جديد (انسخ ملفات الفيديو أيضًا)</string>
+    <string name="nj_backup_saved">تم حفظ النسخة الاحتياطية (%1$d إدخال)</string>
+    <string name="nj_backup_restored">تمت الاستعادة (%1$d إدخال جديد)</string>
+    <string name="nj_backup_failed">تعذّرت معالجة ملف النسخة الاحتياطية</string>
 </resources>
