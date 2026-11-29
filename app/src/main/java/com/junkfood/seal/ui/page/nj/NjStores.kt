@@ -142,6 +142,21 @@ object NjDisclaimer {
 
     fun accept() {
         KEY.updateBoolean(true)
+        // Erstinstallation: „Was ist neu“ erst beim nächsten Update zeigen
+        NjWhatsNew.markSeen(com.junkfood.seal.App.packageInfo.versionName.toString())
         accepted.value = true
     }
+}
+
+/** „Was ist neu“: erscheint nach einem Update einmal (nicht bei der Erstinstallation). */
+object NjWhatsNew {
+    private const val KEY = "nj_last_seen_version"
+
+    fun shouldShow(current: String): Boolean {
+        val last = KEY.getString()
+        if (!NjDisclaimer.accepted.value) return false // Erstinstallation: erst Haftungsausschluss
+        return last != current
+    }
+
+    fun markSeen(current: String) = KEY.updateString(current)
 }

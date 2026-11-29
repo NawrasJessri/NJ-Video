@@ -5,6 +5,9 @@
 - Neue Version: `buildSrc/src/main/kotlin/Version.kt` **und** `versionCode` in `app/build.gradle.kts` erhöhen,
   `NJ-RELEASE-NOTES.md` aktualisieren. Ein Push auf `main` baut die APK und veröffentlicht das Release.
 - Texte immer in `values` (en), `values-de` und `values-ar` pflegen.
+- Bei jeder neuen Version `nj_whats_new_body` (en/de/ar) mit den Neuerungen, Änderungen und Fehlerbehebungen
+  dieser Version aktualisieren – der Dialog „Was ist neu“ erscheint nach dem Update einmal
+  (in der Gerätesprache, mit Gruß des Entwicklers „نورس جسري“ / „Nawras Jessri“).
 - Berichte an den Nutzer auf Arabisch.
 
 ## Nach jedem Release: Erklärvideo erstellen

@@ -614,4 +614,8 @@
     <string name="nj_backup_saved">تم حفظ النسخة الاحتياطية (%1$d إدخال)</string>
     <string name="nj_backup_restored">تمت الاستعادة (%1$d إدخال جديد)</string>
     <string name="nj_backup_failed">تعذّرت معالجة ملف النسخة الاحتياطية</string>
+    <string name="nj_whats_new_title">الجديد في الإصدار %1$s</string>
+    <string name="nj_whats_new_body">• تكرار مقطع (A–B) في المشغّل – مثالي للتدرّب على الجمل\n• الفيديو والصوت يكملان من حيث توقفت\n• مؤقّت لوضع الأطفال (يلزم الرمز للمتابعة)\n• نسخ احتياطي واستعادة للسجل والمفضلة والإعدادات\n• جديد: تظهر هذه النافذة مرة واحدة بعد كل تحديث</string>
+    <string name="nj_whats_new_greeting">استمتعوا بتطبيق NJ Video! مع أطيب التحيات من المطوّر</string>
+    <string name="nj_whats_new_ok">لنبدأ</string>
 </resources>

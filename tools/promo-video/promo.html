@@ -1,0 +1,254 @@
+<!doctype html>
+<!-- NJ Video – Werbevideo für Facebook (Arabisch, 9:16, ca. 72 s). Aufnahme mit render.js --html=promo.html -->
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Cairo;src:url(../../app/src/main/res/font/cairo.ttf);font-weight:100 900}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:720px;height:1280px;overflow:hidden;font-family:Cairo,sans-serif;background:#0b1d36}
+#stage{position:relative;width:720px;height:1280px;overflow:hidden;background:linear-gradient(155deg,#0b1d36 0%,#1c1340 55%,#06343a 100%)}
+.blob{position:absolute;border-radius:50%;filter:blur(80px)}
+.b1{width:560px;height:560px;background:#d9a441;opacity:.33;top:-180px;left:-160px;animation:drift 72s linear}
+.b2{width:600px;height:600px;background:#2bb3a9;opacity:.33;bottom:-200px;right:-180px;animation:drift2 72s linear}
+.b3{width:380px;height:380px;background:#6a4fe0;opacity:.22;top:420px;left:420px;animation:drift3 72s linear}
+@keyframes drift{to{transform:translate(180px,260px)}}
+@keyframes drift2{to{transform:translate(-180px,-280px)}}
+@keyframes drift3{to{transform:translate(-360px,120px)}}
+@keyframes show{0%{opacity:0}5%{opacity:1}95%{opacity:1}100%{opacity:0}}
+@keyframes layer{0%{opacity:0}4%{opacity:1}96%{opacity:1}100%{opacity:0}}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes up{from{transform:translateY(46px);opacity:0}to{transform:none;opacity:1}}
+@keyframes zoomin{from{transform:scale(1.25);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-18px) rotate(-4deg)}}
+@keyframes sheet{from{transform:translateY(105%)}to{transform:none}}
+@keyframes tap{0%{opacity:0;transform:scale(1.6)}30%{opacity:1;transform:scale(1)}45%{transform:scale(.8)}60%{transform:scale(1)}100%{opacity:0}}
+@keyframes ringin{0%{opacity:0;transform:scale(1.12)}12%{opacity:1;transform:scale(1)}88%{opacity:1}100%{opacity:0}}
+@keyframes toast{0%{opacity:0;transform:translateY(20px)}15%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
+@keyframes shine{from{background-position:-200% 0}to{background-position:200% 0}}
+@keyframes dlg{0%{opacity:0;transform:scale(.85)}10%{opacity:1;transform:none}90%{opacity:1}100%{opacity:0}}
+.scene,.layer,.capx{position:absolute;opacity:0}
+.scene{inset:0;display:flex;flex-direction:column;align-items:center}
+.glass{background:rgba(255,255,255,.10);border:1.5px solid rgba(255,255,255,.22);border-radius:34px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.t{font-size:44px;font-weight:800;color:#fff;line-height:1.3;text-align:center}
+.s{font-size:26px;color:#c7d2e6;font-weight:600;margin-top:4px;text-align:center}
+.gold{color:#f3cf7a}
+.step{display:inline-block;font-size:27px;font-weight:800;color:#0b1d36;background:linear-gradient(135deg,#f6cf72,#d48a1c);border-radius:20px;padding:3px 22px;margin-bottom:8px}
+.logo{font-size:96px;font-weight:800;direction:ltr;background:linear-gradient(90deg,#f6cf72,#fff 45%,#48d6c5 55%,#f6cf72);background-size:200% 100%;-webkit-background-clip:text;color:transparent}
+.photo{border-radius:50%;border:8px solid #d9a441;object-fit:cover;box-shadow:0 0 0 14px rgba(217,164,65,.18),0 30px 70px rgba(0,0,0,.5)}
+.caphead{position:absolute;top:58px;left:40px;right:40px;height:190px;text-align:center}
+.capx{left:0;right:0;top:0}
+.phone{position:absolute;left:150px;top:268px;width:420px;height:903px;border-radius:54px;overflow:hidden;box-shadow:0 0 0 12px #0e1118,0 40px 90px rgba(0,0,0,.6);background:#000}
+.layer{inset:0}
+.shot{width:100%;height:100%;display:block}
+.finger{position:absolute;width:80px;height:80px;margin:-40px 0 0 -40px;border-radius:50%;background:rgba(255,255,255,.85);border:4px solid #d9a441;opacity:0;z-index:20}
+.ring{position:absolute;border:6px solid #f3cf7a;border-radius:28px;box-shadow:0 0 0 9999px rgba(5,10,25,.38),0 0 30px #f3cf7a;opacity:0;z-index:10}
+.vapp{position:absolute;inset:0;background:#121214;color:#fff}
+.vapp .bar{height:56px;display:flex;align-items:center;padding:0 22px;font-size:19px;font-weight:700;color:#bbb;direction:ltr;justify-content:space-between}
+.vapp .player{height:236px;background:linear-gradient(135deg,#355c9a,#0F2A4A 60%,#d9a441);display:grid;place-items:center}
+.vapp .player i{width:0;height:0;border-style:solid;border-width:25px 0 25px 42px;border-color:transparent transparent transparent #fff;opacity:.9}
+.vapp .ttl{font-size:24px;font-weight:800;padding:16px 22px 2px}
+.vapp .ch{font-size:17px;color:#aaa;padding:0 22px}
+.vapp .acts{display:flex;gap:12px;padding:18px 22px}
+.vapp .act{display:flex;align-items:center;gap:8px;background:#2a2a2e;border-radius:24px;padding:10px 16px;font-size:18px;font-weight:700}
+.vapp .act svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vapp .rel{margin:10px 22px;height:110px;border-radius:16px;background:#1f1f23}
+.shsheet{position:absolute;left:0;right:0;bottom:0;background:#232327;border-radius:30px 30px 0 0;padding:16px 18px 40px;transform:translateY(105%);color:#fff;z-index:5}
+.shsheet .h{font-size:21px;font-weight:800;margin-bottom:16px}
+.shsheet .row{display:flex;justify-content:space-around}
+.shsheet .it{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:16px;font-weight:700;width:86px;text-align:center}
+.shsheet .ic{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;background:#3a3a40;overflow:hidden}
+.shsheet .ic svg{width:32px;height:32px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.shsheet .ic img{width:68px;height:68px}
+.toastx{position:absolute;left:60px;right:60px;bottom:70px;background:#e9e9ee;color:#111;border-radius:22px;padding:12px;text-align:center;font-size:19px;font-weight:700;opacity:0;z-index:6}
+.chip{position:absolute;left:26px;right:26px;border-radius:18px;padding:10px 16px;font-size:18px;font-weight:800;color:#12223b;background:#c9efe9;border:2px solid #2bb3a9;display:flex;gap:10px;align-items:center;opacity:0;z-index:9}
+.chip b{width:12px;height:12px;border-radius:50%;background:#2bb3a9;flex:none}
+.qcard{position:absolute;left:22px;right:22px;bottom:134px;padding:18px;display:flex;gap:12px;opacity:0;background:rgba(20,30,55,.94);border-radius:30px;border:1.5px solid rgba(255,255,255,.25);z-index:12}
+.q{flex:1;text-align:center;font-size:28px;font-weight:800;color:#fff;border-radius:20px;padding:12px 0;background:rgba(255,255,255,.08);direction:ltr}
+.q.on{background:rgba(217,164,65,.3);border:3px solid #d9a441}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0 36px;width:100%;margin-top:26px}
+.feat{padding:16px 12px;text-align:center;opacity:0;display:flex;align-items:center;gap:12px;text-align:right}
+.gi{width:66px;height:66px;flex:none;border-radius:20px;display:grid;place-items:center;position:relative;overflow:hidden;border:2px solid rgba(255,255,255,.55);box-shadow:0 10px 22px rgba(0,0,0,.35)}
+.gi::after{content:"";position:absolute;inset:0 0 50% 0;background:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,0))}
+.gi svg{width:36px;height:36px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;position:relative;z-index:1}
+.feat .ft{font-size:24px;font-weight:800;color:#fff;line-height:1.25}
+.feat .fs{font-size:17px;color:#c7d2e6;font-weight:600;line-height:1.3}
+.dlg{position:absolute;left:24px;right:24px;top:300px;background:#f4f4f7;color:#1b1b1f;border-radius:30px;padding:26px 24px;opacity:0;z-index:7;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.dlg .dt{font-size:22px;font-weight:800;margin-bottom:10px}
+.dlg .dx{font-size:18px;color:#444;line-height:1.5}
+.dlg .btns{display:flex;justify-content:flex-start;gap:24px;margin-top:20px;font-size:19px;font-weight:800;color:#2f6fe0}
+.dlg .btns span.hl{background:#dce7ff;border-radius:14px;padding:4px 12px}
+.tg{display:inline-block;width:52px;height:30px;border-radius:30px;background:#bbb;position:relative;vertical-align:middle}
+.tg::after{content:"";position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:#fff;transition:none}
+.trust{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px;padding:0 30px}
+.trust span{font-size:20px;font-weight:800;color:#fff;background:rgba(43,179,169,.25);border:1.5px solid rgba(72,214,197,.6);border-radius:16px;padding:5px 14px}
+</style></head>
+<body><div id="stage">
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></symbol>
+ <symbol id="i-like" viewBox="0 0 24 24"><path d="M7 11v9H4v-9zM7 11l4-8a2 2 0 0 1 3 2l-1 4h6a2 2 0 0 1 2 2.3l-1.5 7A2 2 0 0 1 17.5 20H7"/></symbol>
+ <symbol id="i-save" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></symbol>
+ <symbol id="i-msg" viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></symbol>
+ <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+ <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></symbol>
+ <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="M16 10l5-3v10l-5-3"/></symbol>
+ <symbol id="i-audio" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></symbol>
+ <symbol id="i-cc" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10.5a2 2 0 1 0 0 3M17 10.5a2 2 0 1 0 0 3"/></symbol>
+ <symbol id="i-loop" viewBox="0 0 24 24"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></symbol>
+ <symbol id="i-kid" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4 4 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/></symbol>
+ <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+ <symbol id="i-widget" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></symbol>
+ <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h11M4 12h11M4 18h7"/><path d="M17 14l4 3-4 3z"/></symbol>
+ <symbol id="i-compress" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
+ <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
+ <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></symbol>
+</svg>
+
+<!-- 1 Aufhänger -->
+<section class="scene" style="animation:show 6.2s 0s both;justify-content:center;gap:12px">
+  <img src="../../app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png" style="width:230px;height:230px;animation:pop 1s .2s both cubic-bezier(.2,1.4,.4,1),floaty 4s 1.2s ease-in-out 2;filter:drop-shadow(0 24px 40px rgba(0,0,0,.55))">
+  <div class="t" style="font-size:54px;margin-top:20px;animation:up .7s .9s both">فيديو أو صوت…</div>
+  <div class="t gold" style="font-size:54px;animation:up .7s 1.4s both">بضغطة واحدة!</div>
+  <div class="logo" style="margin-top:16px;animation:zoomin .8s 2.2s both,shine 3s 2.4s linear 1">NJ Video</div>
+  <div class="s" style="font-size:28px;animation:up .7s 3s both">مجاني · بالعربية والألمانية · بدون إعلانات</div>
+</section>
+
+<!-- 2 Vorstellung -->
+<section class="scene" style="animation:show 6.6s 6s both;justify-content:center;gap:14px">
+  <img class="photo" src="../../app/src/main/res/drawable-nodpi/nj_profile.png" style="width:270px;height:270px;animation:pop 1s 6.2s both cubic-bezier(.2,1.4,.4,1)">
+  <div style="font-size:76px;font-weight:800;color:#fff;animation:up .7s 6.8s both">نورس جسري</div>
+  <div class="s" style="font-size:29px;animation:up .7s 7.1s both">مدرّس وفاحص لغة ألمانية ومستشار اندماج</div>
+  <div class="t gold" style="font-size:34px;margin-top:18px;animation:up .7s 7.7s both">طوّرتُ لكم تطبيقًا بسيطًا<br>لتنزيل الفيديو والصوت</div>
+</section>
+
+<!-- 3+4 So kommt der Link in die App -->
+<section class="scene" style="animation:show 16.8s 12.4s both">
+  <div class="caphead">
+    <div class="capx" style="animation:show 4.4s 12.4s both"><span class="step">الطريقة ١</span><div class="t">في يوتيوب أو فيسبوك:<br>«مشاركة» ← «نسخ الرابط»</div></div>
+    <div class="capx" style="animation:show 4s 16.8s both"><span class="step">الطريقة ١</span><div class="t">افتح NJ Video</div><div class="s">يكتشف الرابط المنسوخ تلقائيًا</div></div>
+    <div class="capx" style="animation:show 4.6s 20.8s both"><span class="step">الطريقة ٢</span><div class="t">«مشاركة» ← اختر NJ Video</div></div>
+    <div class="capx" style="animation:show 3.8s 25.4s both"><span class="step">الطريقة ٢</span><div class="t">الرابط جاهز فورًا</div></div>
+  </div>
+  <div class="phone">
+    <div class="layer" style="animation:layer 4.4s 12.4s both"><div class="vapp">
+      <div class="bar"><span>9:41</span><span>●●● ▮</span></div><div class="player"><i></i></div>
+      <div class="ttl">درس ألماني A2 – الأفعال المنفصلة</div><div class="ch">قناة تعليمية · 12:48</div>
+      <div class="acts"><div class="act"><svg><use href="#i-like"/></svg>1.2K</div><div class="act" style="background:#3d3d44"><svg><use href="#i-share"/></svg>مشاركة</div><div class="act"><svg><use href="#i-save"/></svg>حفظ</div></div>
+      <div class="rel"></div><div class="rel"></div>
+      <div class="shsheet" style="animation:sheet .45s 13.6s both"><div class="h">مشاركة</div><div class="row">
+        <div class="it"><div class="ic" style="background:#2f6fe0"><svg><use href="#i-link"/></svg></div>نسخ الرابط</div>
+        <div class="it"><div class="ic"><svg><use href="#i-msg"/></svg></div>رسائل</div>
+        <div class="it"><div class="ic"><svg><use href="#i-mail"/></svg></div>بريد</div>
+        <div class="it"><div class="ic"><svg><use href="#i-more"/></svg></div>المزيد</div></div></div>
+      <div class="toastx" style="animation:toast 1.3s 15.3s both">تم نسخ الرابط</div>
+    </div>
+      <div class="finger" style="left:212px;top:448px;animation:tap 1s 12.9s both"></div>
+      <div class="finger" style="left:340px;top:792px;animation:tap 1s 14.5s both"></div>
+    </div>
+    <div class="layer" style="animation:layer 4s 16.8s both"><img class="shot" src="shots/ar_home_light.png">
+      <div class="chip" style="top:236px;animation:up .45s 17.3s both"><b></b>تم اكتشاف رابط منسوخ – اضغط للصقه</div>
+      <div class="finger" style="left:210px;top:260px;animation:tap 1s 18.4s both"></div>
+      <div class="ring" style="left:15px;top:140px;width:390px;height:92px;animation:ringin 1.8s 19s both"></div>
+    </div>
+    <div class="layer" style="animation:layer 4.6s 20.8s both"><div class="vapp">
+      <div class="bar"><span>9:42</span><span>●●● ▮</span></div><div class="player"><i></i></div>
+      <div class="ttl">درس ألماني A2 – الأفعال المنفصلة</div><div class="ch">قناة تعليمية · 12:48</div>
+      <div class="acts"><div class="act"><svg><use href="#i-like"/></svg>1.2K</div><div class="act" style="background:#3d3d44"><svg><use href="#i-share"/></svg>مشاركة</div><div class="act"><svg><use href="#i-save"/></svg>حفظ</div></div>
+      <div class="rel"></div><div class="rel"></div>
+      <div class="shsheet" style="animation:sheet .45s 22s both"><div class="h">مشاركة عبر</div><div class="row">
+        <div class="it"><div class="ic"><svg><use href="#i-msg"/></svg></div>رسائل</div>
+        <div class="it" style="color:#f3cf7a"><div class="ic" style="box-shadow:0 0 0 4px #d9a441,0 0 24px #d9a441"><img src="../../app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png"></div>NJ Video</div>
+        <div class="it"><div class="ic"><svg><use href="#i-mail"/></svg></div>بريد</div>
+        <div class="it"><div class="ic"><svg><use href="#i-more"/></svg></div>المزيد</div></div></div>
+    </div>
+      <div class="finger" style="left:212px;top:448px;animation:tap 1s 21.2s both"></div>
+      <div class="finger" style="left:254px;top:792px;animation:tap 1s 23.6s both"></div>
+    </div>
+    <div class="layer" style="animation:layer 3.8s 25.4s both"><img class="shot" src="shots/ar_home_light.png">
+      <div class="chip" style="top:92px;background:#fdf0d2;border-color:#d9a441;animation:up .45s 25.7s both"><b style="background:#d9a441"></b>تم استلام الرابط عبر المشاركة ✓</div>
+      <div class="ring" style="left:15px;top:140px;width:390px;height:92px;animation:ringin 2.8s 26.2s both"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 Video/Audio + Qualität -->
+<section class="scene" style="animation:show 6.4s 29.2s both">
+  <div class="caphead"><div class="capx" style="opacity:1"><span class="step">ثم</span><div class="t">«فيديو» أو «صوت MP3»</div><div class="s">واختر الجودة: 360 · 720 · 1080</div></div></div>
+  <div class="phone"><img class="shot" src="shots/ar_home_light.png">
+    <div class="ring" style="left:13px;top:250px;width:394px;height:200px;animation:ringin 2.6s 29.7s both"></div>
+    <div class="finger" style="left:298px;top:350px;animation:tap 1s 31s both"></div>
+    <div class="qcard" style="animation:up .55s 32.2s both"><div class="q">360p</div><div class="q on">720p</div><div class="q">1080p</div></div>
+  </div>
+</section>
+
+<!-- 6 Alle Funktionen -->
+<section class="scene" style="animation:show 11.4s 35.4s both">
+  <div style="margin-top:70px"><div class="t">كل ما تحتاجه في تطبيق واحد</div><div class="s">مصمم للعائلة ولتعلّم اللغة</div></div>
+  <div class="grid">
+    <div class="feat glass" style="animation:up .5s 36s both"><div class="gi" style="background:linear-gradient(145deg,#5aa9ff,#1f5fd1)"><svg><use href="#i-video"/></svg></div><div><div class="ft">فيديو حتى 1080p</div><div class="fs">جودة تختارها بنفسك</div></div></div>
+    <div class="feat glass" style="animation:up .5s 36.6s both"><div class="gi" style="background:linear-gradient(145deg,#f6cf72,#d48a1c)"><svg><use href="#i-audio"/></svg></div><div><div class="ft">صوت MP3</div><div class="fs">دروس، أناشيد، محاضرات</div></div></div>
+    <div class="feat glass" style="animation:up .5s 37.2s both"><div class="gi" style="background:linear-gradient(145deg,#b49bff,#6a4fe0)"><svg><use href="#i-cc"/></svg></div><div><div class="ft">ترجمة</div><div class="fs">عربي وألماني</div></div></div>
+    <div class="feat glass" style="animation:up .5s 37.8s both"><div class="gi" style="background:linear-gradient(145deg,#48d6c5,#128a86)"><svg><use href="#i-loop"/></svg></div><div><div class="ft">تكرار A–B</div><div class="fs">للتدرّب على النطق</div></div></div>
+    <div class="feat glass" style="animation:up .5s 38.4s both"><div class="gi" style="background:linear-gradient(145deg,#7be08f,#25a24a)"><svg><use href="#i-kid"/></svg></div><div><div class="ft">وضع الأطفال</div><div class="fs">أزرار كبيرة ومؤقّت</div></div></div>
+    <div class="feat glass" style="animation:up .5s 39s both"><div class="gi" style="background:linear-gradient(145deg,#ff8fa8,#e0426b)"><svg><use href="#i-lock"/></svg></div><div><div class="ft">قفل بالبصمة</div><div class="fs">أو برمز سري</div></div></div>
+    <div class="feat glass" style="animation:up .5s 39.6s both"><div class="gi" style="background:linear-gradient(145deg,#4c74a8,#0F2A4A)"><svg><use href="#i-widget"/></svg></div><div><div class="ft">ودجت</div><div class="fs">«الصق وحمّل» مباشرة</div></div></div>
+    <div class="feat glass" style="animation:up .5s 40.2s both"><div class="gi" style="background:linear-gradient(145deg,#a3b0c4,#5c6b84)"><svg><use href="#i-compress"/></svg></div><div><div class="ft">تصغير الفيديو</div><div class="fs">لإرساله على واتساب</div></div></div>
+  </div>
+  <div class="s" style="margin-top:20px;font-size:22px;opacity:0;animation:up .5s 41.2s both">+ قوائم تشغيل كاملة · مفضلة · نسخ احتياطي · وضع داكن</div>
+</section>
+
+<!-- 7 Download -->
+<section class="scene" style="animation:show 8.4s 46.8s both;justify-content:center;gap:12px">
+  <div class="t" style="animation:up .6s 47s both">حمّل التطبيق مجانًا</div>
+  <div style="background:#fff;border-radius:30px;padding:18px;box-shadow:0 0 0 8px rgba(217,164,65,.6),0 30px 60px rgba(0,0,0,.5);animation:pop .8s 47.4s both cubic-bezier(.2,1.4,.4,1)">
+    <img src="qr_download.png" style="width:330px;height:330px;display:block">
+  </div>
+  <div class="s" style="font-size:24px;animation:up .6s 48s both">امسح الرمز بكاميرا الهاتف أو افتح الرابط:</div>
+  <div class="glass" style="padding:12px 22px;font-size:25px;font-weight:800;color:#f3cf7a;direction:ltr;animation:up .6s 48.4s both">github.com/NawrasJessri/NJ-Video/releases</div>
+  <div class="glass" style="padding:14px 24px;margin-top:6px;text-align:center;animation:up .6s 49.2s both">
+    <div style="font-size:24px;color:#fff;font-weight:800">اختر الملف الذي ينتهي بـ</div>
+    <div style="font-size:30px;color:#48d6c5;font-weight:800;direction:ltr">…arm64-v8a-release.apk</div>
+    <div style="font-size:19px;color:#c7d2e6;font-weight:600">مناسب لمعظم هواتف أندرويد</div>
+  </div>
+</section>
+
+<!-- 8 Installation trotz Warnung -->
+<section class="scene" style="animation:show 11s 55.2s both">
+  <div class="caphead" style="top:46px">
+    <div class="capx" style="animation:show 11s 55.2s both"><span class="step">التثبيت</span><div class="t" style="font-size:38px">هل ظهر تحذير؟ هذا طبيعي</div><div class="s" style="font-size:23px">يظهر لكل تطبيق من خارج متجر Google Play</div></div>
+  </div>
+  <div class="phone" style="top:300px;height:870px;background:linear-gradient(160deg,#dbe9ff,#f7e7d2)">
+    <div class="dlg" style="animation:dlg 3.5s 55.8s both">
+      <div class="dt">① تنزيل الملف</div><div class="dx">«قد يكون هذا الملف ضارًا…»</div>
+      <div class="btns"><span>إلغاء</span><span class="hl">تنزيل على أي حال</span></div></div>
+    <div class="dlg" style="animation:dlg 3.6s 59.3s both">
+      <div class="dt">② السماح بالتثبيت</div><div class="dx">«لا يُسمح لهاتفك بتثبيت تطبيقات غير معروفة من هذا المصدر»</div>
+      <div class="dx" style="margin-top:12px;font-weight:800;color:#1b1b1f">الإعدادات ← السماح من هذا المصدر <span class="tg" style="background:#2bb3a9"></span></div></div>
+    <div class="dlg" style="animation:dlg 3.6s 62.9s both">
+      <div class="dt">③ التثبيت</div><div class="dx">اضغط «تثبيت». وإذا ظهر تنبيه حماية Play: «تفاصيل أخرى» ← «التثبيت على أي حال»</div>
+      <div class="btns"><span class="hl">تثبيت</span></div></div>
+    <div class="finger" style="left:150px;top:470px;animation:tap 1s 57.4s both"></div>
+    <div class="finger" style="left:60px;top:505px;animation:tap 1s 61.2s both"></div>
+    <div class="finger" style="left:330px;top:500px;animation:tap 1s 64.6s both"></div>
+    <div class="trust" style="position:absolute;bottom:40px;left:0;right:0">
+      <span>مفتوح المصدر</span><span>الكود متاح على GitHub</span><span>بدون إعلانات</span></div>
+  </div>
+</section>
+
+<!-- 9 Abschluss -->
+<section class="scene" style="animation:show 6s 66s both;justify-content:center;gap:12px">
+  <img src="../../app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png" style="width:200px;height:200px;animation:pop .9s 66.2s both cubic-bezier(.2,1.4,.4,1);filter:drop-shadow(0 20px 36px rgba(0,0,0,.5))">
+  <div class="logo" style="font-size:84px;animation:up .6s 66.7s both">NJ Video</div>
+  <div style="font-size:40px;font-weight:800;color:#fff;animation:up .6s 67s both">نورس جسري</div>
+  <div class="glass" style="padding:12px 22px;font-size:24px;font-weight:800;color:#f3cf7a;direction:ltr;animation:up .6s 67.4s both">github.com/NawrasJessri/NJ-Video/releases</div>
+  <div class="t" style="font-size:32px;margin-top:8px;animation:up .6s 67.9s both">شاركوا الفيديو مع من تحبّون</div>
+  <div style="position:absolute;bottom:34px;left:36px;right:36px;text-align:center;font-size:17px;color:#97a5bf;animation:up .6s 68.3s both">للاستخدام الشخصي فقط · كل مستخدم مسؤول عمّا ينزّله · يُرجى احترام حقوق المؤلف وشروط المنصّات</div>
+</section>
+</div>
+<script>
+document.getAnimations().forEach(a=>a.pause());
+window.seek=(ms)=>{document.getAnimations().forEach(a=>{a.currentTime=ms});};
+window.TOTAL_MS=72000;
+</script>
+</body></html>

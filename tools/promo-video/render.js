@@ -13,17 +13,22 @@ const m = versionKt.match(/Version\.Stable\(versionMajor = (\d+), versionMinor =
 const version = m ? `${m[1]}.${m[2]}.${m[3]}` : '';
 const args = process.argv.slice(2);
 const preview = args.includes('--preview');
+const opt = (k, d) => (args.find((a) => a.startsWith(`--${k}=`)) || `=${d}`).split('=').slice(1).join('=');
+const htmlFile = opt('html', 'video.html');
+const scale = parseFloat(opt('scale', '1'));
+const audio = opt('audio', '');
 const out = path.resolve(args.find((a) => !a.startsWith('--')) || `NJ-Video-${version}-Erklaervideo.mp4`);
 
 (async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'njvid-'));
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 720, height: 1280 } });
-  await page.goto('file://' + path.join(__dirname, 'video.html') + '?v=' + version);
+  const page = await browser.newPage({ viewport: { width: 720, height: 1280 }, deviceScaleFactor: scale });
+  await page.goto('file://' + path.join(__dirname, htmlFile) + '?v=' + version);
   await page.evaluate(() => document.fonts.ready);
   const total = await page.evaluate(() => window.TOTAL_MS);
   if (preview) {
-    for (const t of [3000, 8500, 12500, 19000, 23000, 30500, 36000, 46500, 55000]) {
+    const times = opt('times', '3000,8500,12500,19000,23000,30500,36000,46500,55000').split(',').map(Number);
+    for (const t of times) {
       await page.evaluate((t) => seek(t), t);
       await page.screenshot({ path: out.replace(/\.mp4$/, '') + `_${t}.jpg`, type: 'jpeg', quality: 80 });
     }
@@ -36,9 +41,10 @@ const out = path.resolve(args.find((a) => !a.startsWith('--')) || `NJ-Video-${ve
   }
   await browser.close();
   if (!preview) {
+    const audioIn = audio ? ['-i', path.resolve(audio)] : ['-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo'];
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '25', '-i', path.join(dir, 'f_%05d.jpg'),
-      '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo', '-shortest', '-c:v', 'libx264', '-pix_fmt', 'yuv420p',
-      '-crf', '20', '-preset', 'medium', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '96k', out]);
+      ...audioIn, '-shortest', '-c:v', 'libx264', '-pix_fmt', 'yuv420p',
+      '-crf', '20', '-preset', 'medium', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', audio ? '160k' : '96k', out]);
     console.log('Video:', out, 'Version', version);
   }
   fs.rmSync(dir, { recursive: true, force: true });

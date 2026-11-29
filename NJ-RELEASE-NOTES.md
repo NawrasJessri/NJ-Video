@@ -1,10 +1,10 @@
-## NJ Video 2.6.0
+## NJ Video 2.6.1
 
 **Neu**
-- **Abschnitt wiederholen (A–B)** im Player – ideal zum Nachsprechen von Sätzen
-- **Fortsetzen, wo man aufgehört hat**: jedes Video/Audio startet an der zuletzt gesehenen Stelle
-- **Zeitlimit im Kindermodus** (15–90 Minuten): danach geht es nur mit PIN weiter
-- **Sicherung & Wiederherstellung**: Verlauf, Favoritenlisten und Einstellungen als Datei, z. B. für ein neues Handy
+- **„Was ist neu“ nach jedem Update**: Beim ersten Start nach einer Aktualisierung zeigt die App einmal, was neu, geändert oder behoben wurde – automatisch in der Sprache des Geräts (Arabisch, Deutsch oder Englisch), mit einem Gruß des Entwicklers
+
+**Aus 2.6.0**
+- Abschnitt wiederholen (A–B), Fortsetzen an der letzten Stelle, Zeitlimit im Kindermodus, Sicherung & Wiederherstellung
 
 Für die meisten Handys: Datei mit **arm64-v8a** herunterladen.
 

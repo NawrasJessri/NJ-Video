@@ -53,6 +53,8 @@ import com.junkfood.seal.ui.page.nj.NjHomePage
 import com.junkfood.seal.ui.page.nj.NjAboutPage
 import com.junkfood.seal.ui.page.nj.NjKids
 import com.junkfood.seal.ui.page.nj.NjDisclaimer
+import com.junkfood.seal.ui.page.nj.NjWhatsNew
+import com.junkfood.seal.ui.page.nj.NjWhatsNewDialog
 import androidx.compose.foundation.verticalScroll
 import com.junkfood.seal.ui.page.nj.NjKidsPage
 import com.junkfood.seal.ui.page.nj.NjKidsTimeUp
@@ -350,6 +352,19 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
                     }
                 },
             )
+        }
+
+        // „Was ist neu“ einmal nach jedem Update (nicht im Kindermodus und nicht über der Sperre)
+        val currentVersion = App.packageInfo.versionName.toString()
+        var showWhatsNew by remember { mutableStateOf(NjWhatsNew.shouldShow(currentVersion)) }
+        val unlockedNow by NjLock.isUnlocked.collectAsStateWithLifecycle()
+        if (
+            showWhatsNew && disclaimerOk && !kids && (!NjLock.lockEnabled() || unlockedNow)
+        ) {
+            NjWhatsNewDialog(version = currentVersion) {
+                NjWhatsNew.markSeen(currentVersion)
+                showWhatsNew = false
+            }
         }
 
         // Sperre per PIN oder Fingerabdruck
