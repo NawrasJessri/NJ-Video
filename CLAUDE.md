@@ -1,7 +1,7 @@
 # NJ Video – Hinweise für Claude
 
 ## Feste Regeln
-- App-Icon und Signatur nie verändern; bestehende Funktionen erhalten.
+- Signatur nie verändern; App-Icon nur auf ausdrücklichen Wunsch ändern (Foto bleibt immer enthalten, aktuell: Foto + goldene Download-Plakette); bestehende Funktionen erhalten.
 - Neue Version: `buildSrc/src/main/kotlin/Version.kt` **und** `versionCode` in `app/build.gradle.kts` erhöhen,
   `NJ-RELEASE-NOTES.md` aktualisieren. Ein Push auf `main` baut die APK und veröffentlicht das Release.
 - Texte immer in `values` (en), `values-de` und `values-ar` pflegen.

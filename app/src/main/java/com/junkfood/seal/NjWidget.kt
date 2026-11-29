@@ -18,10 +18,10 @@ import com.junkfood.seal.util.PreferenceUtil.getBoolean
 import com.junkfood.seal.util.findURLsFromString
 import org.koin.java.KoinJavaComponent
 
-/** Widget auf dem Startbildschirm: „Video“ oder „Audio“ lädt den kopierten Link sofort. */
-class NjWidgetProvider : AppWidgetProvider() {
+/** Gemeinsame Logik der drei Widgets: Tasten öffnen die unsichtbare Einfüge-Aktivität. */
+abstract class NjBaseWidgetProvider(private val layout: Int) : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        val views = RemoteViews(context.packageName, R.layout.nj_widget)
+        val views = RemoteViews(context.packageName, layout)
         views.setOnClickPendingIntent(R.id.nj_widget_video, pending(context, NjPasteActivity.MODE_VIDEO, 1))
         views.setOnClickPendingIntent(R.id.nj_widget_audio, pending(context, NjPasteActivity.MODE_AUDIO, 2))
         ids.forEach { manager.updateAppWidget(it, views) }
@@ -37,6 +37,15 @@ class NjWidgetProvider : AppWidgetProvider() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 }
+
+/** Widget „Einfügen & Laden“ mit beiden Tasten (Video und Audio). */
+class NjWidgetProvider : NjBaseWidgetProvider(R.layout.nj_widget)
+
+/** Widget nur für Video. */
+class NjVideoWidgetProvider : NjBaseWidgetProvider(R.layout.nj_widget_video)
+
+/** Widget nur für Audio (MP3). */
+class NjAudioWidgetProvider : NjBaseWidgetProvider(R.layout.nj_widget_audio)
 
 /**
  * Unsichtbare Aktivität: Android erlaubt das Lesen der Zwischenablage nur einer App im

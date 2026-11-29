@@ -587,4 +587,9 @@
     <string name="nj_widget_desc">Downloads the copied link with one tap</string>
     <string name="nj_widget_no_link">No link copied – copy a video link first</string>
     <string name="nj_widget_no_wifi">No Wi-Fi – please open NJ Video to download anyway</string>
+    <string name="nj_widget_video_title">NJ Video – Video</string>
+    <string name="nj_widget_audio_title">NJ Video – Audio (MP3)</string>
+    <string name="nj_widget_video_desc">Downloads the copied link as video</string>
+    <string name="nj_widget_audio_desc">Downloads the copied link as MP3</string>
+    <string name="nj_widget_paste_short">paste &amp; download</string>
 </resources>

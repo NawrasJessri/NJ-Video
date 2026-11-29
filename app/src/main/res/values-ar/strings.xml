@@ -588,4 +588,9 @@
     <string name="nj_widget_desc">ينزّل الرابط المنسوخ بضغطة واحدة</string>
     <string name="nj_widget_no_link">لا يوجد رابط منسوخ – انسخ رابط فيديو أولًا</string>
     <string name="nj_widget_no_wifi">لا يوجد واي فاي – افتح NJ Video للتنزيل على أي حال</string>
+    <string name="nj_widget_video_title">NJ Video – فيديو</string>
+    <string name="nj_widget_audio_title">NJ Video – صوت (MP3)</string>
+    <string name="nj_widget_video_desc">ينزّل الرابط المنسوخ كفيديو</string>
+    <string name="nj_widget_audio_desc">ينزّل الرابط المنسوخ كملف MP3</string>
+    <string name="nj_widget_paste_short">الصق وحمّل</string>
 </resources>

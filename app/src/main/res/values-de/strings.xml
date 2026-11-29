@@ -577,4 +577,9 @@
     <string name="nj_widget_desc">Lädt den kopierten Link mit einem Tipp</string>
     <string name="nj_widget_no_link">Kein Link kopiert – bitte zuerst einen Videolink kopieren</string>
     <string name="nj_widget_no_wifi">Kein WLAN – zum Laden bitte NJ Video öffnen</string>
+    <string name="nj_widget_video_title">NJ Video – Video</string>
+    <string name="nj_widget_audio_title">NJ Video – Audio (MP3)</string>
+    <string name="nj_widget_video_desc">Lädt den kopierten Link als Video</string>
+    <string name="nj_widget_audio_desc">Lädt den kopierten Link als MP3</string>
+    <string name="nj_widget_paste_short">Einfügen &amp; Laden</string>
 </resources>
