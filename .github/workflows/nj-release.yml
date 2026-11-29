@@ -7,6 +7,8 @@ on:
       - 'tools/**'
       - 'CLAUDE.md'
       - 'NJ-README.md'
+      - 'desktop/**'
+      - '.github/workflows/nj-windows.yml'
   workflow_dispatch:
 
 permissions:
