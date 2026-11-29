@@ -58,7 +58,7 @@ jobs:
         env:
           NJ_YTDLP: ${{ github.workspace }}\desktop\src-tauri\bin\yt-dlp.exe
           NJ_TOOLS: ${{ github.workspace }}\desktop\src-tauri\bin
-          NJ_TEST_URL: https://www.youtube.com/watch?v=BaW_jenozKc
+          NJ_TEST_URL: https://www.youtube.com/watch?v=jNQXAC9IVRw
           NJ_TEST_DIR: ${{ runner.temp }}\تنزيلات NJ\يوتيوب
         run: cargo test smoke -- --include-ignored --nocapture
 
