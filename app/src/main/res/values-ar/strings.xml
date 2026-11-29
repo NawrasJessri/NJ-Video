@@ -530,6 +530,7 @@
     <string name="nj_new_pin">اختر رمزًا جديدًا من 4 أرقام</string>
     <string name="nj_repeat_pin">أعد إدخال الرمز</string>
     <string name="nj_pin_mismatch">الرمزان غير متطابقين – حاول مجددًا</string>
+    <string name="nj_pin_locked">محاولات خاطئة كثيرة – انتظر %1$d ثانية</string>
     <string name="nj_pin_saved">تم حفظ الرمز</string>
     <string name="nj_new_list">قائمة جديدة</string>
     <string name="nj_delete_list">حذف القائمة</string>
@@ -614,7 +615,7 @@
     <string name="nj_backup_restored">تمت الاستعادة (%1$d إدخال جديد)</string>
     <string name="nj_backup_failed">تعذّرت معالجة ملف النسخة الاحتياطية</string>
     <string name="nj_whats_new_title">الجديد في الإصدار %1$s</string>
-    <string name="nj_whats_new_body">• يمكن الآن اختيار الإنجليزية لغةً للتطبيق (الإعدادات ← لغة التطبيق)\n• جديد: NJ Video لويندوز – رابط التحميل في صفحة «حول التطبيق»\n• من الإصدار 2.6: تكرار مقطع (A–B)، الإكمال من حيث توقفت، مؤقّت الأطفال، النسخ الاحتياطي</string>
+    <string name="nj_whats_new_body">• حماية أقوى: بعد 5 محاولات خاطئة لرمز القفل يتوقف الإدخال مؤقتًا\n• بياناتك (ملفات تعريف الارتباط والرمز) تبقى على الهاتف ولا تُنسخ في النسخ الاحتياطي التلقائي\n• يمكن الآن اختيار الإنجليزية لغةً للتطبيق (الإعدادات ← لغة التطبيق)\n• جديد: NJ Video لويندوز – رابط التحميل في صفحة «حول التطبيق»\n• من الإصدار 2.6: تكرار مقطع (A–B)، الإكمال من حيث توقفت، مؤقّت الأطفال، النسخ الاحتياطي</string>
     <string name="nj_whats_new_greeting">استمتعوا بتطبيق NJ Video! مع أطيب التحيات من المطوّر</string>
     <string name="nj_whats_new_ok">لنبدأ</string>
     <string name="nj_about_dev">فكرة وتطوير</string>

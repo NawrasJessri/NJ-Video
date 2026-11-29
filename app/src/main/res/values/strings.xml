@@ -529,6 +529,7 @@
     <string name="nj_new_pin">Choose a new 4-digit PIN</string>
     <string name="nj_repeat_pin">Repeat PIN</string>
     <string name="nj_pin_mismatch">PINs do not match – try again</string>
+    <string name="nj_pin_locked">Too many wrong attempts – wait %1$d s</string>
     <string name="nj_pin_saved">PIN saved</string>
     <string name="nj_new_list">New list</string>
     <string name="nj_delete_list">Delete list</string>
@@ -613,7 +614,7 @@
     <string name="nj_backup_restored">Restored (%1$d new entries)</string>
     <string name="nj_backup_failed">Backup file could not be processed</string>
     <string name="nj_whats_new_title">What\'s new in version %1$s</string>
-    <string name="nj_whats_new_body">• English can now be chosen as app language (Settings → App language)\n• New: NJ Video for Windows – download link on the “About” page\n• From 2.6: repeat a section (A–B), continue where you stopped, kids timer, backup</string>
+    <string name="nj_whats_new_body">• Better protection: after 5 wrong PIN attempts, input is paused for a while\n• Your data (cookies and PIN) stays on the phone and is not included in automatic backups\n• English can now be chosen as app language (Settings → App language)\n• New: NJ Video for Windows – download link on the “About” page\n• From 2.6: repeat a section (A–B), continue where you stopped, kids timer, backup</string>
     <string name="nj_whats_new_greeting">Enjoy NJ Video! Warm regards from the developer</string>
     <string name="nj_whats_new_ok">Let\'s go</string>
     <string name="nj_about_dev">Idea &amp; development</string>

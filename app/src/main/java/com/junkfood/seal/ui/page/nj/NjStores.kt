@@ -1,6 +1,10 @@
 package com.junkfood.seal.ui.page.nj
 
 import com.junkfood.seal.util.PreferenceUtil.getBoolean
+import com.junkfood.seal.util.PreferenceUtil.getInt
+import com.junkfood.seal.util.PreferenceUtil.getLong
+import com.junkfood.seal.util.PreferenceUtil.updateInt
+import com.junkfood.seal.util.PreferenceUtil.updateLong
 import com.junkfood.seal.util.PreferenceUtil.getString
 import com.junkfood.seal.util.PreferenceUtil.updateBoolean
 import com.junkfood.seal.util.PreferenceUtil.updateString
@@ -13,6 +17,8 @@ import kotlinx.serialization.json.Json
 
 private const val NJ_FAVORITES = "nj_favorites"
 private const val NJ_PIN_HASH = "nj_pin_hash"
+private const val NJ_PIN_FAILS = "nj_pin_fails"
+private const val NJ_PIN_LOCK_UNTIL = "nj_pin_lock_until"
 const val NJ_LOCK_ENABLED = "nj_lock_enabled"
 const val NJ_LOCK_BIOMETRIC = "nj_lock_biometric"
 const val NJ_KIDS_MODE = "nj_kids_mode"
@@ -81,9 +87,34 @@ object NjLock {
 
     fun hasPin() = NJ_PIN_HASH.getString().isNotEmpty()
 
-    fun setPin(pin: String) = NJ_PIN_HASH.updateString(hash(pin))
+    fun setPin(pin: String) {
+        NJ_PIN_HASH.updateString(hash(pin))
+        NJ_PIN_FAILS.updateInt(0)
+        NJ_PIN_LOCK_UNTIL.updateLong(0L)
+    }
 
-    fun check(pin: String) = hasPin() && hash(pin) == NJ_PIN_HASH.getString()
+    /** Verbleibende Sperrzeit in Sekunden nach zu vielen Fehlversuchen (0 = frei). */
+    fun lockoutSeconds(): Long =
+        ((NJ_PIN_LOCK_UNTIL.getLong(0L) - System.currentTimeMillis()).coerceAtLeast(0L) + 999) / 1000
+
+    /**
+     * Prüft die PIN. Nach 5 Fehlversuchen wird gesperrt (30 s, danach jeweils doppelt so lange,
+     * höchstens 30 min). Die Sperre bleibt auch nach Neustart der App bestehen.
+     */
+    fun check(pin: String): Boolean {
+        if (!hasPin() || lockoutSeconds() > 0) return false
+        if (hash(pin) == NJ_PIN_HASH.getString()) {
+            NJ_PIN_FAILS.updateInt(0)
+            return true
+        }
+        val fails = NJ_PIN_FAILS.getInt(0) + 1
+        NJ_PIN_FAILS.updateInt(fails)
+        if (fails >= 5) {
+            val seconds = (30L shl (fails - 5).coerceAtMost(6)).coerceAtMost(1800L)
+            NJ_PIN_LOCK_UNTIL.updateLong(System.currentTimeMillis() + seconds * 1000)
+        }
+        return false
+    }
 
     fun lockEnabled() = NJ_LOCK_ENABLED.getBoolean() && hasPin()
 
