@@ -1,17 +1,23 @@
 ## NJ Video für Windows
 
 **Direkter Download (immer die neueste Version):**
-https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Setup.exe
+- Installer: https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Setup.exe
+- Portable (ohne Installation, ZIP entpacken und „NJ Video.exe“ starten): https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Portable.zip
 
-- Video bis 1080p oder Audio als MP3 – Link einfügen, „Video“ oder „Audio“ klicken
-- Kopierte Links werden automatisch erkannt
-- Untertitel (Arabisch/Deutsch/Englisch), ganze Playlists, mehrere Links gleichzeitig
-- Pause/Fortsetzen, Verlauf mit Suche, Ordner Video/Audio
-- Oberfläche auf Arabisch, Deutsch oder Englisch – hell oder dunkel
-- Download-Bibliothek (yt-dlp) aktualisierbar, Hinweis auf neue Versionen
+### Neu in 1.1
+- **Download-Fehler behoben**: aktuelle YouTube-Unterstützung (JavaScript-Laufzeit Deno mitgeliefert), arabische Titel und Dateinamen, Speicherort immer „Downloads\NJ Video“
+- **Mehrere Formate**: Video MP4 (empfohlen, H.264/AAC – läuft überall), MKV, WEBM; Audio MP3 (empfohlen), M4A, OPUS, WAV, FLAC; Qualität 360p bis „Beste“
+- **Vorschau** mit Bild, Titel, Dauer und geschätzter Größe je Qualität
+- **Symbol neben der Uhr** mit „Kopierten Link als Video/Audio laden“; Schließen = weiter im Hintergrund
+- **Kopierte Links werden überwacht**: kleines Fenster „Jetzt herunterladen?“
+- **Links per Ziehen & Ablegen** ins Fenster
+- **Benachrichtigung** bei Abschluss oder Fehler, Fehlerdetails zum Kopieren
+- **Interner Player** mit Geschwindigkeit, A–B-Wiederholung und Fortsetzen
+- **Favoriten**, **Video verkleinern** (480p/720p) für WhatsApp
+- **Update mit einem Klick** und **portable Version**
 
 **Hinweis:** Windows zeigt beim ersten Start „Der Computer wurde durch Windows geschützt“, weil das Programm nicht kostenpflichtig signiert ist. Klicken Sie auf **„Weitere Informationen“ → „Trotzdem ausführen“**.
 
 **Haftungsausschluss:** NJ Video ist ein privates Werkzeug für den persönlichen Gebrauch. Jede Nutzerin und jeder Nutzer ist selbst dafür verantwortlich, nur Inhalte herunterzuladen, für die sie oder er die nötigen Rechte besitzt. Der Entwickler übernimmt keine Haftung für eine rechtswidrige Nutzung der App.
 
-Idee & Entwicklung: Nawras Jessri · GPLv3 · enthält yt-dlp (Unlicense) und FFmpeg (GPL)
+Idee & Entwicklung: Nawras Jessri · GPLv3 · enthält yt-dlp (Unlicense), FFmpeg (GPL) und Deno (MIT)

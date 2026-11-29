@@ -1,0 +1,54 @@
+<!doctype html>
+<!-- Kleines Hinweisfenster unten rechts: „Videolink kopiert – herunterladen?“ -->
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>NJ Video</title>
+<link rel="stylesheet" href="style.css">
+<style>
+html,body{height:100%;overflow:hidden;background:transparent}
+body::before,body::after{display:none}
+.t{height:100%;display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:0;background:linear-gradient(155deg,var(--bg1),var(--bg2) 60%,var(--bg3))}
+.top{display:flex;align-items:center;gap:10px}
+.top img{width:40px;height:40px}
+.top b{font-size:15px}.top small{max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btns{display:flex;gap:8px;margin-top:auto}
+.btns button{flex:1;padding:9px;border-radius:14px;color:#fff;font-weight:800;font-size:14px}
+.btns .ig{background:var(--chip);color:var(--ink)}
+</style></head>
+<body>
+<div class="t">
+  <div class="top"><img src="assets/icon.png" alt=""><div style="min-width:0"><b id="tt"></b><small id="u" dir="ltr"></small></div></div>
+  <div class="muted" id="tq" style="font-size:13px"></div>
+  <div class="btns">
+    <button class="g-blue" id="bv"></button><button class="g-gold" id="ba"></button><button class="ig" id="bi"></button>
+  </div>
+</div>
+<script src="i18n.js"></script>
+<script>
+(function () {
+  const T = window.__TAURI__;
+  let lang = 'en';
+  try { lang = JSON.parse(localStorage.getItem('nj_lang')) || (navigator.language || 'en').slice(0, 2); } catch {}
+  if (!['ar', 'de', 'en'].includes(lang)) lang = 'en';
+  const d = window.NJ_I18N[lang];
+  document.documentElement.dir = d.dir;
+  let theme = 'system';
+  try { theme = JSON.parse(localStorage.getItem('nj_theme')) || 'system'; } catch {}
+  if (theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+  document.getElementById('tt').textContent = d.toast_title;
+  document.getElementById('tq').textContent = d.toast_q;
+  document.getElementById('bv').textContent = d.video;
+  document.getElementById('ba').textContent = d.audio + ' (MP3)';
+  document.getElementById('bi').textContent = d.ignore;
+  let url = '';
+  const set = (u) => { url = u || ''; document.getElementById('u').textContent = url; };
+  if (T) {
+    T.core.invoke('nj_toast_url').then(set);
+    T.event.listen('nj-toast', (e) => set(e.payload));
+  }
+  const act = (a) => T && T.core.invoke('nj_toast_action', { action: a, url });
+  document.getElementById('bv').onclick = () => act('video');
+  document.getElementById('ba').onclick = () => act('audio');
+  document.getElementById('bi').onclick = () => act('ignore');
+  setTimeout(() => act('ignore'), 20000);
+})();
+</script>
+</body></html>

@@ -160,3 +160,34 @@ h3{font-size:14px;color:var(--soft);font-weight:800;margin:18px 6px 8px}
 .greet img{width:52px;height:52px;border-radius:50%;border:2px solid var(--gold);object-fit:cover}
 .pre{white-space:pre-line;line-height:1.9}
 [hidden]{display:none!important}
+
+/* ---- 1.1 ---- */
+.ellip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.choices.five{grid-template-columns:repeat(5,1fr)}
+.choices.five button{font-size:17px;padding:10px 4px}
+.choices small{font-size:11.5px;min-height:15px}
+.preview{display:flex;gap:12px;align-items:center;padding:10px;border-radius:16px;background:var(--chip);min-height:76px}
+.pvthumb{width:112px;height:63px;flex:none;border-radius:12px;background:linear-gradient(135deg,#355c9a,#0F2A4A) center/cover no-repeat}
+.preview b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:360px}
+.preview.loading .pvthumb,.preview.loading b{animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.45}}
+.fmtrow{display:flex;align-items:center;gap:12px}
+.fmtrow .seg{margin-inline-start:auto;flex-wrap:wrap}
+.fmtrow .seg button{position:relative}
+.fmtrow .seg button i{position:absolute;top:-8px;inset-inline-end:-4px;font-style:normal;font-size:9px;background:var(--teal);color:#fff;border-radius:6px;padding:0 4px}
+.playerbox{padding:10px;margin-bottom:12px;background:#000;border-radius:20px}
+.playerbox video{width:100%;max-height:52vh;border-radius:12px;display:block;background:#000}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+.speeds{display:flex;gap:6px;padding:6px 10px 10px}
+.speeds button{flex:1;padding:9px 0;border-radius:12px;background:var(--chip);font-weight:800}
+.speeds button.on{background:rgba(43,179,169,.3);outline:2px solid var(--teal)}
+.ib.star-on{background:linear-gradient(145deg,#f6cf72,#d48a1c)}
+.ib.star-off{background:linear-gradient(145deg,#a3b0c4,#5c6b84)}
+.drop{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(8,16,34,.45)}
+.drop .glass{display:flex;flex-direction:column;align-items:center;gap:10px;padding:40px 60px;border:3px dashed var(--gold);font-size:22px;background:var(--glass2)}
+.drop svg{width:48px;height:48px;color:var(--gold)}
+.errbox{white-space:pre-wrap;direction:ltr;text-align:left;font-family:Consolas,monospace;font-size:12px;max-height:240px;overflow:auto;background:var(--chip);border-radius:12px;padding:10px;margin-top:8px}
+.st .link{color:var(--teal);text-decoration:underline;cursor:pointer;margin-inline-start:6px}
+[dir=rtl] #playerBack svg{transform:scaleX(-1)}
+.fmtrow .seg{margin-top:8px}
+.fmtrow .seg button i{top:-11px}
