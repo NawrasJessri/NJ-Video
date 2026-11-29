@@ -1,4 +1,9 @@
-## NJ Video 2.6.3
+## NJ Video 2.6.4
+
+- **Sicherheit:** Nach 5 falschen PIN-Versuchen wird die Eingabe gesperrt (30 s, danach länger)
+- **Datenschutz:** Automatische Android-Sicherung deaktiviert – Cookies und PIN bleiben auf dem Handy
+
+**Aus 2.6.3**
 
 - **Englisch** als App-Sprache wählbar (zusätzlich zu Arabisch und Deutsch)
 - Neu: **NJ Video für Windows** – Link auf der Seite „Über die App“:

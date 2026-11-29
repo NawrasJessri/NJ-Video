@@ -519,6 +519,7 @@
     <string name="nj_new_pin">Neue 4-stellige PIN wählen</string>
     <string name="nj_repeat_pin">PIN wiederholen</string>
     <string name="nj_pin_mismatch">PINs stimmen nicht überein – bitte erneut</string>
+    <string name="nj_pin_locked">Zu viele Fehlversuche – bitte %1$d s warten</string>
     <string name="nj_pin_saved">PIN gespeichert</string>
     <string name="nj_new_list">Neue Liste</string>
     <string name="nj_delete_list">Liste löschen</string>
@@ -603,7 +604,7 @@
     <string name="nj_backup_restored">Wiederhergestellt (%1$d neue Einträge)</string>
     <string name="nj_backup_failed">Sicherungsdatei konnte nicht verarbeitet werden</string>
     <string name="nj_whats_new_title">Neu in Version %1$s</string>
-    <string name="nj_whats_new_body">• Englisch ist jetzt als App-Sprache wählbar (Einstellungen → Sprache der App)\n• Neu: NJ Video für Windows – Download-Link auf der Seite „Über die App“\n• Aus 2.6: Abschnitt wiederholen (A–B), Fortsetzen, Zeitlimit im Kindermodus, Sicherung</string>
+    <string name="nj_whats_new_body">• Mehr Sicherheit: Nach 5 falschen PIN-Versuchen wird die Eingabe vorübergehend gesperrt\n• Ihre Daten (Cookies und PIN) bleiben auf dem Handy und werden nicht automatisch gesichert\n• Englisch ist jetzt als App-Sprache wählbar (Einstellungen → Sprache der App)\n• Neu: NJ Video für Windows – Download-Link auf der Seite „Über die App“\n• Aus 2.6: Abschnitt wiederholen (A–B), Fortsetzen, Zeitlimit im Kindermodus, Sicherung</string>
     <string name="nj_whats_new_greeting">Viel Freude mit NJ Video! Herzliche Grüße vom Entwickler</string>
     <string name="nj_whats_new_ok">Los geht\'s</string>
     <string name="nj_about_dev">Idee &amp; Entwicklung</string>
