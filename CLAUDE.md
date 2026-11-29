@@ -4,6 +4,8 @@
 - Signatur nie verändern; App-Icon nur auf ausdrücklichen Wunsch ändern (Foto bleibt immer enthalten, aktuell: Foto + goldene Download-Plakette); bestehende Funktionen erhalten.
 - Neue Version: `buildSrc/src/main/kotlin/Version.kt` **und** `versionCode` in `app/build.gradle.kts` erhöhen,
   `NJ-RELEASE-NOTES.md` aktualisieren. Ein Push auf `main` baut die APK und veröffentlicht das Release.
+  Danach macht `nj-cleanup.yml` ältere Android-Releases zu Entwürfen (nur die neueste ist öffentlich sichtbar)
+  und entfernt versionierte Windows-Setups – Download-Zahlen alter Versionen nur noch mit Token abrufbar.
 - Texte immer in `values` (en), `values-de` und `values-ar` pflegen.
 - Bei jeder neuen Version `nj_whats_new_body` (en/de/ar) mit den Neuerungen, Änderungen und Fehlerbehebungen
   dieser Version aktualisieren – der Dialog „Was ist neu“ erscheint nach dem Update einmal
