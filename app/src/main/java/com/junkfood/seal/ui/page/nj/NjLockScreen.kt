@@ -104,11 +104,25 @@ fun NjLockScreen(onUnlocked: () -> Unit) {
         ) {
             NjAvatar(size = 84.dp, modifier = Modifier.border(3.dp, GlassPalette.Gold, CircleShape))
             Spacer(Modifier.size(18.dp))
+            var waitSeconds by remember { mutableStateOf(NjLock.lockoutSeconds()) }
+            LaunchedEffect(waitSeconds > 0) {
+                while (waitSeconds > 0) {
+                    kotlinx.coroutines.delay(1000)
+                    waitSeconds = NjLock.lockoutSeconds()
+                }
+            }
+            if (waitSeconds > 0)
+                Text(
+                    stringResource(R.string.nj_pin_locked, waitSeconds),
+                    color = Color(0xFFE0426B),
+                    fontWeight = FontWeight.Bold,
+                )
             PinPad(
                 title = stringResource(R.string.nj_enter_pin),
                 onComplete = { pin, reset, shake ->
                     if (NjLock.check(pin)) onUnlocked()
                     else {
+                        waitSeconds = NjLock.lockoutSeconds()
                         shake()
                         reset()
                     }
