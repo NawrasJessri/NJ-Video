@@ -1,0 +1,39 @@
+name: NJ Video – nur neueste Version anzeigen
+
+# Nach jedem erfolgreichen Android- oder Windows-Build:
+# - ältere Android-Releases werden zu Entwürfen (unsichtbar für Besucher, aber nicht gelöscht)
+# - im Windows-Release bleiben nur die festen Dateinamen (NJ-Video-Setup.exe, NJ-Video-Portable.zip)
+on:
+  workflow_run:
+    workflows: [ "NJ Video – APK bauen", "NJ Video – Windows bauen" ]
+    types: [ completed ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Ältere Android-Versionen ausblenden
+        run: |
+          gh api "repos/$REPO/releases?per_page=100" --paginate \
+            --jq '[.[] | select(.draft == false and .prerelease == false and (.tag_name | startswith("v")))] | sort_by(.published_at) | reverse | .[1:] | .[] | "\(.id) \(.tag_name)"' |
+          while read -r id tag; do
+            echo "Ausblenden: $tag"
+            gh api -X PATCH "repos/$REPO/releases/$id" -F draft=true > /dev/null
+          done
+          echo "Sichtbar bleibt: $(gh api repos/$REPO/releases/latest --jq .tag_name)"
+
+      - name: Alte Windows-Dateien entfernen
+        run: |
+          gh api "repos/$REPO/releases/tags/windows" --jq '.assets[] | select(.name | test("^NJ-Video-Setup-.+\\.exe$")) | "\(.id) \(.name)"' 2>/dev/null |
+          while read -r id name; do
+            echo "Entfernen: $name"
+            gh api -X DELETE "repos/$REPO/releases/assets/$id"
+          done || true

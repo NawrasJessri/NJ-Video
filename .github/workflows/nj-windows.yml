@@ -75,7 +75,6 @@ jobs:
           SETUP=$(ls src-tauri/target/release/bundle/nsis/*-setup.exe | head -1)
           mkdir -p out "portable/NJ Video/bin"
           cp "$SETUP" out/NJ-Video-Setup.exe
-          cp "$SETUP" "out/NJ-Video-Setup-$VER.exe"
           cp src-tauri/target/release/nj-video.exe "portable/NJ Video/NJ Video.exe"
           cp src-tauri/bin/*.exe "portable/NJ Video/bin/"
           echo "NJ Video – portable Version. Daten liegen im Ordner data." > "portable/NJ Video/portable.txt"

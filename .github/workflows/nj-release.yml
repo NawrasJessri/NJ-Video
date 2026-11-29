@@ -9,6 +9,7 @@ on:
       - 'NJ-README.md'
       - 'desktop/**'
       - '.github/workflows/nj-windows.yml'
+      - '.github/workflows/nj-cleanup.yml'
   workflow_dispatch:
 
 permissions:
