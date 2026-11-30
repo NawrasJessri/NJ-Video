@@ -1,7 +1,7 @@
 # NJ Video – Hinweise für Claude
 
 ## Feste Regeln
-- Signatur nie verändern; App-Icon nur auf ausdrücklichen Wunsch ändern (Foto bleibt immer enthalten, aktuell: Foto + goldene Download-Plakette); bestehende Funktionen erhalten.
+- Signatur nie verändern; App-Icon nur auf ausdrücklichen Wunsch ändern (Foto bleibt immer enthalten, aktuell seit 2.7.2: runde Medaille mit Foto, „NJ“, Name und goldenem Download-Abzeichen oben rechts – Erzeugung: Medaille aus Nutzerfoto, siehe Commit 01dbd7b); bestehende Funktionen erhalten.
 - Neue Version: `buildSrc/src/main/kotlin/Version.kt` **und** `versionCode` in `app/build.gradle.kts` erhöhen,
   `NJ-RELEASE-NOTES.md` aktualisieren. Ein Push auf `main` baut die APK und veröffentlicht das Release.
   Danach macht `nj-cleanup.yml` ältere Android-Releases zu Entwürfen (nur die neueste ist öffentlich sichtbar)
