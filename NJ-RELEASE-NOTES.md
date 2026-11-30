@@ -1,4 +1,12 @@
-## NJ Video 2.7.2
+## NJ Video 2.8.0
+
+**Neu**
+- **Handy und PC** (mit NJ Video für Windows 1.3): einmal per QR-Code oder 4-stelligem Code koppeln, dann jede Datei oder jeden Status per WLAN an den PC senden (✨ → „An den PC“) und Dateien vom PC laden (Einstellungen → Handy und PC) – nur im eigenen Netz, ohne Internet
+- **Hörbibliothek** (neuer Tab statt „Favoriten“, Favoriten als Bereich darin): Bereiche Unterricht, Lieder, Koran, Geschichten und eigene Bereiche, Fortsetzen an der letzten Stelle
+- **Hintergrundwiedergabe** mit Benachrichtigung und Bluetooth-Tasten, **Schlaf-Timer** (15–60 Min. oder Titelende) und **Tempo** 0,75×–2×
+- **Klingelton-Werkstatt**: echte Wellenform, Vorhören, sanftes Ausblenden – als Klingelton, Wecker, Benachrichtigung oder für einen Kontakt
+
+**Aus 2.7.2**
 
 - **Neues App-Symbol**: hochwertige Medaille mit Foto, „NJ“, Name und goldenem Download-Abzeichen
 - Neues Foto auch in der App („Über die App“, „Was ist neu“, Zustimmungsseite)

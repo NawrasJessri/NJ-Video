@@ -4,6 +4,11 @@
 - Installer: https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Setup.exe
 - Portable (ohne Installation, ZIP entpacken und „NJ Video.exe“ starten): https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Portable.zip
 
+### Neu in 1.3
+- **Seite „Handy“**: Kopplung mit NJ Video für Android per QR-Code oder 4-stelligem Code; Dateien vom Handy empfangen (Ordner „Downloads\NJ Video\Vom Handy“) und Dateien für das Handy bereitstellen – nur im eigenen WLAN. Ohne App: nach dem Scannen direkt im Handy-Browser senden/laden
+- **Hörbibliothek** mit Bereichen (Unterricht, Lieder, Koran, Geschichten, eigene), Fortsetzen, Tempo und Schlaf-Timer; der Audio-Player bleibt beim Seitenwechsel unten sichtbar
+- Hinweis: Beim ersten Öffnen der Seite „Handy“ fragt Windows nach dem Netzwerkzugriff – bitte für private Netzwerke „Zulassen“
+
 ### Neu in 1.2.2
 - Neues Programmsymbol (Medaille mit Foto, „NJ“ und Download-Abzeichen) und neues Foto im Programm
 

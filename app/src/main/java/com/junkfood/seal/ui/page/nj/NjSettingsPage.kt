@@ -20,6 +20,7 @@ import androidx.compose.material.icons.outlined.Fingerprint
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Password
 import androidx.compose.material.icons.outlined.Storage
+import androidx.compose.material.icons.outlined.Computer
 import androidx.compose.runtime.collectAsState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.RadioButton
@@ -84,6 +85,7 @@ fun NjSettingsPage(
     onOpenAllSettings: () -> Unit,
     onOpenAbout: () -> Unit,
     onOpenStorage: () -> Unit = {},
+    onOpenPcLink: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -359,6 +361,13 @@ fun NjSettingsPage(
         GlassSectionTitle(stringResource(R.string.nj_section_more))
         GlassCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(6.dp)) {
+                GlassRow(
+                    icon = Icons.Outlined.Computer,
+                    tint = GlassTint.Blue,
+                    title = stringResource(R.string.nj_pc_title),
+                    subtitle = stringResource(R.string.nj_pc_row_desc),
+                    onClick = onOpenPcLink,
+                )
                 GlassRow(
                     icon = Icons.Outlined.Storage,
                     tint = GlassTint.Blue,

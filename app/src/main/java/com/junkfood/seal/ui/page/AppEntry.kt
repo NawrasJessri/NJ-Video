@@ -38,6 +38,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.automirrored.outlined.LibraryBooks
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
@@ -108,7 +109,7 @@ import org.koin.androidx.compose.koinViewModel
 private const val TAG = "HomeEntry"
 
 private val TopDestinations =
-    listOf(Route.HOME, Route.NJ_DOWNLOADS, Route.NJ_FAVORITES, Route.NJ_SETTINGS)
+    listOf(Route.HOME, Route.NJ_DOWNLOADS, Route.NJ_STATUS, Route.NJ_LIBRARY, Route.NJ_SETTINGS)
 
 @Composable
 fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
@@ -170,9 +171,9 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
                 Icons.Outlined.ChatBubbleOutline,
             ),
             GlassNavItem(
-                Route.NJ_FAVORITES,
-                stringResource(R.string.nj_tab_favorites),
-                Icons.Outlined.StarOutline,
+                Route.NJ_LIBRARY,
+                stringResource(R.string.nj_tab_library),
+                Icons.AutoMirrored.Outlined.LibraryBooks,
             ),
             GlassNavItem(
                 Route.NJ_SETTINGS,
@@ -221,10 +222,20 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
             animatedComposable(Route.NJ_STATUS) {
                 com.junkfood.seal.ui.page.nj.NjStatusPage(bottomPadding = barPadding)
             }
+            animatedComposable(Route.NJ_LIBRARY) {
+                com.junkfood.seal.ui.page.nj.NjLibraryPage(
+                    bottomPadding = barPadding,
+                    onOpenFavorites = { navController.navigate(Route.NJ_FAVORITES) { launchSingleTop = true } },
+                )
+            }
+            animatedComposable(Route.NJ_PCLINK) {
+                com.junkfood.seal.ui.page.nj.NjPcLinkPage(onBack = onNavigateBack)
+            }
             animatedComposable(Route.NJ_FAVORITES) {
                 NjFavoritesPage(
-                    bottomPadding = barPadding,
+                    bottomPadding = 24.dp,
                     onPlay = { openPlayer(it.videoPath, it.videoTitle) },
+                    onBack = onNavigateBack,
                 )
             }
             animatedComposable(Route.NJ_STORAGE) {
@@ -246,6 +257,7 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
                     onOpenAllSettings = { navController.navigate(Route.SETTINGS_PAGE) },
                     onOpenAbout = { navController.navigate(Route.NJ_ABOUT) },
                     onOpenStorage = { navController.navigate(Route.NJ_STORAGE) },
+                    onOpenPcLink = { navController.navigate(Route.NJ_PCLINK) },
                 )
             }
             animatedComposable(Route.NJ_HISTORY) {

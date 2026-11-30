@@ -39,3 +39,11 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 - Pages veröffentlicht derzeit aus dem Hauptordner: nach jeder Änderung `python3 tools/site/sync_root.py` ausführen
   (erzeugt `index.html` im Hauptordner). Adresse: https://nawrasjessri.github.io/NJ-Video/
 
+## Handy ↔ PC (seit Android 2.8.0 / Windows 1.3.0)
+- Windows: `desktop/src-tauri/src/phone.rs` – HTTP-Server Port 47800 (Token im Header `X-NJ-Token` oder `?k=`),
+  Endpunkte `/api/info`, `POST /api/upload?name=`, `/api/files`, `/api/file/<id>`, Browser-Seite `/`;
+  UDP 47801: „NJVIDEO?<Code>“ → „NJVIDEO!{port,token,name,code}“. Token/Code bleiben in `phone.json` (Datenordner).
+  Test `server_roundtrip` läuft im Windows-Workflow (und lokal als eigenes Crate).
+- Android: `NjPcLink.kt` (Kopplung per `njvideo://pair?h=&p=&k=&c=&n=` oder Code, automatische Neusuche bei neuer IP),
+  Hörbibliothek `NjAudio.kt` (MediaSessionService) + `NjLibraryPage.kt`, Klingelton `NjRingtone.kt`.
+

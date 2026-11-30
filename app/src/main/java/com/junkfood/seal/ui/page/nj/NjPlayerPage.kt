@@ -409,7 +409,7 @@ object NjResume {
     private fun key(path: String) = "nj_pos_" + path.hashCode()
 
     fun get(path: String): Long =
-        com.junkfood.seal.util.PreferenceUtil.run { key(path).getLong(0L) }
+        runCatching { com.junkfood.seal.util.PreferenceUtil.run { key(path).getLong(0L) } }.getOrDefault(0L)
 
     fun save(path: String, pos: Long, duration: Long) {
         val k = key(path)

@@ -1,5 +1,6 @@
 package com.junkfood.seal.ui.page.nj
 
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -64,6 +65,7 @@ fun NjFavoritesPage(
     onPlay: (DownloadedVideoInfo) -> Unit = {},
     history: List<DownloadedVideoInfo>? = null,
     readOnly: Boolean = false,
+    onBack: (() -> Unit)? = null,
 ) {
     val c = LocalGlassColors.current
     val lists by NjFavorites.lists.collectAsState()
@@ -82,7 +84,19 @@ fun NjFavoritesPage(
         contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 10.dp, bottom = bottomPadding + 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { GlassPageTitle(stringResource(R.string.nj_tab_favorites)) }
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (onBack != null)
+                    androidx.compose.material3.IconButton(onClick = onBack) {
+                        androidx.compose.material3.Icon(
+                            androidx.compose.material.icons.Icons.AutoMirrored.Outlined.ArrowBack,
+                            stringResource(R.string.back),
+                            tint = c.ink,
+                        )
+                    }
+                GlassPageTitle(stringResource(R.string.nj_tab_favorites))
+            }
+        }
         item {
             Row(
                 Modifier.horizontalScroll(rememberScrollState()),

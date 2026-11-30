@@ -16,6 +16,8 @@ use tauri::{AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder
 use tauri_plugin_clipboard_manager::ClipboardExt;
 use tauri_plugin_opener::OpenerExt;
 
+mod phone;
+
 #[cfg(windows)]
 use std::os::windows::process::CommandExt;
 
@@ -821,6 +823,45 @@ fn nj_tool(app: AppHandle, jobs: State<Jobs>, id: String, input: String, kind: S
     Ok(out_s)
 }
 
+
+// ---------------------------------------------------------------- Handy
+
+fn phone_dir(app: &AppHandle) -> PathBuf {
+    let (video, _) = default_dirs(app);
+    video.parent().map(|p| p.join("Vom Handy")).unwrap_or_else(|| video.join("Vom Handy"))
+}
+
+/// Startet die Handy-Verbindung und liefert QR-Code, Code und Adresse.
+#[tauri::command]
+fn nj_phone_start(app: AppHandle, ph: State<phone::Phone>) -> Result<serde_json::Value, String> {
+    let dir = phone_dir(&app);
+    let a2 = app.clone();
+    let port = phone::start(Arc::new(move |e| { let _ = a2.emit("nj-phone", e); }), &ph, dir.clone())?;
+    let ip = phone::local_ip().ok_or("Kein WLAN/Netzwerk gefunden")?;
+    let url = phone::pair_url(&ip, port, &ph.token, &ph.code);
+    Ok(serde_json::json!({
+        "ip": ip, "port": port, "code": ph.code, "name": phone::pc_name(),
+        "url": url, "qr": phone::qr_svg(&url), "dir": dir.to_string_lossy()
+    }))
+}
+
+/// Dateien, die das Handy unter „Dateien vom PC“ sieht.
+#[tauri::command]
+fn nj_phone_offer(ph: State<phone::Phone>, paths: Vec<String>) -> Vec<phone::Offered> {
+    let mut list = ph.offered.lock().unwrap();
+    list.clear();
+    for (i, p) in paths.iter().enumerate() {
+        let pb = PathBuf::from(p);
+        if let Ok(m) = std::fs::metadata(&pb) {
+            if m.is_file() {
+                let name = pb.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+                list.push(phone::Offered { id: i.to_string(), name, size: m.len(), path: pb });
+            }
+        }
+    }
+    list.clone()
+}
+
 /// Ein-Klick-Update: neue Setup.exe laden, starten und NJ Video schließen.
 #[tauri::command]
 async fn nj_install_update(app: AppHandle, url: String) -> Result<(), String> {
@@ -994,6 +1035,8 @@ fn main() {
             pending_toast: Mutex::new(String::new()),
         })
         .setup(|app| {
+            let dd = data_dir(app.handle()).unwrap_or_else(|_| std::env::temp_dir());
+            app.manage(phone::Phone::load(&dd));
             // Hauptfenster (Ziehen & Ablegen von Links im Fenster erlaubt)
             let mut b = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
                 .title("NJ Video")
@@ -1022,7 +1065,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             nj_init, nj_start, nj_cancel, nj_probe, nj_update_ytdlp, nj_file_info, nj_delete_file,
             nj_open, nj_reveal, nj_open_log, nj_settings, nj_tray_labels, nj_compress,
-            nj_tool, nj_install_update,
+            nj_tool, nj_phone_start, nj_phone_offer, nj_install_update,
             nj_toast_url, nj_toast_action
         ])
         .run(tauri::generate_context!())

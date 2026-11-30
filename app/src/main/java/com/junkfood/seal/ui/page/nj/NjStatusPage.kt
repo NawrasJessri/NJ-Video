@@ -189,6 +189,7 @@ fun NjStatusPage(bottomPadding: androidx.compose.ui.unit.Dp) {
     var refresh by remember { mutableIntStateOf(0) }
     var savedTick by remember { mutableIntStateOf(0) }
     var preview by remember { mutableStateOf<NjStatusItem?>(null) }
+    var pcSend by remember { mutableStateOf<Pair<String, String>?>(null) }
     val source = if (tab < 2) NjStatusSource.entries[tab] else null
     var tree by remember(tab, refresh) { mutableStateOf(source?.let { NjStatuses.treeUri(context, it) }) }
 
@@ -308,6 +309,13 @@ fun NjStatusPage(bottomPadding: androidx.compose.ui.unit.Dp) {
                     ToastUtil.makeToast(R.string.nj_status_saved_toast)
                 }
             },
+            onPc = {
+                scope.launch {
+                    val path = withContext(Dispatchers.IO) { NjStatuses.shareFile(context, item) } ?: return@launch
+                    savedTick++
+                    pcSend = path to item.name
+                }
+            },
             onShare = { wa ->
                 scope.launch {
                     val path = withContext(Dispatchers.IO) { NjStatuses.shareFile(context, item) } ?: return@launch
@@ -317,6 +325,12 @@ fun NjStatusPage(bottomPadding: androidx.compose.ui.unit.Dp) {
             },
         )
     }
+    PcSendHost(pcSend) { pcSend = null }
+}
+
+@Composable
+private fun PcSendHost(state: Pair<String, String>?, onDone: () -> Unit) {
+    state?.let { (path, name) -> NjSendToPcSheet(path, name, onDone) }
 }
 
 @Composable
@@ -372,7 +386,7 @@ private fun StatusTile(item: NjStatusItem, saved: Boolean, savedTick: Int, onOpe
 }
 
 @Composable
-private fun StatusPreview(item: NjStatusItem, onDismiss: () -> Unit, onSave: () -> Unit, onShare: (whatsapp: Boolean) -> Unit) {
+private fun StatusPreview(item: NjStatusItem, onDismiss: () -> Unit, onSave: () -> Unit, onShare: (whatsapp: Boolean) -> Unit, onPc: () -> Unit) {
     val context = LocalContext.current
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxSize().background(Color.Black)) {
@@ -400,6 +414,12 @@ private fun StatusPreview(item: NjStatusItem, onDismiss: () -> Unit, onSave: () 
                 GlassPrimaryButton(stringResource(R.string.share), Modifier.weight(1f), tint = GlassTint.Violet, icon = Icons.Outlined.Share) { onShare(false) }
                 GlassPrimaryButton(stringResource(R.string.nj_status_repost), Modifier.weight(1f), tint = GlassTint.Teal) { onShare(true) }
             }
+            GlassPrimaryButton(
+                stringResource(R.string.nj_tool_to_pc),
+                Modifier.align(Alignment.TopStart).statusBarsPadding().padding(12.dp),
+                tint = GlassTint.Blue,
+                onClick = onPc,
+            )
         }
     }
 }

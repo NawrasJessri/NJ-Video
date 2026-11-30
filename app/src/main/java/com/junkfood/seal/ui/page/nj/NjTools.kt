@@ -31,6 +31,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoFixHigh
+import androidx.compose.material.icons.outlined.Computer
+import androidx.compose.material.icons.outlined.NotificationsActive
+import androidx.compose.material.icons.automirrored.outlined.LibraryBooks
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Compress
 import androidx.compose.material.icons.outlined.ContentCut
@@ -55,6 +58,7 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -103,7 +107,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 
 /** Werkzeuge für eine heruntergeladene Datei. */
-enum class NjTool { Trim, Sticker, Gif, Enhance, Voice, Cover, Compress }
+enum class NjTool { PcSend, Ringtone, Library, Trim, Sticker, Gif, Enhance, Voice, Cover, Compress }
 
 private enum class NjOut(val ext: String) { Video("mp4"), Sticker("webp"), Gif("gif"), Audio("mp3") }
 
@@ -169,6 +173,9 @@ fun NjToolsSheet(info: DownloadedVideoInfo, onDismiss: () -> Unit, onPlay: () ->
                     }
                 }
                 val items = buildList {
+                    add(Triple(NjTool.PcSend, Icons.Outlined.Computer, GlassTint.Blue))
+                    add(Triple(NjTool.Ringtone, Icons.Outlined.NotificationsActive, GlassTint.Gold))
+                    add(Triple(NjTool.Library, Icons.AutoMirrored.Outlined.LibraryBooks, GlassTint.Violet))
                     add(Triple(NjTool.Trim, Icons.Outlined.ContentCut, GlassTint.Gold))
                     if (!audio) {
                         add(Triple(NjTool.Sticker, Icons.Outlined.EmojiEmotions, GlassTint.Green))
@@ -208,6 +215,9 @@ fun NjToolsSheet(info: DownloadedVideoInfo, onDismiss: () -> Unit, onPlay: () ->
         NjTool.Enhance -> NjEnhanceSheet(info, onDismiss)
         NjTool.Voice -> NjVoiceSheet(info, onDismiss)
         NjTool.Cover -> NjCoverSheet(info, onDismiss)
+        NjTool.PcSend -> NjSendToPcSheet(info.videoPath, info.videoTitle, onDismiss)
+        NjTool.Ringtone -> NjRingtoneSheet(info, onDismiss)
+        NjTool.Library -> NjLibraryCategoryDialog(info.videoPath, onDismiss)
         else -> NjTrimSheet(info, t, onDismiss)
     }
 }
@@ -221,6 +231,9 @@ private fun NjTool.title() =
         NjTool.Voice -> R.string.nj_tool_voice
         NjTool.Cover -> R.string.nj_tool_cover
         NjTool.Compress -> R.string.nj_compress
+        NjTool.PcSend -> R.string.nj_tool_to_pc
+        NjTool.Ringtone -> R.string.nj_tool_ringtone
+        NjTool.Library -> R.string.nj_tool_to_library
     }
 
 private fun NjTool.hint() =
@@ -232,6 +245,9 @@ private fun NjTool.hint() =
         NjTool.Voice -> R.string.nj_tool_voice_hint
         NjTool.Cover -> R.string.nj_tool_cover_hint
         NjTool.Compress -> R.string.nj_tool_compress_hint
+        NjTool.PcSend -> R.string.nj_tool_to_pc_hint
+        NjTool.Ringtone -> R.string.nj_tool_ringtone_hint
+        NjTool.Library -> R.string.nj_tool_to_library_hint
     }
 
 @Composable
@@ -889,4 +905,39 @@ private fun NjCoverSheet(info: DownloadedVideoInfo, onDismiss: () -> Unit) {
             JobState.Idle -> {}
         }
     }
+}
+
+/** Gemeinsamer Glas-Rahmen für weitere Werkzeuge (z. B. Klingelton). */
+@Composable
+fun NjToolSheetFrame(title: String, icon: ImageVector, tint: GlassTint, running: Boolean, onDismiss: () -> Unit, content: @Composable () -> Unit) =
+    ToolSheet(title, icon, tint, if (running) JobState.Running(0f) else JobState.Idle, onDismiss, content)
+
+@Composable
+fun NjResult(ok: Boolean, text: String) = ResultBanner(ok, text)
+
+/** Datei einer Kategorie der Hörbibliothek zuordnen. */
+@Composable
+fun NjLibraryCategoryDialog(path: String, onDismiss: () -> Unit) {
+    val custom by NjAudio.customCategories.collectAsState()
+    val current = NjAudio.categoryOf(path)
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.nj_tool_to_library)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                (listOf("") + NjAudio.builtIn + custom).forEach { k ->
+                    Text(
+                        njCategoryLabel(k) + if (k == current && NjAudio.categoryMap.value.containsKey(path)) "  ✓" else "",
+                        fontSize = 16.sp, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(LocalGlassColors.current.chip)
+                            .clickable {
+                                NjAudio.setCategory(path, k)
+                                onDismiss()
+                            }.padding(12.dp),
+                    )
+                }
+            }
+        },
+        confirmButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }

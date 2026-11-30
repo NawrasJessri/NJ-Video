@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.automirrored.outlined.LibraryBooks
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
@@ -113,7 +114,7 @@ class NjScreenshotTest {
                                 GlassNavItem(Route.HOME, stringResource(R.string.nj_tab_home), Icons.Outlined.Home),
                                 GlassNavItem(Route.NJ_DOWNLOADS, stringResource(R.string.nj_tab_downloads), Icons.Outlined.Download),
                                 GlassNavItem(Route.NJ_STATUS, stringResource(R.string.nj_tab_status), Icons.Outlined.ChatBubbleOutline),
-                                GlassNavItem(Route.NJ_FAVORITES, stringResource(R.string.nj_tab_favorites), Icons.Outlined.StarOutline),
+                                GlassNavItem(Route.NJ_LIBRARY, stringResource(R.string.nj_tab_library), Icons.AutoMirrored.Outlined.LibraryBooks),
                                 GlassNavItem(Route.NJ_SETTINGS, stringResource(R.string.nj_tab_settings), Icons.Outlined.Settings),
                             ),
                         currentRoute = tab,
@@ -182,6 +183,21 @@ class NjScreenshotTest {
                     ) {
                         SealTheme(darkTheme = dark.value) { com.junkfood.seal.ui.page.nj.NjWhatsNewDialog(version = "2.7.1", onTry = {}, onDismiss = {}) }
                     }
+                    5 -> Frame(dark.value, Route.NJ_LIBRARY) {
+                        com.junkfood.seal.ui.page.nj.NjLibraryPage(
+                            bottomPadding = 100.dp,
+                            onOpenFavorites = {},
+                            history = listOf(
+                                com.junkfood.seal.database.objects.DownloadedVideoInfo(4, "قصة الأرنب الصغير", "", "", "", "/x/s.mp3"),
+                                com.junkfood.seal.database.objects.DownloadedVideoInfo(3, "أنشودة الصباح", "", "", "", "/x/n.mp3"),
+                                com.junkfood.seal.database.objects.DownloadedVideoInfo(2, "Deutsch A2 – Trennbare Verben", "", "", "", "/x/l.m4a"),
+                                com.junkfood.seal.database.objects.DownloadedVideoInfo(1, "سورة الكهف", "", "", "", "/x/q.mp3"),
+                            ),
+                        )
+                    }
+                    6 -> Frame(dark.value, Route.NJ_SETTINGS) {
+                        com.junkfood.seal.ui.page.nj.NjPcLinkPage(onBack = {})
+                    }
                     else -> {}
                 }
             }
@@ -189,7 +205,7 @@ class NjScreenshotTest {
         rule.mainClock.autoAdvance = false
         for (d in listOf(false, true)) {
             val mode = if (d) "dark" else "light"
-            for ((i, name) in listOf("home", "downloads", "status", "consent", "whatsnew").withIndex()) {
+            for ((i, name) in listOf("home", "downloads", "status", "consent", "whatsnew", "library", "pclink").withIndex()) {
                 rule.runOnUiThread {
                     dark.value = d
                     page.intValue = i
