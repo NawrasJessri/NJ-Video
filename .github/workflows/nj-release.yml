@@ -10,6 +10,7 @@ on:
       - 'desktop/**'
       - '.github/workflows/nj-windows.yml'
       - '.github/workflows/nj-cleanup.yml'
+      - 'docs/**'
   workflow_dispatch:
 
 permissions:
