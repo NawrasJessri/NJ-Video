@@ -46,3 +46,12 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 ## Musik für Videos
 - Mitreißende Musik: `python3 tools/promo-video/music_upbeat.py musik.wav 60` (benötigt numpy + scipy),
   dann `render.js … --audio=musik.wav`. Die ruhige `music.py` nicht mehr verwenden.
+
+## Seit 2.9.0 / Windows 1.4.0
+- Android: Tresor `NjVault.kt` (filesDir/vault + index.json, Zugang über `NjLockScreen(forceBiometric = true)`), Aufräumen `NjClean.kt`
+  (MediaStore-Papierkorb ab API 30), Status-Automatik + Widget `NjStatusAuto.kt` (WorkManager, 15 Min.), Bilder/Datensparen `NjImages.kt`,
+  Untertitel-Übersetzung `NjSubs` (NjShared.kt). Untere Leiste: Start, Downloads, Status, Einstellungen.
+- Windows: `desktop/src-tauri/src/extra.rs` (og:image-Bilder, Tresor mit SHA-256-Passwort – kein Vollverschlüsselung, Aufräumen mit Papierkorb `trash`);
+  Tests `og_parsing`, `vault_and_clean` (laufen auch lokal als eigenes Crate).
+- Phase 4 (Musik entfernen): einfache RNNoise-Modelle getestet → kaum Wirkung (~1 dB); echte Trennung bräuchte ein KI-Modell (Demucs). Noch offen.
+

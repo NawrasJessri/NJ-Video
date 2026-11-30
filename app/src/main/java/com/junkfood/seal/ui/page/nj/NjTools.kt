@@ -40,6 +40,7 @@ import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Gif
 import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.KeyboardVoice
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.PlayArrow
@@ -105,7 +106,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 
 /** Werkzeuge für eine heruntergeladene Datei. */
-enum class NjTool { Ringtone, Trim, Sticker, Gif, Enhance, Voice, Cover, Compress }
+enum class NjTool { Vault, Ringtone, Trim, Sticker, Gif, Enhance, Voice, Cover, Compress }
 
 private enum class NjOut(val ext: String) { Video("mp4"), Sticker("webp"), Gif("gif"), Audio("mp3") }
 
@@ -171,6 +172,7 @@ fun NjToolsSheet(info: DownloadedVideoInfo, onDismiss: () -> Unit, onPlay: () ->
                     }
                 }
                 val items = buildList {
+                    add(Triple(NjTool.Vault, Icons.Outlined.Lock, GlassTint.Navy))
                     add(Triple(NjTool.Ringtone, Icons.Outlined.NotificationsActive, GlassTint.Gold))
                     add(Triple(NjTool.Trim, Icons.Outlined.ContentCut, GlassTint.Gold))
                     if (!audio) {
@@ -212,6 +214,7 @@ fun NjToolsSheet(info: DownloadedVideoInfo, onDismiss: () -> Unit, onPlay: () ->
         NjTool.Voice -> NjVoiceSheet(info, onDismiss)
         NjTool.Cover -> NjCoverSheet(info, onDismiss)
         NjTool.Ringtone -> NjRingtoneSheet(info, onDismiss)
+        NjTool.Vault -> NjMoveToVaultDialog(info, onDismiss)
 
         else -> NjTrimSheet(info, t, onDismiss)
     }
@@ -227,6 +230,7 @@ private fun NjTool.title() =
         NjTool.Cover -> R.string.nj_tool_cover
         NjTool.Compress -> R.string.nj_compress
         NjTool.Ringtone -> R.string.nj_tool_ringtone
+        NjTool.Vault -> R.string.nj_tool_vault
     }
 
 private fun NjTool.hint() =
@@ -239,6 +243,7 @@ private fun NjTool.hint() =
         NjTool.Cover -> R.string.nj_tool_cover_hint
         NjTool.Compress -> R.string.nj_tool_compress_hint
         NjTool.Ringtone -> R.string.nj_tool_ringtone_hint
+        NjTool.Vault -> R.string.nj_tool_vault_hint
     }
 
 @Composable

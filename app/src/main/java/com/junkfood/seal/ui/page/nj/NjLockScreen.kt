@@ -87,10 +87,10 @@ fun showBiometric(activity: FragmentActivity, title: String, onSuccess: () -> Un
 
 /** Ganzseitige Sperre: PIN-Feld mit großen Glas-Tasten und Fingerabdruck. */
 @Composable
-fun NjLockScreen(onUnlocked: () -> Unit) {
+fun NjLockScreen(onUnlocked: () -> Unit, forceBiometric: Boolean = false) {
     val context = LocalContext.current
     val activity = context as? FragmentActivity
-    val useBio = NJ_LOCK_BIOMETRIC.getBoolean() &&
+    val useBio = (forceBiometric || NJ_LOCK_BIOMETRIC.getBoolean()) &&
         biometricAvailable(activity)
     val title = stringResource(R.string.nj_unlock)
     LaunchedEffect(Unit) {

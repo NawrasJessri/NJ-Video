@@ -38,6 +38,7 @@ class MainActivity : AppCompatActivity() {
         context = this.baseContext
         if (savedInstanceState == null) {
             intent?.getSharedURL()?.let { NjBus.sharedUrl.value = it }
+            if (intent?.getBooleanExtra("nj_open_status", false) == true) NjBus.openStatus.value = true
         }
         setContent {
             KoinContext {
@@ -66,6 +67,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if (intent.getBooleanExtra("nj_open_status", false)) NjBus.openStatus.value = true
         val url = intent.getSharedURL()
         if (url != null) {
             NjBus.sharedUrl.value = url

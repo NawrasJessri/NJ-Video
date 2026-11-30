@@ -1,4 +1,15 @@
-## NJ Video 2.8.1
+## NJ Video 2.9.0
+
+**Neu**
+- **Privater Tresor** (Einstellungen → Privater Tresor, ✨ → „In den Tresor“, auch aus der Status-Vorschau): Dateien im app-eigenen Speicher, unsichtbar für Galerie und andere Apps, Zugang mit Fingerabdruck oder PIN, sperrt beim Verlassen
+- **Intelligent aufräumen** (Einstellungen): Duplikate (gleicher Inhalt), Reste/Cache, große Dateien, seit 3 Monaten unveränderte Dateien, Verlauf ohne Dateien – ab Android 11 in den Papierkorb (30 Tage wiederherstellbar)
+- **WhatsApp-Status automatisch speichern** (etwa alle 15 Minuten, auch bei geschlossener App) und neues **Widget „WhatsApp-Status“** mit den neuesten Status und „Alle speichern“
+- **Bilder aus Beiträgen** (Instagram, Facebook, X, Threads, Pinterest): Schaltfläche erscheint beim Einfügen eines solchen Links
+- **Automatische Untertitel** in Arabisch/Deutsch/Englisch (bei Bedarf automatisch übersetzt)
+- **Datensparmodus**: bei mobilen Daten wird 360p vorgeschlagen (auch beim Widget)
+- **Untere Leiste mit 4 Tasten**; Favoriten als Karte unter „Downloads“
+
+**Aus 2.8.1**
 
 - **WhatsApp-Status**: Filter Alle · Fotos · Videos („Alle speichern“ speichert nur die gefilterten)
 - **Favoriten** wieder als Tab; Hörbibliothek und PC-Verbindung entfernt (nach Rückmeldung)

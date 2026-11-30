@@ -1,5 +1,11 @@
 package com.junkfood.seal.ui.page.nj
 
+import com.junkfood.seal.util.PreferenceUtil.getBoolean
+
+import com.junkfood.seal.util.PreferenceUtil.updateString
+
+import com.junkfood.seal.util.PreferenceUtil.getString
+
 import com.junkfood.seal.download.DownloaderV2
 import com.junkfood.seal.download.Task
 import com.junkfood.seal.util.CONVERT_MP3
@@ -30,6 +36,9 @@ object NjBus {
 
     /** Datei für den internen Player: Pfad und Titel. */
     val playerItem = MutableStateFlow<Pair<String, String>?>(null)
+
+    /** Widget „Status“ → Status-Tab öffnen */
+    val openStatus = MutableStateFlow(false)
 }
 
 const val NJ_LAST_QUALITY = "nj_last_quality"
@@ -65,13 +74,13 @@ object NjDownloads {
         base()
             .copy(extractAudio = false, videoResolution = quality.code)
             .run {
-                if (subtitles)
+                if (subtitles || NjSubs.translate())
                     copy(
                         downloadSubtitle = true,
                         embedSubtitle = true,
                         autoSubtitle = true,
-                        autoTranslatedSubtitles = false,
-                        subtitleLanguage = NJ_SUBTITLE_LANGS,
+                        autoTranslatedSubtitles = NjSubs.translate(),
+                        subtitleLanguage = if (NjSubs.translate()) NjSubs.langs() else NJ_SUBTITLE_LANGS,
                     )
                 else this
             }
@@ -85,8 +94,9 @@ object NjDownloads {
         quality: NjQuality,
         subtitles: Boolean = false,
         clip: com.junkfood.seal.util.VideoClip? = null,
+        rememberQuality: Boolean = true,
     ) {
-        NJ_LAST_QUALITY.updateInt(quality.code)
+        if (rememberQuality) NJ_LAST_QUALITY.updateInt(quality.code)
         NJ_SUBTITLES.updateBoolean(subtitles)
         val prefs =
             videoPreferences(quality, subtitles).run {
@@ -158,3 +168,20 @@ fun parseTime(text: String): Int? {
 /** Erkennt Playlist-Links (YouTube „list=“ bzw. „/playlist“). */
 fun isPlaylistUrl(url: String): Boolean =
     url.contains("list=") || url.contains("/playlist", ignoreCase = true)
+
+/** Automatische Übersetzung der Untertitel (YouTube übersetzt automatisch, falls kein Untertitel vorhanden ist). */
+object NjSubs {
+    private const val ON = "nj_sub_translate"
+    private const val LANG = "nj_sub_lang"
+
+    fun translate() = runCatching { ON.getBoolean(false) }.getOrDefault(false)
+
+    fun setTranslate(v: Boolean) = ON.updateBoolean(v)
+
+    fun language(): String = runCatching { LANG.getString().ifEmpty { "ar" } }.getOrDefault("ar")
+
+    fun setLanguage(v: String) = LANG.updateString(v)
+
+    /** Sprachcodes für yt-dlp: Original zuerst, sonst automatisch übersetzt. */
+    fun langs(): String = language().split(',').joinToString(",") { "$it,$it-orig" }
+}

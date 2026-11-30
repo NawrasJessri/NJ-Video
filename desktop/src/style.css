@@ -267,3 +267,23 @@ main{padding-bottom:110px}
 .phrow small{display:inline;margin-inline-start:6px}
 @media (max-width:1000px){.phgrid{grid-template-columns:1fr}}
 .qrbox svg,.qrbox svg *{stroke:none!important;stroke-width:0!important}
+
+/* 1.4: Bilder, Tresor, Aufräumen */
+.imgbtn{display:flex;align-items:center;gap:12px;width:100%;padding:12px 16px;margin-top:14px;text-align:start}
+.imgbtn b{font-size:16px}.imgbtn small{margin-inline-start:auto}
+.vlock{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;max-width:460px;margin:20px auto}
+.vlock b{font-size:20px}
+.pwin{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--stroke);background:var(--glass2);font-size:18px;text-align:center;letter-spacing:4px}
+.vlock .primary{width:100%}
+.vitem .vt{width:58px;height:58px;border-radius:14px;display:grid;place-items:center;font-size:26px;flex:none;background:linear-gradient(135deg,#355c9a,#0F2A4A)}
+.cleantop{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:14px}
+.cgauge{display:grid;place-items:center}
+.cgauge .ring{width:190px;height:190px;border-radius:50%;display:grid;place-content:center;text-align:center;
+  background:radial-gradient(closest-side,var(--glass2) 78%,transparent 80% 100%),conic-gradient(var(--teal) var(--p,0%),rgba(127,140,160,.25) 0)}
+.cgauge b{font-size:30px;direction:ltr}
+.ccat{border-radius:16px;background:var(--chip);margin-bottom:8px}
+.ccat .row{cursor:pointer}
+.ccat .files{padding:0 12px 10px;display:flex;flex-direction:column;gap:3px;font-size:12.5px;max-height:220px;overflow:auto}
+.ccat .files div{display:flex;gap:8px;align-items:center}
+.tagk{font-size:10.5px;font-weight:800;color:#fff;padding:1px 7px;border-radius:7px;background:#e0426b}.tagk.k{background:#25a24a}
+@media (max-width:900px){.cleantop{grid-template-columns:1fr}}

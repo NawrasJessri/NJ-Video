@@ -34,6 +34,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.PlayArrow
@@ -192,7 +193,10 @@ fun NjStatusPage(bottomPadding: androidx.compose.ui.unit.Dp) {
     val source = if (tab < 2) NjStatusSource.entries[tab] else null
     var tree by remember(tab, refresh) { mutableStateOf(source?.let { NjStatuses.treeUri(context, it) }) }
 
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { refresh++ }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        refresh++
+        runCatching { NjStatusAuto.runNow(context) }
+    }
 
     val picker =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
@@ -252,6 +256,26 @@ fun NjStatusPage(bottomPadding: androidx.compose.ui.unit.Dp) {
                     }
                 }
             }
+            if (tab < 2 && tree != null)
+                item(span = { GridItemSpan(3) }) {
+                    var auto by remember { mutableStateOf(NjStatusAuto.enabled()) }
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.chip)
+                            .clickable { auto = !auto; NjStatusAuto.set(context, auto); if (auto) NjStatusAuto.runNow(context) }
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.nj_status_auto), color = c.ink, fontWeight = FontWeight.Bold, fontSize = 13.5.sp)
+                            Text(stringResource(R.string.nj_status_auto_hint), color = c.inkSoft, fontSize = 11.sp)
+                        }
+                        androidx.compose.material3.Switch(
+                            checked = auto,
+                            onCheckedChange = { auto = it; NjStatusAuto.set(context, it); if (it) NjStatusAuto.runNow(context) },
+                            colors = androidx.compose.material3.SwitchDefaults.colors(checkedTrackColor = GlassTint.Green.c2, checkedThumbColor = Color.White),
+                        )
+                    }
+                }
             if (items.isNotEmpty())
                 item(span = { GridItemSpan(3) }) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -332,6 +356,17 @@ fun NjStatusPage(bottomPadding: androidx.compose.ui.unit.Dp) {
                     ToastUtil.makeToast(R.string.nj_status_saved_toast)
                 }
             },
+            onVault = {
+                scope.launch {
+                    if (!NjLock.hasPin()) { ToastUtil.makeToast(R.string.nj_vault_need_pin); return@launch }
+                    val ok = withContext(Dispatchers.IO) {
+                        val tmp = java.io.File(context.cacheDir, item.name)
+                        runCatching { context.contentResolver.openInputStream(item.uri)?.use { i -> tmp.outputStream().use { i.copyTo(it) } } }
+                        NjVault.add(context, tmp).also { tmp.delete() }
+                    }
+                    ToastUtil.makeToast(if (ok) R.string.nj_vault_moved else R.string.nj_tool_failed)
+                }
+            },
             onShare = { wa ->
                 scope.launch {
                     val path = withContext(Dispatchers.IO) { NjStatuses.shareFile(context, item) } ?: return@launch
@@ -396,7 +431,7 @@ private fun StatusTile(item: NjStatusItem, saved: Boolean, savedTick: Int, onOpe
 }
 
 @Composable
-private fun StatusPreview(item: NjStatusItem, onDismiss: () -> Unit, onSave: () -> Unit, onShare: (whatsapp: Boolean) -> Unit) {
+private fun StatusPreview(item: NjStatusItem, onDismiss: () -> Unit, onSave: () -> Unit, onShare: (whatsapp: Boolean) -> Unit, onVault: () -> Unit) {
     val context = LocalContext.current
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxSize().background(Color.Black)) {
@@ -415,6 +450,9 @@ private fun StatusPreview(item: NjStatusItem, onDismiss: () -> Unit, onSave: () 
 
             IconButton(onClick = onDismiss, modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(8.dp)) {
                 Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = Color.White)
+            }
+            IconButton(onClick = onVault, modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(8.dp)) {
+                Icon(androidx.compose.material.icons.Icons.Outlined.Lock, stringResource(R.string.nj_tool_vault), tint = Color.White)
             }
             Row(
                 Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(16.dp).fillMaxWidth(),

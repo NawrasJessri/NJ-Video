@@ -6,6 +6,8 @@ object Route {
     const val NJ_DOWNLOADS = "nj_downloads"
     const val NJ_FAVORITES = "nj_favorites"
     const val NJ_STATUS = "nj_status"
+    const val NJ_VAULT = "nj_vault"
+    const val NJ_CLEAN = "nj_clean"
     const val NJ_SETTINGS = "nj_settings"
     const val CLASSIC_HOME = "classic_home"
     const val NJ_HISTORY = "nj_history"

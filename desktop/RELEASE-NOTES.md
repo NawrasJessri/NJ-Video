@@ -4,6 +4,11 @@
 - Installer: https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Setup.exe
 - Portable (ohne Installation, ZIP entpacken und „NJ Video.exe“ starten): https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Portable.zip
 
+### Neu in 1.4
+- **Tresor**: versteckter, passwortgeschützter Ordner im Programm (🔒 bei jeder Datei im Verlauf) – keine Vollverschlüsselung
+- **Aufräumen**: Duplikate, Reste, große und alte Dateien, Verlauf ohne Dateien – standardmäßig in den Windows-Papierkorb
+- **Bilder aus Beiträgen** (Instagram, Facebook, X, Threads, Pinterest)
+
 ### Neu in 1.3.1
 - Seiten „Handy“ und „Hörbibliothek“ wieder entfernt (nach Rückmeldung) – die Werkzeuge bleiben
 

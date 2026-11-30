@@ -106,6 +106,19 @@
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <receiver
+            android:name=".ui.page.nj.NjStatusWidgetProvider"
+            android:exported="true"
+            android:label="@string/nj_status_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.nawrasjessri.njvideo.STATUS_SAVE_ALL" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/nj_widget_status_info" />
+        </receiver>
+
+        <receiver
             android:name=".NjWidgetProvider"
             android:exported="true"
             android:label="@string/nj_widget_title">

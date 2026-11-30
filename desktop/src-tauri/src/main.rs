@@ -16,6 +16,8 @@ use tauri::{AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder
 use tauri_plugin_clipboard_manager::ClipboardExt;
 use tauri_plugin_opener::OpenerExt;
 
+mod extra;
+
 #[cfg(windows)]
 use std::os::windows::process::CommandExt;
 
@@ -822,6 +824,84 @@ fn nj_tool(app: AppHandle, jobs: State<Jobs>, id: String, input: String, kind: S
 }
 
 
+
+// ---------------------------------------------------------------- Bilder · Tresor · Aufräumen (1.4)
+
+fn vault(app: &AppHandle) -> Result<extra::Vault, String> {
+    Ok(extra::Vault { dir: data_dir(app)?.join(".nj-vault") })
+}
+
+fn vault_open(app: &AppHandle, pw: &str) -> Result<extra::Vault, String> {
+    let v = vault(app)?;
+    v.check(pw)?;
+    Ok(v)
+}
+
+/// Bilder aus einem öffentlichen Beitrag (Instagram, Facebook …) nach „NJ Video\Bilder“.
+#[tauri::command]
+async fn nj_images(app: AppHandle, url: String) -> Result<Vec<String>, String> {
+    let (video, _) = default_dirs(&app);
+    let dir = video.parent().map(|p| p.join("Bilder")).unwrap_or_else(|| video.join("Bilder"));
+    tauri::async_runtime::spawn_blocking(move || extra::download_images(&url, &dir)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+fn nj_vault_state(app: AppHandle) -> Result<bool, String> {
+    Ok(vault(&app)?.has_password())
+}
+
+#[tauri::command]
+fn nj_vault_setpw(app: AppHandle, pw: String) -> Result<(), String> {
+    vault(&app)?.set_password(&pw)
+}
+
+#[tauri::command]
+fn nj_vault_list(app: AppHandle, pw: String) -> Result<Vec<serde_json::Value>, String> {
+    let v = vault_open(&app, &pw)?;
+    Ok(v.list().into_iter().map(|e| {
+        let path = v.path_of(&e.id).to_string_lossy().to_string();
+        let mut j = serde_json::to_value(e).unwrap();
+        j["path"] = serde_json::Value::String(path);
+        j
+    }).collect())
+}
+
+#[tauri::command]
+fn nj_vault_add(app: AppHandle, pw: String, path: String) -> Result<(), String> {
+    vault_open(&app, &pw)?.add(Path::new(&path)).map(|_| ())
+}
+
+#[tauri::command]
+fn nj_vault_restore(app: AppHandle, pw: String, id: String) -> Result<String, String> {
+    let (video, _) = default_dirs(&app);
+    vault_open(&app, &pw)?.restore(&id, &video)
+}
+
+#[tauri::command]
+fn nj_vault_delete(app: AppHandle, pw: String, id: String) -> Result<(), String> {
+    vault_open(&app, &pw)?.delete(&id)
+}
+
+#[tauri::command]
+async fn nj_clean_scan(dirs: Vec<String>, history: Vec<String>) -> Result<extra::CleanResult, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let d: Vec<PathBuf> = dirs.iter().map(PathBuf::from).filter(|p| p.exists()).collect();
+        extra::scan(&d, &history)
+    })
+    .await
+    .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn nj_clean_delete(paths: Vec<String>, recycle: bool) -> Result<serde_json::Value, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let (freed, n) = extra::remove(&paths, recycle);
+        serde_json::json!({ "freed": freed, "count": n })
+    })
+    .await
+    .map_err(|e| e.to_string())
+}
+
 /// Ein-Klick-Update: neue Setup.exe laden, starten und NJ Video schließen.
 #[tauri::command]
 async fn nj_install_update(app: AppHandle, url: String) -> Result<(), String> {
@@ -1023,7 +1103,8 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             nj_init, nj_start, nj_cancel, nj_probe, nj_update_ytdlp, nj_file_info, nj_delete_file,
             nj_open, nj_reveal, nj_open_log, nj_settings, nj_tray_labels, nj_compress,
-            nj_tool, nj_install_update,
+            nj_tool, nj_images, nj_vault_state, nj_vault_setpw, nj_vault_list, nj_vault_add, nj_vault_restore,
+            nj_vault_delete, nj_clean_scan, nj_clean_delete, nj_install_update,
             nj_toast_url, nj_toast_action
         ])
         .run(tauri::generate_context!())

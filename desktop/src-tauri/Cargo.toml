@@ -1,6 +1,6 @@
 [package]
 name = "nj-video"
-version = "1.3.1"
+version = "1.4.0"
 description = "NJ Video – einfacher Video- und Audio-Downloader"
 authors = ["Nawras Jessri"]
 license = "GPL-3.0-or-later"
@@ -20,6 +20,8 @@ ureq = { version = "2", default-features = false, features = ["native-tls"] }
 native-tls = "0.2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+sha2 = "0.10"
+trash = "5"
 
 [profile.release]
 codegen-units = 1

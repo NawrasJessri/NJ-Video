@@ -103,7 +103,7 @@ class NjPasteActivity : Activity() {
                 if (intent.getStringExtra(EXTRA_MODE) == MODE_AUDIO)
                     NjDownloads.enqueueAudio(downloader, urls)
                 else
-                    NjDownloads.enqueueVideo(downloader, urls, NjQuality.last(), NJ_SUBTITLES.getBoolean())
+                    NjDownloads.enqueueVideo(downloader, urls, com.junkfood.seal.ui.page.nj.NjDataSaver.quality(this), NJ_SUBTITLES.getBoolean(), rememberQuality = !com.junkfood.seal.ui.page.nj.NjDataSaver.active(this))
                 toast(R.string.nj_added_to_queue)
             }
         }

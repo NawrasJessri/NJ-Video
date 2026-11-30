@@ -47,6 +47,7 @@ import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.MusicNote
+import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Videocam
@@ -417,6 +418,26 @@ fun NjHomePage(
             }
         }
 
+        // Bilder aus Beiträgen (Instagram, Facebook …)
+        if (urls.any(NjImages::looksLikeImagePost)) {
+            var imgBusy by remember { mutableStateOf(false) }
+            com.junkfood.seal.ui.glass.GlassPrimaryButton(
+                stringResource(if (imgBusy) R.string.nj_img_loading else R.string.nj_img_download),
+                Modifier.fillMaxWidth(),
+                tint = GlassTint.Teal,
+                icon = Icons.Outlined.Image,
+            ) {
+                if (imgBusy) return@GlassPrimaryButton
+                imgBusy = true
+                scope.launch {
+                    var n = 0
+                    urls.filter(NjImages::looksLikeImagePost).forEach { n += NjImages.download(context, it) }
+                    imgBusy = false
+                    ToastUtil.makeToast(if (n > 0) context.getString(R.string.nj_img_saved, n) else context.getString(R.string.nj_img_none))
+                }
+            }
+        }
+
         // Weitere Optionen erst nach Antippen
         val arrow by animateFloatAsState(if (showMore) 180f else 0f, label = "arrow")
         Row(
@@ -476,7 +497,8 @@ fun NjHomePage(
     // Qualitätsauswahl vor dem Video-Download
     if (showQuality) {
         val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-        var quality by remember { mutableStateOf(NjQuality.last()) }
+        val dataSaver = remember { NjDataSaver.active(context) }
+        var quality by remember { mutableStateOf(NjDataSaver.quality(context)) }
         var subtitles by remember { mutableStateOf(NJ_SUBTITLES.getBoolean()) }
         var clipOn by remember { mutableStateOf(false) }
         val hasPlaylist = urls.any(::isPlaylistUrl)
@@ -535,6 +557,8 @@ fun NjHomePage(
                     ) {
                         wholePlaylist = !wholePlaylist
                     }
+                if (!sheetAudio && dataSaver)
+                    Text("📶 " + stringResource(R.string.nj_data_saver_hint), color = GlassPalette.Teal, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
                 if (!sheetAudio) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     NjQuality.entries.forEach { q ->
                         GlassChoice(
@@ -614,7 +638,7 @@ fun NjHomePage(
                         val singles = if (playlistMode) list.filterNot(::isPlaylistUrl) else list
                         if (singles.isNotEmpty()) {
                             if (audioMode) NjDownloads.enqueueAudio(downloader, singles)
-                            else NjDownloads.enqueueVideo(downloader, singles, quality, subtitles, clip)
+                            else NjDownloads.enqueueVideo(downloader, singles, quality, subtitles, clip, rememberQuality = !(dataSaver && quality == NjQuality.Q360))
                         }
                         if (playlistMode) {
                             val prefs =

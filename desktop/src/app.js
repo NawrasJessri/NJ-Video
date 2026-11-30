@@ -15,7 +15,7 @@
   const AUDIO_FORMATS = ['mp3', 'm4a', 'opus', 'wav', 'flac'];
   const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
-  let info = { videoDir: '', audioDir: '', ytdlp: '', version: '1.3.1', portable: false };
+  let info = { videoDir: '', audioDir: '', ytdlp: '', version: '1.4.0', portable: false };
   let lang = store.get('lang', null) || detectLang();
   let downloads = []; // {id,url,audio,quality,format,subs,playlist,state,percent,speed,eta,title,files:[],error}
   let history = store.get('history', []);
@@ -59,6 +59,9 @@
     if (currentView === 'player' && view !== 'player') stopPlayer();
     if (currentView === 'tools' && view !== 'tools') $('#tVideo').pause();
     if (view === 'tools') renderRecent();
+    if (view === 'vault') renderVault();
+    if (view === 'clean' && !cleanRes) runCleanScan();
+    if (currentView !== 'vault') { vaultPw = ''; }
     currentView = view;
     $$('.nav').forEach((n) => n.classList.toggle('on', n.dataset.view === view));
     $$('.view').forEach((v) => v.classList.toggle('on', v.id === 'v-' + view));
@@ -393,6 +396,7 @@
           <button class="ib g-violet" data-a="reveal" title="${t('show_folder')}"><svg><use href="#i-folder"/></svg></button>
           <button class="ib ${fav ? 'star-on' : 'star-off'}" data-a="fav" title="${fav ? t('remove_fav') : t('add_fav')}"><svg><use href="#i-star"/></svg></button>
           <button class="ib g-gold" data-a="tools" title="${t('nav_tools')}"><svg><use href="#i-wand"/></svg></button>
+          <button class="ib g-navy" data-a="vault" title="${t('vault_move')}"><svg><use href="#i-lock"/></svg></button>
           <button class="ib g-rose" data-a="del" title="${t('delete_entry')}"><svg><use href="#i-trash"/></svg></button>
         </div>
       </div>`;
@@ -433,6 +437,10 @@
     }
     if (a === 'compress') compressDialog(h);
     if (a === 'tools') openTools(h.path, h.title, !!h.audio);
+    if (a === 'vault') {
+      if (!vaultPw) { toast(t('vault_unlock_first'), 4000); show('vault'); return; }
+      vaultAddPath(h.path);
+    }
     if (a === 'del') {
       dialog(`<b>${t('delete_entry')}</b><p class="muted" dir="auto" style="margin:8px 0">${esc(h.title)}</p>
         <label class="row opt"><span class="grow">${t('delete_file')}</span><span class="sw"><input type="checkbox" id="delFile" checked><i></i></span></label>`,
@@ -708,6 +716,132 @@
     if (api.real) api.notify('NJ Video', t('t_done'));
   }
 
+
+
+  // ---------- Bilder aus Beiträgen (1.4) ----------
+  const POST_HOSTS = ['instagram.com', 'facebook.com', 'fb.watch', 'fb.com', 'threads.net', 'x.com', 'twitter.com', 'pinterest.', 'pin.it'];
+  const isPost = (u) => POST_HOSTS.some((h) => u.includes(h));
+  function updateImgBtn() { $('#btnImages').hidden = !findUrls(linkEl.value).some(isPost); }
+  linkEl.addEventListener('input', updateImgBtn);
+  setInterval(updateImgBtn, 1500);
+  $('#btnImages').addEventListener('click', async () => {
+    const urls = findUrls(linkEl.value).filter(isPost);
+    if (!urls.length) return;
+    toast(t('img_loading'), 30000);
+    let saved = [];
+    for (const u of urls) { try { saved = saved.concat(await api.images(u)); } catch {} }
+    if (!saved.length) return toast(t('img_none'), 5000);
+    toast(t('img_saved', { n: saved.length }), 5000);
+    reveal(saved[0]);
+  });
+
+  // ---------- Tresor (1.4) ----------
+  let vaultPw = '';
+  async function renderVault() {
+    const has = await api.vaultState().catch(() => false);
+    const gate = $('#vaultGate');
+    $('#vaultList').hidden = !vaultPw;
+    $('#vaultActions').hidden = !vaultPw;
+    gate.hidden = !!vaultPw;
+    if (!vaultPw) {
+      $('#vaultPw').value = ''; $('#vaultPw2').value = '';
+      $('#vaultPw2').hidden = has;
+      $('#vaultGateTitle').textContent = has ? t('vault_locked') : t('vault_create');
+      $('#vaultGateHint').textContent = has ? t('vault_enter') : t('vault_create_d');
+      $('#vaultPw').placeholder = t('vault_pw');
+      $('#vaultPw2').placeholder = t('vault_pw2');
+      $('#vaultGo').textContent = has ? t('vault_open') : t('vault_create_btn');
+      $('#vaultInfo').textContent = '';
+      setTimeout(() => $('#vaultPw').focus(), 50);
+      return;
+    }
+    const list = await api.vaultList(vaultPw).catch(() => []);
+    $('#vaultInfo').textContent = t('vault_count', { n: list.length, s: fmtSize(list.reduce((a, e) => a + e.size, 0)) || '0 KB' });
+    $('#vaultList').innerHTML = list.length ? list.map((e, i) => {
+      const k = /\.(jpe?g|png|webp|gif)$/i.test(e.name) ? '🖼️' : /\.(mp3|m4a|ogg|opus|wav|flac)$/i.test(e.name) ? '🎵' : '🎬';
+      return `<div class="glass item vitem"><div class="vt">${k}</div><div class="grow"><div class="it" dir="auto">${esc(e.name)}</div><div class="st">${fmtSize(e.size)}</div></div>
+        <div class="ibtns"><button class="ib g-blue" data-o="${i}" title="${t('open')}"><svg><use href="#i-play"/></svg></button>
+        <button class="ib g-teal" data-r="${i}" title="${t('vault_restore')}"><svg><use href="#i-open"/></svg></button>
+        <button class="ib g-rose" data-d="${i}" title="${t('delete_entry')}"><svg><use href="#i-trash"/></svg></button></div></div>`;
+    }).join('') : `<div class="empty glass"><span class="gi g-navy lg"><svg><use href="#i-lock"/></svg></span><b>${t('vault_empty')}</b></div>`;
+    $$('#vaultList [data-o]').forEach((b) => (b.onclick = () => { const e = list[+b.dataset.o]; /\.(mp4|mkv|webm|mov|mp3|m4a)$/i.test(e.name) ? openPlayer(e.path, e.name) : api.openPath(e.path); }));
+    $$('#vaultList [data-r]').forEach((b) => (b.onclick = async () => { const p = await api.vaultRestore(vaultPw, list[+b.dataset.r].id).catch(() => null); toast(p ? t('vault_restored') : t('t_fail')); renderVault(); }));
+    $$('#vaultList [data-d]').forEach((b) => (b.onclick = () => {
+      const e = list[+b.dataset.d];
+      dialog(`<b>${t('vault_del_q')}</b><p class="muted" dir="auto" style="margin-top:8px">${esc(e.name)}</p>`, [[t('confirm'), async () => { await api.vaultDelete(vaultPw, e.id).catch(() => {}); renderVault(); }], [t('cancel'), null]]);
+    }));
+  }
+  async function vaultGo() {
+    const pw = $('#vaultPw').value;
+    const has = await api.vaultState().catch(() => false);
+    if (!has) {
+      if (pw.length < 4) return toast(t('vault_short'));
+      if (pw !== $('#vaultPw2').value) return toast(t('vault_mismatch'));
+      try { await api.vaultSetPw(pw); } catch (e) { return toast(t('t_fail')); }
+    }
+    try { await api.vaultList(pw); vaultPw = pw; renderVault(); } catch { toast(t('vault_wrong')); $('#vaultPw').value = ''; }
+  }
+  $('#vaultGo').addEventListener('click', vaultGo);
+  ['#vaultPw', '#vaultPw2'].forEach((s) => $(s).addEventListener('keydown', (e) => { if (e.key === 'Enter') vaultGo(); }));
+  $('#vaultLock').addEventListener('click', () => { vaultPw = ''; renderVault(); });
+  $('#vaultAdd').addEventListener('click', async () => {
+    const p = await api.pickFile([{ name: 'Media', extensions: ['mp4', 'mkv', 'webm', 'mov', 'mp3', 'm4a', 'ogg', 'opus', 'wav', 'jpg', 'jpeg', 'png', 'webp', 'gif'] }]).catch(() => null);
+    if (!p) return;
+    await vaultAddPath(p);
+  });
+  async function vaultAddPath(p) {
+    try {
+      await api.vaultAdd(vaultPw, p);
+      const h = history.find((x) => x.path === p);
+      if (h) { history = history.filter((x) => x !== h); store.set('history', history); renderHistory(); }
+      toast(t('vault_moved'));
+    } catch { toast(t('t_fail')); }
+    renderVault();
+  }
+
+  // ---------- Aufräumen (1.4) ----------
+  let cleanRes = null;
+  const CLEAN_CATS = [['duplicates', true], ['temp', true], ['large', false], ['old', false], ['missing', true]];
+  const cleanSel = Object.fromEntries(CLEAN_CATS);
+  async function runCleanScan() {
+    cleanRes = null;
+    $('#cleanSize').textContent = '…'; $('#cleanSub').textContent = t('clean_scanning'); $('#cleanCats').innerHTML = '';
+    const dirs = [...new Set([info.videoDir, info.audioDir, info.videoDir.replace(/[\\/][^\\/]+$/, '')].filter(Boolean))];
+    try { cleanRes = await api.cleanScan(dirs, history.map((h) => h.path).filter(Boolean)); } catch { cleanRes = { duplicates: [], temp: [], large: [], old: [], missing: [] }; }
+    renderClean();
+  }
+  const catSize = (k) => k === 'missing' ? 0 : (cleanRes[k] || []).filter((i) => !i.keep).reduce((a, i) => a + i.size, 0);
+  function renderClean() {
+    if (!cleanRes) return;
+    const total = CLEAN_CATS.reduce((a, [k]) => a + catSize(k), 0);
+    const sel = CLEAN_CATS.filter(([k]) => cleanSel[k]).reduce((a, [k]) => a + catSize(k), 0);
+    $('#cleanSize').textContent = fmtSize(sel) || '0 KB';
+    $('#cleanSub').textContent = t('clean_possible');
+    $('#cleanRing').style.setProperty('--p', (total ? Math.max(3, (sel / total) * 100) : 0) + '%');
+    $('#cleanCats').innerHTML = CLEAN_CATS.map(([k]) => {
+      const items = k === 'missing' ? cleanRes.missing.map((p) => ({ path: p, size: 0 })) : cleanRes[k];
+      const n = items.filter((i) => !i.keep).length;
+      const files = items.slice(0, 60).map((i) => `<div><span class="tagk ${i.keep ? 'k' : ''}">${i.keep ? t('clean_keep') : t('clean_rm')}</span><span class="grow ellip" dir="auto">${esc(i.path.split(/[\\/]/).pop())}</span>${i.size ? `<small dir="ltr">${fmtSize(i.size)}</small>` : ''}</div>`).join('');
+      return `<div class="ccat"><label class="row"><span class="sw"><input type="checkbox" data-k="${k}" ${cleanSel[k] && n ? 'checked' : ''} ${n ? '' : 'disabled'}><i></i></span>
+        <div class="grow"><b>${t('clean_' + k)}</b><small>${t('clean_' + k + '_d', { n })}</small></div><b dir="ltr">${k === 'missing' ? n : fmtSize(catSize(k)) || '0 KB'}</b></label>
+        ${n ? `<details><summary class="muted small" style="padding:0 12px 8px;cursor:pointer">${t('clean_show')}</summary><div class="files">${files}</div></details>` : ''}</div>`;
+    }).join('');
+    $$('#cleanCats input[data-k]').forEach((c) => (c.onchange = () => { cleanSel[c.dataset.k] = c.checked; renderClean(); }));
+    $('#cleanGo').textContent = t('clean_go', { s: fmtSize(sel) || '0 KB' });
+  }
+  $('#cleanRescan').addEventListener('click', runCleanScan);
+  $('#cleanGo').addEventListener('click', async () => {
+    if (!cleanRes) return;
+    const paths = CLEAN_CATS.filter(([k]) => cleanSel[k] && k !== 'missing').flatMap(([k]) => cleanRes[k].filter((i) => !i.keep).map((i) => i.path));
+    if (cleanSel.missing && cleanRes.missing.length) {
+      const miss = new Set(cleanRes.missing);
+      history = history.filter((h) => !miss.has(h.path)); store.set('history', history); renderHistory();
+    }
+    let freed = 0;
+    if (paths.length) { try { const r = await api.cleanDelete(paths, $('#cleanRecycle').checked); freed = r.freed; } catch {} }
+    toast(t('clean_done', { s: fmtSize(freed) || '0 KB' }), 5000);
+    runCleanScan();
+  });
 
   // ---------- Dialoge ----------
   function dialog(html, buttons, locked) {

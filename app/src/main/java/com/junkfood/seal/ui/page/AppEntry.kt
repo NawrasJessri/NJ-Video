@@ -108,7 +108,7 @@ import org.koin.androidx.compose.koinViewModel
 private const val TAG = "HomeEntry"
 
 private val TopDestinations =
-    listOf(Route.HOME, Route.NJ_DOWNLOADS, Route.NJ_STATUS, Route.NJ_FAVORITES, Route.NJ_SETTINGS)
+    listOf(Route.HOME, Route.NJ_DOWNLOADS, Route.NJ_STATUS, Route.NJ_SETTINGS)
 
 @Composable
 fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
@@ -169,11 +169,7 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
                 stringResource(R.string.nj_tab_status),
                 Icons.Outlined.ChatBubbleOutline,
             ),
-            GlassNavItem(
-                Route.NJ_FAVORITES,
-                stringResource(R.string.nj_tab_favorites),
-                Icons.Outlined.StarOutline,
-            ),
+
             GlassNavItem(
                 Route.NJ_SETTINGS,
                 stringResource(R.string.nj_tab_settings),
@@ -193,6 +189,14 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
     }
 
     val scope = rememberCoroutineScope()
+    val openStatus by NjBus.openStatus.collectAsStateWithLifecycle()
+    LaunchedEffect(openStatus) {
+        if (openStatus) {
+            navigateTab(Route.NJ_STATUS)
+            NjBus.openStatus.value = false
+        }
+    }
+    LaunchedEffect(Unit) { com.junkfood.seal.ui.page.nj.NjStatusAuto.schedule(context) }
     val openPlayer: (String, String) -> Unit = { path, title ->
         NjBus.playerItem.value = path to title
         navController.navigate(Route.NJ_PLAYER) { launchSingleTop = true }
@@ -215,16 +219,20 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
                 NjDownloadsPage(
                     bottomPadding = barPadding,
                     onOpenHistory = { navController.navigate(Route.NJ_HISTORY) },
+                    onOpenFavorites = { navController.navigate(Route.NJ_FAVORITES) { launchSingleTop = true } },
                     onPlay = openPlayer,
                 )
             }
             animatedComposable(Route.NJ_STATUS) {
                 com.junkfood.seal.ui.page.nj.NjStatusPage(bottomPadding = barPadding)
             }
+            animatedComposable(Route.NJ_VAULT) { com.junkfood.seal.ui.page.nj.NjVaultPage(onBack = onNavigateBack) }
+            animatedComposable(Route.NJ_CLEAN) { com.junkfood.seal.ui.page.nj.NjCleanPage(onBack = onNavigateBack) }
             animatedComposable(Route.NJ_FAVORITES) {
                 NjFavoritesPage(
-                    bottomPadding = barPadding,
+                    bottomPadding = 24.dp,
                     onPlay = { openPlayer(it.videoPath, it.videoTitle) },
+                    onBack = onNavigateBack,
                 )
             }
             animatedComposable(Route.NJ_STORAGE) {
@@ -246,6 +254,8 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
                     onOpenAllSettings = { navController.navigate(Route.SETTINGS_PAGE) },
                     onOpenAbout = { navController.navigate(Route.NJ_ABOUT) },
                     onOpenStorage = { navController.navigate(Route.NJ_STORAGE) },
+                    onOpenVault = { navController.navigate(Route.NJ_VAULT) },
+                    onOpenClean = { navController.navigate(Route.NJ_CLEAN) },
                 )
             }
             animatedComposable(Route.NJ_HISTORY) {

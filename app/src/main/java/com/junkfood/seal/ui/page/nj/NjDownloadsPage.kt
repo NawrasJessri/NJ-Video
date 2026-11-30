@@ -35,6 +35,7 @@ import androidx.compose.material.icons.outlined.CleaningServices
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
@@ -81,6 +82,7 @@ fun NjDownloadsPage(
     bottomPadding: Dp,
     onOpenHistory: () -> Unit,
     onPlay: (path: String, title: String) -> Unit = { _, _ -> },
+    onOpenFavorites: () -> Unit = {},
     downloader: DownloaderV2 = koinInject(),
 ) {
     val c = LocalGlassColors.current
@@ -136,6 +138,21 @@ fun NjDownloadsPage(
                             color = c.inkSoft,
                             fontSize = 12.5.sp,
                         )
+                    }
+                }
+            }
+        }
+        item {
+            GlassCard(Modifier.fillMaxWidth(), onClick = onOpenFavorites) {
+                Row(
+                    Modifier.padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    GlassIcon(Icons.Outlined.Star, GlassTint.Gold, size = 40.dp)
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.nj_tab_favorites), color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.nj_favorites_desc), color = c.inkSoft, fontSize = 12.5.sp)
                     }
                 }
             }

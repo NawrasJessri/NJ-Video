@@ -20,6 +20,9 @@ import androidx.compose.material.icons.outlined.Fingerprint
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Password
 import androidx.compose.material.icons.outlined.Storage
+import androidx.compose.material.icons.outlined.CleaningServices
+import androidx.compose.material.icons.outlined.DataSaverOn
+import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material.icons.outlined.Computer
 import androidx.compose.runtime.collectAsState
 import androidx.compose.material3.AlertDialog
@@ -85,6 +88,8 @@ fun NjSettingsPage(
     onOpenAllSettings: () -> Unit,
     onOpenAbout: () -> Unit,
     onOpenStorage: () -> Unit = {},
+    onOpenVault: () -> Unit = {},
+    onOpenClean: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -206,6 +211,48 @@ fun NjSettingsPage(
                 ) {
                     subtitles = !subtitles
                     NJ_SUBTITLES.updateBoolean(subtitles)
+                }
+                var translate by remember { mutableStateOf(NjSubs.translate()) }
+                var subLang by remember { mutableStateOf(NjSubs.language()) }
+                var showSubLang by remember { mutableStateOf(false) }
+                GlassRow(
+                    icon = Icons.Outlined.Translate,
+                    tint = GlassTint.Violet,
+                    title = stringResource(R.string.nj_translate),
+                    subtitle = stringResource(R.string.nj_translate_desc),
+                    checked = translate,
+                ) {
+                    translate = !translate
+                    NjSubs.setTranslate(translate)
+                }
+                if (translate)
+                    GlassRow(
+                        icon = Icons.Outlined.Language,
+                        tint = GlassTint.Blue,
+                        title = stringResource(R.string.nj_translate_lang),
+                        value = when (subLang) { "de" -> "Deutsch"; "ar,de" -> "العربية + Deutsch"; "en" -> "English"; else -> "العربية" },
+                    ) { showSubLang = true }
+                if (showSubLang)
+                    NjChoiceDialog(
+                        title = stringResource(R.string.nj_translate_lang),
+                        options = listOf("ar" to "العربية", "de" to "Deutsch", "ar,de" to "العربية + Deutsch", "en" to "English"),
+                        selected = subLang,
+                        onDismiss = { showSubLang = false },
+                    ) {
+                        showSubLang = false
+                        subLang = it
+                        NjSubs.setLanguage(it)
+                    }
+                var saver by remember { mutableStateOf(NjDataSaver.enabled()) }
+                GlassRow(
+                    icon = Icons.Outlined.DataSaverOn,
+                    tint = GlassTint.Teal,
+                    title = stringResource(R.string.nj_data_saver),
+                    subtitle = stringResource(R.string.nj_data_saver_desc),
+                    checked = saver,
+                ) {
+                    saver = !saver
+                    NjDataSaver.set(saver)
                 }
             }
         }
@@ -360,6 +407,20 @@ fun NjSettingsPage(
         GlassSectionTitle(stringResource(R.string.nj_section_more))
         GlassCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(6.dp)) {
+                GlassRow(
+                    icon = Icons.Outlined.Lock,
+                    tint = GlassTint.Navy,
+                    title = stringResource(R.string.nj_vault),
+                    subtitle = stringResource(R.string.nj_vault_desc),
+                    onClick = onOpenVault,
+                )
+                GlassRow(
+                    icon = Icons.Outlined.CleaningServices,
+                    tint = GlassTint.Teal,
+                    title = stringResource(R.string.nj_clean),
+                    subtitle = stringResource(R.string.nj_clean_desc),
+                    onClick = onOpenClean,
+                )
                 GlassRow(
                     icon = Icons.Outlined.Storage,
                     tint = GlassTint.Blue,

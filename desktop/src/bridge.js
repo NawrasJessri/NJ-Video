@@ -28,6 +28,15 @@
       compress: (id, input, height) => invoke('nj_compress', { id, input, height }),
       tool: (id, input, kind, opts) => invoke('nj_tool', { id, input, kind, opts }),
       pickFile: (filters) => T.dialog.open({ multiple: false, directory: false, filters }),
+      images: (url) => invoke('nj_images', { url }),
+      vaultState: () => invoke('nj_vault_state'),
+      vaultSetPw: (pw) => invoke('nj_vault_setpw', { pw }),
+      vaultList: (pw) => invoke('nj_vault_list', { pw }),
+      vaultAdd: (pw, path) => invoke('nj_vault_add', { pw, path }),
+      vaultRestore: (pw, id) => invoke('nj_vault_restore', { pw, id }),
+      vaultDelete: (pw, id) => invoke('nj_vault_delete', { pw, id }),
+      cleanScan: (dirs, history) => invoke('nj_clean_scan', { dirs, history }),
+      cleanDelete: (paths, recycle) => invoke('nj_clean_delete', { paths, recycle }),
       installUpdate: (url) => invoke('nj_install_update', { url }),
       fileSrc: (p) => T.core.convertFileSrc(p),
       notify: async (title, body) => {
@@ -46,7 +55,7 @@
   const noop = async () => {};
   window.NJ_API = {
     real: false,
-    init: async () => ({ videoDir: 'C:\\Users\\Nawras\\Downloads\\NJ Video\\Video', audioDir: 'C:\\Users\\Nawras\\Downloads\\NJ Video\\Audio', ytdlp: '2026.11.20', version: '1.3.1', portable: false, deno: true }),
+    init: async () => ({ videoDir: 'C:\\Users\\Nawras\\Downloads\\NJ Video\\Video', audioDir: 'C:\\Users\\Nawras\\Downloads\\NJ Video\\Audio', ytdlp: '2026.11.20', version: '1.4.0', portable: false, deno: true }),
     start: async (job) => {
       let p = 0;
       setTimeout(() => handler({ id: job.id, kind: 'title', title: 'Deutsch A2 – Trennbare Verben' }), 600);
@@ -73,6 +82,13 @@
     compress: async (id) => { let p = 0; const iv = setInterval(() => { p += 12; if (p >= 100) { clearInterval(iv); handler({ id, kind: 'cdone', ok: true, path: 'C:\\x (480p).mp4' }); } else handler({ id, kind: 'cprogress', percent: p }); }, 300); return 'C:\\x (480p).mp4'; },
     tool: async (id, input, kind) => { let p = 0; const iv = setInterval(() => { p += 14; if (p >= 100) { clearInterval(iv); handler({ id, kind: 'tdone', ok: true, path: 'C:\\Users\\Nawras\\Downloads\\NJ Video\\Video\\Deutsch A2 (' + kind + ').mp4' }); } else handler({ id, kind: 'tprogress', percent: p }); }, 300); return ''; },
     pickFile: async () => null,
+    images: async () => { await new Promise((r) => setTimeout(r, 900)); return ['C:\\Users\\Nawras\\Downloads\\NJ Video\\Bilder\\NJ 1.jpg']; },
+    vaultState: async () => !!localStorage.getItem('sim_vault'),
+    vaultSetPw: async (pw) => localStorage.setItem('sim_vault', pw),
+    vaultList: async (pw) => { if (pw !== localStorage.getItem('sim_vault')) throw 'wrong'; return [{ id: '1', name: 'فيديو العائلة.mp4', size: 128e6, path: 'C:\\v\\1' }, { id: '2', name: 'صورة خاصة.jpg', size: 2.4e6, path: 'C:\\v\\2' }, { id: '3', name: 'رسالة صوتية.mp3', size: 1.1e6, path: 'C:\\v\\3' }]; },
+    vaultAdd: noop, vaultRestore: async () => 'C:\\x', vaultDelete: noop,
+    cleanScan: async () => { await new Promise((r) => setTimeout(r, 700)); return { duplicates: [{ path: 'C:\\v\\درس A2.mp4', size: 86e6, keep: true }, { path: 'C:\\v\\درس A2 (2).mp4', size: 86e6, keep: false }, { path: 'C:\\v\\أنشودة (HD).mp3', size: 4e6, keep: false }], temp: [{ path: 'C:\\v\\x.mp4.part', size: 380e6, keep: false }], large: [{ path: 'C:\\v\\Film.mkv', size: 1.4e9, keep: false }], old: [{ path: 'C:\\v\\alt.mp4', size: 220e6, keep: false }], missing: ['C:\\gone.mp4', 'C:\\gone2.mp3'] }; },
+    cleanDelete: async (p) => ({ freed: 470e6, count: p.length }),
     installUpdate: noop,
     fileSrc: (p) => p,
     notify: noop,
