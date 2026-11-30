@@ -11,6 +11,8 @@ on:
       - '.github/workflows/nj-windows.yml'
       - '.github/workflows/nj-cleanup.yml'
       - 'docs/**'
+      - 'index.html'
+      - '.nojekyll'
   workflow_dispatch:
 
 permissions:
