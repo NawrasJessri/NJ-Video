@@ -15,7 +15,7 @@
   const AUDIO_FORMATS = ['mp3', 'm4a', 'opus', 'wav', 'flac'];
   const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
-  let info = { videoDir: '', audioDir: '', ytdlp: '', version: '1.2.0', portable: false };
+  let info = { videoDir: '', audioDir: '', ytdlp: '', version: '1.2.1', portable: false };
   let lang = store.get('lang', null) || detectLang();
   let downloads = []; // {id,url,audio,quality,format,subs,playlist,state,percent,speed,eta,title,files:[],error}
   let history = store.get('history', []);
@@ -747,9 +747,12 @@
   function startupDialogs() {
     if (!store.get('consent2', false)) return consentDialog();
     if (store.get('seenVersion', '') !== info.version) {
-      dialog(`<h2 style="margin-bottom:8px">${t('whats_new_title', { v: info.version })}</h2>
-        <p class="pre">${esc(t('whats_new_body'))}</p>
-        <div class="greet" style="margin-top:14px"><img src="assets/photo.png"><div><i>${t('greeting')}</i><div><b>${t('name')}</b></div></div></div>`,
+      const hl = t('whats_new_hl').split('\n').map((l) => l.split('|')).filter((x) => x.length === 3)
+        .map(([e, a, b]) => `<div class="hl"><span>${esc(e)}</span><div><b>${esc(a)}</b><small>${esc(b)}</small></div></div>`).join('');
+      dialog(`<h2 style="margin-bottom:2px">${t('whats_new_title', { v: info.version })}</h2><p class="muted" style="margin-bottom:10px">${t('wn_sub')}</p>
+        <div class="hls">${hl}</div>
+        <p class="pre" style="margin-top:12px">${esc(t('whats_new_body'))}</p>
+        <div class="greet glg"><img src="assets/photo.png"><i>${t('greeting')}</i><b>${t('name')}</b></div>`,
         [[t('lets_go'), () => store.set('seenVersion', info.version)]], true);
     }
   }

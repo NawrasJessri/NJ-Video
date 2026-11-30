@@ -176,6 +176,12 @@ class NjScreenshotTest {
                     ) {
                         SealTheme(darkTheme = dark.value) { com.junkfood.seal.ui.page.nj.NjConsentScreen(onAccept = {}) }
                     }
+                    4 -> CompositionLocalProvider(
+                        LocalDarkTheme provides
+                            DarkThemePreference(if (dark.value) DarkThemePreference.ON else DarkThemePreference.OFF)
+                    ) {
+                        SealTheme(darkTheme = dark.value) { com.junkfood.seal.ui.page.nj.NjWhatsNewDialog(version = "2.7.1", onTry = {}, onDismiss = {}) }
+                    }
                     else -> {}
                 }
             }
@@ -183,7 +189,7 @@ class NjScreenshotTest {
         rule.mainClock.autoAdvance = false
         for (d in listOf(false, true)) {
             val mode = if (d) "dark" else "light"
-            for ((i, name) in listOf("home", "downloads", "status", "consent").withIndex()) {
+            for ((i, name) in listOf("home", "downloads", "status", "consent", "whatsnew").withIndex()) {
                 rule.runOnUiThread {
                     dark.value = d
                     page.intValue = i

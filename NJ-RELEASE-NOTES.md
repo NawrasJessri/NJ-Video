@@ -1,4 +1,10 @@
-## NJ Video 2.7.0
+## NJ Video 2.7.1
+
+- **Behoben:** „Was ist neu“ erschien nach dem Update auf 2.7.0 nicht (wegen der neuen Zustimmungsseite) – jetzt erscheint es zuverlässig, auch bei der Erstinstallation
+- **Neu gestaltet:** „Was ist neu“ als ganze Glas-Seite mit den Höhepunkten (WhatsApp-Status mit Fotos und Videos, eigene Sticker, Werkzeuge, Tonverbesserung, Schnellkachel), Schaltfläche „WhatsApp-Status jetzt ausprobieren“ und Gruß des Entwicklers
+
+**Aus 2.7.0**
+
 
 **Neu**
 - **WhatsApp-Status** (neuer Tab „Status“): Status von WhatsApp und WhatsApp Business ansehen, einzeln oder alle speichern, teilen oder erneut posten – einmaliger Ordnerzugriff, nur für den privaten Gebrauch

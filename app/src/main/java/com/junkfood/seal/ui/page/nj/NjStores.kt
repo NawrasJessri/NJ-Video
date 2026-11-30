@@ -174,8 +174,7 @@ object NjDisclaimer {
     val accepted = MutableStateFlow(KEY.getBoolean())
 
     fun accept() {
-        // Erstinstallation (noch nie etwas bestätigt): „Was ist neu“ erst beim nächsten Update zeigen
-        if (!OLD_KEY.getBoolean()) NjWhatsNew.markSeen(com.junkfood.seal.App.packageInfo.versionName.toString())
+        // Auch bei der Erstinstallation erscheint danach einmal „Was ist neu“ als kurze Vorstellung der Funktionen
         OLD_KEY.updateBoolean(true)
         KEY.updateBoolean(true)
         DATE.updateString(

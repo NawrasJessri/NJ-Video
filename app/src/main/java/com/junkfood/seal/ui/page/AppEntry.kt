@@ -344,12 +344,24 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
 
         // „Was ist neu“ einmal nach jedem Update (nicht im Kindermodus und nicht über der Sperre)
         val currentVersion = App.packageInfo.versionName.toString()
-        var showWhatsNew by remember { mutableStateOf(NjWhatsNew.shouldShow(currentVersion)) }
+        // erst nach der Zustimmung zu den Bedingungen prüfen (sonst würde die Seite nie erscheinen)
+        var showWhatsNew by remember(disclaimerOk) { mutableStateOf(disclaimerOk && NjWhatsNew.shouldShow(currentVersion)) }
         val unlockedNow by NjLock.isUnlocked.collectAsStateWithLifecycle()
         if (
             showWhatsNew && disclaimerOk && !kids && (!NjLock.lockEnabled() || unlockedNow)
         ) {
-            NjWhatsNewDialog(version = currentVersion) {
+            BackHandler {
+                NjWhatsNew.markSeen(currentVersion)
+                showWhatsNew = false
+            }
+            NjWhatsNewDialog(
+                version = currentVersion,
+                onTry = {
+                    NjWhatsNew.markSeen(currentVersion)
+                    showWhatsNew = false
+                    navigateTab(Route.NJ_STATUS)
+                },
+            ) {
                 NjWhatsNew.markSeen(currentVersion)
                 showWhatsNew = false
             }

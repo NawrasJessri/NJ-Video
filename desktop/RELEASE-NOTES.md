@@ -4,6 +4,9 @@
 - Installer: https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Setup.exe
 - Portable (ohne Installation, ZIP entpacken und „NJ Video.exe“ starten): https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Portable.zip
 
+### Neu in 1.2.1
+- „Was ist neu“ mit Höhepunkten (Schneiden, Sticker, Ton, Sprachnachricht) und Gruß des Entwicklers
+
 ### Neu in 1.2
 - **Seite „Werkzeuge“** für jede Video- oder Audiodatei (auch über ✨ im Verlauf):
   - **Ausschnitt schneiden** mit Vorschau und Von/Bis-Reglern (MP4)
