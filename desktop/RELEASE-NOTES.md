@@ -4,6 +4,9 @@
 - Installer: https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Setup.exe
 - Portable (ohne Installation, ZIP entpacken und „NJ Video.exe“ starten): https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Portable.zip
 
+### Neu in 1.2.2
+- Neues Programmsymbol (Medaille mit Foto, „NJ“ und Download-Abzeichen) und neues Foto im Programm
+
 ### Neu in 1.2.1
 - „Was ist neu“ mit Höhepunkten (Schneiden, Sticker, Ton, Sprachnachricht) und Gruß des Entwicklers
 

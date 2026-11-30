@@ -1,4 +1,10 @@
-## NJ Video 2.7.1
+## NJ Video 2.7.2
+
+- **Neues App-Symbol**: hochwertige Medaille mit Foto, „NJ“, Name und goldenem Download-Abzeichen
+- Neues Foto auch in der App („Über die App“, „Was ist neu“, Zustimmungsseite)
+
+**Aus 2.7.1**
+
 
 - **Behoben:** „Was ist neu“ erschien nach dem Update auf 2.7.0 nicht (wegen der neuen Zustimmungsseite) – jetzt erscheint es zuverlässig, auch bei der Erstinstallation
 - **Neu gestaltet:** „Was ist neu“ als ganze Glas-Seite mit den Höhepunkten (WhatsApp-Status mit Fotos und Videos, eigene Sticker, Werkzeuge, Tonverbesserung, Schnellkachel), Schaltfläche „WhatsApp-Status jetzt ausprobieren“ und Gruß des Entwicklers

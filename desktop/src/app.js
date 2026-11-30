@@ -15,7 +15,7 @@
   const AUDIO_FORMATS = ['mp3', 'm4a', 'opus', 'wav', 'flac'];
   const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
-  let info = { videoDir: '', audioDir: '', ytdlp: '', version: '1.2.1', portable: false };
+  let info = { videoDir: '', audioDir: '', ytdlp: '', version: '1.2.2', portable: false };
   let lang = store.get('lang', null) || detectLang();
   let downloads = []; // {id,url,audio,quality,format,subs,playlist,state,percent,speed,eta,title,files:[],error}
   let history = store.get('history', []);

@@ -360,15 +360,15 @@ Object.assign(window.NJ_I18N.en, {
 Object.assign(window.NJ_I18N.ar, {
   greeting: "مع تحيات المطوّر",
   wn_sub: "أكبر تحديث حتى الآن – وهذه أبرز الميزات:",
-  whats_new_hl: "✂️|قصّ المقاطع|حدّد البداية والنهاية واحفظ المقطع فيديو أو MP3\n😀|ملصقات واتساب متحركة|حوّل أي لحظة من فيديو إلى ملصق جاهز لواتساب\n🎧|صوت أنقى|إزالة الضجيج وتوحيد المستوى وتقوية الكلام\n🎙️|رسالة صوتية وصورة غلاف|ملف صوتي لواتساب، وصورة الغلاف من أي لحظة",
+  whats_new_hl: "🎨|أيقونة جديدة|أيقونة عالية الجودة مع صورة المطوّر\n✂️|قصّ المقاطع|حدّد البداية والنهاية واحفظ المقطع فيديو أو MP3\n😀|ملصقات واتساب متحركة|حوّل أي لحظة من فيديو إلى ملصق جاهز لواتساب\n🎧|صوت أنقى|إزالة الضجيج وتوحيد المستوى وتقوية الكلام\n🎙️|رسالة صوتية وصورة غلاف|ملف صوتي لواتساب، وصورة الغلاف من أي لحظة",
 });
 Object.assign(window.NJ_I18N.de, {
   greeting: "Mit herzlichen Grüßen vom Entwickler",
   wn_sub: "Unser bisher größtes Update – die Höhepunkte:",
-  whats_new_hl: "✂️|Ausschnitte schneiden|Anfang und Ende wählen und als Video oder MP3 speichern\n😀|Animierte WhatsApp-Sticker|Jeden Moment eines Videos in einen Sticker für WhatsApp verwandeln\n🎧|Klarerer Ton|Rauschen entfernen, Lautstärke angleichen, Sprache verstärken\n🎙️|Sprachnachricht & Titelbild|Audio für WhatsApp und ein Titelbild von jeder Stelle",
+  whats_new_hl: "🎨|Neues Symbol|Hochwertiges Symbol mit dem Foto des Entwicklers\n✂️|Ausschnitte schneiden|Anfang und Ende wählen und als Video oder MP3 speichern\n😀|Animierte WhatsApp-Sticker|Jeden Moment eines Videos in einen Sticker für WhatsApp verwandeln\n🎧|Klarerer Ton|Rauschen entfernen, Lautstärke angleichen, Sprache verstärken\n🎙️|Sprachnachricht & Titelbild|Audio für WhatsApp und ein Titelbild von jeder Stelle",
 });
 Object.assign(window.NJ_I18N.en, {
   greeting: "Best regards from the developer",
   wn_sub: "Our biggest update so far – here are the highlights:",
-  whats_new_hl: "✂️|Cut clips|Pick start and end and save as video or MP3\n😀|Animated WhatsApp stickers|Turn any moment of a video into a sticker for WhatsApp\n🎧|Clearer sound|Remove noise, even out volume, clearer speech\n🎙️|Voice message & cover image|Audio for WhatsApp and a cover image from any moment",
+  whats_new_hl: "🎨|New icon|A high-quality icon with the developer’s photo\n✂️|Cut clips|Pick start and end and save as video or MP3\n😀|Animated WhatsApp stickers|Turn any moment of a video into a sticker for WhatsApp\n🎧|Clearer sound|Remove noise, even out volume, clearer speech\n🎙️|Voice message & cover image|Audio for WhatsApp and a cover image from any moment",
 });
