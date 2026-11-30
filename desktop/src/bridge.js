@@ -28,10 +28,6 @@
       compress: (id, input, height) => invoke('nj_compress', { id, input, height }),
       tool: (id, input, kind, opts) => invoke('nj_tool', { id, input, kind, opts }),
       pickFile: (filters) => T.dialog.open({ multiple: false, directory: false, filters }),
-      pickFiles: () => T.dialog.open({ multiple: true, directory: false }),
-      phoneStart: () => invoke('nj_phone_start'),
-      phoneOffer: (paths) => invoke('nj_phone_offer', { paths }),
-      onPhone: (cb) => T.event.listen('nj-phone', (e) => cb(e.payload)),
       installUpdate: (url) => invoke('nj_install_update', { url }),
       fileSrc: (p) => T.core.convertFileSrc(p),
       notify: async (title, body) => {
@@ -50,7 +46,7 @@
   const noop = async () => {};
   window.NJ_API = {
     real: false,
-    init: async () => ({ videoDir: 'C:\\Users\\Nawras\\Downloads\\NJ Video\\Video', audioDir: 'C:\\Users\\Nawras\\Downloads\\NJ Video\\Audio', ytdlp: '2026.11.20', version: '1.3.0', portable: false, deno: true }),
+    init: async () => ({ videoDir: 'C:\\Users\\Nawras\\Downloads\\NJ Video\\Video', audioDir: 'C:\\Users\\Nawras\\Downloads\\NJ Video\\Audio', ytdlp: '2026.11.20', version: '1.3.1', portable: false, deno: true }),
     start: async (job) => {
       let p = 0;
       setTimeout(() => handler({ id: job.id, kind: 'title', title: 'Deutsch A2 – Trennbare Verben' }), 600);
@@ -77,10 +73,6 @@
     compress: async (id) => { let p = 0; const iv = setInterval(() => { p += 12; if (p >= 100) { clearInterval(iv); handler({ id, kind: 'cdone', ok: true, path: 'C:\\x (480p).mp4' }); } else handler({ id, kind: 'cprogress', percent: p }); }, 300); return 'C:\\x (480p).mp4'; },
     tool: async (id, input, kind) => { let p = 0; const iv = setInterval(() => { p += 14; if (p >= 100) { clearInterval(iv); handler({ id, kind: 'tdone', ok: true, path: 'C:\\Users\\Nawras\\Downloads\\NJ Video\\Video\\Deutsch A2 (' + kind + ').mp4' }); } else handler({ id, kind: 'tprogress', percent: p }); }, 300); return ''; },
     pickFile: async () => null,
-    pickFiles: async () => ['C:\\Users\\Nawras\\Videos\\Urlaub.mp4', 'C:\\Users\\Nawras\\Music\\Hörbuch.mp3'],
-    phoneStart: async () => ({ ip: '192.168.178.24', port: 47800, code: '4729', name: 'NAWRAS-PC', url: 'http://192.168.178.24:47800/?k=x', qr: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21"><rect width="21" height="21" fill="#fff"/><path d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0z" fill="#0F2A4A"/><path d="M2 2h3v3H2zM16 2h3v3h-3zM2 16h3v3H2z" fill="#fff"/><path d="M9 1h2v2H9zM9 9h3v3H9zM14 14h2v2h-2zM17 17h3v3h-3zM9 15h2v4H9z" fill="#0F2A4A"/></svg>', dir: 'C:\\Users\\Nawras\\Downloads\\NJ Video\\Vom Handy' }),
-    phoneOffer: async (paths) => paths.map((p, i) => ({ id: String(i), name: p.split('\\').pop(), size: 48e6 })),
-    onPhone: async (cb) => { setTimeout(() => cb({ name: 'رحلة العائلة إلى البحر.mp4', path: 'C:\\x\\a.mp4', size: 48e6 }), 1500); },
     installUpdate: noop,
     fileSrc: (p) => p,
     notify: noop,

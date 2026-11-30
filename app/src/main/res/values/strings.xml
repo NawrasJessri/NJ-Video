@@ -614,7 +614,7 @@
     <string name="nj_backup_restored">Restored (%1$d new entries)</string>
     <string name="nj_backup_failed">Backup file could not be processed</string>
     <string name="nj_whats_new_title">What\'s new in version %1$s</string>
-    <string name="nj_whats_new_body">• Phone and PC: send to NJ Video for Windows (✨ → “To PC”), files from the PC under Settings → Phone and PC\n• Audio library replaces the “Favorites” tab – favorites are now a section inside the library\n• Background playback with notification, Bluetooth buttons, sleep timer and speed\n• Ringtone maker with real waveform, preview and gentle fade\n• All tools from 2.7 (statuses, stickers, audio enhancement …) remain</string>
+    <string name="nj_whats_new_body">• WhatsApp statuses: filter photos / videos\n• “Favorites” tab is back (the audio library and the PC connection were removed)\n• Widget: reads the copied link more reliably and starts the download right away\n• “What’s new” and the terms page always appear in the app language\n• Kept: ringtone maker, stickers, cut, GIF, enhance audio, voice message, cover image</string>
     <string name="nj_whats_new_greeting">Best regards from the developer</string>
     <string name="nj_whats_new_ok">Let\'s go</string>
     <string name="nj_about_dev">Idea &amp; development</string>
@@ -704,8 +704,8 @@
     <string name="nj_cover_saved">Cover saved in Pictures/NJ Video (%1$d×%2$d)</string>
     <string name="nj_tile_label">NJ download</string>
     <string name="nj_tile_sub">copied link</string>
-    <string name="nj_whats_new_highlights">📲|Phone and PC|Send any file or status to your PC via Wi-Fi – and get files from the PC. Connect once with a QR code\n📚|Audio library|Lessons, songs, Quran and stories in sections – remembers where you stopped and plays with the screen off\n⏱|Sleep timer and speed|Stops after 15–60 minutes or at the end of the track · 0.75× to 2×\n🔔|Ringtone maker|Cut the most beautiful part and use it as ringtone, alarm or notification – even for one contact</string>
-    <string name="nj_whats_new_sub">Phase 2 is here – the highlights:</string>
+    <string name="nj_whats_new_highlights">🖼️|WhatsApp statuses: photos and videos separately|New filter All · Photos · Videos – “Save all” saves only what you see\n⭐|Favorites are back|The “Favorites” tab is back in the bottom bar\n⚡|Widget even more reliable|One tap on the widget starts the download of the copied link directly in the background\n🌐|Always in your language|“What’s new” now always appears in the language you chose in the app</string>
+    <string name="nj_whats_new_sub">Improvements based on your feedback:</string>
     <string name="nj_whats_new_all">Everything new</string>
     <string name="nj_whats_new_try">Try WhatsApp statuses now</string>
     <string name="nj_tab_library">Library</string>
@@ -774,4 +774,6 @@
     <string name="nj_pc_sending">Sending to “%1$s” …</string>
     <string name="nj_pc_sent">Arrived on “%1$s” ✔</string>
     <string name="nj_pc_send_fail">Could not reach “%1$s”. Is NJ Video open there and in the same Wi-Fi?</string>
+    <string name="nj_status_photos">Photos</string>
+    <string name="nj_status_videos">Videos</string>
 </resources>

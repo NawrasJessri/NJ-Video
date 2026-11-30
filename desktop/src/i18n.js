@@ -459,3 +459,18 @@ Object.assign(window.NJ_I18N.en, {
   whats_new_body: "• New: “Phone” page – receive files from the phone and send files to it via Wi-Fi (QR code or 4-digit code)\n• New: “Audio library” with sections (lessons, songs, Quran, stories), resume, sleep timer and speed\n• A small audio player stays at the bottom while you switch pages",
   whats_new_hl: "📲|Phone and PC|Send files between phone and PC via Wi-Fi – no cable, no internet\n📚|Audio library|Lessons, songs, Quran and stories – remembers where you stopped\n⏱|Sleep timer|Stops after 15, 30 or 60 minutes or at the end of the track",
 });
+Object.assign(window.NJ_I18N.ar, {
+  wn_sub: "تحسينات بناءً على ملاحظاتكم:",
+  whats_new_body: "• أُزيلت صفحتا «الهاتف» و«المكتبة الصوتية» بناءً على ملاحظاتكم\n• تبقى صفحة «الأدوات»: قصّ، ملصق واتساب، GIF، مقطع صوتي، تحسين الصوت، رسالة صوتية، صورة الغلاف\n• تحسينات في الثبات",
+  whats_new_hl: "🧹|أبسط وأخف|البرنامج أبسط: التركيز على التنزيل والأدوات\n✂️|الأدوات كما هي|قصّ وملصقات وGIF وتحسين الصوت",
+});
+Object.assign(window.NJ_I18N.de, {
+  wn_sub: "Verbesserungen nach euren Rückmeldungen:",
+  whats_new_body: "• Seiten „Handy“ und „Hörbibliothek“ nach euren Rückmeldungen entfernt\n• Die Seite „Werkzeuge“ bleibt: Schneiden, WhatsApp-Sticker, GIF, Audio-Ausschnitt, Ton verbessern, Sprachnachricht, Titelbild\n• Stabilitätsverbesserungen",
+  whats_new_hl: "🧹|Schlanker|Konzentriert auf Download und Werkzeuge\n✂️|Werkzeuge bleiben|Schneiden, Sticker, GIF und Ton verbessern",
+});
+Object.assign(window.NJ_I18N.en, {
+  wn_sub: "Improvements based on your feedback:",
+  whats_new_body: "• The “Phone” and “Audio library” pages were removed based on your feedback\n• The “Tools” page stays: cut, WhatsApp sticker, GIF, audio clip, enhance audio, voice message, cover image\n• Stability improvements",
+  whats_new_hl: "🧹|Leaner|Focused on downloading and tools\n✂️|Tools stay|Cut, stickers, GIF and audio enhancement",
+});

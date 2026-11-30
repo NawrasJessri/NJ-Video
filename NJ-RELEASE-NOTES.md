@@ -1,12 +1,12 @@
-## NJ Video 2.8.0
+## NJ Video 2.8.1
 
-**Neu**
-- **Handy und PC** (mit NJ Video für Windows 1.3): einmal per QR-Code oder 4-stelligem Code koppeln, dann jede Datei oder jeden Status per WLAN an den PC senden (✨ → „An den PC“) und Dateien vom PC laden (Einstellungen → Handy und PC) – nur im eigenen Netz, ohne Internet
-- **Hörbibliothek** (neuer Tab statt „Favoriten“, Favoriten als Bereich darin): Bereiche Unterricht, Lieder, Koran, Geschichten und eigene Bereiche, Fortsetzen an der letzten Stelle
-- **Hintergrundwiedergabe** mit Benachrichtigung und Bluetooth-Tasten, **Schlaf-Timer** (15–60 Min. oder Titelende) und **Tempo** 0,75×–2×
-- **Klingelton-Werkstatt**: echte Wellenform, Vorhören, sanftes Ausblenden – als Klingelton, Wecker, Benachrichtigung oder für einen Kontakt
+- **WhatsApp-Status**: Filter Alle · Fotos · Videos („Alle speichern“ speichert nur die gefilterten)
+- **Favoriten** wieder als Tab; Hörbibliothek und PC-Verbindung entfernt (nach Rückmeldung)
+- **Widget**: liest die Zwischenablage zuverlässiger (Wiederholung, falls Android sie verzögert freigibt)
+- **Behoben**: „Was ist neu“ und die Zustimmungsseite erschienen bei älteren Android-Versionen kurz in der Gerätesprache statt in der App-Sprache
+- Bleibt: Klingelton-Werkstatt (✨ → „Klingelton“)
 
-**Aus 2.7.2**
+**Aus 2.8.0 / 2.7**
 
 - **Neues App-Symbol**: hochwertige Medaille mit Foto, „NJ“, Name und goldenem Download-Abzeichen
 - Neues Foto auch in der App („Über die App“, „Was ist neu“, Zustimmungsseite)

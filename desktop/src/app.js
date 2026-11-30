@@ -15,7 +15,7 @@
   const AUDIO_FORMATS = ['mp3', 'm4a', 'opus', 'wav', 'flac'];
   const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
-  let info = { videoDir: '', audioDir: '', ytdlp: '', version: '1.3.0', portable: false };
+  let info = { videoDir: '', audioDir: '', ytdlp: '', version: '1.3.1', portable: false };
   let lang = store.get('lang', null) || detectLang();
   let downloads = []; // {id,url,audio,quality,format,subs,playlist,state,percent,speed,eta,title,files:[],error}
   let history = store.get('history', []);
@@ -59,8 +59,6 @@
     if (currentView === 'player' && view !== 'player') stopPlayer();
     if (currentView === 'tools' && view !== 'tools') $('#tVideo').pause();
     if (view === 'tools') renderRecent();
-    if (view === 'library') renderLibrary();
-    if (view === 'phone') startPhone();
     currentView = view;
     $$('.nav').forEach((n) => n.classList.toggle('on', n.dataset.view === view));
     $$('.view').forEach((v) => v.classList.toggle('on', v.id === 'v-' + view));
@@ -711,153 +709,6 @@
   }
 
 
-  // ---------- Hörbibliothek (1.3) ----------
-  const CATS = ['lesson', 'nasheed', 'quran', 'story'];
-  const CAT_EMOJI = { lesson: '📚', nasheed: '🎵', quran: '📖', story: '🧸', '': '🎧' };
-  const CAT_BG = { lesson: 'g-blue', nasheed: 'g-gold', quran: 'g-teal', story: 'g-rose', '': 'g-violet' };
-  let libFilter = '*';
-  const libCat = () => store.get('libCat', {});
-  const catLabel = (c) => (c === '' ? t('cat_none') : CATS.includes(c) ? t('cat_' + c) : c);
-  const allCats = () => [...CATS, ...store.get('libCustom', [])];
-  function libItems() {
-    const m = libCat();
-    return history.filter((h) => h.path && (h.audio || h.path in m));
-  }
-  function renderLibrary() {
-    const m = libCat();
-    const items = libItems();
-    const list = libFilter === '*' ? items : items.filter((h) => (m[h.path] || '') === libFilter);
-    $('#libCount').textContent = t('lib_count', { n: items.length });
-    const chip = (v, label) => `<button data-c="${esc(v)}" class="${libFilter === v ? 'on' : ''}">${esc(label)}</button>`;
-    $('#libCats').innerHTML = chip('*', t('all')) + allCats().map((c) => chip(c, (CAT_EMOJI[c] || '🏷️') + ' ' + catLabel(c))).join('') + `<button data-add="1">+ ${t('cat_add')}</button>`;
-    $$('#libCats button').forEach((b) => (b.onclick = () => {
-      if (b.dataset.add) {
-        dialog(`<b>${t('cat_add')}</b><input id="newCat" class="pill" style="width:100%;margin-top:10px;padding:10px" maxlength="24">`,
-          [[t('save'), () => { const n = ($('#newCat').value || '').trim(); if (n && !allCats().includes(n)) { store.set('libCustom', [...store.get('libCustom', []), n]); } renderLibrary(); }], [t('cancel'), null]]);
-        return;
-      }
-      libFilter = b.dataset.c;
-      renderLibrary();
-    }));
-    $('#libEmpty').hidden = list.length > 0;
-    const pos = store.get('pos', {});
-    $('#libList').innerHTML = list.map((h, i) => {
-      const c = m[h.path] || '';
-      const opts = ['', ...allCats()].map((k) => `<option value="${esc(k)}" ${k === c ? 'selected' : ''}>${esc((CAT_EMOJI[k] || '🏷️') + ' ' + catLabel(k))}</option>`).join('');
-      return `<div class="glass item libitem ${aud.path === h.path ? 'playing' : ''}" data-i="${i}">
-        <div class="cat ${CAT_BG[c] || 'g-violet'}">${CAT_EMOJI[c] || '🏷️'}</div>
-        <div class="grow"><div class="it" dir="auto">${esc(h.title)}</div><div class="st">${esc(catLabel(c))}${pos[h.path] ? ' · ' + t('lib_resume', { t: fmtTime(pos[h.path]) }) : ''}</div></div>
-        <select title="${t('cat_move')}">${opts}</select>
-        <button class="ib g-blue" data-a="play"><svg><use href="#i-play"/></svg></button></div>`;
-    }).join('');
-    $$('#libList .libitem').forEach((el) => {
-      const h = list[+el.dataset.i];
-      el.querySelector('select').onchange = (e) => { const mm = libCat(); mm[h.path] = e.target.value; store.set('libCat', mm); renderLibrary(); };
-      el.querySelector('[data-a=play]').onclick = () => playAudio(list, +el.dataset.i);
-    });
-  }
-  // globaler Audio-Player
-  const au = $('#abAudio');
-  let aud = { list: [], i: 0, path: '', sleep: 0, sleepTimer: null, endOfTrack: false };
-  $('#abSleep').innerHTML = [['0', 'sleep_off'], ['15', ''], ['30', ''], ['45', ''], ['60', ''], ['-1', 'sleep_end']]
-    .map(([v, k]) => `<option value="${v}">⏱ ${k ? t(k) : v + ' min'}</option>`).join('');
-  function saveAudPos() {
-    if (!aud.path) return;
-    const pos = store.get('pos', {});
-    const keep = au.currentTime > 5 && (!au.duration || au.currentTime < au.duration - 5);
-    if (keep) pos[aud.path] = au.currentTime; else delete pos[aud.path];
-    store.set('pos', pos);
-  }
-  function playAudio(list, i) {
-    if (currentView === 'player') stopPlayer();
-    saveAudPos();
-    aud.list = list; aud.i = i;
-    const h = list[i];
-    aud.path = h.path;
-    au.src = api.fileSrc(h.path);
-    const at = store.get('pos', {})[h.path];
-    if (at) au.addEventListener('loadedmetadata', () => { au.currentTime = at; }, { once: true });
-    au.playbackRate = +$('#abSpeed').value;
-    au.play().catch(() => {});
-    $('#abar').hidden = false;
-    $('#abTitle').textContent = h.title;
-    $('#abSub').textContent = catLabel(libCat()[h.path] || '') + (list.length > 1 ? ' · ' + t('lib_of', { a: i + 1, b: list.length }) : '');
-    renderLibrary();
-  }
-  au.addEventListener('play', () => ($('#abPlay').innerHTML = '<svg><use href="#i-pause"/></svg>'));
-  au.addEventListener('pause', () => { $('#abPlay').innerHTML = '<svg><use href="#i-play"/></svg>'; saveAudPos(); });
-  au.addEventListener('timeupdate', () => {
-    if (au.duration) $('#abSeek').value = (au.currentTime / au.duration) * 1000;
-    if (Math.floor(au.currentTime) % 5 === 0) saveAudPos();
-  });
-  au.addEventListener('ended', () => {
-    const pos = store.get('pos', {}); delete pos[aud.path]; store.set('pos', pos);
-    if (aud.endOfTrack) { aud.endOfTrack = false; $('#abSleep').value = '0'; return; }
-    if (aud.i + 1 < aud.list.length) playAudio(aud.list, aud.i + 1);
-  });
-  $('#abSeek').addEventListener('input', (e) => { if (au.duration) au.currentTime = (e.target.value / 1000) * au.duration; });
-  $('#abPlay').onclick = () => (au.paused ? au.play() : au.pause());
-  $('#abBack').onclick = () => (au.currentTime = Math.max(0, au.currentTime - 15));
-  $('#abFwd').onclick = () => (au.currentTime += 15);
-  $('#abSpeed').onchange = (e) => (au.playbackRate = +e.target.value);
-  $('#abClose').onclick = () => { saveAudPos(); au.pause(); au.removeAttribute('src'); aud.path = ''; $('#abar').hidden = true; renderLibrary(); };
-  $('#abSleep').onchange = (e) => {
-    clearTimeout(aud.sleepTimer);
-    const v = +e.target.value;
-    aud.endOfTrack = v === -1;
-    if (v > 0) aud.sleepTimer = setTimeout(() => { au.pause(); $('#abSleep').value = '0'; }, v * 60000);
-  };
-
-  // ---------- Handy (1.3) ----------
-  let phoneInfo = null;
-  async function startPhone() {
-    renderPhoneLists();
-    if (phoneInfo) return;
-    try {
-      phoneInfo = await api.phoneStart();
-      $('#phQr').innerHTML = phoneInfo.qr;
-      $('#phCode').innerHTML = [...phoneInfo.code].map((d) => `<span>${esc(d)}</span>`).join('');
-      $('#phAddr').textContent = phoneInfo.name + ' · ' + phoneInfo.ip + ':' + phoneInfo.port;
-      $('#phErr').hidden = true;
-      const offer = store.get('phOffer', []);
-      if (offer.length) { await api.phoneOffer(offer).catch(() => {}); renderPhoneLists(); }
-    } catch (e) {
-      $('#phErr').hidden = false;
-      $('#phErr').textContent = t('ph_error') + ' ' + e;
-    }
-  }
-  function renderPhoneLists() {
-    const recv = store.get('phRecv', []);
-    $('#phRecvEmpty').hidden = recv.length > 0;
-    $('#phRecv').innerHTML = recv.map((r, i) => `<div class="phrow"><span>${/\.(jpe?g|png|webp|gif)$/i.test(r.name) ? '🖼️' : /\.(mp3|m4a|ogg|opus|wav)$/i.test(r.name) ? '🎵' : '🎬'}</span><span class="grow ellip"><bdi>${esc(r.name)}</bdi></span><small dir="ltr">${fmtSize(r.size)}</small><button class="ib g-blue" data-o="${i}"><svg><use href="#i-open"/></svg></button></div>`).join('');
-    $$('#phRecv [data-o]').forEach((b) => (b.onclick = () => api.openPath(recv[+b.dataset.o].path)));
-    const offer = store.get('phOffer', []);
-    $('#phOfferEmpty').hidden = offer.length > 0;
-    $('#phOffer').innerHTML = offer.map((p, i) => `<div class="phrow"><span>📤</span><span class="grow ellip" dir="auto">${esc(p.split(/[\\/]/).pop())}</span><button class="ib g-rose" data-x="${i}"><svg><use href="#i-x"/></svg></button></div>`).join('');
-    $$('#phOffer [data-x]').forEach((b) => (b.onclick = async () => {
-      const l = store.get('phOffer', []); l.splice(+b.dataset.x, 1); store.set('phOffer', l);
-      await api.phoneOffer(l).catch(() => {}); renderPhoneLists();
-    }));
-  }
-  $('#phPick').addEventListener('click', async () => {
-    let p = await api.pickFiles().catch(() => null);
-    if (!p) return;
-    if (!Array.isArray(p)) p = [p];
-    const l = [...new Set([...store.get('phOffer', []), ...p])].slice(-30);
-    store.set('phOffer', l);
-    await api.phoneOffer(l).catch(() => {});
-    renderPhoneLists();
-  });
-  $('#phOpenDir').addEventListener('click', () => phoneInfo && api.openPath(phoneInfo.dir));
-  api.onPhone((r) => {
-    const l = [r, ...store.get('phRecv', [])].slice(0, 30);
-    store.set('phRecv', l);
-    renderPhoneLists();
-    toast(t('ph_got', { n: r.name }));
-    if (api.real) api.notify('NJ Video', t('ph_got', { n: r.name }));
-    if (/\.(mp4|mkv|webm|mov|mp3|m4a|ogg|opus|wav)$/i.test(r.name)) addHistory({ id: Date.now(), title: r.name.replace(/\.[^.]+$/, ''), path: r.path, audio: /\.(mp3|m4a|ogg|opus|wav)$/i.test(r.name), date: Date.now(), url: '' });
-  });
-
   // ---------- Dialoge ----------
   function dialog(html, buttons, locked) {
     $('#dlgBody').innerHTML = html;
@@ -925,5 +776,5 @@
   })();
 
   // Für die Vorschau
-  window.NJ_DEMO = { show, enqueue, setLang: (l) => { lang = l; applyLang(); }, history: (h) => { history = h; renderHistory(); renderFavorites(); }, favs: (ids) => { favs = new Set(ids); renderHistory(); renderFavorites(); }, closeDialog: () => ($('#dlg').hidden = true), openSheet, openPlayer, openTools, consentDialog, toolEvent: onToolEvent, runTool, playAudio, libItems };
+  window.NJ_DEMO = { show, enqueue, setLang: (l) => { lang = l; applyLang(); }, history: (h) => { history = h; renderHistory(); renderFavorites(); }, favs: (ids) => { favs = new Set(ids); renderHistory(); renderFavorites(); }, closeDialog: () => ($('#dlg').hidden = true), openSheet, openPlayer, openTools, consentDialog, toolEvent: onToolEvent, runTool };
 })();

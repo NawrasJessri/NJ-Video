@@ -85,7 +85,6 @@ fun NjSettingsPage(
     onOpenAllSettings: () -> Unit,
     onOpenAbout: () -> Unit,
     onOpenStorage: () -> Unit = {},
-    onOpenPcLink: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -362,13 +361,6 @@ fun NjSettingsPage(
         GlassCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(6.dp)) {
                 GlassRow(
-                    icon = Icons.Outlined.Computer,
-                    tint = GlassTint.Blue,
-                    title = stringResource(R.string.nj_pc_title),
-                    subtitle = stringResource(R.string.nj_pc_row_desc),
-                    onClick = onOpenPcLink,
-                )
-                GlassRow(
                     icon = Icons.Outlined.Storage,
                     tint = GlassTint.Blue,
                     title = stringResource(R.string.nj_storage),
@@ -422,6 +414,7 @@ fun NjSettingsPage(
         ) {
             showLang = false
             currentLang = it
+            NjAppLanguage.set(it)
             setLanguage(if (it.isEmpty()) null else Locale(it))
         }
     if (showTheme)

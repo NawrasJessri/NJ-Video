@@ -53,21 +53,47 @@ class NjAudioWidgetProvider : NjBaseWidgetProvider(R.layout.nj_widget_audio)
  */
 class NjPasteActivity : Activity() {
     private var handled = false
+    private var retries = 0
+
+    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+
+    private fun readClip(): String =
+        runCatching {
+                (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager)
+                    .primaryClip
+                    ?.getItemAt(0)
+                    ?.coerceToText(this)
+                    ?.toString()
+            }
+            .getOrNull()
+            .orEmpty()
+
+    override fun onResume() {
+        super.onResume()
+        // Falls das Fenster den Fokus verzögert bekommt: nach kurzer Zeit trotzdem versuchen
+        handler.postDelayed({ if (!handled && hasWindowFocus()) process() }, 350)
+        handler.postDelayed({ if (!handled) process() }, 1500)
+    }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (!hasFocus || handled) return
+        if (hasFocus && !handled) process()
+    }
+
+    private fun process() {
+        if (handled) return
         handled = true
-        val clip =
-            runCatching {
-                    (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager)
-                        .primaryClip
-                        ?.getItemAt(0)
-                        ?.coerceToText(this)
-                        ?.toString()
-                }
-                .getOrNull()
-                .orEmpty()
+        var clip = readClip()
+        if (clip.isBlank()) {
+            // Android gibt die Zwischenablage manchmal erst einen Augenblick später frei
+            handled = false
+            if (retries++ < 3) {
+                handler.postDelayed({ process() }, 250)
+                return
+            }
+            handled = true
+            clip = readClip()
+        }
         val urls = findURLsFromString(clip)
         when {
             urls.isEmpty() -> toast(R.string.nj_widget_no_link)

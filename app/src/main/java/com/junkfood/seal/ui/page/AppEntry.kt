@@ -38,7 +38,6 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.automirrored.outlined.LibraryBooks
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
@@ -109,7 +108,7 @@ import org.koin.androidx.compose.koinViewModel
 private const val TAG = "HomeEntry"
 
 private val TopDestinations =
-    listOf(Route.HOME, Route.NJ_DOWNLOADS, Route.NJ_STATUS, Route.NJ_LIBRARY, Route.NJ_SETTINGS)
+    listOf(Route.HOME, Route.NJ_DOWNLOADS, Route.NJ_STATUS, Route.NJ_FAVORITES, Route.NJ_SETTINGS)
 
 @Composable
 fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
@@ -171,9 +170,9 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
                 Icons.Outlined.ChatBubbleOutline,
             ),
             GlassNavItem(
-                Route.NJ_LIBRARY,
-                stringResource(R.string.nj_tab_library),
-                Icons.AutoMirrored.Outlined.LibraryBooks,
+                Route.NJ_FAVORITES,
+                stringResource(R.string.nj_tab_favorites),
+                Icons.Outlined.StarOutline,
             ),
             GlassNavItem(
                 Route.NJ_SETTINGS,
@@ -222,20 +221,10 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
             animatedComposable(Route.NJ_STATUS) {
                 com.junkfood.seal.ui.page.nj.NjStatusPage(bottomPadding = barPadding)
             }
-            animatedComposable(Route.NJ_LIBRARY) {
-                com.junkfood.seal.ui.page.nj.NjLibraryPage(
-                    bottomPadding = barPadding,
-                    onOpenFavorites = { navController.navigate(Route.NJ_FAVORITES) { launchSingleTop = true } },
-                )
-            }
-            animatedComposable(Route.NJ_PCLINK) {
-                com.junkfood.seal.ui.page.nj.NjPcLinkPage(onBack = onNavigateBack)
-            }
             animatedComposable(Route.NJ_FAVORITES) {
                 NjFavoritesPage(
-                    bottomPadding = 24.dp,
+                    bottomPadding = barPadding,
                     onPlay = { openPlayer(it.videoPath, it.videoTitle) },
-                    onBack = onNavigateBack,
                 )
             }
             animatedComposable(Route.NJ_STORAGE) {
@@ -257,7 +246,6 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
                     onOpenAllSettings = { navController.navigate(Route.SETTINGS_PAGE) },
                     onOpenAbout = { navController.navigate(Route.NJ_ABOUT) },
                     onOpenStorage = { navController.navigate(Route.NJ_STORAGE) },
-                    onOpenPcLink = { navController.navigate(Route.NJ_PCLINK) },
                 )
             }
             animatedComposable(Route.NJ_HISTORY) {
@@ -351,7 +339,9 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
         val disclaimerOk by NjDisclaimer.accepted.collectAsStateWithLifecycle()
         if (!disclaimerOk) {
             BackHandler {}
-            com.junkfood.seal.ui.page.nj.NjConsentScreen(onAccept = { NjDisclaimer.accept() })
+            com.junkfood.seal.ui.page.nj.NjInAppLanguage {
+                com.junkfood.seal.ui.page.nj.NjConsentScreen(onAccept = { NjDisclaimer.accept() })
+            }
         }
 
         // „Was ist neu“ einmal nach jedem Update (nicht im Kindermodus und nicht über der Sperre)
@@ -359,13 +349,21 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
         // erst nach der Zustimmung zu den Bedingungen prüfen (sonst würde die Seite nie erscheinen)
         var showWhatsNew by remember(disclaimerOk) { mutableStateOf(disclaimerOk && NjWhatsNew.shouldShow(currentVersion)) }
         val unlockedNow by NjLock.isUnlocked.collectAsStateWithLifecycle()
+        // kurz warten, bis Android die gewählte App-Sprache angewendet hat
+        var settled by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) {
+            kotlinx.coroutines.delay(900)
+            com.junkfood.seal.ui.page.nj.NjAppLanguage.tag()
+            settled = true
+        }
         if (
-            showWhatsNew && disclaimerOk && !kids && (!NjLock.lockEnabled() || unlockedNow)
+            settled && showWhatsNew && disclaimerOk && !kids && (!NjLock.lockEnabled() || unlockedNow)
         ) {
             BackHandler {
                 NjWhatsNew.markSeen(currentVersion)
                 showWhatsNew = false
             }
+            com.junkfood.seal.ui.page.nj.NjInAppLanguage {
             NjWhatsNewDialog(
                 version = currentVersion,
                 onTry = {
@@ -376,6 +374,7 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
             ) {
                 NjWhatsNew.markSeen(currentVersion)
                 showWhatsNew = false
+            }
             }
         }
 

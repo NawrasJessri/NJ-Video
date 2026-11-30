@@ -199,3 +199,44 @@ object NjWhatsNew {
 
     fun markSeen(current: String) = KEY.updateString(current)
 }
+
+/** Gewählte App-Sprache („ar“, „de“, „en“ oder leer = Gerätesprache) – eigene Kopie, sofort beim Start verfügbar. */
+object NjAppLanguage {
+    private const val KEY = "nj_app_lang"
+
+    fun set(tag: String) = KEY.updateString(tag)
+
+    fun tag(): String {
+        val own = runCatching { KEY.getString() }.getOrDefault("")
+        if (own.isNotEmpty()) return own
+        val sys = runCatching { androidx.appcompat.app.AppCompatDelegate.getApplicationLocales()[0]?.language.orEmpty() }.getOrDefault("")
+        if (sys.isNotEmpty()) runCatching { set(sys) } // für den nächsten Start merken
+        return sys
+    }
+}
+
+/** Zeigt [content] sicher in der App-Sprache (auch im ersten Moment nach dem Start, bevor Android sie anwendet). */
+@androidx.compose.runtime.Composable
+fun NjInAppLanguage(content: @androidx.compose.runtime.Composable () -> Unit) {
+    val base = androidx.compose.ui.platform.LocalContext.current
+    val tag = androidx.compose.runtime.remember { NjAppLanguage.tag() }
+    val current = base.resources.configuration.locales[0]?.language.orEmpty()
+    if (tag.isEmpty() || tag == current) return content()
+    val locale = java.util.Locale(tag)
+    val cfg = android.content.res.Configuration(base.resources.configuration).apply { setLocale(locale); setLayoutDirection(locale) }
+    val res = androidx.compose.runtime.remember(tag) { base.createConfigurationContext(cfg).resources }
+    val ctx = androidx.compose.runtime.remember(tag) {
+        object : android.content.ContextWrapper(base) {
+            override fun getResources(): android.content.res.Resources = res
+        }
+    }
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalContext provides ctx,
+        androidx.compose.ui.platform.LocalConfiguration provides cfg,
+        androidx.compose.ui.platform.LocalLayoutDirection provides
+            if (android.text.TextUtils.getLayoutDirectionFromLocale(locale) == android.view.View.LAYOUT_DIRECTION_RTL)
+                androidx.compose.ui.unit.LayoutDirection.Rtl
+            else androidx.compose.ui.unit.LayoutDirection.Ltr,
+        content = content,
+    )
+}

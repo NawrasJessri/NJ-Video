@@ -189,7 +189,6 @@ fun NjStatusPage(bottomPadding: androidx.compose.ui.unit.Dp) {
     var refresh by remember { mutableIntStateOf(0) }
     var savedTick by remember { mutableIntStateOf(0) }
     var preview by remember { mutableStateOf<NjStatusItem?>(null) }
-    var pcSend by remember { mutableStateOf<Pair<String, String>?>(null) }
     val source = if (tab < 2) NjStatusSource.entries[tab] else null
     var tree by remember(tab, refresh) { mutableStateOf(source?.let { NjStatuses.treeUri(context, it) }) }
 
@@ -209,7 +208,11 @@ fun NjStatusPage(bottomPadding: androidx.compose.ui.unit.Dp) {
         produceState(emptyList<NjStatusItem>(), tab, tree, refresh, savedTick) {
             value = withContext(Dispatchers.IO) { if (tab == 2) NjStatuses.saved() else tree?.let { NjStatuses.list(context, it) } ?: emptyList() }
         }
-    val unsaved = if (tab == 2) 0 else items.count { !NjStatuses.isSaved(it) }.also { savedTick.let { } }
+    var kind by remember { mutableIntStateOf(0) } // 0 = alle, 1 = Fotos, 2 = Videos
+    val photos = items.count { !it.isVideo }
+    val videos = items.size - photos
+    val shown = when (kind) { 1 -> items.filter { !it.isVideo }; 2 -> items.filter { it.isVideo }; else -> items }
+    val unsaved = if (tab == 2) 0 else shown.count { !NjStatuses.isSaved(it) }.also { savedTick.let { } }
 
     Box(Modifier.fillMaxSize()) {
         LazyVerticalGrid(
@@ -249,6 +252,26 @@ fun NjStatusPage(bottomPadding: androidx.compose.ui.unit.Dp) {
                     }
                 }
             }
+            if (items.isNotEmpty())
+                item(span = { GridItemSpan(3) }) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(
+                            stringResource(R.string.nj_all) + "  " + items.size,
+                            "🖼️ " + stringResource(R.string.nj_status_photos) + "  " + photos,
+                            "🎬 " + stringResource(R.string.nj_status_videos) + "  " + videos,
+                        ).forEachIndexed { i, label ->
+                            val sel = kind == i
+                            Text(
+                                label,
+                                color = if (sel) Color.White else c.ink,
+                                fontWeight = FontWeight.ExtraBold, fontSize = 12.5.sp, textAlign = TextAlign.Center, maxLines = 1,
+                                modifier = Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                                    .background(if (sel) GlassTint.Green.c2 else c.chip)
+                                    .clickable { kind = i }.padding(vertical = 7.dp),
+                            )
+                        }
+                    }
+                }
             if (source != null && !NjStatuses.installed(context, source))
                 item(span = { GridItemSpan(3) }) { InfoCard(stringResource(R.string.nj_status_not_installed), null, null) }
             else if (source != null && tree == null)
@@ -264,7 +287,7 @@ fun NjStatusPage(bottomPadding: androidx.compose.ui.unit.Dp) {
                         if (tab == 2) null else stringResource(R.string.nj_status_change_folder),
                     ) { source?.let { picker.launch(NjStatuses.initialUri(it)) } }
                 }
-            items(items, key = { it.uri.toString() }) { item ->
+            items(shown, key = { it.uri.toString() }) { item ->
                 StatusTile(item, saved = tab == 2 || NjStatuses.isSaved(item), savedTick = savedTick, onOpen = { preview = item }) {
                     scope.launch {
                         withContext(Dispatchers.IO) { NjStatuses.save(context, item) }
@@ -291,7 +314,7 @@ fun NjStatusPage(bottomPadding: androidx.compose.ui.unit.Dp) {
                 icon = Icons.Outlined.Download,
             ) {
                 scope.launch {
-                    val n = withContext(Dispatchers.IO) { items.filterNot { NjStatuses.isSaved(it) }.count { NjStatuses.save(context, it) != null } }
+                    val n = withContext(Dispatchers.IO) { shown.filterNot { NjStatuses.isSaved(it) }.count { NjStatuses.save(context, it) != null } }
                     savedTick++
                     ToastUtil.makeToast(context.getString(R.string.nj_status_saved_n, n))
                 }
@@ -309,13 +332,6 @@ fun NjStatusPage(bottomPadding: androidx.compose.ui.unit.Dp) {
                     ToastUtil.makeToast(R.string.nj_status_saved_toast)
                 }
             },
-            onPc = {
-                scope.launch {
-                    val path = withContext(Dispatchers.IO) { NjStatuses.shareFile(context, item) } ?: return@launch
-                    savedTick++
-                    pcSend = path to item.name
-                }
-            },
             onShare = { wa ->
                 scope.launch {
                     val path = withContext(Dispatchers.IO) { NjStatuses.shareFile(context, item) } ?: return@launch
@@ -325,12 +341,6 @@ fun NjStatusPage(bottomPadding: androidx.compose.ui.unit.Dp) {
             },
         )
     }
-    PcSendHost(pcSend) { pcSend = null }
-}
-
-@Composable
-private fun PcSendHost(state: Pair<String, String>?, onDone: () -> Unit) {
-    state?.let { (path, name) -> NjSendToPcSheet(path, name, onDone) }
 }
 
 @Composable
@@ -386,7 +396,7 @@ private fun StatusTile(item: NjStatusItem, saved: Boolean, savedTick: Int, onOpe
 }
 
 @Composable
-private fun StatusPreview(item: NjStatusItem, onDismiss: () -> Unit, onSave: () -> Unit, onShare: (whatsapp: Boolean) -> Unit, onPc: () -> Unit) {
+private fun StatusPreview(item: NjStatusItem, onDismiss: () -> Unit, onSave: () -> Unit, onShare: (whatsapp: Boolean) -> Unit) {
     val context = LocalContext.current
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxSize().background(Color.Black)) {
@@ -414,12 +424,7 @@ private fun StatusPreview(item: NjStatusItem, onDismiss: () -> Unit, onSave: () 
                 GlassPrimaryButton(stringResource(R.string.share), Modifier.weight(1f), tint = GlassTint.Violet, icon = Icons.Outlined.Share) { onShare(false) }
                 GlassPrimaryButton(stringResource(R.string.nj_status_repost), Modifier.weight(1f), tint = GlassTint.Teal) { onShare(true) }
             }
-            GlassPrimaryButton(
-                stringResource(R.string.nj_tool_to_pc),
-                Modifier.align(Alignment.TopStart).statusBarsPadding().padding(12.dp),
-                tint = GlassTint.Blue,
-                onClick = onPc,
-            )
+
         }
     }
 }
