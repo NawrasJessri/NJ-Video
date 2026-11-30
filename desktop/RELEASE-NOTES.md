@@ -4,6 +4,17 @@
 - Installer: https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Setup.exe
 - Portable (ohne Installation, ZIP entpacken und „NJ Video.exe“ starten): https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Portable.zip
 
+### Neu in 1.2
+- **Seite „Werkzeuge“** für jede Video- oder Audiodatei (auch über ✨ im Verlauf):
+  - **Ausschnitt schneiden** mit Vorschau und Von/Bis-Reglern (MP4)
+  - **Animierter WhatsApp-Sticker** (WebP 512×512, bis 6 s, unter 500 KB)
+  - **GIF** und **Audio-Ausschnitt** (MP3)
+  - **Ton verbessern**: Rauschen entfernen, Lautstärke angleichen, Sprache verstärken
+  - **Sprachnachricht** für WhatsApp (OGG/Opus)
+  - **Titelbild** von jeder Stelle als JPG; optional zu jedem Download speichern (Einstellungen)
+- **Nutzungsbedingungen & Datenschutz**: einmalige Zustimmung beim Start, Datenschutzseite in den Einstellungen
+- Ergebnisse liegen neben dem Original – das Original bleibt immer unverändert
+
 ### Neu in 1.1
 - **Download-Fehler behoben**: aktuelle YouTube-Unterstützung (JavaScript-Laufzeit Deno mitgeliefert), arabische Titel und Dateinamen, Speicherort immer „Downloads\NJ Video“
 - **Mehrere Formate**: Video MP4 (empfohlen, H.264/AAC – läuft überall), MKV, WEBM; Audio MP3 (empfohlen), M4A, OPUS, WAV, FLAC; Qualität 360p bis „Beste“

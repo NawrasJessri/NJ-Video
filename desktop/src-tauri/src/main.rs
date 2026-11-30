@@ -53,6 +53,9 @@ pub struct Job {
     pub subs: bool,
     pub playlist: bool,
     pub dir: String,
+    /// Titelbild zusätzlich als JPG speichern
+    #[serde(default)]
+    pub thumb: bool,
 }
 
 #[derive(Serialize, Clone, Default)]
@@ -238,6 +241,9 @@ pub fn build_args(job: &Job, ffmpeg_dir: &Path) -> Vec<String> {
             a.extend(["--write-subs".into(), "--write-auto-subs".into(),
                 "--sub-langs".into(), SUB_LANGS.into(), "--embed-subs".into()]);
         }
+    }
+    if job.thumb {
+        a.extend(["--write-thumbnail".into(), "--convert-thumbnails".into(), "jpg".into()]);
     }
     a.push("--".into());
     a.push(job.url.clone());
@@ -617,6 +623,204 @@ fn nj_compress(app: AppHandle, jobs: State<Jobs>, id: String, input: String, hei
     Ok(out_s)
 }
 
+// ---------------------------------------------------------------- Werkzeuge
+
+#[derive(Deserialize, Clone, Default)]
+pub struct ToolOpts {
+    #[serde(default)]
+    pub start: f64,
+    #[serde(default)]
+    pub end: f64,
+    #[serde(default)]
+    pub noise: bool,
+    #[serde(default)]
+    pub level: bool,
+    #[serde(default)]
+    pub speech: bool,
+}
+
+fn probe_duration(app: &AppHandle, input: &str) -> f64 {
+    let tools = tools_dir(app);
+    tool_command(app, &tools.join(bin_name("ffprobe")))
+        .args(["-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", input])
+        .output()
+        .ok()
+        .and_then(|o| String::from_utf8_lossy(&o.stdout).trim().parse::<f64>().ok())
+        .unwrap_or(0.0)
+}
+
+fn unique_path(dir: &Path, stem: &str, ext: &str) -> PathBuf {
+    let clean: String = stem.chars().map(|c| if "\\/:*?\"<>|".contains(c) { '_' } else { c }).take(90).collect();
+    let mut p = dir.join(format!("{clean}.{ext}"));
+    let mut i = 2;
+    while p.exists() {
+        p = dir.join(format!("{clean} ({i}).{ext}"));
+        i += 1;
+    }
+    p
+}
+
+fn hms(sec: f64) -> String {
+    let s = sec.max(0.0) as u64;
+    if s >= 3600 { format!("{}.{:02}.{:02}", s / 3600, s / 60 % 60, s % 60) } else { format!("{}.{:02}", s / 60, s % 60) }
+}
+
+/// Liefert die FFmpeg-Versuche (bei Stickern mehrere Qualitätsstufen) für ein Werkzeug.
+pub fn tool_args(kind: &str, input: &str, out: &str, o: &ToolOpts) -> Result<Vec<Vec<String>>, String> {
+    let s = |v: &str| v.to_string();
+    let len = (o.end - o.start).max(0.3);
+    let cut = vec![s("-ss"), format!("{:.3}", o.start), s("-t"), format!("{:.3}", len), s("-i"), s(input)];
+    let tail = |mut v: Vec<String>| {
+        v.extend([s("-progress"), s("pipe:1"), s("-nostats"), s(out)]);
+        v
+    };
+    let mut base = vec![s("-y"), s("-hide_banner")];
+    Ok(match kind {
+        "clip" => {
+            base.extend(cut);
+            base.extend(["-map", "0:v:0", "-map", "0:a:0?", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
+                "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart"].map(s));
+            vec![tail(base)]
+        }
+        "audio" => {
+            base.extend(cut);
+            base.extend(["-vn", "-c:a", "libmp3lame", "-q:a", "2"].map(s));
+            vec![tail(base)]
+        }
+        "gif" => {
+            base.extend(cut);
+            base.extend([s("-filter_complex"),
+                s("[0:v]fps=12,scale=480:-2:flags=lanczos,split[a][b];[a]palettegen=max_colors=160[p];[b][p]paletteuse=dither=bayer:bayer_scale=4"),
+                s("-loop"), s("0")]);
+            vec![tail(base)]
+        }
+        "sticker" => [(15, 60), (12, 45), (10, 32), (8, 22)]
+            .iter()
+            .map(|(fps, q)| {
+                let mut v = base.clone();
+                v.extend(cut.clone());
+                v.extend([s("-vf"),
+                    format!("fps={fps},scale=512:512:force_original_aspect_ratio=decrease,format=rgba,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=black@0"),
+                    s("-an"), s("-c:v"), s("libwebp"), s("-lossless"), s("0"), s("-q:v"), q.to_string(),
+                    s("-compression_level"), s("4"), s("-loop"), s("0"), s("-preset"), s("picture")]);
+                tail(v)
+            })
+            .collect(),
+        "enhance" => {
+            let mut f: Vec<&str> = Vec::new();
+            if o.speech { f.push("highpass=f=90,lowpass=f=9000,equalizer=f=3000:t=q:w=1.2:g=4"); }
+            if o.noise { f.push("afftdn=nf=-25"); }
+            if o.level { f.push("loudnorm=I=-16:TP=-1.5:LRA=11"); }
+            if f.is_empty() { return Err("no filter".into()); }
+            base.extend([s("-i"), s(input)]);
+            let audio_only = out.ends_with(".mp3") || out.ends_with(".m4a");
+            if audio_only { base.push(s("-vn")); } else { base.extend(["-map", "0:v:0", "-map", "0:a:0", "-c:v", "copy"].map(s)); }
+            base.extend([s("-af"), f.join(",")]);
+            if out.ends_with(".mp3") { base.extend(["-c:a", "libmp3lame", "-q:a", "2"].map(s)); }
+            else { base.extend(["-c:a", "aac", "-b:a", "192k"].map(s)); }
+            if out.ends_with(".mp4") { base.extend(["-movflags", "+faststart"].map(s)); }
+            vec![tail(base)]
+        }
+        "voice" => {
+            base.extend([s("-i"), s(input)]);
+            base.extend(["-vn", "-map", "0:a:0", "-ac", "1", "-ar", "48000", "-c:a", "libopus", "-b:a", "40k",
+                "-application", "voip"].map(s));
+            vec![tail(base)]
+        }
+        "cover" => {
+            base.extend([s("-ss"), format!("{:.3}", o.start), s("-i"), s(input)]);
+            base.extend(["-frames:v", "1", "-q:v", "2"].map(s));
+            vec![tail(base)]
+        }
+        _ => return Err(format!("unknown tool {kind}")),
+    })
+}
+
+/// Werkzeug ausführen: Schneiden, Sticker, GIF, Audio-Ausschnitt, Ton verbessern, Sprachnachricht, Titelbild.
+/// Das Original bleibt unverändert; das Ergebnis liegt im selben Ordner.
+#[tauri::command]
+fn nj_tool(app: AppHandle, jobs: State<Jobs>, id: String, input: String, kind: String, opts: ToolOpts) -> Result<String, String> {
+    let tools = tools_dir(&app);
+    let inp = PathBuf::from(&input);
+    let dir = inp.parent().map(Path::to_path_buf).unwrap_or_default();
+    let stem = inp.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| "NJ".into());
+    let ext_in = inp.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
+    let is_audio = ["mp3", "m4a", "opus", "ogg", "wav", "flac", "aac"].contains(&ext_in.as_str());
+    let total = probe_duration(&app, &input);
+    let range = format!("{}-{}", hms(opts.start), hms(opts.end));
+    let out = match kind.as_str() {
+        "clip" => unique_path(&dir, &format!("{stem} (Clip {range})"), "mp4"),
+        "audio" => unique_path(&dir, &format!("{stem} (Audio {range})"), "mp3"),
+        "gif" => unique_path(&dir, &format!("{stem} (GIF)"), "gif"),
+        "sticker" => unique_path(&dir, &format!("{stem} (Sticker)"), "webp"),
+        "enhance" => unique_path(&dir, &format!("{stem} (HD-Audio)"), if !is_audio { "mp4" } else if ext_in == "mp3" { "mp3" } else { "m4a" }),
+        "voice" => unique_path(&dir, &format!("{stem} (WhatsApp)"), "ogg"),
+        "cover" => unique_path(&dir, &format!("{stem} (Cover)"), "jpg"),
+        _ => return Err("unknown".into()),
+    };
+    let out_s = out.to_string_lossy().to_string();
+    let attempts = tool_args(&kind, &input, &out_s, &opts)?;
+    let dur = match kind.as_str() {
+        "clip" | "audio" | "gif" | "sticker" => (opts.end - opts.start).max(0.3),
+        _ => total,
+    };
+    let ffmpeg = tools.join(bin_name("ffmpeg"));
+    let map = jobs.0.clone();
+    let out2 = out_s.clone();
+    std::thread::spawn(move || {
+        let mut ok = false;
+        let mut canceled = false;
+        for args in attempts {
+            let child = tool_command(&app, &ffmpeg).args(&args).stdout(Stdio::piped()).stderr(Stdio::null()).stdin(Stdio::null()).spawn();
+            let mut child = match child {
+                Ok(c) => c,
+                Err(e) => {
+                    log_line(&app, &format!("tool {kind}: {e}"));
+                    break;
+                }
+            };
+            let stdout = child.stdout.take();
+            map.lock().unwrap().insert(id.clone(), child);
+            if let Some(o) = stdout {
+                for line in BufReader::new(o).lines().map_while(Result::ok) {
+                    if let Some(us) = line.strip_prefix("out_time_us=").or(line.strip_prefix("out_time_ms=")) {
+                        if let Ok(v) = us.trim().parse::<f64>() {
+                            if dur > 0.0 {
+                                let mut e = ev(&id, "tprogress");
+                                e.percent = Some((v / 1_000_000.0 / dur * 100.0).clamp(0.0, 100.0));
+                                let _ = app.emit("nj-event", e);
+                            }
+                        }
+                    }
+                }
+            }
+            match map.lock().unwrap().remove(&id) {
+                None => {
+                    canceled = true;
+                    break;
+                }
+                Some(mut c) => ok = c.wait().map(|s| s.success()).unwrap_or(false),
+            }
+            if !ok {
+                break;
+            }
+            // WhatsApp-Sticker: höchstens 500 KB
+            let size = std::fs::metadata(&out2).map(|m| m.len()).unwrap_or(0);
+            if kind == "sticker" && size > 490_000 {
+                ok = false;
+                continue;
+            }
+            break;
+        }
+        let mut e = ev(&id, "tdone");
+        e.ok = Some(ok);
+        e.canceled = Some(canceled);
+        if ok { e.path = Some(out2); } else { let _ = std::fs::remove_file(&out2); }
+        let _ = app.emit("nj-event", e);
+    });
+    Ok(out_s)
+}
+
 /// Ein-Klick-Update: neue Setup.exe laden, starten und NJ Video schließen.
 #[tauri::command]
 async fn nj_install_update(app: AppHandle, url: String) -> Result<(), String> {
@@ -817,7 +1021,8 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             nj_init, nj_start, nj_cancel, nj_probe, nj_update_ytdlp, nj_file_info, nj_delete_file,
-            nj_open, nj_reveal, nj_open_log, nj_settings, nj_tray_labels, nj_compress, nj_install_update,
+            nj_open, nj_reveal, nj_open_log, nj_settings, nj_tray_labels, nj_compress,
+            nj_tool, nj_install_update,
             nj_toast_url, nj_toast_action
         ])
         .run(tauri::generate_context!())
@@ -832,7 +1037,7 @@ mod tests {
 
     fn job(audio: bool, format: &str, quality: &str) -> Job {
         Job { id: "t".into(), url: std::env::var("NJ_TEST_URL").unwrap_or("https://example.com/v.mp4".into()),
-            audio, quality: quality.into(), format: format.into(), subs: false, playlist: false,
+            audio, quality: quality.into(), format: format.into(), subs: false, playlist: false, thumb: false,
             dir: std::env::var("NJ_TEST_DIR").unwrap_or(std::env::temp_dir().join("تنزيلات NJ").to_string_lossy().into()) }
     }
 
@@ -867,6 +1072,50 @@ mod tests {
             assert!(out.status.success(), "Download {fmt} fehlgeschlagen");
             let file = so.lines().find_map(|l| l.strip_prefix("NJF|")).expect("keine Datei gemeldet");
             assert!(Path::new(file.trim()).exists(), "Datei fehlt: {file}");
+        }
+    }
+
+    #[test]
+    fn tool_args_build() {
+        let o = ToolOpts { start: 1.0, end: 4.0, noise: true, level: true, speech: false };
+        assert_eq!(tool_args("sticker", "in.mp4", "o.webp", &o).unwrap().len(), 4);
+        let e = tool_args("enhance", "in.mp4", "o.mp4", &o).unwrap();
+        assert!(e[0].iter().any(|x| x.contains("afftdn") && x.contains("loudnorm")));
+        assert!(tool_args("enhance", "in.mp4", "o.mp4", &ToolOpts::default()).is_err());
+    }
+
+    /// Alle Werkzeuge mit dem echten FFmpeg (läuft im Windows-Workflow): NJ_TOOLS
+    #[test]
+    #[ignore]
+    fn tools_run() {
+        let tools = PathBuf::from(std::env::var("NJ_TOOLS").expect("NJ_TOOLS"));
+        let ffmpeg = tools.join(bin_name("ffmpeg"));
+        let dir = std::env::temp_dir().join("NJ أدوات");
+        std::fs::create_dir_all(&dir).unwrap();
+        let input = dir.join("اختبار.mp4");
+        let st = Command::new(&ffmpeg)
+            .args(["-y", "-f", "lavfi", "-i", "testsrc2=size=1280x720:rate=30", "-f", "lavfi", "-i", "sine=f=440:sample_rate=44100",
+                "-t", "8", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac"])
+            .arg(&input)
+            .status()
+            .unwrap();
+        assert!(st.success());
+        let inp = input.to_string_lossy().to_string();
+        let o = ToolOpts { start: 1.0, end: 5.0, noise: true, level: true, speech: true };
+        for (kind, ext) in [("clip", "mp4"), ("audio", "mp3"), ("gif", "gif"), ("sticker", "webp"), ("enhance", "mp4"), ("voice", "ogg"), ("cover", "jpg")] {
+            let out = dir.join(format!("out-{kind}.{ext}"));
+            let mut done = false;
+            for args in tool_args(kind, &inp, &out.to_string_lossy(), &o).unwrap() {
+                let r = Command::new(&ffmpeg).args(&args).output().unwrap();
+                assert!(r.status.success(), "{kind}: {}", String::from_utf8_lossy(&r.stderr));
+                let size = std::fs::metadata(&out).map(|m| m.len()).unwrap_or(0);
+                println!("{kind}: {size} Bytes");
+                if kind != "sticker" || size <= 490_000 {
+                    done = size > 0;
+                    break;
+                }
+            }
+            assert!(done, "{kind} ohne Ergebnis");
         }
     }
 }

@@ -26,6 +26,8 @@
       settings: (watch, tray) => invoke('nj_settings', { watch, tray }),
       trayLabels: (l) => invoke('nj_tray_labels', l),
       compress: (id, input, height) => invoke('nj_compress', { id, input, height }),
+      tool: (id, input, kind, opts) => invoke('nj_tool', { id, input, kind, opts }),
+      pickFile: (filters) => T.dialog.open({ multiple: false, directory: false, filters }),
       installUpdate: (url) => invoke('nj_install_update', { url }),
       fileSrc: (p) => T.core.convertFileSrc(p),
       notify: async (title, body) => {
@@ -44,7 +46,7 @@
   const noop = async () => {};
   window.NJ_API = {
     real: false,
-    init: async () => ({ videoDir: 'C:\\Users\\Nawras\\Downloads\\NJ Video\\Video', audioDir: 'C:\\Users\\Nawras\\Downloads\\NJ Video\\Audio', ytdlp: '2026.11.20', version: '1.1.0', portable: false, deno: true }),
+    init: async () => ({ videoDir: 'C:\\Users\\Nawras\\Downloads\\NJ Video\\Video', audioDir: 'C:\\Users\\Nawras\\Downloads\\NJ Video\\Audio', ytdlp: '2026.11.20', version: '1.2.0', portable: false, deno: true }),
     start: async (job) => {
       let p = 0;
       setTimeout(() => handler({ id: job.id, kind: 'title', title: 'Deutsch A2 – Trennbare Verben' }), 600);
@@ -69,6 +71,8 @@
     deleteFile: async () => true,
     settings: noop, trayLabels: noop,
     compress: async (id) => { let p = 0; const iv = setInterval(() => { p += 12; if (p >= 100) { clearInterval(iv); handler({ id, kind: 'cdone', ok: true, path: 'C:\\x (480p).mp4' }); } else handler({ id, kind: 'cprogress', percent: p }); }, 300); return 'C:\\x (480p).mp4'; },
+    tool: async (id, input, kind) => { let p = 0; const iv = setInterval(() => { p += 14; if (p >= 100) { clearInterval(iv); handler({ id, kind: 'tdone', ok: true, path: 'C:\\Users\\Nawras\\Downloads\\NJ Video\\Video\\Deutsch A2 (' + kind + ').mp4' }); } else handler({ id, kind: 'tprogress', percent: p }); }, 300); return ''; },
+    pickFile: async () => null,
     installUpdate: noop,
     fileSrc: (p) => p,
     notify: noop,

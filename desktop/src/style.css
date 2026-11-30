@@ -191,3 +191,46 @@ h3{font-size:14px;color:var(--soft);font-weight:800;margin:18px 6px 8px}
 [dir=rtl] #playerBack svg{transform:scaleX(-1)}
 .fmtrow .seg{margin-top:8px}
 .fmtrow .seg button i{top:-11px}
+
+/* Werkzeuge (1.2) */
+.g-green{background:linear-gradient(145deg,#7be08f,#25a24a)}
+.tdrop{display:flex;align-items:center;gap:16px;padding:22px;border:2px dashed rgba(15,42,74,.22);transition:.15s}
+:root.dark .tdrop{border-color:rgba(255,255,255,.18)}
+.tdrop.hot{border-color:var(--gold);background:rgba(217,164,65,.14)}
+.tdrop b{font-size:17px}
+.grow{flex:1;min-width:0}
+.trecent{display:flex;gap:8px;flex-wrap:wrap;margin:12px 2px}
+.trecent button{display:flex;align-items:center;gap:6px;max-width:260px;padding:6px 12px;border-radius:14px;background:var(--chip);font-weight:700;font-size:13px}
+.trecent button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trecent button svg{width:16px;height:16px}
+.trecent button:hover{background:var(--glass2)}
+.tfile{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;padding:16px;margin-top:4px}
+.tvid{position:relative;border-radius:18px;overflow:hidden;background:linear-gradient(135deg,#355c9a,#0F2A4A);aspect-ratio:16/9}
+.tvid video{width:100%;height:100%;display:block;background:#000}
+.tau{position:absolute;inset:0;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#f6cf72,#c9781a)}
+.tau svg{width:56px;height:56px}
+.tside{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ellip2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:16px}
+.trange{display:flex;flex-direction:column;gap:6px;margin-top:8px;padding:12px;border-radius:18px;background:var(--chip)}
+.tr2{display:flex;align-items:center;gap:8px;font-weight:700}
+.tr2 b{margin-inline-end:auto;font-variant-numeric:tabular-nums}
+.trange input[type=range]{width:100%;accent-color:var(--gold);direction:ltr}
+.tgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.tgrid button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 8px;border-radius:22px;background:var(--glass);border:1px solid var(--stroke);box-shadow:var(--shadow);backdrop-filter:blur(18px);transition:.15s;text-align:center}
+.tgrid button:hover{transform:translateY(-2px);background:var(--glass2)}
+.tgrid button:disabled{opacity:.4;pointer-events:none}
+.tgrid button.on{outline:2px solid var(--gold)}
+.tgrid b{font-size:15px}
+#tEnh{margin-top:14px;padding:8px;display:flex;flex-direction:column;gap:4px}
+#tEnh .primary{margin:8px}
+.tres{display:flex;align-items:center;gap:14px;padding:16px;margin-top:14px}
+.tres .ib{width:auto;padding:0 12px;gap:6px;display:flex;align-items:center;font-weight:700;font-size:13px}
+.consent ul{list-style:none;display:flex;flex-direction:column;gap:8px;margin:10px 0 14px}
+.consent li{display:flex;gap:10px;line-height:1.7}
+.consent li::before{content:"";flex:none;width:8px;height:8px;margin-top:9px;border-radius:50%;background:var(--gold)}
+.consent .shield{display:flex;justify-content:center;margin-bottom:6px}
+.consent .links{display:flex;gap:16px;justify-content:center;margin-top:10px}
+.consent .links button{text-decoration:underline;color:var(--soft);font-weight:700;font-size:13px}
+@media (max-width:900px){.tfile{grid-template-columns:1fr}.tgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tdrop .primary{flex:none;padding:12px 24px}
+.toast{max-width:min(720px,90vw);line-height:1.7}

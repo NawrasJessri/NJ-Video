@@ -1,4 +1,4 @@
-// NJ Video für Windows – Oberfläche (Version 1.1)
+// NJ Video für Windows – Oberfläche (Version 1.2)
 (function () {
   const api = window.NJ_API;
   const I = window.NJ_I18N;
@@ -15,7 +15,7 @@
   const AUDIO_FORMATS = ['mp3', 'm4a', 'opus', 'wav', 'flac'];
   const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
-  let info = { videoDir: '', audioDir: '', ytdlp: '', version: '1.1.0', portable: false };
+  let info = { videoDir: '', audioDir: '', ytdlp: '', version: '1.2.0', portable: false };
   let lang = store.get('lang', null) || detectLang();
   let downloads = []; // {id,url,audio,quality,format,subs,playlist,state,percent,speed,eta,title,files:[],error}
   let history = store.get('history', []);
@@ -57,6 +57,8 @@
   // ---------- Navigation ----------
   function show(view) {
     if (currentView === 'player' && view !== 'player') stopPlayer();
+    if (currentView === 'tools' && view !== 'tools') $('#tVideo').pause();
+    if (view === 'tools') renderRecent();
     currentView = view;
     $$('.nav').forEach((n) => n.classList.toggle('on', n.dataset.view === view));
     $$('.view').forEach((v) => v.classList.toggle('on', v.id === 'v-' + view));
@@ -256,7 +258,7 @@
     d.state = 'running';
     d.percent = -1;
     d.error = '';
-    api.start({ id: d.id, url: d.url, audio: d.audio, quality: String(d.quality), format: d.format || '', subs: d.subs, playlist: d.playlist, dir: d.audio ? info.audioDir : info.videoDir })
+    api.start({ id: d.id, url: d.url, audio: d.audio, quality: String(d.quality), format: d.format || '', subs: d.subs, playlist: d.playlist, dir: d.audio ? info.audioDir : info.videoDir, thumb: store.get('saveThumb', false) })
       .catch((e) => onEvent({ id: d.id, kind: 'done', ok: false, error: String(e) }));
   }
   function addHistory(entry) {
@@ -268,6 +270,7 @@
   function onEvent(e) {
     if (e.kind === 'uprogress') { $('#updateText').textContent = t('updating', { p: Math.round(e.percent) + ' %' }); return; }
     if (e.kind === 'cprogress' || e.kind === 'cdone') return onCompressEvent(e);
+    if (e.kind === 'tprogress' || e.kind === 'tdone') return onToolEvent(e);
     const d = downloads.find((x) => x.id === e.id);
     if (!d) return;
     if (e.kind === 'title') d.title = e.title;
@@ -389,7 +392,7 @@
           <button class="ib g-blue" data-a="play" title="${t('play')}"><svg><use href="#i-play"/></svg></button>
           <button class="ib g-violet" data-a="reveal" title="${t('show_folder')}"><svg><use href="#i-folder"/></svg></button>
           <button class="ib ${fav ? 'star-on' : 'star-off'}" data-a="fav" title="${fav ? t('remove_fav') : t('add_fav')}"><svg><use href="#i-star"/></svg></button>
-          ${isVideo ? `<button class="ib g-teal" data-a="compress" title="${t('compress')}"><svg><use href="#i-compress"/></svg></button>` : ''}
+          <button class="ib g-gold" data-a="tools" title="${t('nav_tools')}"><svg><use href="#i-wand"/></svg></button>
           <button class="ib g-rose" data-a="del" title="${t('delete_entry')}"><svg><use href="#i-trash"/></svg></button>
         </div>
       </div>`;
@@ -429,6 +432,7 @@
       renderFavorites();
     }
     if (a === 'compress') compressDialog(h);
+    if (a === 'tools') openTools(h.path, h.title, !!h.audio);
     if (a === 'del') {
       dialog(`<b>${t('delete_entry')}</b><p class="muted" dir="auto" style="margin:8px 0">${esc(h.title)}</p>
         <label class="row opt"><span class="grow">${t('delete_file')}</span><span class="sw"><input type="checkbox" id="delFile" checked><i></i></span></label>`,
@@ -554,6 +558,7 @@
   $$('#langSeg button').forEach((b) => b.addEventListener('click', () => { lang = b.dataset.v; store.set('lang', lang); applyLang(); }));
   $$('#themeSeg button').forEach((b) => b.addEventListener('click', () => { store.set('theme', b.dataset.v); applyTheme(); }));
   $('#subDefault').addEventListener('change', (e) => store.set('subDefault', e.target.checked));
+  $('#saveThumb').addEventListener('change', (e) => store.set('saveThumb', e.target.checked));
   const syncBehavior = () => api.settings(store.get('watchClip', true), store.get('closeTray', true)).catch(() => {});
   $('#watchClip').addEventListener('change', (e) => { store.set('watchClip', e.target.checked); syncBehavior(); });
   $('#closeTray').addEventListener('change', (e) => { store.set('closeTray', e.target.checked); syncBehavior(); });
@@ -569,6 +574,8 @@
     $('#dirVideo').textContent = info.videoDir;
     $('#dirAudio').textContent = info.audioDir;
     $('#subDefault').checked = store.get('subDefault', false);
+    $('#saveThumb').checked = store.get('saveThumb', false);
+    $('#consentDate').textContent = store.get('consentDate', '') ? t('consent_date', { d: new Date(store.get('consentDate', '')).toLocaleString(lang) }) : '';
     $('#watchClip').checked = store.get('watchClip', true);
     $('#closeTray').checked = store.get('closeTray', true);
     $('#appVersion').textContent = 'v' + info.version;
@@ -603,6 +610,104 @@
     } catch { if (manual) toast(t('ytdlp_fail')); }
   }
 
+
+  // ---------- Werkzeuge (1.2) ----------
+  const MEDIA_EXT = ['mp4', 'mkv', 'webm', 'mov', 'avi', 'mp3', 'm4a', 'opus', 'ogg', 'wav', 'flac', 'aac'];
+  const AUDIO_EXT = ['mp3', 'm4a', 'opus', 'ogg', 'wav', 'flac', 'aac'];
+  const tv = $('#tVideo');
+  let tool = { path: '', title: '', audio: false, dur: 0, a: 0, b: 0 };
+  let toolJob = null;
+  const fmtT = (sec) => { sec = Math.max(0, Math.round(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, x = sec % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+  function renderRecent() {
+    const list = history.filter((h) => h.path).slice(0, 6);
+    $('#tRecent').innerHTML = list.map((h, i) => `<button data-i="${i}"><svg><use href="#i-${h.audio ? 'audio' : 'video'}"/></svg><span dir="auto">${esc(h.title)}</span></button>`).join('');
+    $$('#tRecent button').forEach((b) => (b.onclick = () => { const h = list[+b.dataset.i]; openTools(h.path, h.title, !!h.audio); }));
+  }
+  function openTools(path, title, audio) {
+    const ext = extOf(path).toLowerCase();
+    tool = { path, title: title || path.split(/[\\/]/).pop(), audio: audio || AUDIO_EXT.includes(ext), dur: 0, a: 0, b: 0 };
+    show('tools');
+    $('#tWork').hidden = false;
+    $('#tRes').hidden = true;
+    $('#tEnh').hidden = true;
+    $('#tName').textContent = tool.title;
+    $('#tMeta').textContent = ext.toUpperCase();
+    $('#tAudio').hidden = !tool.audio;
+    tv.src = api.fileSrc(path);
+    tv.style.visibility = tool.audio ? 'hidden' : 'visible';
+    $$('#tGrid button').forEach((b) => (b.disabled = tool.audio && b.dataset.v === '1'));
+    $$('#tGrid button').forEach((b) => b.classList.remove('on'));
+    api.fileInfo(path).then((f) => { if (f && f.size) $('#tMeta').textContent = ext.toUpperCase() + ' · ' + fmtSize(f.size); }).catch(() => {});
+  }
+  tv.addEventListener('loadedmetadata', () => {
+    tool.dur = tv.duration || 0;
+    tool.a = 0;
+    tool.b = tool.dur;
+    $('#tA').max = $('#tB').max = tool.dur;
+    $('#tA').value = 0;
+    $('#tB').value = tool.dur;
+    renderRange();
+  });
+  function renderRange() {
+    $('#tFrom').textContent = fmtT(tool.a);
+    $('#tTo').textContent = fmtT(tool.b);
+    $('#tLen').textContent = t('t_len', { d: fmtT(tool.b - tool.a) });
+  }
+  $('#tA').addEventListener('input', (e) => { tool.a = Math.min(+e.target.value, tool.b - 0.5); e.target.value = tool.a; tv.currentTime = tool.a; renderRange(); });
+  $('#tB').addEventListener('input', (e) => { tool.b = Math.max(+e.target.value, tool.a + 0.5); e.target.value = tool.b; tv.currentTime = tool.b; renderRange(); });
+  $('#tSetA').addEventListener('click', () => { tool.a = Math.min(tv.currentTime, tool.b - 0.5); $('#tA').value = tool.a; renderRange(); });
+  $('#tSetB').addEventListener('click', () => { tool.b = Math.max(tv.currentTime, tool.a + 0.5); $('#tB').value = tool.b; renderRange(); });
+  tv.addEventListener('timeupdate', () => { if (!tv.paused && tool.b > tool.a && tool.b < tool.dur && tv.currentTime >= tool.b) { tv.currentTime = tool.a; } });
+  $('#tPick').addEventListener('click', async () => {
+    const p = await api.pickFile([{ name: 'Video/Audio', extensions: MEDIA_EXT }]).catch(() => null);
+    if (p) openTools(p, '', false);
+  });
+  $$('#tGrid button').forEach((b) => b.addEventListener('click', () => {
+    const k = b.dataset.k;
+    $$('#tGrid button').forEach((x) => x.classList.toggle('on', x === b));
+    $('#tEnh').hidden = k !== 'enhance';
+    if (k === 'enhance') return;
+    if (k === 'compress') return compressDialog({ path: tool.path, title: tool.title, size: 0 });
+    runTool(k);
+  }));
+  $('#tEnhGo').addEventListener('click', () => {
+    if (!$('#tNoise').checked && !$('#tLevel').checked && !$('#tSpeech').checked) return toast(t('t_pick_one'));
+    runTool('enhance');
+  });
+  async function runTool(kind) {
+    if (toolJob) return toast(t('t_busy'));
+    let a = tool.a, b = tool.b;
+    const max = kind === 'sticker' ? 6 : kind === 'gif' ? 10 : 0;
+    if (max && b - a > max) { b = a + max; toast(t('t_limited', { s: max })); }
+    if (kind === 'cover') a = tv.currentTime || 0;
+    const opts = { start: a, end: b, noise: $('#tNoise').checked, level: $('#tLevel').checked, speech: $('#tSpeech').checked };
+    toolJob = { id: 't' + Date.now(), kind };
+    $('#tRes').hidden = false;
+    $('#tBarBox').hidden = false;
+    $('#tBar').style.width = '0';
+    $('#tResText').textContent = t('t_working');
+    $('#tResPath').textContent = '';
+    $('#tResBtns').innerHTML = `<button class="ib g-rose" id="tCancel"><svg><use href="#i-x"/></svg>${t('cancel')}</button>`;
+    $('#tCancel').onclick = () => toolJob && api.cancel(toolJob.id);
+    try { await api.tool(toolJob.id, tool.path, kind, opts); }
+    catch (e) { toolJob = null; $('#tResText').textContent = t('t_fail'); $('#tResBtns').innerHTML = ''; }
+  }
+  function onToolEvent(e) {
+    if (!toolJob || e.id !== toolJob.id) return;
+    if (e.kind === 'tprogress') { $('#tBar').style.width = e.percent + '%'; $('#tResText').textContent = t('t_working') + ' ' + Math.round(e.percent) + ' %'; return; }
+    const job = toolJob;
+    toolJob = null;
+    $('#tBarBox').hidden = true;
+    if (!e.ok) { $('#tResText').textContent = e.canceled ? t('t_canceled') : t('t_fail'); $('#tResBtns').innerHTML = ''; return; }
+    $('#tResText').textContent = t('t_done_' + job.kind) || t('t_done');
+    $('#tResPath').textContent = e.path.split(/[\\/]/).pop();
+    $('#tResBtns').innerHTML = `<button class="ib g-blue" id="tOpen"><svg><use href="#i-open"/></svg>${t('open')}</button><button class="ib g-violet" id="tShow"><svg><use href="#i-folder"/></svg>${t('show_folder')}</button>`;
+    $('#tOpen').onclick = () => api.openPath(e.path);
+    $('#tShow').onclick = () => reveal(e.path);
+    if (['clip', 'audio', 'enhance'].includes(job.kind)) addHistory({ id: Date.now(), title: e.path.split(/[\\/]/).pop().replace(/\.[^.]+$/, ''), path: e.path, audio: job.kind === 'audio' || tool.audio, date: Date.now(), url: '' });
+    if (api.real) api.notify('NJ Video', t('t_done'));
+  }
+
   // ---------- Dialoge ----------
   function dialog(html, buttons, locked) {
     $('#dlgBody').innerHTML = html;
@@ -621,11 +726,27 @@
     $('#dlg').hidden = false;
     $('#dlg').onclick = (e) => { if (!locked && e.target.id === 'dlg') $('#dlg').hidden = true; };
   }
+  function consentDialog() {
+    const items = ['consent_1', 'consent_2', 'consent_3', 'consent_4'].map((k) => `<li>${t(k)}</li>`).join('');
+    dialog(`<div class="consent"><div class="shield"><span class="gi g-teal lg"><svg><use href="#i-shield"/></svg></span></div>
+      <h2 style="text-align:center">${t('consent_title')}</h2><ul>${items}</ul>
+      <label class="row opt"><span class="sw"><input type="checkbox" id="consentOk"><i></i></span><b class="grow">${t('consent_check')}</b></label>
+      <div class="links"><button id="cTerms">${t('disclaimer_title')}</button><button id="cPriv">${t('privacy_title')}</button></div></div>`,
+      [[t('consent_start'), () => {
+        if (!$('#consentOk').checked) { toast(t('consent_tick')); return 'keep'; }
+        if (!store.get('disclaimer', false)) store.set('seenVersion', info.version);
+        store.set('disclaimer', true);
+        store.set('consent2', true);
+        store.set('consentDate', new Date().toISOString());
+        renderSettings();
+        setTimeout(startupDialogs, 50);
+      }]], true);
+    $('#cTerms').onclick = () => toast(t('disclaimer'), 12000);
+    $('#cPriv').onclick = () => toast(t('privacy'), 12000);
+  }
   function startupDialogs() {
-    if (!store.get('disclaimer', false)) {
-      dialog(`<h2 style="margin-bottom:8px">${t('disclaimer_title')}</h2><p class="muted" style="line-height:1.8">${t('disclaimer')}</p>`,
-        [[t('accept'), () => { store.set('disclaimer', true); store.set('seenVersion', info.version); }]], true);
-    } else if (store.get('seenVersion', '') !== info.version) {
+    if (!store.get('consent2', false)) return consentDialog();
+    if (store.get('seenVersion', '') !== info.version) {
       dialog(`<h2 style="margin-bottom:8px">${t('whats_new_title', { v: info.version })}</h2>
         <p class="pre">${esc(t('whats_new_body'))}</p>
         <div class="greet" style="margin-top:14px"><img src="assets/photo.png"><div><i>${t('greeting')}</i><div><b>${t('name')}</b></div></div></div>`,
@@ -651,5 +772,5 @@
   })();
 
   // Für die Vorschau
-  window.NJ_DEMO = { show, enqueue, setLang: (l) => { lang = l; applyLang(); }, history: (h) => { history = h; renderHistory(); renderFavorites(); }, favs: (ids) => { favs = new Set(ids); renderHistory(); renderFavorites(); }, closeDialog: () => ($('#dlg').hidden = true), openSheet, openPlayer };
+  window.NJ_DEMO = { show, enqueue, setLang: (l) => { lang = l; applyLang(); }, history: (h) => { history = h; renderHistory(); renderFavorites(); }, favs: (ids) => { favs = new Set(ids); renderHistory(); renderFavorites(); }, closeDialog: () => ($('#dlg').hidden = true), openSheet, openPlayer, openTools, consentDialog, toolEvent: onToolEvent, runTool };
 })();
