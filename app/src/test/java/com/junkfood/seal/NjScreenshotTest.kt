@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.StarOutline
@@ -111,6 +112,7 @@ class NjScreenshotTest {
                             listOf(
                                 GlassNavItem(Route.HOME, stringResource(R.string.nj_tab_home), Icons.Outlined.Home),
                                 GlassNavItem(Route.NJ_DOWNLOADS, stringResource(R.string.nj_tab_downloads), Icons.Outlined.Download),
+                                GlassNavItem(Route.NJ_STATUS, stringResource(R.string.nj_tab_status), Icons.Outlined.ChatBubbleOutline),
                                 GlassNavItem(Route.NJ_FAVORITES, stringResource(R.string.nj_tab_favorites), Icons.Outlined.StarOutline),
                                 GlassNavItem(Route.NJ_SETTINGS, stringResource(R.string.nj_tab_settings), Icons.Outlined.Settings),
                             ),
@@ -165,6 +167,15 @@ class NjScreenshotTest {
                     1 -> Frame(dark.value, Route.NJ_DOWNLOADS) {
                         NjDownloadsPage(bottomPadding = 100.dp, onOpenHistory = {}, downloader = list)
                     }
+                    2 -> Frame(dark.value, Route.NJ_STATUS) {
+                        com.junkfood.seal.ui.page.nj.NjStatusPage(bottomPadding = 100.dp)
+                    }
+                    3 -> CompositionLocalProvider(
+                        LocalDarkTheme provides
+                            DarkThemePreference(if (dark.value) DarkThemePreference.ON else DarkThemePreference.OFF)
+                    ) {
+                        SealTheme(darkTheme = dark.value) { com.junkfood.seal.ui.page.nj.NjConsentScreen(onAccept = {}) }
+                    }
                     else -> {}
                 }
             }
@@ -172,7 +183,7 @@ class NjScreenshotTest {
         rule.mainClock.autoAdvance = false
         for (d in listOf(false, true)) {
             val mode = if (d) "dark" else "light"
-            for ((i, name) in listOf("home", "downloads").withIndex()) {
+            for ((i, name) in listOf("home", "downloads", "status", "consent").withIndex()) {
                 rule.runOnUiThread {
                     dark.value = d
                     page.intValue = i

@@ -1,0 +1,405 @@
+package com.junkfood.seal.ui.page.nj
+
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.media.MediaMetadataRetriever
+import android.media.MediaScannerConnection
+import android.net.Uri
+import android.os.Build
+import android.provider.DocumentsContract
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.documentfile.provider.DocumentFile
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.PlayerView
+import com.junkfood.seal.App
+import com.junkfood.seal.R
+import com.junkfood.seal.ui.common.AsyncImageImpl
+import com.junkfood.seal.ui.glass.GlassCard
+import com.junkfood.seal.ui.glass.GlassIcon
+import com.junkfood.seal.ui.glass.GlassPageTitle
+import com.junkfood.seal.ui.glass.GlassPalette
+import com.junkfood.seal.ui.glass.GlassPrimaryButton
+import com.junkfood.seal.ui.glass.GlassTint
+import com.junkfood.seal.ui.glass.LocalGlassColors
+import com.junkfood.seal.util.PreferenceUtil.getString
+import com.junkfood.seal.util.PreferenceUtil.updateString
+import com.junkfood.seal.util.ToastUtil
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/** Quelle der Status: WhatsApp oder WhatsApp Business (oder bereits gespeicherte). */
+enum class NjStatusSource(val pkg: String, val legacy: String, val modern: String, val key: String) {
+    WhatsApp("com.whatsapp", "WhatsApp/Media/.Statuses", "Android/media/com.whatsapp/WhatsApp/Media/.Statuses", "nj_status_uri_wa"),
+    Business(
+        "com.whatsapp.w4b",
+        "WhatsApp Business/Media/.Statuses",
+        "Android/media/com.whatsapp.w4b/WhatsApp Business/Media/.Statuses",
+        "nj_status_uri_w4b",
+    ),
+}
+
+data class NjStatusItem(val name: String, val uri: Uri, val isVideo: Boolean, val modified: Long)
+
+object NjStatuses {
+    fun savedDir() = File(App.videoDownloadDir, "WhatsApp Status").apply { mkdirs() }
+
+    fun installed(context: Context, s: NjStatusSource) = runCatching { context.packageManager.getPackageInfo(s.pkg, 0) }.isSuccess
+
+    fun initialUri(s: NjStatusSource): Uri {
+        val path = if (Build.VERSION.SDK_INT >= 30) s.modern else s.legacy
+        return DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:$path")
+    }
+
+    fun treeUri(context: Context, s: NjStatusSource): Uri? {
+        val str = runCatching { s.key.getString() }.getOrDefault("")
+        if (str.isEmpty()) return null
+        val uri = Uri.parse(str)
+        val granted = context.contentResolver.persistedUriPermissions.any { it.uri == uri && it.isReadPermission }
+        return uri.takeIf { granted }
+    }
+
+    fun grant(context: Context, s: NjStatusSource, uri: Uri) {
+        runCatching { context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+        s.key.updateString(uri.toString())
+    }
+
+    private val media = setOf("jpg", "jpeg", "png", "webp", "mp4", "3gp", "gif")
+
+    fun list(context: Context, tree: Uri): List<NjStatusItem> =
+        runCatching {
+                DocumentFile.fromTreeUri(context, tree)?.listFiles().orEmpty().mapNotNull { f ->
+                    val name = f.name ?: return@mapNotNull null
+                    val ext = name.substringAfterLast('.', "").lowercase()
+                    if (!f.isFile || ext !in media) return@mapNotNull null
+                    NjStatusItem(name, f.uri, ext == "mp4" || ext == "3gp", f.lastModified())
+                }
+            }
+            .getOrDefault(emptyList())
+            .sortedByDescending { it.modified }
+
+    fun saved(): List<NjStatusItem> =
+        savedDir().listFiles().orEmpty().filter { it.isFile && it.extension.lowercase() in media }.map {
+            NjStatusItem(it.name, Uri.fromFile(it), it.extension.lowercase() in setOf("mp4", "3gp"), it.lastModified())
+        }.sortedByDescending { it.modified }
+
+    fun isSaved(item: NjStatusItem) = File(savedDir(), item.name).exists()
+
+    fun save(context: Context, item: NjStatusItem): File? =
+        runCatching {
+                val out = File(savedDir(), item.name)
+                if (!out.exists()) {
+                    context.contentResolver.openInputStream(item.uri)?.use { input -> out.outputStream().use { input.copyTo(it) } }
+                    MediaScannerConnection.scanFile(context, arrayOf(out.absolutePath), null, null)
+                }
+                out
+            }
+            .getOrNull()
+
+    /** Datei zum Teilen: gespeicherte Kopie (wird bei Bedarf angelegt). */
+    fun shareFile(context: Context, item: NjStatusItem): String? =
+        if (item.uri.scheme == "file") item.uri.path else save(context, item)?.absolutePath
+
+    fun videoThumb(context: Context, uri: Uri): Pair<Bitmap?, Long> =
+        runCatching {
+                MediaMetadataRetriever().run {
+                    setDataSource(context, uri)
+                    val d = extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
+                    val b =
+                        if (Build.VERSION.SDK_INT >= 27) getScaledFrameAtTime(500_000, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, 320, 480)
+                        else getFrameAtTime(500_000)
+                    release()
+                    b to d
+                }
+            }
+            .getOrDefault(null to 0L)
+}
+
+@Composable
+fun NjStatusPage(bottomPadding: androidx.compose.ui.unit.Dp) {
+    val context = LocalContext.current
+    val c = LocalGlassColors.current
+    val scope = rememberCoroutineScope()
+    var tab by remember { mutableIntStateOf(0) } // 0 = WhatsApp, 1 = Business, 2 = gespeichert
+    var refresh by remember { mutableIntStateOf(0) }
+    var savedTick by remember { mutableIntStateOf(0) }
+    var preview by remember { mutableStateOf<NjStatusItem?>(null) }
+    val source = if (tab < 2) NjStatusSource.entries[tab] else null
+    var tree by remember(tab, refresh) { mutableStateOf(source?.let { NjStatuses.treeUri(context, it) }) }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { refresh++ }
+
+    val picker =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+            if (uri != null && source != null) {
+                NjStatuses.grant(context, source, uri)
+                if (!Uri.decode(uri.toString()).contains("Statuses")) ToastUtil.makeToast(R.string.nj_status_wrong_folder)
+                tree = uri
+                refresh++
+            }
+        }
+
+    val items by
+        produceState(emptyList<NjStatusItem>(), tab, tree, refresh, savedTick) {
+            value = withContext(Dispatchers.IO) { if (tab == 2) NjStatuses.saved() else tree?.let { NjStatuses.list(context, it) } ?: emptyList() }
+        }
+    val unsaved = if (tab == 2) 0 else items.count { !NjStatuses.isSaved(it) }.also { savedTick.let { } }
+
+    Box(Modifier.fillMaxSize()) {
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(3),
+            modifier = Modifier.fillMaxSize().statusBarsPadding(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = bottomPadding + 70.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            item(span = { GridItemSpan(3) }) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    GlassIcon(Icons.Outlined.ChatBubbleOutline, GlassTint.Green)
+                    Column(Modifier.weight(1f)) {
+                        GlassPageTitle(stringResource(R.string.nj_status_title))
+                        if (items.isNotEmpty())
+                            Text(
+                                if (tab == 2) stringResource(R.string.nj_status_saved_count, items.size)
+                                else stringResource(R.string.nj_status_count, items.size),
+                                color = c.inkSoft, fontSize = 12.sp,
+                            )
+                    }
+                    IconButton(onClick = { refresh++ }) { Icon(Icons.Outlined.Refresh, stringResource(R.string.nj_refresh), tint = c.inkSoft) }
+                }
+            }
+            item(span = { GridItemSpan(3) }) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(R.string.nj_status_wa, R.string.nj_status_w4b, R.string.nj_status_saved).forEachIndexed { i, label ->
+                        val sel = tab == i
+                        Text(
+                            stringResource(label),
+                            color = if (sel) (if (c.isDark) GlassPalette.Navy else Color.White) else c.ink,
+                            fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, textAlign = TextAlign.Center, maxLines = 1,
+                            modifier = Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
+                                .background(if (sel) (if (c.isDark) Color(0xFFF1F4FA) else GlassPalette.Navy) else c.chip)
+                                .clickable { tab = i }.padding(vertical = 9.dp),
+                        )
+                    }
+                }
+            }
+            if (source != null && !NjStatuses.installed(context, source))
+                item(span = { GridItemSpan(3) }) { InfoCard(stringResource(R.string.nj_status_not_installed), null, null) }
+            else if (source != null && tree == null)
+                item(span = { GridItemSpan(3) }) {
+                    InfoCard(stringResource(R.string.nj_status_access_desc), stringResource(R.string.nj_status_access_btn)) {
+                        picker.launch(NjStatuses.initialUri(source))
+                    }
+                }
+            else if (items.isEmpty())
+                item(span = { GridItemSpan(3) }) {
+                    InfoCard(
+                        stringResource(if (tab == 2) R.string.nj_status_saved_empty else R.string.nj_status_empty),
+                        if (tab == 2) null else stringResource(R.string.nj_status_change_folder),
+                    ) { source?.let { picker.launch(NjStatuses.initialUri(it)) } }
+                }
+            items(items, key = { it.uri.toString() }) { item ->
+                StatusTile(item, saved = tab == 2 || NjStatuses.isSaved(item), savedTick = savedTick, onOpen = { preview = item }) {
+                    scope.launch {
+                        withContext(Dispatchers.IO) { NjStatuses.save(context, item) }
+                        savedTick++
+                        ToastUtil.makeToast(R.string.nj_status_saved_toast)
+                    }
+                }
+            }
+            if (items.isNotEmpty())
+                item(span = { GridItemSpan(3) }) {
+                    Text(
+                        stringResource(R.string.nj_status_hint),
+                        color = c.inkSoft, fontSize = 11.5.sp, textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                    )
+                }
+        }
+
+        if (unsaved > 0)
+            GlassPrimaryButton(
+                stringResource(R.string.nj_status_save_all, unsaved),
+                Modifier.align(Alignment.BottomCenter).padding(bottom = bottomPadding + 6.dp),
+                tint = GlassTint.Green,
+                icon = Icons.Outlined.Download,
+            ) {
+                scope.launch {
+                    val n = withContext(Dispatchers.IO) { items.filterNot { NjStatuses.isSaved(it) }.count { NjStatuses.save(context, it) != null } }
+                    savedTick++
+                    ToastUtil.makeToast(context.getString(R.string.nj_status_saved_n, n))
+                }
+            }
+    }
+
+    preview?.let { item ->
+        StatusPreview(
+            item = item,
+            onDismiss = { preview = null },
+            onSave = {
+                scope.launch {
+                    withContext(Dispatchers.IO) { NjStatuses.save(context, item) }
+                    savedTick++
+                    ToastUtil.makeToast(R.string.nj_status_saved_toast)
+                }
+            },
+            onShare = { wa ->
+                scope.launch {
+                    val path = withContext(Dispatchers.IO) { NjStatuses.shareFile(context, item) } ?: return@launch
+                    savedTick++
+                    njShare(context, path, whatsapp = wa)
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun InfoCard(text: String, button: String?, onClick: (() -> Unit)?) {
+    val c = LocalGlassColors.current
+    GlassCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            GlassIcon(Icons.Outlined.FolderOpen, GlassTint.Green, size = 56.dp)
+            Text(text, color = c.ink, fontSize = 14.sp, textAlign = TextAlign.Center, lineHeight = 21.sp)
+            if (button != null && onClick != null) GlassPrimaryButton(button, Modifier.fillMaxWidth(), tint = GlassTint.Green, onClick = onClick)
+        }
+    }
+}
+
+@Composable
+private fun StatusTile(item: NjStatusItem, saved: Boolean, savedTick: Int, onOpen: () -> Unit, onSave: () -> Unit) {
+    val context = LocalContext.current
+    val thumb by
+        produceState<Pair<Bitmap?, Long>>(null to 0L, item.uri) {
+            if (item.isVideo) value = withContext(Dispatchers.IO) { NjStatuses.videoThumb(context, item.uri) }
+        }
+    Box(
+        Modifier.aspectRatio(9f / 14f).clip(RoundedCornerShape(16.dp))
+            .background(Brush.linearGradient(listOf(Color(0xFF355C9A), GlassPalette.Navy)))
+            .clickable(onClick = onOpen)
+    ) {
+        if (item.isVideo) thumb.first?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+        else AsyncImageImpl(model = item.uri, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        if (item.isVideo) {
+            Icon(Icons.Outlined.PlayArrow, null, tint = Color.White.copy(alpha = .9f), modifier = Modifier.align(Alignment.Center).size(30.dp))
+            if (thumb.second > 0)
+                Text(
+                    fmtTime(thumb.second), color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold,
+                    modifier = Modifier.align(Alignment.TopStart).padding(6.dp).clip(RoundedCornerShape(8.dp))
+                        .background(Color.Black.copy(alpha = .35f)).padding(horizontal = 6.dp, vertical = 1.dp),
+                )
+        }
+        val isSaved = saved || (savedTick >= 0 && NjStatuses.isSaved(item))
+        Box(
+            Modifier.align(Alignment.BottomEnd).padding(6.dp).size(30.dp).clip(RoundedCornerShape(10.dp))
+                .background(if (isSaved) GlassTint.Green.c2 else Color.White.copy(alpha = .88f))
+                .clickable(enabled = !isSaved, onClick = onSave),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                if (isSaved) Icons.Outlined.Check else Icons.Outlined.Download,
+                stringResource(R.string.nj_save),
+                tint = if (isSaved) Color.White else GlassPalette.Navy,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun StatusPreview(item: NjStatusItem, onDismiss: () -> Unit, onSave: () -> Unit, onShare: (whatsapp: Boolean) -> Unit) {
+    val context = LocalContext.current
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Box(Modifier.fillMaxSize().background(Color.Black)) {
+            if (item.isVideo) {
+                val player = remember {
+                    ExoPlayer.Builder(context).build().apply {
+                        setMediaItem(MediaItem.fromUri(item.uri))
+                        repeatMode = Player.REPEAT_MODE_ONE
+                        prepare()
+                        play()
+                    }
+                }
+                DisposableEffect(Unit) { onDispose { player.release() } }
+                AndroidView(factory = { PlayerView(it).apply { this.player = player } }, modifier = Modifier.fillMaxSize())
+            } else AsyncImageImpl(model = item.uri, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+
+            IconButton(onClick = onDismiss, modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(8.dp)) {
+                Icon(Icons.Outlined.Close, stringResource(R.string.close), tint = Color.White)
+            }
+            Row(
+                Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(16.dp).fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                GlassPrimaryButton(stringResource(R.string.nj_save), Modifier.weight(1f), tint = GlassTint.Green, icon = Icons.Outlined.Download, onClick = onSave)
+                GlassPrimaryButton(stringResource(R.string.share), Modifier.weight(1f), tint = GlassTint.Violet, icon = Icons.Outlined.Share) { onShare(false) }
+                GlassPrimaryButton(stringResource(R.string.nj_status_repost), Modifier.weight(1f), tint = GlassTint.Teal) { onShare(true) }
+            }
+        }
+    }
+}

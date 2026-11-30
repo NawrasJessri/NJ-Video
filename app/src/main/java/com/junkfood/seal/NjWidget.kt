@@ -93,3 +93,37 @@ class NjPasteActivity : Activity() {
         const val MODE_AUDIO = "audio"
     }
 }
+
+/** Kachel in den Schnelleinstellungen: lädt den kopierten Link als Video herunter. */
+class NjTileService : android.service.quicksettings.TileService() {
+    override fun onStartListening() {
+        super.onStartListening()
+        qsTile?.apply {
+            state = android.service.quicksettings.Tile.STATE_INACTIVE
+            label = getString(R.string.nj_tile_label)
+            if (android.os.Build.VERSION.SDK_INT >= 29) subtitle = getString(R.string.nj_tile_sub)
+            updateTile()
+        }
+    }
+
+    override fun onClick() {
+        super.onClick()
+        val intent =
+            android.content.Intent(this, NjPasteActivity::class.java)
+                .putExtra(NjPasteActivity.EXTRA_MODE, NjPasteActivity.MODE_VIDEO)
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (android.os.Build.VERSION.SDK_INT >= 34) {
+            val pi =
+                android.app.PendingIntent.getActivity(
+                    this,
+                    7,
+                    intent,
+                    android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT,
+                )
+            startActivityAndCollapse(pi)
+        } else {
+            @Suppress("DEPRECATION", "StartActivityAndCollapseDeprecated")
+            startActivityAndCollapse(intent)
+        }
+    }
+}

@@ -1,4 +1,19 @@
-## NJ Video 2.6.4
+## NJ Video 2.7.0
+
+**Neu**
+- **WhatsApp-Status** (neuer Tab „Status“): Status von WhatsApp und WhatsApp Business ansehen, einzeln oder alle speichern, teilen oder erneut posten – einmaliger Ordnerzugriff, nur für den privaten Gebrauch
+- **Werkzeuge für jede Datei** (✨ im Verlauf):
+  - Ausschnitt schneiden (Video, Audio, GIF oder Sticker)
+  - **Animierte WhatsApp-Sticker** – gesammelt im eigenen Paket „NJ Video“, ab 3 Stickern direkt zu WhatsApp hinzufügen
+  - **Ton verbessern**: Rauschen entfernen, Lautstärke angleichen, Sprache verstärken – mit Vorher/Nachher-Vergleich
+  - **Sprachnachricht** für WhatsApp (Opus/OGG)
+  - **Titelbild** in hoher Qualität unter Bilder/NJ Video speichern
+- **Kachel „NJ laden“** in den Schnelleinstellungen: kopierten Link mit einem Tipp herunterladen
+- **Nutzungsbedingungen & Datenschutz**: einmalige Bestätigung beim Start, Datenschutzseite unter „Über die App“
+
+Das Original bleibt bei allen Werkzeugen unverändert.
+
+**Aus 2.6.4**
 
 - **Sicherheit:** Nach 5 falschen PIN-Versuchen wird die Eingabe gesperrt (30 s, danach länger)
 - **Datenschutz:** Automatische Android-Sicherung deaktiviert – Cookies und PIN bleiben auf dem Handy

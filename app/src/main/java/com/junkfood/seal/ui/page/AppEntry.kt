@@ -38,6 +38,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.StarOutline
@@ -164,6 +165,11 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
                 Icons.Outlined.Download,
             ),
             GlassNavItem(
+                Route.NJ_STATUS,
+                stringResource(R.string.nj_tab_status),
+                Icons.Outlined.ChatBubbleOutline,
+            ),
+            GlassNavItem(
                 Route.NJ_FAVORITES,
                 stringResource(R.string.nj_tab_favorites),
                 Icons.Outlined.StarOutline,
@@ -211,6 +217,9 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
                     onOpenHistory = { navController.navigate(Route.NJ_HISTORY) },
                     onPlay = openPlayer,
                 )
+            }
+            animatedComposable(Route.NJ_STATUS) {
+                com.junkfood.seal.ui.page.nj.NjStatusPage(bottomPadding = barPadding)
             }
             animatedComposable(Route.NJ_FAVORITES) {
                 NjFavoritesPage(
@@ -326,32 +335,11 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
             }
         }
 
-        // Haftungsausschluss beim ersten Start
+        // Nutzungsbedingungen beim ersten Start bestätigen
         val disclaimerOk by NjDisclaimer.accepted.collectAsStateWithLifecycle()
         if (!disclaimerOk) {
-            androidx.compose.material3.AlertDialog(
-                onDismissRequest = {},
-                properties =
-                    androidx.compose.ui.window.DialogProperties(
-                        dismissOnBackPress = false,
-                        dismissOnClickOutside = false,
-                    ),
-                title = { Text(stringResource(R.string.nj_disclaimer_title)) },
-                text = {
-                    Text(
-                        stringResource(R.string.nj_disclaimer_text),
-                        modifier =
-                            Modifier.verticalScroll(
-                                androidx.compose.foundation.rememberScrollState()
-                            ),
-                    )
-                },
-                confirmButton = {
-                    androidx.compose.material3.TextButton(onClick = { NjDisclaimer.accept() }) {
-                        Text(stringResource(R.string.nj_accept))
-                    }
-                },
-            )
+            BackHandler {}
+            com.junkfood.seal.ui.page.nj.NjConsentScreen(onAccept = { NjDisclaimer.accept() })
         }
 
         // „Was ist neu“ einmal nach jedem Update (nicht im Kindermodus und nicht über der Sperre)

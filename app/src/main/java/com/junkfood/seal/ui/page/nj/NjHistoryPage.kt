@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Compress
+import androidx.compose.material.icons.outlined.AutoFixHigh
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.Search
@@ -205,10 +206,9 @@ fun NjHistoryPage(
                 onClick = { onPlay(info) },
             ) {
                 trailing(info)
-                if (!info.isAudio())
-                    SmallIconButton(Icons.Outlined.Compress, GlassTint.Teal, R.string.nj_compress) {
-                        toCompress = info
-                    }
+                SmallIconButton(Icons.Outlined.AutoFixHigh, GlassTint.Gold, R.string.nj_tools) {
+                    toCompress = info
+                }
                 SmallIconButton(Icons.Outlined.Share, GlassTint.Violet, R.string.share) {
                     FileUtil.createIntentForSharingFile(info.videoPath)?.let {
                         context.startActivity(Intent.createChooser(it, context.getString(R.string.share)))
@@ -221,7 +221,7 @@ fun NjHistoryPage(
         }
     }
 
-    toCompress?.let { info -> NjCompressDialog(info = info, onDismiss = { toCompress = null }) }
+    toCompress?.let { info -> NjToolsSheet(info = info, onDismiss = { toCompress = null }, onPlay = { onPlay(info) }) }
 
     toDelete?.let { info ->
         NjDeleteDialog(

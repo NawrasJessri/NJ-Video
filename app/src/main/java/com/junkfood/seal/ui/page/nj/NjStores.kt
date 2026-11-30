@@ -166,17 +166,26 @@ object NjKids {
     }
 }
 
-/** Haftungsausschluss: muss beim ersten Start bestätigt werden. */
+/** Nutzungsbedingungen: müssen beim ersten Start (und nach neuen Bedingungen) bestätigt werden. */
 object NjDisclaimer {
-    private const val KEY = "nj_disclaimer_accepted"
+    private const val OLD_KEY = "nj_disclaimer_accepted"
+    private const val KEY = "nj_consent_v2"
+    private const val DATE = "nj_consent_date"
     val accepted = MutableStateFlow(KEY.getBoolean())
 
     fun accept() {
+        // Erstinstallation (noch nie etwas bestätigt): „Was ist neu“ erst beim nächsten Update zeigen
+        if (!OLD_KEY.getBoolean()) NjWhatsNew.markSeen(com.junkfood.seal.App.packageInfo.versionName.toString())
+        OLD_KEY.updateBoolean(true)
         KEY.updateBoolean(true)
-        // Erstinstallation: „Was ist neu“ erst beim nächsten Update zeigen
-        NjWhatsNew.markSeen(com.junkfood.seal.App.packageInfo.versionName.toString())
+        DATE.updateString(
+            java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT)
+                .format(java.util.Date())
+        )
         accepted.value = true
     }
+
+    fun acceptedAt(): String? = DATE.getString().ifEmpty { null }
 }
 
 /** „Was ist neu“: erscheint nach einem Update einmal (nicht bei der Erstinstallation). */

@@ -94,6 +94,15 @@ fun NjAboutPage(onBack: () -> Unit, onCheckUpdate: () -> Unit, onOpenLicenses: (
                     fontWeight = FontWeight.ExtraBold,
                 )
                 Text(stringResource(R.string.nj_disclaimer_text), color = c.inkSoft, fontSize = 13.5.sp)
+                NjDisclaimer.acceptedAt()?.let {
+                    Text(stringResource(R.string.nj_consent_date, it), color = c.inkSoft, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+        GlassCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.nj_privacy_title), color = c.ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                Text(stringResource(R.string.nj_privacy_text), color = c.inkSoft, fontSize = 13.5.sp)
             }
         }
         GlassCard(Modifier.fillMaxWidth()) {
