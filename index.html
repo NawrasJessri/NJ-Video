@@ -1,0 +1,379 @@
+<!-- automatisch aus docs/index.html erzeugt (tools/site/sync_root.py) – bitte dort bearbeiten -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NJ Video – نورس جسري</title>
+<meta name="description" content="NJ Video – حلّك البسيط لتنزيل الفيديو. للأندرويد وويندوز، مجاني، بلا إعلانات ولا تتبّع. فكرة وتطوير: نورس جسري (Nawras Jessri).">
+<meta property="og:title" content="NJ Video – حلّك البسيط لتنزيل الفيديو">
+<meta property="og:description" content="مجاني للأندرويد وويندوز · بلا إعلانات ولا تتبّع · فكرة وتطوير: نورس جسري">
+<meta property="og:image" content="https://nawrasjessri.github.io/NJ-Video/docs/assets/og.jpg">
+<meta property="og:url" content="https://nawrasjessri.github.io/NJ-Video/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0F2A4A">
+<link rel="icon" href="docs/assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap">
+<style>
+:root{
+  --bg1:#dbe9ff;--bg2:#f7e7d2;--bg3:#cfeee9;
+  --glass:rgba(255,255,255,.58);--glass2:rgba(255,255,255,.82);--stroke:rgba(255,255,255,.85);
+  --ink:#12223b;--soft:#4f5d75;--chip:rgba(15,42,74,.07);--shadow:0 14px 36px rgba(15,42,74,.14);
+  --gold:#d9a441;--gold2:#f3cf7a;--teal:#2bb3a9;--navy:#0F2A4A;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg1:#0b1d36;--bg2:#1c1340;--bg3:#06343a;
+  --glass:rgba(255,255,255,.08);--glass2:rgba(27,38,64,.92);--stroke:rgba(255,255,255,.16);
+  --ink:#f1f4fa;--soft:#a9b6cc;--chip:rgba(255,255,255,.08);--shadow:0 14px 36px rgba(0,0,0,.45);
+  color-scheme:dark}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+html{background:linear-gradient(155deg,var(--bg1),var(--bg2) 55%,var(--bg3));min-height:100%}
+body{font-family:Cairo,"Segoe UI",Tahoma,sans-serif;color:var(--ink);font-size:17px;line-height:1.7;min-height:100vh;overflow-x:hidden}
+body::before,body::after{content:"";position:fixed;border-radius:50%;filter:blur(100px);pointer-events:none;z-index:-1}
+body::before{width:520px;height:520px;background:var(--gold2);opacity:.38;top:-160px;inset-inline-end:-160px}
+body::after{width:560px;height:560px;background:var(--teal);opacity:.26;bottom:-220px;inset-inline-start:-140px}
+a{color:inherit}
+img{max-width:100%;display:block}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.glass{background:var(--glass);border:1px solid var(--stroke);border-radius:28px;box-shadow:var(--shadow);
+  backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%)}
+svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* Kopfzeile */
+header.top{position:sticky;top:12px;z-index:10;margin:12px auto 0;max-width:1120px;padding:0 20px}
+.bar{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:22px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:900;font-size:19px}
+.brand img{width:38px;height:38px;border-radius:10px}
+.bar nav{display:flex;gap:4px;margin-inline-start:auto}
+.bar nav a{text-decoration:none;font-weight:700;font-size:14.5px;color:var(--soft);padding:6px 12px;border-radius:12px}
+.bar nav a:hover{background:var(--chip);color:var(--ink)}
+.lang{display:flex;background:var(--chip);border-radius:12px;padding:3px}
+.lang button{font:inherit;font-weight:800;font-size:13px;border:0;background:none;color:var(--ink);padding:4px 10px;border-radius:9px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--navy);color:#fff}
+@media (prefers-color-scheme:dark){.lang button[aria-pressed=true]{background:#f1f4fa;color:var(--navy)}}
+
+/* Hero */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:64px 0 40px}
+.who{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.who img{width:86px;height:86px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);box-shadow:0 10px 26px rgba(212,138,28,.35)}
+.who b{display:block;font-size:24px;font-weight:900;line-height:1.2}
+.who span{color:var(--soft);font-weight:700;font-size:15px}
+h1{font-size:clamp(46px,7vw,78px);font-weight:900;line-height:1.05;letter-spacing:-.5px}
+h1 .nj{background:linear-gradient(135deg,var(--gold),#c9781a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{font-size:clamp(22px,2.6vw,30px);font-weight:800;margin-top:10px}
+.idea{color:var(--soft);font-weight:700;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 26px}
+.chips span{font-size:13.5px;font-weight:800;padding:5px 12px;border-radius:12px;background:var(--chip)}
+.chips .v{background:rgba(217,164,65,.22)}
+.dl{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.btn{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:24px;text-decoration:none;color:#fff;
+  box-shadow:0 14px 28px rgba(15,42,74,.25),inset 0 1px 0 rgba(255,255,255,.45);transition:transform .15s,filter .15s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.btn .ic{width:50px;height:50px;border-radius:16px;background:rgba(255,255,255,.2);display:grid;place-items:center;flex:none}
+.btn .ic svg{width:28px;height:28px}
+.btn>span:last-child{min-width:0;flex:1}
+.btn b{display:block;font-size:20px;font-weight:900;line-height:1.2}
+.btn small{font-size:13px;font-weight:700;opacity:.88}
+.btn.and{background:linear-gradient(150deg,#2f6fe0,#0F2A4A)}
+.btn.win{background:linear-gradient(150deg,#f1be52,#c9781a)}
+.alt{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:14px;font-weight:700;color:var(--soft)}
+.alt a{color:var(--soft)}
+.shots{position:relative;height:560px}
+.phone{position:absolute;width:250px;border-radius:34px;overflow:hidden;box-shadow:0 0 0 8px #11151c,0 30px 60px rgba(0,0,0,.3)}
+.phone.p1{inset-inline-end:10px;top:0;z-index:2}
+.phone.p2{inset-inline-start:10px;top:70px;transform:rotate(-4deg)}
+[dir=ltr] .phone.p2{transform:rotate(4deg)}
+
+section{padding:56px 0}
+h2{font-size:clamp(28px,3.4vw,40px);font-weight:900;text-align:center;line-height:1.25}
+.sub{text-align:center;color:var(--soft);font-weight:600;max-width:680px;margin:8px auto 34px}
+
+/* Funktionen */
+.feat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.f{padding:22px 18px}
+.f .gi{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#fff;margin-bottom:12px;position:relative;overflow:hidden;
+  border:1px solid rgba(255,255,255,.6);box-shadow:0 8px 16px rgba(0,0,0,.15)}
+.f .gi::after{content:"";position:absolute;inset:0 0 50% 0;background:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,0))}
+.f .gi svg{width:26px;height:26px;position:relative;z-index:1}
+.f b{display:block;font-size:18px;font-weight:800;line-height:1.35}
+.f p{color:var(--soft);font-size:14.5px;font-weight:600;margin-top:4px;line-height:1.6}
+.new{display:inline-block;font-size:11px;font-weight:900;color:#fff;background:var(--gold);padding:0 8px;border-radius:8px;margin-inline-start:6px;vertical-align:middle}
+.g-blue{background:linear-gradient(145deg,#5aa9ff,#1f5fd1)}.g-gold{background:linear-gradient(145deg,#f6cf72,#d48a1c)}
+.g-teal{background:linear-gradient(145deg,#48d6c5,#128a86)}.g-rose{background:linear-gradient(145deg,#ff8fa8,#e0426b)}
+.g-violet{background:linear-gradient(145deg,#b49bff,#6a4fe0)}.g-navy{background:linear-gradient(145deg,#4c74a8,#0F2A4A)}
+.g-green{background:linear-gradient(145deg,#7be08f,#25a24a)}.g-slate{background:linear-gradient(145deg,#a3b0c4,#5c6b84)}
+
+/* Windows */
+.winsec{display:grid;grid-template-columns:1.4fr 1fr;gap:28px;align-items:center}
+.winshot{border-radius:18px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.25);border:1px solid var(--stroke)}
+.winshot img{width:100%}
+.ticks{list-style:none;display:flex;flex-direction:column;gap:10px;margin:16px 0 22px}
+.ticks li{display:flex;gap:10px;font-weight:700}
+.ticks li::before{content:"";flex:none;width:22px;height:22px;margin-top:3px;border-radius:7px;background:var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/15px no-repeat}
+
+/* Installation */
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.steps .glass{padding:24px}
+.steps h3{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:900;margin-bottom:10px}
+.steps ol{list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:10px}
+.steps li{counter-increment:s;display:flex;gap:12px;font-weight:600}
+.steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:14px;color:#fff;background:linear-gradient(145deg,#f6cf72,#d48a1c)}
+.note{margin-top:14px;padding:12px 14px;border-radius:16px;background:var(--chip);font-size:14.5px;font-weight:600;color:var(--soft)}
+
+/* Datenschutz */
+.priv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.priv .glass{padding:22px}
+.priv b{display:block;font-size:18px;font-weight:900;margin-bottom:6px}
+.priv p{color:var(--soft);font-weight:600;font-size:15px}
+
+footer{padding:40px 0 50px}
+.foot{display:flex;align-items:center;gap:18px;padding:24px}
+.foot img{width:72px;height:72px;border-radius:50%;border:3px solid var(--gold);object-fit:cover}
+.foot b{font-size:20px;font-weight:900}
+.foot .grow{flex:1;min-width:0}
+.foot small{display:block;color:var(--soft);font-weight:600;font-size:13.5px;line-height:1.6}
+.foot a.gh{display:flex;align-items:center;gap:8px;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:16px;background:var(--chip)}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;padding-top:40px}
+  .shots{height:470px;max-width:460px;margin:0 auto;width:100%}
+  .phone{width:210px}
+  .feat{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .winsec,.steps,.priv{grid-template-columns:1fr}
+  .bar nav{display:none}
+  .lang{margin-inline-start:auto}
+}
+@media (max-width:520px){
+  .dl{grid-template-columns:1fr}
+  .feat{grid-template-columns:1fr}
+  .shots{height:400px}.phone{width:170px}
+  .foot{flex-direction:column;text-align:center}
+}
+@media (prefers-reduced-motion:no-preference){
+  .rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+  .rv.in{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar glass">
+    <a class="brand" href="#"><img src="docs/assets/icon.png" alt="">NJ Video</a>
+    <nav>
+      <a href="#features" data-t="n_feat"></a><a href="#windows" data-t="n_win"></a><a href="#install" data-t="n_inst"></a><a href="#privacy" data-t="n_priv"></a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language">
+      <button data-l="ar">ع</button><button data-l="de">DE</button><button data-l="en">EN</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero" id="top">
+    <div>
+      <div class="who"><img src="docs/assets/photo.jpg" alt="Nawras Jessri"><div><b data-t="name"></b><span data-t="name2"></span></div></div>
+      <h1><span class="nj">NJ</span> Video</h1>
+      <div class="tag" data-t="tagline"></div>
+      <div class="idea" data-t="idea"></div>
+      <div class="chips">
+        <span class="v" id="verA">Android 2.7</span><span class="v" id="verW">Windows 1.2</span>
+        <span data-t="c_free"></span><span data-t="c_noads"></span><span data-t="c_lang"></span>
+      </div>
+      <div class="dl">
+        <a class="btn and" href="https://github.com/NawrasJessri/NJ-Video/releases/latest/download/NJ-Video.apk">
+          <span class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></span>
+          <span><b data-t="d_and"></b><small data-t="d_and_s"></small></span></a>
+        <a class="btn win" href="https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Setup.exe">
+          <span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
+          <span><b data-t="d_win"></b><small data-t="d_win_s"></small></span></a>
+      </div>
+      <div class="alt">
+        <a href="https://github.com/NawrasJessri/NJ-Video/releases/latest/download/NJ-Video-universal.apk" data-t="d_uni"></a>
+        <a href="https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Portable.zip" data-t="d_port"></a>
+      </div>
+    </div>
+    <div class="shots" aria-hidden="true">
+      <div class="phone p2"><img src="docs/assets/ar_downloads_dark.jpg" alt=""></div>
+      <div class="phone p1"><img src="docs/assets/ar_home_light.jpg" alt=""></div>
+    </div>
+  </section>
+
+  <section id="features">
+    <h2 class="rv" data-t="f_title"></h2>
+    <p class="sub rv" data-t="f_sub"></p>
+    <div class="feat">
+      <div class="glass f rv"><div class="gi g-blue"><svg viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></div><b data-t="f1"></b><p data-t="f1d"></p></div>
+      <div class="glass f rv"><div class="gi g-gold"><svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></div><b data-t="f2"></b><p data-t="f2d"></p></div>
+      <div class="glass f rv"><div class="gi g-green"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/></svg></div><b><span data-t="f3"></span><span class="new" data-t="new"></span></b><p data-t="f3d"></p></div>
+      <div class="glass f rv"><div class="gi g-violet"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg></div><b><span data-t="f4"></span><span class="new" data-t="new"></span></b><p data-t="f4d"></p></div>
+      <div class="glass f rv"><div class="gi g-teal"><svg viewBox="0 0 24 24"><path d="M4 20L16 8"/><path d="M15 4v2M19 8h2M18 5l1.5-1.5M13 3l.5 1M20 11l1 .5"/></svg></div><b><span data-t="f5"></span><span class="new" data-t="new"></span></b><p data-t="f5d"></p></div>
+      <div class="glass f rv"><div class="gi g-rose"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4 4 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></div><b data-t="f6"></b><p data-t="f6d"></p></div>
+      <div class="glass f rv"><div class="gi g-navy"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><b data-t="f7"></b><p data-t="f7d"></p></div>
+      <div class="glass f rv"><div class="gi g-slate"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></div><b data-t="f8"></b><p data-t="f8d"></p></div>
+    </div>
+  </section>
+
+  <section id="windows">
+    <div class="winsec">
+      <div class="winshot rv"><img src="docs/assets/win_tools.jpg" alt="NJ Video für Windows"></div>
+      <div class="rv">
+        <h2 style="text-align:start" data-t="w_title"></h2>
+        <ul class="ticks"><li data-t="w1"></li><li data-t="w2"></li><li data-t="w3"></li><li data-t="w4"></li></ul>
+        <a class="btn win" href="https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Setup.exe" style="display:inline-flex">
+          <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg></span>
+          <span><b data-t="d_win"></b><small data-t="d_win_s"></small></span></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <h2 class="rv" data-t="i_title"></h2>
+    <p class="sub rv" data-t="i_sub"></p>
+    <div class="steps">
+      <div class="glass rv"><h3><span>📱</span><span data-t="i_and"></span></h3>
+        <ol><li data-t="ia1"></li><li data-t="ia2"></li><li data-t="ia3"></li><li data-t="ia4"></li></ol>
+        <div class="note" data-t="ia_note"></div></div>
+      <div class="glass rv"><h3><span>💻</span><span data-t="i_win"></span></h3>
+        <ol><li data-t="iw1"></li><li data-t="iw2"></li><li data-t="iw3"></li></ol>
+        <div class="note" data-t="iw_note"></div></div>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <h2 class="rv" data-t="p_title"></h2>
+    <p class="sub rv" data-t="p_sub"></p>
+    <div class="priv">
+      <div class="glass rv"><b data-t="p1"></b><p data-t="p1d"></p></div>
+      <div class="glass rv"><b data-t="p2"></b><p data-t="p2d"></p></div>
+      <div class="glass rv"><b data-t="p3"></b><p data-t="p3d"></p></div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <div class="glass foot">
+    <img src="docs/assets/photo.jpg" alt="">
+    <div class="grow"><b data-t="name"></b> · <span data-t="name2"></span>
+      <small data-t="idea"></small><small data-t="foot"></small></div>
+    <a class="gh" href="https://github.com/NawrasJessri/NJ-Video"><svg viewBox="0 0 24 24"><path d="M9 19c-4 1.5-4-2-6-2.5M15 22v-3.5a3 3 0 0 0-1-2.5c3-.3 6-1.5 6-6.5a5 5 0 0 0-1.5-3.5 4.6 4.6 0 0 0-.1-3.5s-1.2-.3-3.9 1.5a13 13 0 0 0-7 0C4.8 2.2 3.6 2.5 3.6 2.5a4.6 4.6 0 0 0-.1 3.5A5 5 0 0 0 2 9.5c0 5 3 6.2 6 6.5a3 3 0 0 0-1 2.5V22"/></svg>GitHub</a>
+  </div>
+</footer>
+
+<script>
+const T = {
+  ar: {
+    dir: 'rtl', name: 'نورس جسري', name2: 'Nawras Jessri', tagline: 'حلّك البسيط لتنزيل الفيديو', idea: 'فكرة وتطوير: نورس جسري',
+    n_feat: 'الميزات', n_win: 'ويندوز', n_inst: 'التثبيت', n_priv: 'الخصوصية',
+    c_free: 'مجاني', c_noads: 'بلا إعلانات', c_lang: 'عربي · Deutsch · English',
+    d_and: 'تحميل للأندرويد', d_and_s: 'ملف APK · لأغلب الهواتف', d_win: 'تحميل لويندوز', d_win_s: 'برنامج التثبيت · ويندوز 10 و11',
+    d_uni: 'نسخة أندرويد شاملة (للهواتف القديمة)', d_port: 'نسخة ويندوز محمولة بدون تثبيت (ZIP)',
+    f_title: 'كل ما تحتاجه في تطبيق واحد', f_sub: 'تصميم زجاجي حديث وبسيط، بأزرار كبيرة واضحة لكل أفراد العائلة.', new: 'جديد',
+    f1: 'الصق الرابط وانتهى', f1d: 'انسخ الرابط أو شاركه مع NJ Video، واختر الجودة حتى 4K.',
+    f2: 'فيديو أو صوت', f2d: 'MP4 أو MP3 بضغطة واحدة، مع الترجمة وقوائم التشغيل الكاملة.',
+    f3: 'حالات واتساب', f3d: 'احفظ الحالة أو كل الحالات بضغطة، وشاركها أو أعد نشرها.',
+    f4: 'قصّ وملصقات', f4d: 'قصّ مقطعًا، واصنع ملصق واتساب متحركًا أو صورة GIF.',
+    f5: 'تحسين الصوت', f5d: 'إزالة الضجيج، وتوحيد المستوى، وتقوية الكلام، ورسالة صوتية لواتساب.',
+    f6: 'وضع الأطفال', f6d: 'واجهة بسيطة وآمنة مع مؤقّت للوقت.',
+    f7: 'قفل وخصوصية', f7d: 'قفل بالرمز أو البصمة، وكل شيء يبقى على جهازك.',
+    f8: 'مشغّل ذكي', f8d: 'سرعات مختلفة، وتكرار مقطع A–B، والإكمال من حيث توقفت.',
+    w_title: 'NJ Video لويندوز', w1: 'نفس التصميم والسهولة على الكمبيوتر', w2: 'صفحة «الأدوات»: قصّ وملصقات وGIF وتحسين الصوت', w3: 'يراقب الروابط المنسوخة ويعمل بجانب الساعة', w4: 'تحديث بضغطة واحدة ونسخة محمولة',
+    i_title: 'التثبيت خطوة بخطوة', i_sub: 'التطبيق غير موجود في المتاجر، لذلك يظهر تنبيه عادي عند التثبيت. هذا طبيعي.',
+    i_and: 'أندرويد', ia1: 'اضغط «تحميل للأندرويد» وانتظر انتهاء التنزيل.', ia2: 'افتح الملف NJ-Video.apk من الإشعارات أو من «التنزيلات».', ia3: 'عند السؤال اسمح بـ «تثبيت التطبيقات من هذا المصدر».', ia4: 'اضغط «تثبيت» ثم «فتح» – وافق على الشروط مرة واحدة.',
+    ia_note: 'التحديثات القادمة تتم من داخل التطبيق بضغطة واحدة.',
+    i_win: 'ويندوز', iw1: 'اضغط «تحميل لويندوز» وافتح الملف NJ-Video-Setup.exe.', iw2: 'إذا ظهر تنبيه أزرق: اضغط «مزيد من المعلومات» ثم «تشغيل على أي حال».', iw3: 'اتبع خطوات التثبيت – يظهر NJ Video في قائمة ابدأ.',
+    iw_note: 'لا يحتاج صلاحيات المسؤول، ويُثبَّت لحسابك فقط.',
+    p_title: 'الخصوصية والشروط', p_sub: 'NJ Video للاستخدام الخاص والعائلي فقط. نزّل فقط ما تملكه أو المسموح لك بتنزيله.',
+    p1: 'لا نجمع أي بيانات', p1d: 'لا حسابات ولا إعلانات ولا تتبّع. التنزيلات والإعدادات تبقى على جهازك فقط.',
+    p2: 'احترم حقوق الآخرين', p2d: 'احترم حقوق أصحاب المحتوى والحالات، ولا تُعِد نشر شيء دون إذن.',
+    p3: 'مفتوح المصدر', p3d: 'مبني على Seal وyt-dlp وFFmpeg (رخصة GPLv3)، والكود المصدري متاح على GitHub.',
+    foot: 'المطوّر غير مسؤول عن أي استخدام مخالف للقانون. NJ Video – للعائلة.',
+  },
+  de: {
+    dir: 'ltr', name: 'Nawras Jessri', name2: 'نورس جسري', tagline: 'Deine einfache Lösung zum Video-Download', idea: 'Idee & Entwicklung: Nawras Jessri',
+    n_feat: 'Funktionen', n_win: 'Windows', n_inst: 'Installation', n_priv: 'Datenschutz',
+    c_free: 'Kostenlos', c_noads: 'Ohne Werbung', c_lang: 'عربي · Deutsch · English',
+    d_and: 'Für Android laden', d_and_s: 'APK · für die meisten Handys', d_win: 'Für Windows laden', d_win_s: 'Installer · Windows 10 und 11',
+    d_uni: 'Android-Universalversion (ältere Handys)', d_port: 'Windows portable ohne Installation (ZIP)',
+    f_title: 'Alles, was du brauchst – in einer App', f_sub: 'Modernes, schlichtes Glas-Design mit großen, klaren Schaltflächen für die ganze Familie.', new: 'Neu',
+    f1: 'Link einfügen – fertig', f1d: 'Link kopieren oder an NJ Video teilen und die Qualität bis 4K wählen.',
+    f2: 'Video oder Audio', f2d: 'MP4 oder MP3 mit einem Tipp – mit Untertiteln und ganzen Playlists.',
+    f3: 'WhatsApp-Status', f3d: 'Einen oder alle Status mit einem Tipp speichern, teilen oder erneut posten.',
+    f4: 'Schneiden & Sticker', f4d: 'Ausschnitt schneiden, animierte WhatsApp-Sticker oder GIFs erstellen.',
+    f5: 'Ton verbessern', f5d: 'Rauschen entfernen, Lautstärke angleichen, Sprache verstärken, Sprachnachricht für WhatsApp.',
+    f6: 'Kindermodus', f6d: 'Einfache, sichere Oberfläche mit Zeitlimit.',
+    f7: 'Sperre & Datenschutz', f7d: 'Sperre per PIN oder Fingerabdruck – alles bleibt auf deinem Gerät.',
+    f8: 'Smarter Player', f8d: 'Geschwindigkeiten, A–B-Wiederholung und Fortsetzen an der letzten Stelle.',
+    w_title: 'NJ Video für Windows', w1: 'Dasselbe Design und dieselbe Einfachheit am PC', w2: 'Seite „Werkzeuge“: Schneiden, Sticker, GIF und Ton verbessern', w3: 'Erkennt kopierte Links und läuft neben der Uhr', w4: 'Ein-Klick-Update und portable Version',
+    i_title: 'Installation Schritt für Schritt', i_sub: 'Die App ist in keinem Store, deshalb erscheint bei der Installation ein üblicher Hinweis. Das ist normal.',
+    i_and: 'Android', ia1: 'Auf „Für Android laden“ tippen und warten, bis der Download fertig ist.', ia2: 'Die Datei NJ-Video.apk über die Benachrichtigung oder „Downloads“ öffnen.', ia3: 'Bei Nachfrage „Apps aus dieser Quelle installieren“ erlauben.', ia4: '„Installieren“ und dann „Öffnen“ – einmal den Bedingungen zustimmen.',
+    ia_note: 'Spätere Updates gehen direkt in der App mit einem Tipp.',
+    i_win: 'Windows', iw1: 'Auf „Für Windows laden“ klicken und NJ-Video-Setup.exe öffnen.', iw2: 'Bei einem blauen Hinweis: „Weitere Informationen“ und dann „Trotzdem ausführen“.', iw3: 'Den Schritten folgen – NJ Video erscheint im Startmenü.',
+    iw_note: 'Keine Administratorrechte nötig, Installation nur für dein Konto.',
+    p_title: 'Datenschutz & Bedingungen', p_sub: 'NJ Video ist nur für den privaten und familiären Gebrauch. Lade nur Inhalte herunter, die dir gehören oder die du herunterladen darfst.',
+    p1: 'Keine Daten', p1d: 'Keine Konten, keine Werbung, kein Tracking. Downloads und Einstellungen bleiben nur auf deinem Gerät.',
+    p2: 'Rechte respektieren', p2d: 'Respektiere die Rechte der Urheber und veröffentliche nichts ohne Erlaubnis erneut.',
+    p3: 'Open Source', p3d: 'Basiert auf Seal, yt-dlp und FFmpeg (GPLv3) – der Quellcode ist auf GitHub.',
+    foot: 'Der Entwickler übernimmt keine Haftung für eine rechtswidrige Nutzung. NJ Video – für die Familie.',
+  },
+  en: {
+    dir: 'ltr', name: 'Nawras Jessri', name2: 'نورس جسري', tagline: 'Your simple video downloader', idea: 'Idea & development: Nawras Jessri',
+    n_feat: 'Features', n_win: 'Windows', n_inst: 'Install', n_priv: 'Privacy',
+    c_free: 'Free', c_noads: 'No ads', c_lang: 'عربي · Deutsch · English',
+    d_and: 'Get it for Android', d_and_s: 'APK · for most phones', d_win: 'Get it for Windows', d_win_s: 'Installer · Windows 10 and 11',
+    d_uni: 'Android universal version (older phones)', d_port: 'Windows portable without installing (ZIP)',
+    f_title: 'Everything you need in one app', f_sub: 'A modern, clean glass design with big, clear buttons for the whole family.', new: 'New',
+    f1: 'Paste the link – done', f1d: 'Copy the link or share it to NJ Video and pick a quality up to 4K.',
+    f2: 'Video or audio', f2d: 'MP4 or MP3 with one tap – with subtitles and whole playlists.',
+    f3: 'WhatsApp status', f3d: 'Save one or all statuses with one tap, share or repost them.',
+    f4: 'Cut & stickers', f4d: 'Cut a clip and make animated WhatsApp stickers or GIFs.',
+    f5: 'Enhance audio', f5d: 'Remove noise, even out volume, clearer speech, voice messages for WhatsApp.',
+    f6: 'Kids mode', f6d: 'A simple, safe interface with a time limit.',
+    f7: 'Lock & privacy', f7d: 'Lock with PIN or fingerprint – everything stays on your device.',
+    f8: 'Smart player', f8d: 'Playback speeds, A–B repeat and continue where you left off.',
+    w_title: 'NJ Video for Windows', w1: 'The same design and simplicity on your PC', w2: '“Tools” page: cut, stickers, GIF and audio enhancement', w3: 'Spots copied links and runs next to the clock', w4: 'One-click update and a portable version',
+    i_title: 'Installation step by step', i_sub: 'The app is not in any store, so a usual notice appears during installation. That is normal.',
+    i_and: 'Android', ia1: 'Tap “Get it for Android” and wait for the download.', ia2: 'Open NJ-Video.apk from the notification or “Downloads”.', ia3: 'When asked, allow “Install apps from this source”.', ia4: 'Tap “Install”, then “Open” – accept the terms once.',
+    ia_note: 'Future updates happen inside the app with one tap.',
+    i_win: 'Windows', iw1: 'Click “Get it for Windows” and open NJ-Video-Setup.exe.', iw2: 'If a blue notice appears: click “More info”, then “Run anyway”.', iw3: 'Follow the steps – NJ Video appears in the Start menu.',
+    iw_note: 'No administrator rights needed, installs for your account only.',
+    p_title: 'Privacy & terms', p_sub: 'NJ Video is for private and family use only. Only download content that you own or are allowed to download.',
+    p1: 'No data collected', p1d: 'No accounts, no ads, no tracking. Downloads and settings stay on your device only.',
+    p2: 'Respect others’ rights', p2d: 'Respect the rights of creators and do not republish anything without permission.',
+    p3: 'Open source', p3d: 'Built on Seal, yt-dlp and FFmpeg (GPLv3) – the source code is on GitHub.',
+    foot: 'The developer accepts no liability for unlawful use. NJ Video – for the family.',
+  },
+};
+let lang = (() => { try { return localStorage.getItem('nj_site_lang'); } catch { return null; } })()
+  || (['ar', 'de', 'en'].find((l) => (navigator.language || '').toLowerCase().startsWith(l)) ?? 'ar');
+function apply() {
+  const d = T[lang];
+  document.documentElement.lang = lang;
+  document.documentElement.dir = d.dir;
+  document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = d[el.dataset.t] ?? ''; });
+  document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.l === lang));
+  document.title = 'NJ Video – ' + d.name;
+}
+document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('click', () => {
+  lang = b.dataset.l;
+  try { localStorage.setItem('nj_site_lang', lang); } catch {}
+  apply();
+}));
+apply();
+// Aktuelle Versionen direkt von GitHub
+fetch('https://api.github.com/repos/NawrasJessri/NJ-Video/releases/latest').then((r) => r.json()).then((r) => {
+  if (r.tag_name) document.getElementById('verA').textContent = 'Android ' + r.tag_name.replace(/^v/, '');
+}).catch(() => {});
+fetch('https://api.github.com/repos/NawrasJessri/NJ-Video/releases/tags/windows').then((r) => r.json()).then((r) => {
+  const m = (r.name || '').match(/v([\d.]+)/);
+  if (m) document.getElementById('verW').textContent = 'Windows ' + m[1];
+}).catch(() => {});
+// Sanftes Einblenden beim Scrollen
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.12 });
+document.querySelectorAll('.rv').forEach((el) => io.observe(el));
+</script>
+</body>
+</html>

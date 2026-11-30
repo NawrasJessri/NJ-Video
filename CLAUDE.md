@@ -33,3 +33,9 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
   das Release mit dem festen Tag `windows` (nicht „latest“, damit der Android-Link stabil bleibt).
 - Direkter Link: https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Setup.exe
 - Vorschau ohne Windows: `desktop/src/index.html` im Browser öffnen (Simulationsmodus in `bridge.js`).
+
+## Website (GitHub Pages)
+- Quelle: `docs/index.html` (ar/de/en, Glas-Design) mit Bildern in `docs/assets/`.
+- Pages veröffentlicht derzeit aus dem Hauptordner: nach jeder Änderung `python3 tools/site/sync_root.py` ausführen
+  (erzeugt `index.html` im Hauptordner). Adresse: https://nawrasjessri.github.io/NJ-Video/
+
