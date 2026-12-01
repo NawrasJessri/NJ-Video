@@ -1,4 +1,16 @@
-## NJ Video 2.9.1
+## NJ Video 3.0.0 – das Status-Update
+
+**Neu**
+- **Status-Studio** (Status-Seite → „Status-Studio“ oder ✨ bei einem Video): eigener Text (Schrift Cairo) auf Foto, Video oder Farbverlauf, Farbe, Textfeld, Position, Größe; Ergebnis im Format 9:16 (Video bis 60 s mit unscharfem Rand)
+- **Vorlagen für Anlässe**: Freitag, Ramadan, Eid al-Fitr, Eid al-Adha, islamisches Neujahr, Morgen/Abend/Nacht, Dank – passende Vorlagen werden nach Hidschri-Kalender (Umm al-Qura), Wochentag und Uhrzeit zuerst vorgeschlagen („✨ Heute“)
+- **Text-Sticker**: Text wird zum animierten WhatsApp-Sticker (Kontur oder Blase) im NJ-Video-Paket
+- **Für Status teilen**: Video in Teile mit 30/60/90 s schneiden, „Alle an WhatsApp senden“
+- **Foto aus Video**: genaues Einzelbild (Schieberegler, Bild für Bild) in voller Auflösung, auch als Sticker oder in den Tresor
+- **Tempo** 0,5×–2× (Tonhöhe bleibt) für Video und Audio
+- **Video als Live-Hintergrund** (5–30 s, stumm, auf Bildschirmformat zugeschnitten)
+- **Smarter Link** auf der Startseite: erkennt Playlist, Audio-Link, Kurzvideo, Beitrag oder Video und bietet „Smart laden“ an
+
+**Aus 2.9.1**
 
 **Behoben / verbessert**
 - **„Was ist neu“** folgt jetzt immer der tatsächlichen App-Sprache von Android (auch wenn sie in den System-Einstellungen gewählt wurde); die eigene Kopie dient nur noch als Ersatz auf älteren Android-Versionen

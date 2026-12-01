@@ -74,6 +74,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
@@ -378,6 +379,43 @@ fun NjHomePage(
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                     )
+            }
+        }
+
+        // Intelligente Link-Erkennung (21)
+        NjSmartLink.of(urls)?.let { kind ->
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                    .background(Brush.linearGradient(listOf(GlassPalette.Teal.copy(alpha = .22f), GlassPalette.Gold.copy(alpha = .14f))))
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text(kind.emoji, fontSize = 26.sp)
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(kind.title), color = c.ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                    Text(stringResource(kind.sub), color = c.inkSoft, fontSize = 11.5.sp)
+                }
+                Text(
+                    "⚡ " + stringResource(R.string.nj_smart_go),
+                    color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 12.5.sp,
+                    modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(GlassPalette.Teal)
+                        .clickable {
+                            val list = requireUrls() ?: return@clickable
+                            if (kind == NjSmartLink.Audio)
+                                guarded {
+                                    NjDownloads.enqueueAudio(downloader, list)
+                                    ToastUtil.makeToast(context.getString(R.string.nj_added_to_queue))
+                                    text = ""
+                                    onOpenDownloads()
+                                }
+                            else {
+                                sheetAudio = false
+                                showQuality = true
+                            }
+                        }
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                )
             }
         }
 
@@ -701,4 +739,29 @@ fun NjHomePage(
 
     // Bestehende erweiterte Download-Dialoge (alle Formate, Playlist, Befehle)
     if (hostDialogs) NjDialogHost(dialogViewModel = dialogViewModel)
+}
+
+/** Erkennt die Art eines Links und schlägt den passenden Weg vor. */
+enum class NjSmartLink(val emoji: String, val title: Int, val sub: Int) {
+    Playlist("📃", R.string.nj_smart_playlist, R.string.nj_smart_playlist_sub),
+    Audio("🎵", R.string.nj_smart_audio, R.string.nj_smart_audio_sub),
+    Short("📱", R.string.nj_smart_short, R.string.nj_smart_short_sub),
+    Post("🖼️", R.string.nj_smart_post, R.string.nj_smart_post_sub),
+    Video("🎬", R.string.nj_smart_video, R.string.nj_smart_video_sub);
+
+    companion object {
+        private val audioHosts = listOf("soundcloud.com", "anghami.com", "mixcloud.com", "audiomack.com", "bandcamp.com", "music.youtube.com", "podcasts.")
+        private val shortHints = listOf("/shorts/", "tiktok.com", "/reel/", "/reels/", "fb.watch", "/stories/", "likee", "snapchat.com/spotlight")
+
+        fun of(urls: List<String>): NjSmartLink? {
+            val u = urls.firstOrNull() ?: return null
+            return when {
+                urls.any(::isPlaylistUrl) -> Playlist
+                audioHosts.any { u.contains(it, ignoreCase = true) } -> Audio
+                shortHints.any { u.contains(it, ignoreCase = true) } -> Short
+                NjImages.looksLikeImagePost(u) -> Post
+                else -> Video
+            }
+        }
+    }
 }

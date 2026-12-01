@@ -1,5 +1,15 @@
 package com.junkfood.seal.ui.page.nj
 
+import androidx.compose.material.icons.outlined.Wallpaper
+
+import androidx.compose.material.icons.outlined.Speed
+
+import androidx.compose.material.icons.outlined.PhotoCamera
+
+import androidx.compose.material.icons.outlined.ViewWeek
+
+import androidx.compose.material.icons.outlined.AutoAwesome
+
 import android.app.Activity
 import android.content.ContentValues
 import android.content.Context
@@ -106,13 +116,13 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 
 /** Werkzeuge für eine heruntergeladene Datei. */
-enum class NjTool { Vault, Ringtone, Trim, Sticker, Gif, Enhance, Voice, Cover, Compress }
+enum class NjTool { Studio, Split, Frame, Vault, Ringtone, Trim, Sticker, Gif, Speed, Enhance, Voice, Wallpaper, Cover, Compress }
 
 private enum class NjOut(val ext: String) { Video("mp4"), Sticker("webp"), Gif("gif"), Audio("mp3") }
 
-private fun toolsDir(sub: String) = File(App.videoDownloadDir, "NJ Tools/$sub").apply { mkdirs() }
+internal fun toolsDir(sub: String) = File(App.videoDownloadDir, "NJ Tools/$sub").apply { mkdirs() }
 
-private fun uniqueFile(dir: File, base: String, ext: String): File {
+internal fun uniqueFile(dir: File, base: String, ext: String): File {
     val clean = base.replace(Regex("[\\\\/:*?\"<>|]"), "_").take(80)
     var f = File(dir, "$clean.$ext")
     var i = 2
@@ -120,7 +130,7 @@ private fun uniqueFile(dir: File, base: String, ext: String): File {
     return f
 }
 
-private fun scan(context: Context, f: File) = MediaScannerConnection.scanFile(context, arrayOf(f.absolutePath), null, null)
+internal fun scan(context: Context, f: File) = MediaScannerConnection.scanFile(context, arrayOf(f.absolutePath), null, null)
 
 fun fmtTime(ms: Long): String {
     val s = (ms / 1000).toInt()
@@ -172,6 +182,11 @@ fun NjToolsSheet(info: DownloadedVideoInfo, onDismiss: () -> Unit, onPlay: () ->
                     }
                 }
                 val items = buildList {
+                    if (!audio) {
+                        add(Triple(NjTool.Studio, Icons.Outlined.AutoAwesome, GlassTint.Rose))
+                        add(Triple(NjTool.Split, Icons.Outlined.ViewWeek, GlassTint.Green))
+                        add(Triple(NjTool.Frame, Icons.Outlined.PhotoCamera, GlassTint.Blue))
+                    }
                     add(Triple(NjTool.Vault, Icons.Outlined.Lock, GlassTint.Navy))
                     add(Triple(NjTool.Ringtone, Icons.Outlined.NotificationsActive, GlassTint.Gold))
                     add(Triple(NjTool.Trim, Icons.Outlined.ContentCut, GlassTint.Gold))
@@ -179,9 +194,11 @@ fun NjToolsSheet(info: DownloadedVideoInfo, onDismiss: () -> Unit, onPlay: () ->
                         add(Triple(NjTool.Sticker, Icons.Outlined.EmojiEmotions, GlassTint.Green))
                         add(Triple(NjTool.Gif, Icons.Outlined.Gif, GlassTint.Violet))
                     }
+                    add(Triple(NjTool.Speed, Icons.Outlined.Speed, GlassTint.Violet))
                     add(Triple(NjTool.Enhance, Icons.Outlined.AutoFixHigh, GlassTint.Teal))
                     add(Triple(NjTool.Voice, Icons.Outlined.KeyboardVoice, GlassTint.Rose))
                     if (!audio) {
+                        add(Triple(NjTool.Wallpaper, Icons.Outlined.Wallpaper, GlassTint.Teal))
                         add(Triple(NjTool.Cover, Icons.Outlined.Image, GlassTint.Blue))
                         add(Triple(NjTool.Compress, Icons.Outlined.Compress, GlassTint.Slate))
                     }
@@ -215,6 +232,11 @@ fun NjToolsSheet(info: DownloadedVideoInfo, onDismiss: () -> Unit, onPlay: () ->
         NjTool.Cover -> NjCoverSheet(info, onDismiss)
         NjTool.Ringtone -> NjRingtoneSheet(info, onDismiss)
         NjTool.Vault -> NjMoveToVaultDialog(info, onDismiss)
+        NjTool.Studio -> NjStatusMakerSheet(info.videoPath, onDismiss)
+        NjTool.Split -> NjSplitSheet(info, onDismiss)
+        NjTool.Frame -> NjFrameSheet(info, onDismiss)
+        NjTool.Speed -> NjSpeedSheet(info, onDismiss)
+        NjTool.Wallpaper -> NjWallpaperSheet(info, onDismiss)
 
         else -> NjTrimSheet(info, t, onDismiss)
     }
@@ -231,6 +253,11 @@ private fun NjTool.title() =
         NjTool.Compress -> R.string.nj_compress
         NjTool.Ringtone -> R.string.nj_tool_ringtone
         NjTool.Vault -> R.string.nj_tool_vault
+        NjTool.Studio -> R.string.nj_tool_studio
+        NjTool.Split -> R.string.nj_tool_split
+        NjTool.Frame -> R.string.nj_tool_frame
+        NjTool.Speed -> R.string.nj_tool_speed
+        NjTool.Wallpaper -> R.string.nj_tool_wallpaper
     }
 
 private fun NjTool.hint() =
@@ -244,10 +271,15 @@ private fun NjTool.hint() =
         NjTool.Compress -> R.string.nj_tool_compress_hint
         NjTool.Ringtone -> R.string.nj_tool_ringtone_hint
         NjTool.Vault -> R.string.nj_tool_vault_hint
+        NjTool.Studio -> R.string.nj_tool_studio_hint
+        NjTool.Split -> R.string.nj_tool_split_hint
+        NjTool.Frame -> R.string.nj_tool_frame_hint
+        NjTool.Speed -> R.string.nj_tool_speed_hint
+        NjTool.Wallpaper -> R.string.nj_tool_wallpaper_hint
     }
 
 @Composable
-private fun ToolTile(icon: ImageVector, tint: GlassTint, title: String, hint: String?, modifier: Modifier, onClick: () -> Unit) {
+internal fun ToolTile(icon: ImageVector, tint: GlassTint, title: String, hint: String?, modifier: Modifier, onClick: () -> Unit) {
     val c = LocalGlassColors.current
     Column(
         modifier.clip(RoundedCornerShape(20.dp)).background(c.chip).clickable(onClick = onClick).padding(vertical = 12.dp, horizontal = 4.dp),
@@ -284,7 +316,7 @@ fun NjThumb(info: DownloadedVideoInfo, modifier: Modifier) {
 // Gemeinsamer Rahmen: Glas-Sheet mit Titel, Inhalt, Fortschritt und Ergebnis
 // ---------------------------------------------------------------------------------------------
 
-private sealed interface JobState {
+internal sealed interface JobState {
     data object Idle : JobState
 
     data class Running(val progress: Float) : JobState
@@ -296,7 +328,7 @@ private sealed interface JobState {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ToolSheet(
+internal fun ToolSheet(
     title: String,
     icon: ImageVector,
     tint: GlassTint,
@@ -326,7 +358,7 @@ private fun ToolSheet(
 }
 
 @Composable
-private fun ProgressBlock(state: JobState.Running) {
+internal fun ProgressBlock(state: JobState.Running) {
     val c = LocalGlassColors.current
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(stringResource(R.string.nj_tool_working), fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -336,7 +368,7 @@ private fun ProgressBlock(state: JobState.Running) {
 }
 
 @Composable
-private fun ResultBanner(ok: Boolean, text: String) {
+internal fun ResultBanner(ok: Boolean, text: String) {
     val c = LocalGlassColors.current
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.chip).padding(12.dp),
@@ -353,7 +385,7 @@ private fun ResultBanner(ok: Boolean, text: String) {
 }
 
 @Composable
-private fun SwitchRow(icon: ImageVector, tint: GlassTint, title: String, sub: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+internal fun SwitchRow(icon: ImageVector, tint: GlassTint, title: String, sub: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     val c = LocalGlassColors.current
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.chip).clickable { onChange(!checked) }.padding(10.dp),
@@ -377,7 +409,7 @@ private fun SwitchRow(icon: ImageVector, tint: GlassTint, title: String, sub: St
 // Schneiden · Sticker · GIF · Audio-Ausschnitt
 // ---------------------------------------------------------------------------------------------
 
-private fun frameAt(path: String, ms: Long, width: Int): Bitmap? =
+internal fun frameAt(path: String, ms: Long, width: Int): Bitmap? =
     runCatching {
             MediaMetadataRetriever().run {
                 setDataSource(path)
@@ -596,7 +628,7 @@ private fun NjTrimSheet(info: DownloadedVideoInfo, tool: NjTool, onDismiss: () -
 }
 
 @Composable
-private fun StickerDone(file: File, onAnother: () -> Unit) {
+internal fun StickerDone(file: File, onAnother: () -> Unit) {
     val context = LocalContext.current
     val pack = file.parentFile ?: return
     val count = remember(file) { NjStickers.stickers(pack).size }
@@ -815,7 +847,7 @@ private suspend fun fetchCover(info: DownloadedVideoInfo): ByteArray? =
     }
 
 /** Speichert ein Bild unter „Bilder/NJ Video“ und gibt den Pfad (oder die Uri) zurück. */
-private fun saveImage(context: Context, bytes: ByteArray, name: String, mime: String = "image/jpeg"): String? {
+internal fun saveImage(context: Context, bytes: ByteArray, name: String, mime: String = "image/jpeg"): String? {
     val clean = name.replace(Regex("[\\\\/:*?\"<>|]"), "_").take(80)
     val ext = if (mime == "image/png") "png" else "jpg"
     return if (Build.VERSION.SDK_INT >= 29) {

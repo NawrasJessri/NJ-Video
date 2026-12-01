@@ -35,6 +35,10 @@
         </intent>
     </queries>
 
+    <uses-feature
+        android:name="android.software.live_wallpaper"
+        android:required="false" />
+
     <application
         android:name=".App"
         android:allowBackup="false"
@@ -88,6 +92,19 @@
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
+        </service>
+
+        <service
+            android:name=".ui.page.nj.NjVideoWallpaper"
+            android:exported="true"
+            android:label="@string/nj_wp_name"
+            android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/nj_wallpaper" />
         </service>
 
         <provider

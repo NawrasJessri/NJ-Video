@@ -55,3 +55,9 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
   Tests `og_parsing`, `vault_and_clean` (laufen auch lokal als eigenes Crate).
 - Phase 4 (Musik entfernen): einfache RNNoise-Modelle getestet → kaum Wirkung (~1 dB); echte Trennung bräuchte ein KI-Modell (Demucs). Auf Wunsch des Nutzers verschoben – erst wieder anbieten, wenn er danach fragt.
 
+
+## Seit 3.0.0 (Status-Update)
+- `NjStudio.kt`: `NjArt` (Text/Verlauf-Grafik mit Cairo + StaticLayout – FFmpeg auf Android hat kein drawtext/libass, Text wird als PNG überlagert),
+  `NjStickerMaker` (animierte WebP-Sticker aus Einzelbildern), `NjOccasions` (Vorlagen nach Hidschri-Datum/Wochentag/Uhrzeit),
+  Sheets: Status-Studio, Text-Sticker, Für Status teilen, Foto aus Video, Tempo, Live-Hintergrund (`NjVideoWallpaper`, Datei filesDir/nj_wallpaper.mp4).
+- `NjSmartLink` (NjHomePage.kt): Link-Erkennung mit „Smart laden“.
