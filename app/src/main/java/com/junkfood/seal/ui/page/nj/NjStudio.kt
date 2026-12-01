@@ -527,11 +527,13 @@ internal fun NjSplitSheet(info: DownloadedVideoInfo, onDismiss: () -> Unit) {
             var n = 2
             while (dir.exists()) dir = File(toolsDir("Status"), "$base ($n)").also { n++ }
             dir.mkdirs()
+            // etwas kürzer als die Grenze, damit WhatsApp nicht nachschneidet
+            val cut = String.format(Locale.US, "%.1f", secs - 0.2)
             val ok = NjFfmpeg.run(
                 context,
                 listOf("-i", info.videoPath, "-map", "0:v:0", "-map", "0:a:0?", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
-                    "-pix_fmt", "yuv420p", "-force_key_frames", "expr:gte(t,n_forced*$secs)", "-c:a", "aac", "-b:a", "128k",
-                    "-f", "segment", "-segment_time", "$secs", "-reset_timestamps", "1", "-segment_start_number", "1",
+                    "-pix_fmt", "yuv420p", "-force_key_frames", "expr:gte(t,n_forced*$cut)", "-c:a", "aac", "-b:a", "128k",
+                    "-f", "segment", "-segment_time", cut, "-segment_time_delta", "0.05", "-reset_timestamps", "1", "-segment_start_number", "1",
                     "-segment_format_options", "movflags=+faststart", File(dir, "$base %02d.mp4").absolutePath),
                 total,
             ) { state = JobState.Running(it) }

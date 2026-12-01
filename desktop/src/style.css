@@ -287,3 +287,33 @@ main{padding-bottom:110px}
 .ccat .files div{display:flex;gap:8px;align-items:center}
 .tagk{font-size:10.5px;font-weight:800;color:#fff;padding:1px 7px;border-radius:7px;background:#e0426b}.tagk.k{background:#25a24a}
 @media (max-width:900px){.cleantop{grid-template-columns:1fr}}
+
+/* Status-Studio (1.5) */
+.studio{display:grid;grid-template-columns:310px minmax(0,1fr);gap:16px;margin-top:14px;align-items:start}
+.sprev{padding:14px;display:flex;justify-content:center;position:sticky;top:0}
+.sprev canvas{width:270px;height:480px;border-radius:18px;box-shadow:var(--shadow)}
+.sctl{display:flex;flex-direction:column;gap:14px;min-width:0}
+.spad{padding:16px;display:flex;flex-direction:column;gap:10px}
+.lbl{font-size:13px;color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tpl{padding:6px 12px;border-radius:14px;font-weight:800;font-size:13px;border:2px solid transparent;text-align:center;line-height:1.3}
+.tpl.today{border-color:var(--gold)}
+.tpl i{display:block;font-style:normal;font-size:10.5px;color:#F6CF72}
+.cdot{width:30px;height:30px;border-radius:50%;border:2px solid rgba(128,128,128,.45);flex:none}
+.cdot.on{border:3px solid var(--gold);transform:scale(1.08)}
+.stext{width:100%;border-radius:14px;background:var(--chip);padding:10px 12px;font:inherit;font-weight:700;color:var(--ink);border:1px solid var(--stroke);resize:vertical;outline:none}
+.srow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.srow .seg{margin-inline-start:0}
+.srow input[type=range]{flex:1;min-width:120px}
+.scol{display:flex;flex-direction:column;gap:10px;min-width:200px}
+.tscv{width:150px;height:150px;border-radius:20px;background:linear-gradient(135deg,#E9EEF6,#CFD8E6);flex:none}
+.sres{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:16px;background:var(--chip)}
+.smart{display:flex;align-items:center;gap:12px;padding:10px 14px;margin-top:12px;border-radius:20px}
+.smart .se{font-size:26px}
+.smart small{display:block}
+.pill.gold{background:var(--teal);color:#fff}
+.tsub{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px;margin-top:14px}
+.tsub .seg{margin-inline-start:0}
+.tsub .primary{flex:0 0 auto;padding:10px 22px;font-size:15px}
+.tframe{gap:8px;margin-top:6px}
+@media (max-width:900px){.studio{grid-template-columns:1fr}.sprev{position:static}}

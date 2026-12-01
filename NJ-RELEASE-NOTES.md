@@ -1,4 +1,11 @@
-## NJ Video 3.0.0 – das Status-Update
+## NJ Video 3.0.1
+
+**Behoben**
+- **Für Status teilen**: Teile haben jetzt genau die gewählte Länge (29,8 / 59,8 / 89,8 s) – vorher konnte der erste Teil länger werden, weil FFmpeg nur an Schlüsselbildern teilt (`-segment_time_delta`)
+
+**Windows 1.5** bringt Status-Studio, Vorlagen, Text-Sticker, Für Status teilen, Tempo und den smarten Link auch auf den PC.
+
+**Aus 3.0.0**
 
 **Neu**
 - **Status-Studio** (Status-Seite → „Status-Studio“ oder ✨ bei einem Video): eigener Text (Schrift Cairo) auf Foto, Video oder Farbverlauf, Farbe, Textfeld, Position, Größe; Ergebnis im Format 9:16 (Video bis 60 s mit unscharfem Rand)

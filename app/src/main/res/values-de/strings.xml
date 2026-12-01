@@ -604,7 +604,7 @@
     <string name="nj_backup_restored">Wiederhergestellt (%1$d neue Einträge)</string>
     <string name="nj_backup_failed">Sicherungsdatei konnte nicht verarbeitet werden</string>
     <string name="nj_whats_new_title">Neu in Version %1$s</string>
-    <string name="nj_whats_new_body">• Status-Studio: Vorlagen für Freitag, Ramadan, Eid u. a. (der heutige Anlass wird automatisch vorgeschlagen), eigener Text auf Foto, Video oder Farbverlauf\n• Animierte Text-Sticker für WhatsApp\n• Video in 30/60/90-s-Teile für den Status teilen und alle auf einmal senden\n• Foto aus Video in voller Qualität (auch als Sticker oder in den Tresor)\n• Tempo 0,5×–2× · Video als Live-Hintergrund\n• Smarter Link: erkennt Playlists, Audio-Links, Kurzvideos und Beiträge\n• Behoben: „Was ist neu“ in der App-Sprache · Status-Automatik zeigt die letzte Prüfung</string>
+    <string name="nj_whats_new_body">• Behoben: „Für Status teilen“ schneidet jetzt Teile mit genau der gewählten Länge (knapp unter der Grenze)\n• Status-Studio: Vorlagen für Freitag, Ramadan, Eid u. a. (der heutige Anlass wird automatisch vorgeschlagen), eigener Text auf Foto, Video oder Farbverlauf\n• Animierte Text-Sticker für WhatsApp\n• Video in 30/60/90-s-Teile für den Status teilen und alle auf einmal senden\n• Foto aus Video in voller Qualität (auch als Sticker oder in den Tresor)\n• Tempo 0,5×–2× · Video als Live-Hintergrund\n• Smarter Link: erkennt Playlists, Audio-Links, Kurzvideos und Beiträge\n• Behoben: „Was ist neu“ in der App-Sprache · Status-Automatik zeigt die letzte Prüfung</string>
     <string name="nj_whats_new_greeting">Mit herzlichen Grüßen vom Entwickler</string>
     <string name="nj_whats_new_ok">Los geht\'s</string>
     <string name="nj_about_dev">Idee &amp; Entwicklung</string>

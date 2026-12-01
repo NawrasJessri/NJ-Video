@@ -61,3 +61,6 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
   `NjStickerMaker` (animierte WebP-Sticker aus Einzelbildern), `NjOccasions` (Vorlagen nach Hidschri-Datum/Wochentag/Uhrzeit),
   Sheets: Status-Studio, Text-Sticker, Für Status teilen, Foto aus Video, Tempo, Live-Hintergrund (`NjVideoWallpaper`, Datei filesDir/nj_wallpaper.mp4).
 - `NjSmartLink` (NjHomePage.kt): Link-Erkennung mit „Smart laden“.
+- Windows 1.5: Seite „Status-Studio“ (Canvas in `app.js` erzeugt Text-PNG → `nj_write_temp`; Bild-/Videohintergrund über `nj_tool` kind `status`,
+  Verlauf direkt über `nj_save_media`), Text-Sticker (`tsticker`, Bildfolge f%02d.png), Werkzeuge `split`/`speed`, smarter Link. Kein Live-Hintergrund auf Windows.
+- Teilen für Status: FFmpeg-Segment braucht `-segment_time_delta 0.05` und Teile 0,2 s unter der Grenze.

@@ -4,6 +4,13 @@
 - Installer: https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Setup.exe
 - Portable (ohne Installation, ZIP entpacken und „NJ Video.exe“ starten): https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Portable.zip
 
+### Neu in 1.5 – das Status-Update
+- **Status-Studio** (neue Seite): eigener Text (Cairo) auf Foto, Video oder Farbverlauf im Format 9:16 – Video bis 60 s mit unscharfem Rand, Foto als JPG
+- **Vorlagen für Anlässe**: Freitag, Ramadan, Eid al-Fitr/al-Adha, islamisches Neujahr, Morgen/Abend/Nacht, Dank – nach Hidschri-Kalender (Umm al-Qura), Wochentag und Uhrzeit vorgeschlagen
+- **Text-Sticker**: animierter WhatsApp-Sticker (WebP) unter „NJ Video\Sticker“
+- **Werkzeuge**: „Für Status teilen“ (30/60/90 s), „Tempo“ (0,5×–2×), Bild-für-Bild-Navigation für das Titelbild
+- **Smarter Link** auf der Startseite (Playlist, Audio, Kurzvideo, Beitrag, Video)
+
 ### Neu in 1.4
 - **Tresor**: versteckter, passwortgeschützter Ordner im Programm (🔒 bei jeder Datei im Verlauf) – keine Vollverschlüsselung
 - **Aufräumen**: Duplikate, Reste, große und alte Dateien, Verlauf ohne Dateien – standardmäßig in den Windows-Papierkorb

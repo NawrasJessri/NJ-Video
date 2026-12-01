@@ -614,7 +614,7 @@
     <string name="nj_backup_restored">Restored (%1$d new entries)</string>
     <string name="nj_backup_failed">Backup file could not be processed</string>
     <string name="nj_whats_new_title">What\'s new in version %1$s</string>
-    <string name="nj_whats_new_body">• Status maker: templates for Friday, Ramadan, Eid and more (today\'s occasion is suggested automatically), your text on a photo, video or gradient\n• Animated text stickers for WhatsApp\n• Split a video into 30/60/90 s parts for your status and send them all at once\n• Photo from video in full quality (also as sticker or into the vault)\n• Speed 0.5×–2× · video as live wallpaper\n• Smart link: detects playlists, audio links, short clips and posts\n• Fixed: “What\'s new” in the app language · status auto-save shows its last check</string>
+    <string name="nj_whats_new_body">• Fixed: “Split for status” now cuts parts of exactly the chosen length (just under the limit)\n• Status maker: templates for Friday, Ramadan, Eid and more (today\'s occasion is suggested automatically), your text on a photo, video or gradient\n• Animated text stickers for WhatsApp\n• Split a video into 30/60/90 s parts for your status and send them all at once\n• Photo from video in full quality (also as sticker or into the vault)\n• Speed 0.5×–2× · video as live wallpaper\n• Smart link: detects playlists, audio links, short clips and posts\n• Fixed: “What\'s new” in the app language · status auto-save shows its last check</string>
     <string name="nj_whats_new_greeting">Best regards from the developer</string>
     <string name="nj_whats_new_ok">Let\'s go</string>
     <string name="nj_about_dev">Idea &amp; development</string>

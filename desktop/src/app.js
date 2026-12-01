@@ -60,6 +60,7 @@
     if (currentView === 'tools' && view !== 'tools') $('#tVideo').pause();
     if (view === 'tools') renderRecent();
     if (view === 'vault') renderVault();
+    if (view === 'studio') drawStudio();
     if (view === 'clean' && !cleanRes) runCleanScan();
     if (currentView !== 'vault') { vaultPw = ''; }
     currentView = view;
@@ -273,7 +274,7 @@
   function onEvent(e) {
     if (e.kind === 'uprogress') { $('#updateText').textContent = t('updating', { p: Math.round(e.percent) + ' %' }); return; }
     if (e.kind === 'cprogress' || e.kind === 'cdone') return onCompressEvent(e);
-    if (e.kind === 'tprogress' || e.kind === 'tdone') return onToolEvent(e);
+    if (e.kind === 'tprogress' || e.kind === 'tdone') return studioJob && e.id === studioJob.id ? onStudioEvent(e) : onToolEvent(e);
     const d = downloads.find((x) => x.id === e.id);
     if (!d) return;
     if (e.kind === 'title') d.title = e.title;
@@ -674,7 +675,10 @@
     const k = b.dataset.k;
     $$('#tGrid button').forEach((x) => x.classList.toggle('on', x === b));
     $('#tEnh').hidden = k !== 'enhance';
-    if (k === 'enhance') return;
+    $('#tSplit').hidden = k !== 'split';
+    $('#tSpeedBox').hidden = k !== 'speed';
+    if (k === 'enhance' || k === 'split' || k === 'speed') return;
+    if (k === 'status') { tv.pause(); return openStudio(tool.path); }
     if (k === 'compress') return compressDialog({ path: tool.path, title: tool.title, size: 0 });
     runTool(k);
   }));
@@ -688,7 +692,8 @@
     const max = kind === 'sticker' ? 6 : kind === 'gif' ? 10 : 0;
     if (max && b - a > max) { b = a + max; toast(t('t_limited', { s: max })); }
     if (kind === 'cover') a = tv.currentTime || 0;
-    const opts = { start: a, end: b, noise: $('#tNoise').checked, level: $('#tLevel').checked, speech: $('#tSpeech').checked };
+    const opts = { start: a, end: b, noise: $('#tNoise').checked, level: $('#tLevel').checked, speech: $('#tSpeech').checked,
+      seg: +($('#tSeg .on') || {}).dataset?.v || 60, speed: +($('#tSpd .on') || {}).dataset?.v || 1.5 };
     toolJob = { id: 't' + Date.now(), kind };
     $('#tRes').hidden = false;
     $('#tBarBox').hidden = false;
@@ -712,7 +717,7 @@
     $('#tResBtns').innerHTML = `<button class="ib g-blue" id="tOpen"><svg><use href="#i-open"/></svg>${t('open')}</button><button class="ib g-violet" id="tShow"><svg><use href="#i-folder"/></svg>${t('show_folder')}</button>`;
     $('#tOpen').onclick = () => api.openPath(e.path);
     $('#tShow').onclick = () => reveal(e.path);
-    if (['clip', 'audio', 'enhance'].includes(job.kind)) addHistory({ id: Date.now(), title: e.path.split(/[\\/]/).pop().replace(/\.[^.]+$/, ''), path: e.path, audio: job.kind === 'audio' || tool.audio, date: Date.now(), url: '' });
+    if (['clip', 'audio', 'enhance', 'speed'].includes(job.kind)) addHistory({ id: Date.now(), title: e.path.split(/[\\/]/).pop().replace(/\.[^.]+$/, ''), path: e.path, audio: job.kind === 'audio' || tool.audio, date: Date.now(), url: '' });
     if (api.real) api.notify('NJ Video', t('t_done'));
   }
 
@@ -910,5 +915,306 @@
   })();
 
   // Für die Vorschau
-  window.NJ_DEMO = { show, enqueue, setLang: (l) => { lang = l; applyLang(); }, history: (h) => { history = h; renderHistory(); renderFavorites(); }, favs: (ids) => { favs = new Set(ids); renderHistory(); renderFavorites(); }, closeDialog: () => ($('#dlg').hidden = true), openSheet, openPlayer, openTools, consentDialog, toolEvent: onToolEvent, runTool };
+  // ---------- 1.5: Für Status teilen, Tempo, Bild für Bild ----------
+  $$('#tSeg button, #tSpd button').forEach((b) => b.addEventListener('click', () => { b.parentElement.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); }));
+  $('#tSplitGo').addEventListener('click', () => runTool('split'));
+  $('#tSpeedGo').addEventListener('click', () => runTool('speed'));
+  const stepFrame = (d) => { tv.pause(); tv.currentTime = Math.max(0, Math.min((tv.duration || 0), tv.currentTime + d)); };
+  $('#tFm').addEventListener('click', () => stepFrame(-1 / 30));
+  $('#tFp').addEventListener('click', () => stepFrame(1 / 30));
+
+  // ---------- 1.5: Smarter Link ----------
+  const AUDIO_HOSTS = ['soundcloud.com', 'anghami.com', 'mixcloud.com', 'audiomack.com', 'bandcamp.com', 'music.youtube.com', 'podcasts.'];
+  const SHORT_HINTS = ['/shorts/', 'tiktok.com', '/reel/', '/reels/', 'fb.watch', '/stories/', 'likee', 'snapchat.com/spotlight'];
+  function smartKind(urls) {
+    const u = urls[0];
+    if (!u) return null;
+    if (urls.some((x) => x.includes('list=') || /\/playlist/i.test(x))) return ['📃', 'playlist'];
+    if (AUDIO_HOSTS.some((h) => u.toLowerCase().includes(h))) return ['🎵', 'audio'];
+    if (SHORT_HINTS.some((h) => u.toLowerCase().includes(h))) return ['📱', 'short'];
+    if (isPost(u)) return ['🖼️', 'post'];
+    return ['🎬', 'video'];
+  }
+  let smartNow = null;
+  function updateSmart() {
+    const k = smartKind(findUrls(linkEl.value));
+    smartNow = k && k[1];
+    $('#smart').hidden = !k;
+    if (!k) return;
+    $('#smartE').textContent = k[0];
+    $('#smartT').textContent = t('smart_' + k[1]);
+    $('#smartS').textContent = t('smart_' + k[1] + '_d');
+  }
+  linkEl.addEventListener('input', updateSmart);
+  setInterval(updateSmart, 1500);
+  $('#smartGo').addEventListener('click', () => (smartNow === 'audio' ? $('#btnAudio') : $('#btnVideo')).click());
+
+  // ---------- 1.5: Status-Studio und Text-Sticker ----------
+  const GRADS = [['#0E1B33', '#128A86'], ['#2B1055', '#D53369'], ['#1F5FD1', '#5AA9FF'], ['#0B3D2E', '#25D366'], ['#8A4B0F', '#F6CF72'], ['#141E30', '#3A5A8C'], ['#3A1C71', '#D76D77', '#FFAF7B'], ['#0F0C29', '#302B63', '#24243E']];
+  const INKS = ['#FFFFFF', '#F6CF72', '#0E1B33', '#25D366', '#FF6B8B', '#7FD8FF'];
+  const TPLS = [['friday', 3, 0], ['ramadan', 7, 1], ['fitr', 6, 0], ['adha', 4, 0], ['hijri', 5, 1], ['morning', 2, 0], ['evening', 6, 0], ['night', 7, 1], ['thanks', 1, 0]];
+  const IMG_EXT = ['jpg', 'jpeg', 'png', 'webp', 'bmp'];
+  /** Vorlagen, die heute passen (Hidschri-Kalender Umm al-Qura, Wochentag, Uhrzeit). */
+  function occasions(now = new Date()) {
+    const out = [];
+    try {
+      const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { month: 'numeric', day: 'numeric' }).formatToParts(now);
+      const m = +parts.find((p) => p.type === 'month').value, d = +parts.find((p) => p.type === 'day').value;
+      if ((m === 9 && d >= 27) || (m === 10 && d <= 4)) out.push('fitr');
+      if (m === 9 || (m === 8 && d >= 25)) out.push('ramadan');
+      if (m === 12 && d >= 7 && d <= 14) out.push('adha');
+      if ((m === 1 && d <= 5) || (m === 12 && d >= 27)) out.push('hijri');
+    } catch (e) {}
+    const dow = now.getDay(), h = now.getHours();
+    if (dow === 5 || (dow === 4 && h >= 18)) out.push('friday');
+    out.push(h >= 4 && h < 12 ? 'morning' : h >= 12 && h < 21 ? 'evening' : 'night');
+    return [...new Set(out)];
+  }
+  const isLight = (hex) => { const n = parseInt(hex.slice(1), 16); return (((n >> 16) & 255) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 150; };
+  function wrapLines(ctx, text, maxW) {
+    const lines = [];
+    for (const para of text.split('\n')) {
+      let cur = '';
+      for (const w of para.split(/\s+/).filter(Boolean)) {
+        const tryL = cur ? cur + ' ' + w : w;
+        if (cur && ctx.measureText(tryL).width > maxW) { lines.push(cur); cur = w; } else cur = tryL;
+      }
+      lines.push(cur);
+    }
+    return lines;
+  }
+  function drawText(ctx, text, cx, cy, maxW, maxH, size, ink, box, outline) {
+    if (!text.trim()) return;
+    let s = size, lines, lh;
+    for (;;) {
+      ctx.font = `800 ${s}px Cairo`;
+      lines = wrapLines(ctx, text, maxW);
+      lh = s * 1.45;
+      if (lines.length * lh <= maxH || s < 14) break;
+      s *= 0.9;
+    }
+    const h = lines.length * lh, w = Math.max(...lines.map((l) => ctx.measureText(l).width));
+    const top = cy - h / 2;
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.direction = /[\u0600-\u06FF]/.test(text) ? 'rtl' : 'ltr';
+    if (box) {
+      const pad = s * 0.45;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(cx - w / 2 - pad, top - pad * 0.4, w + pad * 2, h + pad * 0.8, pad * 1.2); else ctx.rect(cx - w / 2 - pad, top - pad * 0.4, w + pad * 2, h + pad * 0.8);
+      ctx.fillStyle = isLight(ink) ? 'rgba(14,27,51,.55)' : 'rgba(255,255,255,.9)';
+      ctx.fill();
+      ctx.lineWidth = s * 0.05;
+      ctx.strokeStyle = 'rgba(255,255,255,.4)';
+      ctx.stroke();
+    }
+    lines.forEach((l, i) => {
+      const y = top + lh * (i + 0.5);
+      if (outline) { ctx.lineJoin = 'round'; ctx.lineWidth = s * 0.18; ctx.strokeStyle = isLight(ink) ? '#0E1B33' : '#FFFFFF'; ctx.strokeText(l, cx, y); }
+      else if (!box) { ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = s * 0.25; ctx.shadowOffsetY = s * 0.05; }
+      ctx.fillStyle = ink;
+      ctx.fillText(l, cx, y);
+      ctx.shadowColor = 'transparent';
+    });
+    ctx.restore();
+  }
+  const st = { text: '', grad: 3, ink: 0, box: false, pos: 1, scale: 1, path: '', media: null, isVideo: false, start: 0, dur: 0 };
+  let studioJob = null;
+  const sCv = $('#sCanvas'), sVid = $('#sVideo'), tsCv = $('#tsCanvas');
+  const ts = { ink: 1, style: 0 };
+  function composeStatus(cv, transparent) {
+    const W = cv.width, H = cv.height, ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, W, H);
+    if (!transparent) {
+      const m = st.media, mw = m && (m.videoWidth || m.naturalWidth), mh = m && (m.videoHeight || m.naturalHeight);
+      if (mw) {
+        const sc = Math.max(W / mw, H / mh), f = Math.min(W / mw, H / mh);
+        ctx.save();
+        ctx.filter = `blur(${Math.round(W / 38)}px) brightness(.6)`;
+        ctx.drawImage(m, (W - mw * sc) / 2, (H - mh * sc) / 2, mw * sc, mh * sc);
+        ctx.restore();
+        ctx.drawImage(m, (W - mw * f) / 2, (H - mh * f) / 2, mw * f, mh * f);
+      } else {
+        const g = ctx.createLinearGradient(0, 0, W, H), cs = GRADS[st.grad];
+        cs.forEach((c, i) => g.addColorStop(i / (cs.length - 1), c));
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = 'rgba(255,255,255,.086)';
+        [[0.88, 0.12, 0.38], [0.08, 0.9, 0.3], [0.2, 0.22, 0.1]].forEach(([x, y, r]) => { ctx.beginPath(); ctx.arc(W * x, H * y, W * r, 0, 7); ctx.fill(); });
+      }
+    }
+    const cy = st.pos === 0 ? H * 0.2 : st.pos === 2 ? H * 0.8 : H * 0.5;
+    drawText(ctx, st.text, W / 2, cy, W * 0.84, H * 0.34, W * 0.085 * st.scale, INKS[st.ink], st.box, false);
+  }
+  function drawStudio() {
+    document.fonts.load('800 40px Cairo').finally(() => { composeStatus(sCv, false); drawSticker(); });
+  }
+  function syncStudio() {
+    $('#sText').value = st.text;
+    $('#sBox').checked = st.box;
+    $('#sSize').value = st.scale;
+    $$('#sPos button').forEach((b) => b.classList.toggle('on', +b.dataset.v === st.pos));
+    $$('#sInk .cdot').forEach((b, i) => b.classList.toggle('on', i === st.ink));
+    $$('#sBg .cdot').forEach((b, i) => b.classList.toggle('on', !st.path && i === st.grad));
+    $('#sClear').hidden = !st.path;
+    drawStudio();
+  }
+  function renderStudioChips() {
+    const today = occasions();
+    const list = [...TPLS].sort((a, b) => (today.indexOf(a[0]) + 1 || 99) - (today.indexOf(b[0]) + 1 || 99));
+    $('#sTpl').innerHTML = list.map(([id, g, ink]) => {
+      const cs = GRADS[g], txt = t('tpl_' + id).split('\n')[0];
+      return `<button class="tpl${today.includes(id) ? ' today' : ''}" data-id="${id}" style="background:linear-gradient(135deg,${cs.join(',')});color:${INKS[ink]}">${today.includes(id) ? '<i>✨ ' + esc(t('s_today')) + '</i>' : ''}${esc(txt)}</button>`;
+    }).join('');
+    $$('#sTpl .tpl').forEach((b) => (b.onclick = () => {
+      const [id, g, ink] = TPLS.find((x) => x[0] === b.dataset.id);
+      st.text = t('tpl_' + id);
+      st.tpl = id;
+      st.ink = ink;
+      if (!st.path) st.grad = g;
+      syncStudio();
+    }));
+    $$('#sBg .cdot').forEach((x) => x.remove());
+    $('#sBg').insertAdjacentHTML('beforeend', GRADS.map((cs, i) => `<button class="cdot" data-i="${i}" style="background:linear-gradient(135deg,${cs.join(',')})"></button>`).join(''));
+    $$('#sBg .cdot').forEach((b) => (b.onclick = () => { st.grad = +b.dataset.i; setMedia(''); }));
+    for (const [sel, obj, key] of [['#sInk', st, 'ink'], ['#tsInk', ts, 'ink']]) {
+      $(sel).innerHTML = INKS.map((c, i) => `<button class="cdot${obj[key] === i ? ' on' : ''}" data-i="${i}" style="background:${c}"></button>`).join('');
+      $$(sel + ' .cdot').forEach((b) => (b.onclick = () => { obj[key] = +b.dataset.i; $$(sel + ' .cdot').forEach((x) => x.classList.toggle('on', x === b)); drawStudio(); }));
+    }
+    if (st.tpl) st.text = t('tpl_' + st.tpl); // Vorlage folgt der Sprache, solange sie nicht bearbeitet wurde
+    if (!st.text && !st.path) { const [id, g, ink] = list[0]; st.tpl = id; st.text = t('tpl_' + id); st.grad = g; st.ink = ink; }
+    syncStudio();
+  }
+  function setMedia(path) {
+    st.path = path || '';
+    st.media = null;
+    st.isVideo = false;
+    st.start = 0;
+    $('#sStartRow').hidden = true;
+    if (path) {
+      const ext = extOf(path);
+      if (!st.box) { st.box = true; st.pos = 2; }
+      if (IMG_EXT.includes(ext)) {
+        const im = new Image();
+        im.onload = () => { st.media = im; drawStudio(); };
+        im.src = api.fileSrc(path);
+      } else {
+        st.isVideo = true;
+        sVid.onloadedmetadata = () => {
+          st.dur = sVid.duration || 0;
+          sVid.currentTime = Math.min(1, st.dur / 2);
+          if (st.dur > 60) { $('#sStartRow').hidden = false; $('#sStart').max = Math.max(1, st.dur - 1); $('#sStart').value = 0; $('#sStartLbl').textContent = t('s_from', { t: fmtT(0) }); }
+        };
+        sVid.onseeked = () => { st.media = sVid; drawStudio(); };
+        sVid.src = api.fileSrc(path);
+      }
+    }
+    syncStudio();
+  }
+  function openStudio(path) { show('studio'); setMedia(path || ''); }
+  $('#sText').addEventListener('input', (e) => { st.tpl = null; st.text = e.target.value.slice(0, 160); drawStudio(); });
+  $('#sBox').addEventListener('change', (e) => { st.box = e.target.checked; drawStudio(); });
+  $('#sSize').addEventListener('input', (e) => { st.scale = +e.target.value; drawStudio(); });
+  $$('#sPos button').forEach((b) => b.addEventListener('click', () => { st.pos = +b.dataset.v; syncStudio(); }));
+  $('#sStart').addEventListener('input', (e) => { st.start = +e.target.value; $('#sStartLbl').textContent = t('s_from', { t: fmtT(st.start) }); sVid.currentTime = st.start + 0.5; });
+  $('#sPick').addEventListener('click', async () => {
+    const p = await api.pickFile([{ name: 'Foto/Video', extensions: [...IMG_EXT, 'mp4', 'mkv', 'webm', 'mov', 'avi'] }]).catch(() => null);
+    if (p) setMedia(p);
+  });
+  $('#sClear').addEventListener('click', () => setMedia(''));
+  const canvasBytes = (cv, type, q) => new Promise((r, j) => cv.toBlob((b) => (b ? b.arrayBuffer().then((a) => r(new Uint8Array(a))) : j(new Error('blob'))), type, q));
+  const stamp = () => new Date().toISOString().slice(0, 19).replace('T', ' ').replace(/:/g, '.');
+  function studioProgress(text) {
+    $('#sRes').hidden = false;
+    $('#sBarBox').hidden = false;
+    $('#sBar').style.width = '0';
+    $('#sResText').textContent = text;
+    $('#sResPath').textContent = '';
+    $('#sResBtns').innerHTML = studioJob ? `<button class="ib g-rose" id="sCancel"><svg><use href="#i-x"/></svg>${t('cancel')}</button>` : '';
+    if (studioJob) $('#sCancel').onclick = () => studioJob && api.cancel(studioJob.id);
+  }
+  function studioDone(ok, path, text) {
+    $('#sRes').hidden = false;
+    $('#sBarBox').hidden = true;
+    $('#sResText').textContent = ok ? text || t('s_saved') : t('t_fail');
+    $('#sResPath').textContent = ok && path ? path.split(/[\\/]/).pop() : '';
+    $('#sResBtns').innerHTML = ok && path ? `<button class="ib g-blue" id="sOpen"><svg><use href="#i-open"/></svg>${t('open')}</button><button class="ib g-violet" id="sShow"><svg><use href="#i-folder"/></svg>${t('show_folder')}</button>` : '';
+    if (ok && path) { $('#sOpen').onclick = () => api.openPath(path); $('#sShow').onclick = () => reveal(path); }
+    if (ok && api.real) api.notify('NJ Video', text || t('s_saved'));
+  }
+  $('#sGo').addEventListener('click', async () => {
+    if (studioJob) return toast(t('t_busy'));
+    await document.fonts.load('800 40px Cairo');
+    const cv = document.createElement('canvas');
+    cv.width = 1080;
+    cv.height = 1920;
+    try {
+      if (!st.path) {
+        composeStatus(cv, false);
+        const p = await api.saveMedia('Status', 'NJ Status ' + stamp(), 'jpg', await canvasBytes(cv, 'image/jpeg', 0.93));
+        return studioDone(true, p);
+      }
+      composeStatus(cv, true);
+      const ov = await api.writeTemp('overlay.png', await canvasBytes(cv, 'image/png'));
+      studioJob = { id: 's' + Date.now(), kind: 'status' };
+      studioProgress(t('t_working'));
+      await api.tool(studioJob.id, st.path, 'status', { start: st.start, end: st.start + 60, overlay: ov });
+    } catch (e) {
+      studioJob = null;
+      studioDone(false);
+    }
+  });
+  function onStudioEvent(e) {
+    if (e.kind === 'tprogress') { $('#sBar').style.width = e.percent + '%'; $('#sResText').textContent = t('t_working') + ' ' + Math.round(e.percent) + ' %'; return; }
+    const job = studioJob;
+    studioJob = null;
+    if (!e.ok) return studioDone(false, null, e.canceled ? t('t_canceled') : null);
+    studioDone(true, e.path, job.kind === 'tsticker' ? t('ts_done') : t('s_saved'));
+  }
+  function stickerBase() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 512;
+    drawText(c.getContext('2d'), $('#tsText').value.trim() || t('ts_ph'), 256, 256, 420, 400, 118, INKS[ts.ink], ts.style === 1, ts.style === 0);
+    return c;
+  }
+  function drawSticker() {
+    const ctx = tsCv.getContext('2d');
+    ctx.clearRect(0, 0, 512, 512);
+    ctx.drawImage(stickerBase(), 0, 0);
+  }
+  $('#tsText').addEventListener('input', drawStudio);
+  $$('#tsStyle button').forEach((b) => b.addEventListener('click', () => { ts.style = +b.dataset.v; $$('#tsStyle button').forEach((x) => x.classList.toggle('on', x === b)); drawStudio(); }));
+  $('#tsGo').addEventListener('click', async () => {
+    if (studioJob) return toast(t('t_busy'));
+    if (!$('#tsText').value.trim()) return toast(t('ts_need'));
+    await document.fonts.load('800 40px Cairo');
+    const base = stickerBase();
+    try {
+      let first = '';
+      for (let i = 0; i < 12; i++) {
+        const f = document.createElement('canvas');
+        f.width = f.height = 512;
+        const c = f.getContext('2d');
+        const sc = 0.9 + 0.1 * Math.sin((Math.PI * i) / 12);
+        c.translate(256, 256);
+        c.scale(sc, sc);
+        c.translate(-256, -256);
+        c.drawImage(base, 0, 0);
+        const p = await api.writeTemp('tsticker/f' + String(i).padStart(2, '0') + '.png', await canvasBytes(f, 'image/png'), i === 0);
+        if (i === 0) first = p;
+      }
+      studioJob = { id: 'x' + Date.now(), kind: 'tsticker' };
+      studioProgress(t('t_working'));
+      await api.tool(studioJob.id, first.replace(/f00\.png$/, 'f%02d.png'), 'tsticker', {});
+    } catch (e) {
+      studioJob = null;
+      studioDone(false);
+    }
+  });
+  renderStudioChips();
+  const _applyLang = applyLang;
+  applyLang = function () { _applyLang(); renderStudioChips(); updateSmart(); };
+
+  window.NJ_DEMO = { show, enqueue, setLang: (l) => { lang = l; applyLang(); }, history: (h) => { history = h; renderHistory(); renderFavorites(); }, favs: (ids) => { favs = new Set(ids); renderHistory(); renderFavorites(); }, closeDialog: () => ($('#dlg').hidden = true), openSheet, openPlayer, openTools, consentDialog, toolEvent: onToolEvent, runTool, openStudio };
 })();
