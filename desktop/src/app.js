@@ -461,11 +461,11 @@
   // ---------- Verkleinern ----------
   let compressJob = null;
   function compressDialog(h) {
-    let height = 480;
+    let height = 0; // 0 = WhatsApp (unter 16 MB)
     const render = () => $$('#cmpChoices button').forEach((b) => b.classList.toggle('on', +b.dataset.h === height));
     dialog(`<b>${t('compress')}</b><div class="muted" dir="auto" style="margin:4px 0 10px">${esc(h.title)}</div>
       <p class="muted" style="margin-bottom:10px">${t('compress_desc')}</p>
-      <div class="choices" id="cmpChoices" style="grid-template-columns:1fr 1fr"><button data-h="480">480p<small>${t('compress_small')}</small></button><button data-h="720">720p<small>${t('compress_mid')}</small></button></div>
+      <div class="choices" id="cmpChoices" style="grid-template-columns:1fr 1fr 1fr"><button data-h="0">WhatsApp<small>${t('compress_wa')}</small></button><button data-h="480">480p<small>${t('compress_small')}</small></button><button data-h="720">720p<small>${t('compress_mid')}</small></button></div>
       <div id="cmpProg" hidden style="margin-top:12px"><div class="muted" id="cmpText"></div><div class="bar"><i id="cmpBar" style="width:0%"></i></div></div>`,
       [[t('compress_start'), async () => {
         $('#dlg').hidden = false;
@@ -473,7 +473,7 @@
         $('#cmpProg').hidden = false;
         $('#cmpText').textContent = t('compressing');
         compressJob = { id: 'c' + Date.now(), h, before: h.size || 0 };
-        try { await api.compress(compressJob.id, h.path, height); } catch (e) { $('#cmpText').textContent = t('compress_fail') + ' ' + e; }
+        try { await api.compress(compressJob.id, h.path, height || 720, height ? null : 16); } catch (e) { $('#cmpText').textContent = t('compress_fail') + ' ' + e; }
         return 'keep';
       }], [t('cancel'), null]]);
     render();
@@ -676,6 +676,7 @@
     $('#tEnh').hidden = k !== 'enhance';
     if (k === 'enhance') return;
     if (k === 'compress') return compressDialog({ path: tool.path, title: tool.title, size: 0 });
+    if (k === 'split') return splitDialog();
     runTool(k);
   }));
   $('#tEnhGo').addEventListener('click', () => {
@@ -700,6 +701,36 @@
     try { await api.tool(toolJob.id, tool.path, kind, opts); }
     catch (e) { toolJob = null; $('#tResText').textContent = t('t_fail'); $('#tResBtns').innerHTML = ''; }
   }
+  // Für den WhatsApp-Status in gleich lange Teile schneiden (1.5)
+  function splitDialog() {
+    if (toolJob) return toast(t('t_busy'));
+    let part = 60;
+    const dur = tool.dur || 0;
+    const plan = () => { const n = Math.max(1, Math.ceil(dur / part)); return { n, len: dur / n }; };
+    const render = () => {
+      $$('#splChoices button').forEach((b) => b.classList.toggle('on', +b.dataset.s === part));
+      const p = plan();
+      $('#splPlan').textContent = dur ? t('split_plan', { n: p.n, d: fmtT(p.len) }) : '';
+    };
+    dialog(`<b>${t('t_split')}</b><div class="muted" dir="auto" style="margin:4px 0 10px">${esc(tool.title || '')}</div>
+      <p class="muted" style="margin-bottom:10px">${t('split_desc')}</p>
+      <div class="choices" id="splChoices" style="grid-template-columns:repeat(4,1fr)">${[15, 30, 60, 90].map((v) => `<button data-s="${v}">${v} s${v === 60 ? '<small>WhatsApp</small>' : ''}</button>`).join('')}</div>
+      <p style="margin-top:10px;font-weight:800" id="splPlan"></p>`,
+      [[t('split_go'), async () => {
+        toolJob = { id: 't' + Date.now(), kind: 'split' };
+        $('#tRes').hidden = false;
+        $('#tBarBox').hidden = false;
+        $('#tBar').style.width = '0';
+        $('#tResText').textContent = t('t_working');
+        $('#tResPath').textContent = '';
+        $('#tResBtns').innerHTML = `<button class="ib g-rose" id="tCancel"><svg><use href="#i-x"/></svg>${t('cancel')}</button>`;
+        $('#tCancel').onclick = () => toolJob && api.cancel(toolJob.id);
+        try { await api.split(toolJob.id, tool.path, part); }
+        catch (err) { toolJob = null; $('#tResText').textContent = t('t_fail'); $('#tResBtns').innerHTML = ''; }
+      }], [t('cancel'), null]]);
+    render();
+    $('#splChoices').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) { part = +b.dataset.s; render(); } });
+  }
   function onToolEvent(e) {
     if (!toolJob || e.id !== toolJob.id) return;
     if (e.kind === 'tprogress') { $('#tBar').style.width = e.percent + '%'; $('#tResText').textContent = t('t_working') + ' ' + Math.round(e.percent) + ' %'; return; }
@@ -708,6 +739,13 @@
     $('#tBarBox').hidden = true;
     if (!e.ok) { $('#tResText').textContent = e.canceled ? t('t_canceled') : t('t_fail'); $('#tResBtns').innerHTML = ''; return; }
     $('#tResText').textContent = t('t_done_' + job.kind) || t('t_done');
+    if (job.kind === 'split') {
+      $('#tResPath').textContent = e.path.split(/[\\/]/).pop();
+      $('#tResBtns').innerHTML = `<button class="ib g-violet" id="tShow"><svg><use href="#i-folder"/></svg>${t('show_folder')}</button>`;
+      $('#tShow').onclick = () => api.openPath(e.path);
+      if (api.real) api.notify('NJ Video', t('t_done_split'));
+      return;
+    }
     $('#tResPath').textContent = e.path.split(/[\\/]/).pop();
     $('#tResBtns').innerHTML = `<button class="ib g-blue" id="tOpen"><svg><use href="#i-open"/></svg>${t('open')}</button><button class="ib g-violet" id="tShow"><svg><use href="#i-folder"/></svg>${t('show_folder')}</button>`;
     $('#tOpen').onclick = () => api.openPath(e.path);

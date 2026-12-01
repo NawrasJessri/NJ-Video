@@ -565,11 +565,11 @@ fn nj_tray_labels(items: State<TrayItems>, open: String, video: String, audio: S
 
 /// Video verkleinern (z. B. für WhatsApp) – Original bleibt erhalten.
 #[tauri::command]
-fn nj_compress(app: AppHandle, jobs: State<Jobs>, id: String, input: String, height: u32) -> Result<String, String> {
+fn nj_compress(app: AppHandle, jobs: State<Jobs>, id: String, input: String, height: u32, target_mb: Option<u32>) -> Result<String, String> {
     let tools = tools_dir(&app);
     let inp = PathBuf::from(&input);
     let stem = inp.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| "video".into());
-    let out = inp.with_file_name(format!("{stem} ({height}p).mp4"));
+    let out = if target_mb.is_some() { inp.with_file_name(format!("{stem} (WhatsApp).mp4")) } else { inp.with_file_name(format!("{stem} ({height}p).mp4")) };
     // Dauer mit ffprobe
     let dur = tool_command(&app, &tools.join(bin_name("ffprobe")))
         .args(["-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", &input])
@@ -577,10 +577,19 @@ fn nj_compress(app: AppHandle, jobs: State<Jobs>, id: String, input: String, hei
         .ok()
         .and_then(|o| String::from_utf8_lossy(&o.stdout).trim().parse::<f64>().ok())
         .unwrap_or(0.0);
+    // Zielgröße (WhatsApp): Bitrate aus der Dauer berechnen, sonst feste Qualität (CRF)
+    let (height, rate): (u32, Vec<String>) = match target_mb {
+        Some(mb) => {
+            let (h, kbps) = size_target(dur, mb);
+            (h, vec!["-b:v".into(), format!("{kbps}k"), "-maxrate".into(), format!("{}k", kbps * 115 / 100), "-bufsize".into(), format!("{}k", kbps * 2)])
+        }
+        None => (height, vec!["-crf".into(), "28".into()]),
+    };
     let scale = format!("scale=-2:'min({height},ih)'");
     let mut child = tool_command(&app, &tools.join(bin_name("ffmpeg")))
-        .args(["-y", "-i", &input, "-vf", &scale, "-c:v", "libx264", "-preset", "veryfast", "-crf", "28",
-            "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", "-progress", "pipe:1", "-nostats"])
+        .args(["-y", "-i", &input, "-vf", &scale, "-c:v", "libx264", "-preset", "veryfast"])
+        .args(&rate)
+        .args(["-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", "-progress", "pipe:1", "-nostats"])
         .arg(&out)
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
@@ -623,6 +632,105 @@ fn nj_compress(app: AppHandle, jobs: State<Jobs>, id: String, input: String, hei
         let _ = app.emit("nj-event", e);
     });
     Ok(out_s)
+}
+
+/// Höhe und Video-Bitrate (kbit/s), damit ein Video von `dur` Sekunden unter `mb` MB bleibt (Ton 96 kbit/s).
+pub fn size_target(dur: f64, mb: u32) -> (u32, u32) {
+    let sec = dur.max(1.0);
+    let total_kbps = (mb as f64) * 1024.0 * 1024.0 * 8.0 * 0.9 / sec / 1000.0;
+    let kbps = (total_kbps - 96.0).clamp(150.0, 2500.0) as u32;
+    let h = if kbps >= 1400 { 720 } else if kbps >= 600 { 480 } else { 360 };
+    (h, kbps)
+}
+
+/// Teilt `total` Sekunden in gleich lange Teile von höchstens `max` Sekunden (kein winziger Rest am Ende).
+pub fn split_plan(total: f64, max: f64) -> Vec<(f64, f64)> {
+    let total = total.max(0.0);
+    let n = ((total / max.max(1.0)).ceil() as usize).max(1);
+    let len = total / n as f64;
+    (0..n).map(|i| (i as f64 * len, len)).collect()
+}
+
+/// Video für den WhatsApp-Status in gleich lange Teile schneiden (Ordner „<Name> (Status)“).
+#[tauri::command]
+fn nj_split(app: AppHandle, jobs: State<Jobs>, id: String, input: String, part: f64) -> Result<String, String> {
+    let tools = tools_dir(&app);
+    let inp = PathBuf::from(&input);
+    let dir = inp.parent().map(Path::to_path_buf).unwrap_or_default();
+    let stem = inp.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| "NJ".into());
+    let total = probe_duration(&app, &input);
+    if total <= 0.0 {
+        return Err("duration".into());
+    }
+    let plan = split_plan(total, part);
+    let clean: String = stem.chars().map(|c| if "\\/:*?\"<>|".contains(c) { '_' } else { c }).take(80).collect();
+    let mut folder = dir.join(format!("{clean} (Status)"));
+    let mut k = 2;
+    while folder.exists() {
+        folder = dir.join(format!("{clean} (Status {k})"));
+        k += 1;
+    }
+    std::fs::create_dir_all(&folder).map_err(|e| e.to_string())?;
+    let folder_s = folder.to_string_lossy().to_string();
+    let ffmpeg = tools.join(bin_name("ffmpeg"));
+    let map = jobs.0.clone();
+    let result = folder_s.clone();
+    std::thread::spawn(move || {
+        let n = plan.len();
+        let (mut ok, mut canceled) = (true, false);
+        for (i, (start, len)) in plan.iter().enumerate() {
+            let out = folder.join(format!("{:02} – {clean}.mp4", i + 1));
+            let args: Vec<String> = [
+                "-y", "-hide_banner", "-ss", &format!("{start:.3}"), "-t", &format!("{len:.3}"), "-i", &input,
+                "-map", "0:v:0", "-map", "0:a:0?",
+                "-vf", "scale=w='min(1280,iw)':h='min(1280,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2",
+                "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p",
+                "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", "-progress", "pipe:1", "-nostats",
+            ].iter().map(|v| v.to_string()).collect();
+            let child = tool_command(&app, &ffmpeg).args(&args).arg(&out).stdout(Stdio::piped()).stderr(Stdio::null()).stdin(Stdio::null()).spawn();
+            let mut child = match child {
+                Ok(c) => c,
+                Err(e) => {
+                    log_line(&app, &format!("split: {e}"));
+                    ok = false;
+                    break;
+                }
+            };
+            let stdout = child.stdout.take();
+            map.lock().unwrap().insert(id.clone(), child);
+            if let Some(o) = stdout {
+                for line in BufReader::new(o).lines().map_while(Result::ok) {
+                    if let Some(us) = line.strip_prefix("out_time_us=").or(line.strip_prefix("out_time_ms=")) {
+                        if let Ok(v) = us.trim().parse::<f64>() {
+                            let part_done = (v / 1_000_000.0 / len).clamp(0.0, 1.0);
+                            let mut e = ev(&id, "tprogress");
+                            e.percent = Some(((i as f64 + part_done) / n as f64 * 100.0).clamp(0.0, 100.0));
+                            let _ = app.emit("nj-event", e);
+                        }
+                    }
+                }
+            }
+            match map.lock().unwrap().remove(&id) {
+                None => {
+                    canceled = true;
+                    ok = false;
+                    break;
+                }
+                Some(mut c) => {
+                    if !c.wait().map(|s| s.success()).unwrap_or(false) {
+                        ok = false;
+                        break;
+                    }
+                }
+            }
+        }
+        let mut e = ev(&id, "tdone");
+        e.ok = Some(ok);
+        e.canceled = Some(canceled);
+        if ok { e.path = Some(folder_s); } else { let _ = std::fs::remove_dir_all(&folder); }
+        let _ = app.emit("nj-event", e);
+    });
+    Ok(result)
 }
 
 // ---------------------------------------------------------------- Werkzeuge
@@ -1102,7 +1210,7 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             nj_init, nj_start, nj_cancel, nj_probe, nj_update_ytdlp, nj_file_info, nj_delete_file,
-            nj_open, nj_reveal, nj_open_log, nj_settings, nj_tray_labels, nj_compress,
+            nj_open, nj_reveal, nj_open_log, nj_settings, nj_tray_labels, nj_compress, nj_split,
             nj_tool, nj_images, nj_vault_state, nj_vault_setpw, nj_vault_list, nj_vault_add, nj_vault_restore,
             nj_vault_delete, nj_clean_scan, nj_clean_delete, nj_install_update,
             nj_toast_url, nj_toast_action
@@ -1155,6 +1263,26 @@ mod tests {
             let file = so.lines().find_map(|l| l.strip_prefix("NJF|")).expect("keine Datei gemeldet");
             assert!(Path::new(file.trim()).exists(), "Datei fehlt: {file}");
         }
+    }
+
+    #[test]
+    fn split_plan_equal_parts() {
+        let p = split_plan(125.0, 60.0);
+        assert_eq!(p.len(), 3);
+        assert!(p.iter().all(|(_, l)| (*l - 41.666).abs() < 0.01));
+        assert!((p.iter().map(|(_, l)| l).sum::<f64>() - 125.0).abs() < 0.001);
+        assert_eq!(split_plan(45.0, 60.0).len(), 1);
+    }
+
+    #[test]
+    fn size_target_fits() {
+        for min in [1.0, 3.0, 6.0] {
+            let (_, kbps) = size_target(min * 60.0, 16);
+            let bytes = (kbps as f64 + 96.0) * 1000.0 / 8.0 * min * 60.0;
+            assert!(bytes < 16.0 * 1024.0 * 1024.0, "{min} min");
+        }
+        assert_eq!(size_target(60.0, 16).0, 720);
+        assert_eq!(size_target(600.0, 16).0, 360);
     }
 
     #[test]

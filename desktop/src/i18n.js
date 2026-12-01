@@ -636,3 +636,40 @@ Object.assign(window.NJ_I18N.en, {
   whats_new_body: "• New: “Vault” – hidden files with a password\n• New: “Cleanup” – duplicates, leftovers and large files, with recycle bin\n• New: download images from Instagram, Facebook and X posts\n• 🔒 button next to every file in the history",
   whats_new_hl: "🔒|Private vault|Hidden, password-protected files\n🧹|Smart cleanup|Find duplicates and leftovers, save space\n🖼️|Images from posts|Instagram and Facebook images with one click",
 });
+// ---------------------------------------------------------------- 1.5
+Object.assign(window.NJ_I18N.ar, {
+  t_split: "للحالة",
+  t_split_d: "أجزاء متساوية",
+  split_desc: "يقسّم الفيديو إلى أجزاء متساوية تناسب حالة واتساب، ويحفظها مرقّمة في مجلد جديد. الأصل يبقى كما هو.",
+  split_plan: "{n} أجزاء، كل جزء نحو {d}",
+  split_go: "إنشاء الأجزاء",
+  t_done_split: "الأجزاء جاهزة ✔ – مرقّمة بالترتيب في المجلد",
+  compress_wa: "أقل من 16 م.ب",
+  wn_sub: "الجديد في هذا الإصدار:",
+  whats_new_body: "• جديد: «للحالة» – تقسيم الفيديو الطويل إلى أجزاء متساوية لحالة واتساب\n• تصغير الحجم: خيار «واتساب» يضبط الجودة تلقائيًا ليبقى الملف أقل من 16 م.ب\n• الملف الأصلي يبقى دائمًا كما هو",
+  whats_new_hl: "🎞️|للحالة|أجزاء متساوية مرقّمة لحالة واتساب\n📦|أقل من 16 م.ب|ضغط ذكي جاهز للإرسال في واتساب",
+});
+Object.assign(window.NJ_I18N.de, {
+  t_split: "Für Status",
+  t_split_d: "gleiche Teile",
+  split_desc: "Teilt das Video in gleich lange Teile für den WhatsApp-Status und speichert sie nummeriert in einem neuen Ordner. Das Original bleibt.",
+  split_plan: "{n} Teile à etwa {d}",
+  split_go: "Teile erstellen",
+  t_done_split: "Teile fertig ✔ – der Reihe nach nummeriert im Ordner",
+  compress_wa: "unter 16 MB",
+  wn_sub: "Neu in dieser Version:",
+  whats_new_body: "• Neu: „Für Status“ – lange Videos in gleich lange Teile für den WhatsApp-Status teilen\n• Verkleinern: Option „WhatsApp“ passt die Qualität automatisch an, damit die Datei unter 16 MB bleibt\n• Das Original bleibt immer unverändert",
+  whats_new_hl: "🎞️|Für Status|Gleich lange, nummerierte Teile für WhatsApp\n📦|Unter 16 MB|Intelligent verkleinert, bereit für WhatsApp",
+});
+Object.assign(window.NJ_I18N.en, {
+  t_split: "For status",
+  t_split_d: "equal parts",
+  split_desc: "Splits the video into equal parts for a WhatsApp status and saves them numbered in a new folder. The original stays.",
+  split_plan: "{n} parts of about {d}",
+  split_go: "Create parts",
+  t_done_split: "Parts ready ✔ – numbered in order in the folder",
+  compress_wa: "under 16 MB",
+  wn_sub: "New in this version:",
+  whats_new_body: "• New: “For status” – split long videos into equal parts for a WhatsApp status\n• Make smaller: the “WhatsApp” option adjusts the quality so the file stays under 16 MB\n• The original always stays unchanged",
+  whats_new_hl: "🎞️|For status|Equal, numbered parts for WhatsApp\n📦|Under 16 MB|Smart compression, ready for WhatsApp",
+});
