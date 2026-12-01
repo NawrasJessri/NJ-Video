@@ -76,6 +76,10 @@ import com.junkfood.seal.ui.glass.LocalGlassColors
 import com.junkfood.seal.util.FileUtil
 import com.junkfood.seal.util.makeToast
 import org.koin.compose.koinInject
+import androidx.compose.material.icons.outlined.Wifi
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.res.pluralStringResource
+import com.junkfood.seal.ui.glass.GlassPrimaryButton
 
 @Composable
 fun NjDownloadsPage(
@@ -117,6 +121,32 @@ fun NjDownloadsPage(
                             .forEach { downloader.remove(it.first) }
                     }
             }
+        }
+        // Downloads, die auf WLAN warten
+        item {
+            androidx.compose.runtime.LaunchedEffect(Unit) { NjWifiQueue.refresh() }
+            val waiting by NjWifiQueue.count.collectAsState()
+            if (waiting > 0)
+                Column(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(c.chip).padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        GlassIcon(Icons.Outlined.Wifi, GlassTint.Teal, size = 40.dp)
+                        Column(Modifier.weight(1f)) {
+                            Text(pluralStringResource(R.plurals.nj_wifi_waiting, waiting, waiting), fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, color = c.ink)
+                            Text(stringResource(R.string.nj_wifi_waiting_desc), color = c.inkSoft, fontSize = 12.sp)
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        GlassPrimaryButton(stringResource(R.string.nj_wifi_now), Modifier.weight(1f), tint = GlassTint.Teal) {
+                            NjWifiQueue.startAll(context, downloader)
+                        }
+                        GlassPrimaryButton(stringResource(R.string.cancel), Modifier.weight(1f), tint = GlassTint.Slate) {
+                            NjWifiQueue.clear(context)
+                        }
+                    }
+                }
         }
         item {
             GlassCard(Modifier.fillMaxWidth(), onClick = onOpenHistory) {

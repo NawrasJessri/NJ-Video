@@ -63,6 +63,22 @@ class MainActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         NjLock.onForeground()
+        // Auf WLAN wartende Downloads starten, sobald die App im WLAN geöffnet wird
+        val started =
+            runCatching {
+                    com.junkfood.seal.ui.page.nj.NjWifiQueue.resumeIfOnWifi(
+                        this,
+                        org.koin.java.KoinJavaComponent.get(com.junkfood.seal.download.DownloaderV2::class.java),
+                    )
+                }
+                .getOrDefault(0)
+        if (started > 0)
+            android.widget.Toast.makeText(
+                    applicationContext,
+                    resources.getQuantityString(R.plurals.nj_wifi_started, started, started),
+                    android.widget.Toast.LENGTH_SHORT,
+                )
+                .show()
     }
 
     override fun onNewIntent(intent: Intent) {

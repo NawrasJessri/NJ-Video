@@ -47,6 +47,7 @@ import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.RecordVoiceOver
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Videocam
+import androidx.compose.material.icons.outlined.ViewTimeline
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
@@ -62,10 +63,12 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.core.content.FileProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -106,7 +109,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 
 /** Werkzeuge für eine heruntergeladene Datei. */
-enum class NjTool { Vault, Ringtone, Trim, Sticker, Gif, Enhance, Voice, Cover, Compress }
+enum class NjTool { Vault, Ringtone, Trim, Sticker, Gif, Enhance, Voice, Cover, Compress, Split }
 
 private enum class NjOut(val ext: String) { Video("mp4"), Sticker("webp"), Gif("gif"), Audio("mp3") }
 
@@ -184,6 +187,7 @@ fun NjToolsSheet(info: DownloadedVideoInfo, onDismiss: () -> Unit, onPlay: () ->
                     if (!audio) {
                         add(Triple(NjTool.Cover, Icons.Outlined.Image, GlassTint.Blue))
                         add(Triple(NjTool.Compress, Icons.Outlined.Compress, GlassTint.Slate))
+                        add(Triple(NjTool.Split, Icons.Outlined.ViewTimeline, GlassTint.Green))
                     }
                 }
                 items.chunked(3).forEach { row ->
@@ -215,6 +219,7 @@ fun NjToolsSheet(info: DownloadedVideoInfo, onDismiss: () -> Unit, onPlay: () ->
         NjTool.Cover -> NjCoverSheet(info, onDismiss)
         NjTool.Ringtone -> NjRingtoneSheet(info, onDismiss)
         NjTool.Vault -> NjMoveToVaultDialog(info, onDismiss)
+        NjTool.Split -> NjSplitSheet(info, onDismiss)
 
         else -> NjTrimSheet(info, t, onDismiss)
     }
@@ -231,6 +236,7 @@ private fun NjTool.title() =
         NjTool.Compress -> R.string.nj_compress
         NjTool.Ringtone -> R.string.nj_tool_ringtone
         NjTool.Vault -> R.string.nj_tool_vault
+        NjTool.Split -> R.string.nj_tool_split
     }
 
 private fun NjTool.hint() =
@@ -244,6 +250,7 @@ private fun NjTool.hint() =
         NjTool.Compress -> R.string.nj_tool_compress_hint
         NjTool.Ringtone -> R.string.nj_tool_ringtone_hint
         NjTool.Vault -> R.string.nj_tool_vault_hint
+        NjTool.Split -> R.string.nj_tool_split_hint
     }
 
 @Composable
@@ -910,3 +917,122 @@ fun NjToolSheetFrame(title: String, icon: ImageVector, tint: GlassTint, running:
 
 @Composable
 fun NjResult(ok: Boolean, text: String) = ResultBanner(ok, text)
+
+// ---------------------------------------------------------------------------------------------
+// Für den WhatsApp-Status aufteilen: gleich lange Teile, nacheinander teilen
+// ---------------------------------------------------------------------------------------------
+
+/** Teilt [totalMs] in gleich lange Teile von höchstens [maxPartMs] (keine winzigen Reste am Ende). */
+internal fun njSplitPlan(totalMs: Long, maxPartMs: Long): List<Pair<Long, Long>> {
+    val count = ((totalMs + maxPartMs - 1) / maxPartMs).coerceAtLeast(1)
+    val len = (totalMs + count - 1) / count
+    return (0 until count).map { i -> val s = i * len; s to minOf(len, totalMs - s) }.filter { it.second > 0 }
+}
+
+/** Teilt mehrere Dateien in der richtigen Reihenfolge – bevorzugt direkt an WhatsApp („Mein Status“). */
+fun njShareMany(context: Context, files: List<File>, whatsapp: Boolean) {
+    val uris = ArrayList(files.map { FileProvider.getUriForFile(context, "${context.packageName}.provider", it) })
+    val intent = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
+        type = "video/*"
+        putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        clipData = android.content.ClipData.newRawUri(null, uris.first()).also { cd -> uris.drop(1).forEach { cd.addItem(android.content.ClipData.Item(it)) } }
+    }
+    if (whatsapp) {
+        val pkg = NjStickers.whatsappPackages(context).firstOrNull()
+        if (pkg != null && runCatching { context.startActivity(Intent(intent).setPackage(pkg)) }.isSuccess) return
+    }
+    context.startActivity(Intent.createChooser(intent, context.getString(R.string.share)))
+}
+
+@Composable
+private fun NjSplitSheet(info: DownloadedVideoInfo, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val c = LocalGlassColors.current
+    val scope = rememberCoroutineScope()
+    val total = remember { NjFfmpeg.durationMs(info.videoPath).coerceAtLeast(1000L) }
+    var partSec by remember { mutableIntStateOf(60) }
+    var state by remember { mutableStateOf<JobState>(JobState.Idle) }
+    var parts by remember { mutableStateOf<List<File>>(emptyList()) }
+    var job by remember { mutableStateOf<Job?>(null) }
+    val plan = remember(partSec) { njSplitPlan(total, partSec * 1000L) }
+    DisposableEffect(Unit) { onDispose { job?.cancel() } }
+
+    fun start() {
+        val dir = toolsDir("Status")
+        val done = mutableListOf<File>()
+        job = scope.launch {
+            state = JobState.Running(0f)
+            var ok = true
+            for ((i, p) in plan.withIndex()) {
+                val (s, d) = p
+                val f = uniqueFile(dir, "${info.videoTitle} – ${i + 1}-${plan.size}", "mp4")
+                ok = NjFfmpeg.run(
+                    context,
+                    listOf("-ss", NjFfmpeg.seconds(s), "-t", NjFfmpeg.seconds(d), "-i", info.videoPath,
+                        "-map", "0:v:0", "-map", "0:a:0?",
+                        "-vf", "scale=w='min(1280,iw)':h='min(1280,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2",
+                        "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p",
+                        "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", f.absolutePath),
+                    d,
+                ) { state = JobState.Running((i + it) / plan.size) }
+                if (!ok || f.length() == 0L) { f.delete(); ok = false; break }
+                scan(context, f)
+                done += f
+            }
+            if (ok) {
+                parts = done.toList()
+                state = JobState.Done(done.first())
+            } else {
+                done.forEach { it.delete() }
+                state = JobState.Failed(context.getString(R.string.nj_tool_failed))
+            }
+        }
+    }
+
+    ToolSheet(
+        title = stringResource(R.string.nj_tool_split),
+        icon = Icons.Outlined.ViewTimeline,
+        tint = GlassTint.Green,
+        state = state,
+        onDismiss = onDismiss,
+    ) {
+        Text(stringResource(R.string.nj_split_desc), color = c.inkSoft, fontSize = 13.sp)
+        Text(stringResource(R.string.nj_split_length), color = c.inkSoft, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(15, 30, 60, 90).forEach { sec ->
+                GlassChoice(
+                    title = stringResource(R.string.nj_split_seconds, sec),
+                    subtitle = if (sec == 60) stringResource(R.string.nj_split_recommended) else null,
+                    selected = partSec == sec,
+                    modifier = Modifier.weight(1f),
+                ) { if (state !is JobState.Running) { partSec = sec; if (state is JobState.Done) state = JobState.Idle } }
+            }
+        }
+        Text(
+            stringResource(R.string.nj_split_plan, plan.size, fmtTime(plan.first().second), fmtTime(total)),
+            fontWeight = FontWeight.Bold, fontSize = 14.sp,
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(c.chip).padding(10.dp),
+        )
+        when (val s = state) {
+            JobState.Idle ->
+                GlassPrimaryButton(stringResource(R.string.nj_split_start, plan.size), Modifier.fillMaxWidth(), tint = GlassTint.Green) { start() }
+            is JobState.Running -> ProgressBlock(s)
+            is JobState.Failed -> {
+                ResultBanner(false, s.message)
+                GlassPrimaryButton(stringResource(R.string.nj_retry), Modifier.fillMaxWidth()) { start() }
+            }
+            is JobState.Done -> {
+                ResultBanner(true, stringResource(R.string.nj_split_done, parts.size))
+                GlassPrimaryButton(stringResource(R.string.nj_split_post_wa), Modifier.fillMaxWidth(), tint = GlassTint.Green, icon = Icons.Outlined.Share) {
+                    njShareMany(context, parts, whatsapp = true)
+                }
+                Text(stringResource(R.string.nj_split_wa_hint), color = c.inkSoft, fontSize = 12.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    GlassPrimaryButton(stringResource(R.string.share), Modifier.weight(1f), tint = GlassTint.Violet) { njShareMany(context, parts, whatsapp = false) }
+                    GlassPrimaryButton(stringResource(R.string.nj_done), Modifier.weight(1f)) { onDismiss() }
+                }
+            }
+        }
+    }
+}

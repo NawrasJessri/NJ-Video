@@ -828,4 +828,50 @@
     <string name="nj_clean_trash_hint">يمكن الاسترجاع خلال 30 يوماً (يسأل أندرويد مرة واحدة)</string>
     <string name="nj_clean_go">تنظيف %1$s</string>
     <string name="nj_clean_done">تم ✔ – وُفّر %1$s</string>
+    <!-- 2.10.0 -->
+    <string name="nj_tool_split">للحالة</string>
+    <string name="nj_tool_split_hint">تقسيم إلى أجزاء</string>
+    <string name="nj_split_desc">يقسّم الفيديو الطويل إلى أجزاء متساوية تناسب حالة واتساب. الأصل يبقى كما هو.</string>
+    <string name="nj_split_length">طول كل جزء</string>
+    <string name="nj_split_seconds">%1$d ث</string>
+    <string name="nj_split_recommended">واتساب</string>
+    <string name="nj_split_plan">%1$d أجزاء، كل جزء نحو %2$s (الفيديو: %3$s)</string>
+    <string name="nj_split_start">إنشاء %1$d أجزاء</string>
+    <string name="nj_split_done">حُفظت %1$d أجزاء في NJ Tools/Status</string>
+    <string name="nj_split_post_wa">انشرها على واتساب بالترتيب</string>
+    <string name="nj_split_wa_hint">في واتساب اختر «حالتي»، فتظهر الأجزاء واحدًا بعد الآخر.</string>
+    <string name="nj_compress_whatsapp">أقل من 16 م.ب</string>
+    <string name="nj_compress_too_long">الفيديو أطول من أن يتسع في 16 م.ب، وستكون النتيجة أكبر. نصيحة: قسّمه إلى أجزاء بأداة «للحالة».</string>
+    <string name="nj_send_whatsapp">واتساب</string>
+    <string name="nj_wait_wifi">انتظر الواي فاي</string>
+    <string name="nj_wait_wifi_desc">أنت على بيانات الهاتف – يبدأ التنزيل تلقائيًا عند توفر الواي فاي</string>
+    <string name="nj_wait_wifi_added">تم الحفظ – سيبدأ التنزيل على الواي فاي</string>
+    <string name="nj_wifi_channel">بانتظار الواي فاي</string>
+    <string name="nj_wifi_ready_title">الواي فاي متصل</string>
+    <string name="nj_wifi_waiting_desc">يبدأ تلقائيًا عند فتح NJ Video على الواي فاي</string>
+    <string name="nj_wifi_now">نزّل الآن</string>
+    <plurals name="nj_wifi_ready_text">
+        <item quantity="zero">لا توجد تنزيلات بالانتظار</item>
+        <item quantity="one">تنزيل واحد بانتظارك – اضغط للبدء</item>
+        <item quantity="two">تنزيلان بانتظارك – اضغط للبدء</item>
+        <item quantity="few">%d تنزيلات بانتظارك – اضغط للبدء</item>
+        <item quantity="many">%d تنزيلًا بانتظارك – اضغط للبدء</item>
+        <item quantity="other">%d تنزيل بانتظارك – اضغط للبدء</item>
+    </plurals>
+    <plurals name="nj_wifi_waiting">
+        <item quantity="zero">لا توجد تنزيلات بانتظار الواي فاي</item>
+        <item quantity="one">تنزيل واحد بانتظار الواي فاي</item>
+        <item quantity="two">تنزيلان بانتظار الواي فاي</item>
+        <item quantity="few">%d تنزيلات بانتظار الواي فاي</item>
+        <item quantity="many">%d تنزيلًا بانتظار الواي فاي</item>
+        <item quantity="other">%d تنزيل بانتظار الواي فاي</item>
+    </plurals>
+    <plurals name="nj_wifi_started">
+        <item quantity="zero">الواي فاي: لم يبدأ أي تنزيل</item>
+        <item quantity="one">الواي فاي: بدأ تنزيل واحد</item>
+        <item quantity="two">الواي فاي: بدأ تنزيلان</item>
+        <item quantity="few">الواي فاي: بدأت %d تنزيلات</item>
+        <item quantity="many">الواي فاي: بدأ %d تنزيلًا</item>
+        <item quantity="other">الواي فاي: بدأ %d تنزيل</item>
+    </plurals>
 </resources>

@@ -817,4 +817,38 @@
     <string name="nj_clean_trash_hint">30 Tage wiederherstellbar (Android fragt einmal)</string>
     <string name="nj_clean_go">%1$s aufräumen</string>
     <string name="nj_clean_done">Fertig ✔ – %1$s frei</string>
+    <!-- 2.10.0 -->
+    <string name="nj_tool_split">Für Status</string>
+    <string name="nj_tool_split_hint">in Teile teilen</string>
+    <string name="nj_split_desc">Teilt ein langes Video in gleich lange Teile, die in einen WhatsApp-Status passen. Das Original bleibt.</string>
+    <string name="nj_split_length">Länge pro Teil</string>
+    <string name="nj_split_seconds">%1$d s</string>
+    <string name="nj_split_recommended">WhatsApp</string>
+    <string name="nj_split_plan">%1$d Teile à etwa %2$s (Video: %3$s)</string>
+    <string name="nj_split_start">%1$d Teile erstellen</string>
+    <string name="nj_split_done">%1$d Teile gespeichert unter NJ Tools/Status</string>
+    <string name="nj_split_post_wa">Der Reihe nach in WhatsApp posten</string>
+    <string name="nj_split_wa_hint">In WhatsApp „Mein Status“ wählen – die Teile erscheinen nacheinander.</string>
+    <string name="nj_compress_whatsapp">unter 16 MB</string>
+    <string name="nj_compress_too_long">Zu lang für 16 MB – das Ergebnis wird größer. Tipp: mit „Für Status“ in Teile teilen.</string>
+    <string name="nj_send_whatsapp">WhatsApp</string>
+    <string name="nj_wait_wifi">Auf WLAN warten</string>
+    <string name="nj_wait_wifi_desc">Du nutzt mobile Daten – automatisch starten, sobald WLAN da ist</string>
+    <string name="nj_wait_wifi_added">Gespeichert – der Download startet im WLAN</string>
+    <string name="nj_wifi_channel">Warten auf WLAN</string>
+    <string name="nj_wifi_ready_title">WLAN verbunden</string>
+    <string name="nj_wifi_waiting_desc">Startet automatisch, wenn du NJ Video im WLAN öffnest</string>
+    <string name="nj_wifi_now">Jetzt laden</string>
+    <plurals name="nj_wifi_ready_text">
+        <item quantity="one">%d Download wartet – zum Starten tippen</item>
+        <item quantity="other">%d Downloads warten – zum Starten tippen</item>
+    </plurals>
+    <plurals name="nj_wifi_waiting">
+        <item quantity="one">%d Download wartet auf WLAN</item>
+        <item quantity="other">%d Downloads warten auf WLAN</item>
+    </plurals>
+    <plurals name="nj_wifi_started">
+        <item quantity="one">WLAN: %d Download gestartet</item>
+        <item quantity="other">WLAN: %d Downloads gestartet</item>
+    </plurals>
 </resources>

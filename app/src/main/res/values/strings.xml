@@ -827,4 +827,38 @@
     <string name="nj_clean_trash_hint">Can be restored for 30 days (Android asks once)</string>
     <string name="nj_clean_go">Clean up %1$s</string>
     <string name="nj_clean_done">Done ✔ – %1$s freed</string>
+    <!-- 2.10.0 -->
+    <string name="nj_tool_split">For status</string>
+    <string name="nj_tool_split_hint">split into parts</string>
+    <string name="nj_split_desc">Splits a long video into equal parts that fit a WhatsApp status. The original stays.</string>
+    <string name="nj_split_length">Length of each part</string>
+    <string name="nj_split_seconds">%1$d s</string>
+    <string name="nj_split_recommended">WhatsApp</string>
+    <string name="nj_split_plan">%1$d parts of about %2$s (video: %3$s)</string>
+    <string name="nj_split_start">Create %1$d parts</string>
+    <string name="nj_split_done">%1$d parts saved in NJ Tools/Status</string>
+    <string name="nj_split_post_wa">Post to WhatsApp in order</string>
+    <string name="nj_split_wa_hint">In WhatsApp choose “My status” – the parts appear one after another.</string>
+    <string name="nj_compress_whatsapp">under 16 MB</string>
+    <string name="nj_compress_too_long">Too long for 16 MB – the result will be bigger. Tip: use “For status” to split it into parts.</string>
+    <string name="nj_send_whatsapp">WhatsApp</string>
+    <string name="nj_wait_wifi">Wait for Wi-Fi</string>
+    <string name="nj_wait_wifi_desc">You are on mobile data – start automatically when Wi-Fi is available</string>
+    <string name="nj_wait_wifi_added">Saved – the download starts on Wi-Fi</string>
+    <string name="nj_wifi_channel">Waiting for Wi-Fi</string>
+    <string name="nj_wifi_ready_title">Wi-Fi connected</string>
+    <string name="nj_wifi_waiting_desc">Starts automatically when you open NJ Video on Wi-Fi</string>
+    <string name="nj_wifi_now">Load now</string>
+    <plurals name="nj_wifi_ready_text">
+        <item quantity="one">%d download is waiting – tap to start</item>
+        <item quantity="other">%d downloads are waiting – tap to start</item>
+    </plurals>
+    <plurals name="nj_wifi_waiting">
+        <item quantity="one">%d download waiting for Wi-Fi</item>
+        <item quantity="other">%d downloads waiting for Wi-Fi</item>
+    </plurals>
+    <plurals name="nj_wifi_started">
+        <item quantity="one">Wi-Fi: %d download started</item>
+        <item quantity="other">Wi-Fi: %d downloads started</item>
+    </plurals>
 </resources>

@@ -51,6 +51,7 @@ import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Videocam
+import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -500,6 +501,8 @@ fun NjHomePage(
         val dataSaver = remember { NjDataSaver.active(context) }
         var quality by remember { mutableStateOf(NjDataSaver.quality(context)) }
         var subtitles by remember { mutableStateOf(NJ_SUBTITLES.getBoolean()) }
+        val metered = remember { NjDataSaver.metered(context) }
+        var waitWifi by remember { mutableStateOf(false) }
         var clipOn by remember { mutableStateOf(false) }
         val hasPlaylist = urls.any(::isPlaylistUrl)
         var wholePlaylist by remember { mutableStateOf(hasPlaylist) }
@@ -588,7 +591,19 @@ fun NjHomePage(
                 ) {
                     subtitles = !subtitles
                 }
-                if (!sheetAudio && !(hasPlaylist && wholePlaylist)) GlassRow(
+                if (metered && !(hasPlaylist && wholePlaylist)) GlassRow(
+                    icon = Icons.Outlined.Wifi,
+                    tint = GlassTint.Teal,
+                    title = stringResource(R.string.nj_wait_wifi),
+                    subtitle = stringResource(R.string.nj_wait_wifi_desc),
+                    checked = waitWifi,
+                    modifier = Modifier.clip(RoundedCornerShape(18.dp)).background(c.chip),
+                ) {
+                    waitWifi = !waitWifi
+                    // Im WLAN wird ohnehin gespart – dann lieber die gewohnte Qualität
+                    if (waitWifi && quality == NjQuality.Q360) quality = NjQuality.last()
+                }
+                if (!sheetAudio && !(hasPlaylist && wholePlaylist) && !waitWifi) GlassRow(
                     icon = Icons.Outlined.ContentCut,
                     tint = GlassTint.Rose,
                     title = stringResource(R.string.nj_clip),
@@ -634,6 +649,13 @@ fun NjHomePage(
                     val audioMode = sheetAudio
                     val playlistMode = hasPlaylist && wholePlaylist
                     val list = urls
+                    if (waitWifi && !playlistMode) {
+                        NjWifiQueue.add(context, list.filterNot(::isPlaylistUrl).ifEmpty { list }, audioMode, quality, subtitles)
+                        ToastUtil.makeToast(context.getString(R.string.nj_wait_wifi_added))
+                        text = ""
+                        scope.launch { sheetState.hide() }.invokeOnCompletion { showQuality = false }
+                        return@GlassPrimaryButton
+                    }
                     val start = {
                         val singles = if (playlistMode) list.filterNot(::isPlaylistUrl) else list
                         if (singles.isNotEmpty()) {

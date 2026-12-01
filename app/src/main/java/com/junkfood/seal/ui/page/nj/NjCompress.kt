@@ -51,8 +51,37 @@ import kotlinx.coroutines.delay
 
 /** Zielgrößen für das Verkleinern (z. B. vor dem Senden über WhatsApp). */
 enum class NjCompressLevel(val height: Int, val bitrate: Int, val label: Int) {
+    /** Passt die Qualität so an, dass die Datei unter das WhatsApp-Limit (16 MB) passt. */
+    WhatsApp(0, 0, R.string.nj_compress_whatsapp),
     Small(480, 900_000, R.string.nj_compress_small),
     Medium(720, 1_800_000, R.string.nj_compress_medium),
+}
+
+/** WhatsApp-Grenze für Videos; etwas Reserve für Container und Ton. */
+private const val NJ_WA_LIMIT = 16L * 1024 * 1024
+private const val NJ_AUDIO_BPS = 128_000
+
+/** Höhe und Video-Bitrate für [level] bei einem Video von [durationMs]. */
+internal fun njCompressTarget(level: NjCompressLevel, durationMs: Long): Pair<Int, Int> {
+    if (level != NjCompressLevel.WhatsApp) return level.height to level.bitrate
+    val sec = (durationMs / 1000.0).coerceAtLeast(1.0)
+    val bitrate = ((NJ_WA_LIMIT * 8 * 0.9 / sec) - NJ_AUDIO_BPS).toInt().coerceIn(150_000, 2_500_000)
+    val height = when {
+        bitrate >= 1_400_000 -> 720
+        bitrate >= 600_000 -> 480
+        else -> 360
+    }
+    return height to bitrate
+}
+
+/** Passt das Video überhaupt unter 16 MB? Bei sehr langen Videos nicht – dann besser „Für Status“ (Teile). */
+internal fun njCompressFitsWhatsApp(durationMs: Long): Boolean =
+    njCompressEstimate(NjCompressLevel.WhatsApp, durationMs) < NJ_WA_LIMIT
+
+/** Geschätzte Größe des Ergebnisses in Bytes. */
+internal fun njCompressEstimate(level: NjCompressLevel, durationMs: Long): Long {
+    val (_, bitrate) = njCompressTarget(level, durationMs)
+    return ((bitrate + NJ_AUDIO_BPS).toLong() * durationMs / 8000)
 }
 
 private sealed interface CompressState {
@@ -66,14 +95,14 @@ private sealed interface CompressState {
 }
 
 @OptIn(UnstableApi::class)
-private fun buildTransformer(context: Context, level: NjCompressLevel, listener: Transformer.Listener) =
+private fun buildTransformer(context: Context, bitrate: Int, listener: Transformer.Listener) =
     Transformer.Builder(context)
         .setVideoMimeType(MimeTypes.VIDEO_H264)
         .setAudioMimeType(MimeTypes.AUDIO_AAC)
         .setEncoderFactory(
             DefaultEncoderFactory.Builder(context)
                 .setRequestedVideoEncoderSettings(
-                    VideoEncoderSettings.Builder().setBitrate(level.bitrate).build()
+                    VideoEncoderSettings.Builder().setBitrate(bitrate).build()
                 )
                 .build()
         )
@@ -86,7 +115,8 @@ private fun buildTransformer(context: Context, level: NjCompressLevel, listener:
 fun NjCompressDialog(info: DownloadedVideoInfo, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val c = LocalGlassColors.current
-    var level by remember { mutableStateOf(NjCompressLevel.Small) }
+    var level by remember { mutableStateOf(NjCompressLevel.WhatsApp) }
+    val durationMs = remember { NjFfmpeg.durationMs(info.videoPath) }
     var state by remember { mutableStateOf<CompressState>(CompressState.Choose) }
     var progress by remember { mutableFloatStateOf(0f) }
     var transformer by remember { mutableStateOf<Transformer?>(null) }
@@ -129,10 +159,11 @@ fun NjCompressDialog(info: DownloadedVideoInfo, onDismiss: () -> Unit) {
                     state = CompressState.Failed
                 }
             }
-        val t = buildTransformer(context, level, listener)
+        val (height, bitrate) = njCompressTarget(level, durationMs)
+        val t = buildTransformer(context, bitrate, listener)
         val item =
             EditedMediaItem.Builder(MediaItem.fromUri(Uri.fromFile(source)))
-                .setEffects(Effects(listOf(), listOf(Presentation.createForHeight(level.height))))
+                .setEffects(Effects(listOf(), listOf(Presentation.createForHeight(height))))
                 .build()
         transformer = t
         progress = 0f
@@ -152,8 +183,9 @@ fun NjCompressDialog(info: DownloadedVideoInfo, onDismiss: () -> Unit) {
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             NjCompressLevel.entries.forEach { l ->
                                 GlassChoice(
-                                    title = "${l.height}p",
-                                    subtitle = stringResource(l.label),
+                                    title = if (l == NjCompressLevel.WhatsApp) "WhatsApp" else "${l.height}p",
+                                    subtitle = stringResource(l.label) +
+                                        if (durationMs > 0) " · ≈ " + formatSize(njCompressEstimate(l, durationMs)) else "",
                                     selected = level == l,
                                     modifier = Modifier.weight(1f),
                                 ) {
@@ -161,6 +193,8 @@ fun NjCompressDialog(info: DownloadedVideoInfo, onDismiss: () -> Unit) {
                                 }
                             }
                         }
+                        if (level == NjCompressLevel.WhatsApp && durationMs > 0 && !njCompressFitsWhatsApp(durationMs))
+                            Text(stringResource(R.string.nj_compress_too_long), color = c.inkSoft, fontSize = 13.sp)
                     }
                     CompressState.Running -> {
                         Text(stringResource(R.string.nj_compress_running), fontSize = 14.sp)
@@ -180,12 +214,19 @@ fun NjCompressDialog(info: DownloadedVideoInfo, onDismiss: () -> Unit) {
             when (val s = state) {
                 CompressState.Choose -> TextButton(onClick = { start() }) { Text(stringResource(R.string.nj_compress_start)) }
                 is CompressState.Done ->
-                    TextButton(onClick = {
-                        FileUtil.createIntentForSharingFile(s.path)?.let {
-                            context.startActivity(Intent.createChooser(it, context.getString(R.string.share)))
-                        }
-                        onDismiss()
-                    }) { Text(stringResource(R.string.share)) }
+                    Row {
+                        TextButton(onClick = {
+                            FileUtil.createIntentForSharingFile(s.path)?.let {
+                                context.startActivity(Intent.createChooser(it, context.getString(R.string.share)))
+                            }
+                            onDismiss()
+                        }) { Text(stringResource(R.string.share)) }
+                        if (NjStickers.whatsappPackages(context).isNotEmpty())
+                            TextButton(onClick = {
+                                njShare(context, s.path, whatsapp = true)
+                                onDismiss()
+                            }) { Text(stringResource(R.string.nj_send_whatsapp)) }
+                    }
                 else -> {}
             }
         },
