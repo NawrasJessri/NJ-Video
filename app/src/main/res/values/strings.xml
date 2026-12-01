@@ -614,7 +614,7 @@
     <string name="nj_backup_restored">Restored (%1$d new entries)</string>
     <string name="nj_backup_failed">Backup file could not be processed</string>
     <string name="nj_whats_new_title">What\'s new in version %1$s</string>
-    <string name="nj_whats_new_body">• Private vault with fingerprint/PIN (✨ → “To vault”, also for statuses)\n• Smart cleanup: duplicates, leftovers, large and old files, history without files – recycle bin on Android 11+\n• WhatsApp statuses: automatic saving and a new widget with “Save all”\n• Images from Instagram/Facebook/X posts\n• Automatic subtitles (Settings) and data saver on mobile data\n• Bottom bar with 4 buttons – Favorites are now in “Downloads”</string>
+    <string name="nj_whats_new_body">• Fixed: “What\'s new” now always follows the app language (also when it was set in Android settings)\n• WhatsApp statuses: the status page now shows the last background check (time, found, saved) and offers to allow background work if the battery saver blocks it\n• Private vault with fingerprint/PIN (✨ → “To vault”, also for statuses)\n• Smart cleanup: duplicates, leftovers, large and old files, history without files – recycle bin on Android 11+\n• WhatsApp statuses: automatic saving and a new widget with “Save all”\n• Images from Instagram/Facebook/X posts\n• Automatic subtitles (Settings) and data saver on mobile data\n• Bottom bar with 4 buttons – Favorites are now in “Downloads”</string>
     <string name="nj_whats_new_greeting">Best regards from the developer</string>
     <string name="nj_whats_new_ok">Let\'s go</string>
     <string name="nj_about_dev">Idea &amp; development</string>
@@ -704,7 +704,7 @@
     <string name="nj_cover_saved">Cover saved in Pictures/NJ Video (%1$d×%2$d)</string>
     <string name="nj_tile_label">NJ download</string>
     <string name="nj_tile_sub">copied link</string>
-    <string name="nj_whats_new_highlights">🔒|Private vault|Hide videos, photos and statuses – only you open them with fingerprint or PIN (Settings → Private vault)\n🧹|Smart cleanup|Finds duplicates, leftovers and large files – with recycle bin (Settings → Smart cleanup)\n💬|Statuses on their own|Save new WhatsApp statuses automatically + new home-screen widget “WhatsApp status”\n🖼️|Images from posts|Download images from Instagram, Facebook and X – the button appears when you paste the link\n🌐|Automatic subtitles and data saver|Subtitles in your language (translated if needed) · 360p on mobile data</string>
+    <string name="nj_whats_new_highlights">🛠️|Fixes|“What\'s new” in the app language · auto-save shows its last check and asks for background permission if needed\n🔒|Private vault|Hide videos, photos and statuses – only you open them with fingerprint or PIN (Settings → Private vault)\n🧹|Smart cleanup|Finds duplicates, leftovers and large files – with recycle bin (Settings → Smart cleanup)\n💬|Statuses on their own|Save new WhatsApp statuses automatically + new home-screen widget “WhatsApp status”\n🖼️|Images from posts|Download images from Instagram, Facebook and X – the button appears when you paste the link\n🌐|Automatic subtitles and data saver|Subtitles in your language (translated if needed) · 360p on mobile data</string>
     <string name="nj_whats_new_sub">Phase 3 is here – the highlights:</string>
     <string name="nj_whats_new_all">Everything new</string>
     <string name="nj_whats_new_try">Try WhatsApp statuses now</string>
@@ -827,4 +827,9 @@
     <string name="nj_clean_trash_hint">Can be restored for 30 days (Android asks once)</string>
     <string name="nj_clean_go">Clean up %1$s</string>
     <string name="nj_clean_done">Done ✔ – %1$s freed</string>
+    <string name="nj_status_auto_never">Not checked in the background yet – open WhatsApp statuses, then come back in a few minutes.</string>
+    <string name="nj_status_auto_noaccess">No folder access yet – tap “Allow access” above first.</string>
+    <string name="nj_status_auto_error">Last check failed: %1$s</string>
+    <string name="nj_status_auto_last">Last check %1$s · found %2$d · saved %3$d</string>
+    <string name="nj_status_auto_battery">Allow NJ Video to run in the background (battery)</string>
 </resources>

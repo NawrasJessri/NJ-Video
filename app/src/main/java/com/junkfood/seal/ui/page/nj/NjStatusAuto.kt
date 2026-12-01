@@ -56,6 +56,36 @@ object NjStatusAuto {
             )
     }
 
+    private const val LOG = "nj_status_log"
+
+    /** Letzter Lauf im Hintergrund: Zeit|gefunden|gespeichert|Fehler */
+    fun log(time: Long, found: Int, saved: Int, error: String) =
+        runCatching { com.junkfood.seal.util.PreferenceUtil.run { LOG.updateString("$time|$found|$saved|${error.take(120)}") } }
+
+    data class LastRun(val time: Long, val found: Int, val saved: Int, val error: String)
+
+    fun lastRun(): LastRun? =
+        runCatching {
+                com.junkfood.seal.util.PreferenceUtil.run { LOG.getString() }.split('|', limit = 4).takeIf { it.size == 4 }?.let {
+                    LastRun(it[0].toLong(), it[1].toInt(), it[2].toInt(), it[3])
+                }
+            }
+            .getOrNull()
+
+    /** Darf die App im Hintergrund arbeiten (Akku-Optimierung aus)? */
+    fun batteryOk(context: Context): Boolean =
+        runCatching { (context.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager).isIgnoringBatteryOptimizations(context.packageName) }
+            .getOrDefault(true)
+
+    fun requestBattery(context: Context) {
+        runCatching {
+            context.startActivity(
+                Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, android.net.Uri.parse("package:" + context.packageName))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        }
+    }
+
     /** Alle aktuellen Status aus den freigegebenen Ordnern (neueste zuerst). */
     fun current(context: Context): List<NjStatusItem> =
         NjStatusSource.entries.flatMap { s -> NjStatuses.treeUri(context, s)?.let { NjStatuses.list(context, it) } ?: emptyList() }
@@ -65,10 +95,21 @@ object NjStatusAuto {
 class NjStatusWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val ctx = applicationContext
-        val items = runCatching { NjStatusAuto.current(ctx) }.getOrDefault(emptyList())
-        if (NjStatusAuto.enabled() || inputData.getBoolean("saveAll", false))
-            items.filterNot { NjStatuses.isSaved(it) }.forEach { NjStatuses.save(ctx, it) }
-        NjStatusWidgetProvider.render(ctx, items)
+        var saved = 0
+        var found = 0
+        var error = ""
+        try {
+            val withAccess = NjStatusSource.entries.filter { NjStatuses.treeUri(ctx, it) != null }
+            if (withAccess.isEmpty()) error = "no_access"
+            val items = NjStatusAuto.current(ctx)
+            found = items.size
+            if (NjStatusAuto.enabled() || inputData.getBoolean("saveAll", false))
+                items.filterNot { NjStatuses.isSaved(it) }.forEach { if (NjStatuses.save(ctx, it) != null) saved++ }
+            runCatching { NjStatusWidgetProvider.render(ctx, items) }
+        } catch (t: Throwable) {
+            error = t.javaClass.simpleName + ": " + (t.message ?: "")
+        }
+        NjStatusAuto.log(System.currentTimeMillis(), found, saved, error)
         return Result.success()
     }
 }

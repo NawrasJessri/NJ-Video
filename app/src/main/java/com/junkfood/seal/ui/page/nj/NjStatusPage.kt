@@ -268,6 +268,30 @@ fun NjStatusPage(bottomPadding: androidx.compose.ui.unit.Dp) {
                         Column(Modifier.weight(1f)) {
                             Text(stringResource(R.string.nj_status_auto), color = c.ink, fontWeight = FontWeight.Bold, fontSize = 13.5.sp)
                             Text(stringResource(R.string.nj_status_auto_hint), color = c.inkSoft, fontSize = 11.sp)
+                            if (auto) {
+                                val last = remember(refresh, savedTick) { NjStatusAuto.lastRun() }
+                                Text(
+                                    when {
+                                        last == null -> stringResource(R.string.nj_status_auto_never)
+                                        last.error == "no_access" -> stringResource(R.string.nj_status_auto_noaccess)
+                                        last.error.isNotEmpty() -> stringResource(R.string.nj_status_auto_error, last.error)
+                                        else -> stringResource(
+                                            R.string.nj_status_auto_last,
+                                            java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(last.time)),
+                                            last.found, last.saved,
+                                        )
+                                    },
+                                    color = if (last?.error?.isNotEmpty() == true) GlassTint.Rose.c2 else GlassTint.Green.c2,
+                                    fontSize = 11.5.sp, fontWeight = FontWeight.Bold,
+                                )
+                                if (!NjStatusAuto.batteryOk(context))
+                                    Text(
+                                        "🔋 " + stringResource(R.string.nj_status_auto_battery),
+                                        color = GlassPalette.Gold, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold,
+                                        modifier = Modifier.padding(top = 4.dp).clip(RoundedCornerShape(10.dp)).background(c.chip)
+                                            .clickable { NjStatusAuto.requestBattery(context) }.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    )
+                            }
                         }
                         androidx.compose.material3.Switch(
                             checked = auto,

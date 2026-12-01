@@ -207,11 +207,14 @@ object NjAppLanguage {
     fun set(tag: String) = KEY.updateString(tag)
 
     fun tag(): String {
-        val own = runCatching { KEY.getString() }.getOrDefault("")
-        if (own.isNotEmpty()) return own
+        // maßgeblich ist die Sprache, die Android/AppCompat für die App führt (auch wenn sie in den System-Einstellungen gewählt wurde)
         val sys = runCatching { androidx.appcompat.app.AppCompatDelegate.getApplicationLocales()[0]?.language.orEmpty() }.getOrDefault("")
-        if (sys.isNotEmpty()) runCatching { set(sys) } // für den nächsten Start merken
-        return sys
+        if (sys.isNotEmpty()) {
+            runCatching { set(sys) }
+            return sys
+        }
+        // nur auf älteren Android-Versionen kurz nach dem Start leer → gespeicherte Wahl verwenden
+        return if (android.os.Build.VERSION.SDK_INT < 33) runCatching { KEY.getString() }.getOrDefault("") else ""
     }
 }
 

@@ -1,4 +1,11 @@
-## NJ Video 2.9.0
+## NJ Video 2.9.1
+
+**Behoben / verbessert**
+- **„Was ist neu“** folgt jetzt immer der tatsächlichen App-Sprache von Android (auch wenn sie in den System-Einstellungen gewählt wurde); die eigene Kopie dient nur noch als Ersatz auf älteren Android-Versionen
+- **WhatsApp-Status automatisch speichern**: Die Statusseite zeigt den letzten Lauf im Hintergrund (Uhrzeit, gefunden, gespeichert oder Fehler/fehlender Ordnerzugriff) und bietet „Im Hintergrund erlauben (Akku)“ an, wenn die Akku-Optimierung die App bremst
+- Hintergrundprüfung robuster (Fehler werden abgefangen und protokolliert, Widget wird trotzdem aktualisiert)
+
+**Aus 2.9.0**
 
 **Neu**
 - **Privater Tresor** (Einstellungen → Privater Tresor, ✨ → „In den Tresor“, auch aus der Status-Vorschau): Dateien im app-eigenen Speicher, unsichtbar für Galerie und andere Apps, Zugang mit Fingerabdruck oder PIN, sperrt beim Verlassen
