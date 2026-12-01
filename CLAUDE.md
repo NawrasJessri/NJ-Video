@@ -35,12 +35,17 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 - Vorschau ohne Windows: `desktop/src/index.html` im Browser öffnen (Simulationsmodus in `bridge.js`).
 
 ## Website (GitHub Pages)
-- Quelle: `tools/site/template.html` (Glas-Design, Platzhalter `{{schlüssel}}`) + `tools/site/texts.json` (ar/de/en),
-  Bilder in `docs/assets/` (WebP), Schrift Cairo lokal in `docs/assets/fonts/` (keine Google-Fonts – DSGVO).
-- `python3 tools/site/sync_root.py` erzeugt statische Seiten mit fertigem Text: `index.html` (ar), `de/index.html`,
-  `en/index.html`, `sitemap.xml`, `llms.txt`; `docs/index.html` ist nur Weiterleitung. Versionsnummern kommen
-  automatisch aus `Version.kt`/`tauri.conf.json` → **bei jedem Release ausführen** und Abschnitt „Neu“ (`n1`–`n6`) anpassen.
-- Keine Anfragen an Drittserver (kein GitHub-API-Abruf, keine externen Schriften). Adresse: https://nawrasjessri.github.io/NJ-Video/
+- Quellen in `tools/site/`: `layout.html` (Kopf/Fuß, Sprachwahl), `home.html`, `style.css`, `texts.json` (ar/de/en),
+  `guides.json` (Anleitungen), `changelog.json` (Versionsverlauf), `stats.json` (Downloadzahl). Bilder in `docs/assets/` (WebP),
+  Schrift Cairo lokal in `docs/assets/fonts/` (keine Google-Fonts, keine Anfragen an Drittserver – DSGVO).
+- `python3 tools/site/sync_root.py` erzeugt statische Seiten je Sprache (ar = Hauptordner, `de/`, `en/`): Startseite,
+  `changelog/`, `guides/`, `guides/<thema>/`, dazu `sitemap.xml`, `llms.txt`; `docs/index.html` ist nur Weiterleitung.
+  Versionsnummern automatisch aus `Version.kt`/`tauri.conf.json`, Downloadzahl über `gh api` (sonst letzter Wert aus `stats.json`).
+- **Bei jedem Release:** `python3 tools/site/make_changelog.py` (braucht Git-Historie, liest `nj_whats_new_body`/`whats_new_body`),
+  Abschnitt „Neu“ (`n1`–`n6`, `nw_win` in `texts.json`) anpassen, dann `sync_root.py`.
+- Sprache: ohne gespeicherte Wahl öffnet die Seite automatisch die Browsersprache (sonst Englisch), Bots werden nicht umgeleitet;
+  danach Hinweis mit Umschalter. Erklärvideo: `docs/assets/video/nj-video.mp4` + `poster.webp` (erscheint automatisch).
+- Adresse: https://nawrasjessri.github.io/NJ-Video/
 
 ## Entfernt (2.8.1 / Windows 1.3.1, auf Wunsch des Nutzers)
 - Handy ↔ PC-Verbindung und Hörbibliothek wurden wieder entfernt – nicht erneut vorschlagen.

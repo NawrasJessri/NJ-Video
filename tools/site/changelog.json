@@ -1,0 +1,132 @@
+{
+ "android": [
+  {
+   "v": "2.10.0",
+   "date": "2026-12-01",
+   "en": "• New tool “For status” (✨): split long videos into equal parts and post them to your WhatsApp status in order\n• “Make smaller” → “WhatsApp”: automatically under 16 MB, with estimated size and a direct WhatsApp button\n• “Wait for Wi-Fi” on mobile data: downloads start when Wi-Fi is back",
+   "de": "• Neues Werkzeug „Für Status“ (✨): lange Videos in gleich lange Teile teilen und der Reihe nach im WhatsApp-Status posten\n• „Verkleinern“ → „WhatsApp“: automatisch unter 16 MB, mit geschätzter Größe und direkter WhatsApp-Taste\n• „Auf WLAN warten“ bei mobilen Daten: Downloads starten, sobald WLAN da ist",
+   "ar": "• أداة جديدة «للحالة» (✨): تقسيم الفيديو الطويل إلى أجزاء متساوية ونشرها بالترتيب في حالة واتساب\n• «تصغير الحجم» ← «واتساب»: أقل من 16 م.ب تلقائيًا، مع الحجم المتوقع وزر إرسال مباشر إلى واتساب\n• «انتظر الواي فاي» على بيانات الهاتف: يبدأ التنزيل عند توفر الواي فاي"
+  },
+  {
+   "v": "2.9.0",
+   "date": "2026-11-30",
+   "en": "• Private vault with fingerprint/PIN (✨ → “To vault”, also for statuses)\n• Smart cleanup: duplicates, leftovers, large and old files, history without files – recycle bin on Android 11+\n• WhatsApp statuses: automatic saving and a new widget with “Save all”\n• Images from Instagram/Facebook/X posts\n• Automatic subtitles (Settings) and data saver on mobile data\n• Bottom bar with 4 buttons – Favorites are now in “Downloads”",
+   "de": "• Privater Tresor mit Fingerabdruck/PIN (✨ → „In den Tresor“, auch für Status)\n• Intelligent aufräumen: Duplikate, Reste, große und alte Dateien, Verlauf ohne Dateien – Papierkorb ab Android 11\n• WhatsApp-Status: automatisch speichern und neues Widget mit „Alle speichern“\n• Bilder aus Instagram-/Facebook-/X-Beiträgen\n• Automatische Untertitel (Einstellungen) und Datensparmodus bei mobilen Daten\n• Untere Leiste mit 4 Tasten – Favoriten jetzt unter „Downloads“",
+   "ar": "• الخزنة الخاصة بالبصمة/الرمز (✨ ← «إلى الخزنة»، وللحالات أيضاً)\n• التنظيف الذكي: المكررات والبقايا والملفات الكبيرة والقديمة والسجلات بلا ملفات – مع سلة المحذوفات من أندرويد 11\n• حالات واتساب: حفظ تلقائي وويدجت جديد فيه «حفظ الكل»\n• صور منشورات إنستغرام وفيسبوك وX\n• ترجمة تلقائية (الإعدادات) وتوفير البيانات على بيانات الهاتف\n• شريط سفلي بأربعة أزرار – «المفضلة» صارت داخل «التنزيلات»"
+  },
+  {
+   "v": "2.8.1",
+   "date": "2026-11-30",
+   "en": "• WhatsApp statuses: filter photos / videos\n• “Favorites” tab is back (the audio library and the PC connection were removed)\n• Widget: reads the copied link more reliably and starts the download right away\n• “What’s new” and the terms page always appear in the app language\n• Kept: ringtone maker, stickers, cut, GIF, enhance audio, voice message, cover image",
+   "de": "• WhatsApp-Status: Fotos / Videos filtern\n• Tab „Favoriten“ ist zurück (Hörbibliothek und PC-Verbindung wurden entfernt)\n• Widget: liest den kopierten Link zuverlässiger und startet den Download sofort\n• „Was ist neu“ und die Zustimmungsseite erscheinen immer in der App-Sprache\n• Bleibt: Klingelton-Werkstatt, Sticker, Schneiden, GIF, Ton verbessern, Sprachnachricht, Titelbild",
+   "ar": "• حالات واتساب: فلتر الصور / الفيديو\n• عاد تبويب «المفضلة» (أُزيلت المكتبة الصوتية والربط مع الكمبيوتر)\n• الويدجت: يقرأ الرابط المنسوخ بثبات أكبر ويبدأ التنزيل فوراً\n• صفحة «الجديد» وصفحة الشروط تظهران دائماً بلغة التطبيق\n• باقٍ: صانع النغمات، الملصقات، القصّ، GIF، تحسين الصوت، الرسالة الصوتية، صورة الغلاف"
+  },
+  {
+   "v": "2.8.0",
+   "date": "2026-11-30",
+   "en": "• Phone and PC: send to NJ Video for Windows (✨ → “To PC”), files from the PC under Settings → Phone and PC\n• Audio library replaces the “Favorites” tab – favorites are now a section inside the library\n• Background playback with notification, Bluetooth buttons, sleep timer and speed\n• Ringtone maker with real waveform, preview and gentle fade\n• All tools from 2.7 (statuses, stickers, audio enhancement …) remain",
+   "de": "• Handy und PC: an NJ Video für Windows senden (✨ → „An den PC“), Dateien vom PC unter Einstellungen → Handy und PC\n• Die Hörbibliothek ersetzt den Tab „Favoriten“ – die Favoriten sind jetzt ein Bereich in der Bibliothek\n• Hintergrundwiedergabe mit Benachrichtigung, Bluetooth-Tasten, Schlaf-Timer und Tempo\n• Klingelton-Werkstatt mit echter Wellenform, Vorhören und sanftem Ausblenden\n• Alle Werkzeuge aus 2.7 (Status, Sticker, Tonverbesserung …) bleiben",
+   "ar": "• الهاتف والكمبيوتر: الإرسال إلى NJ Video لويندوز (✨ ← «إلى الكمبيوتر»)، والملفات من الكمبيوتر في الإعدادات ← الهاتف والكمبيوتر\n• «المكتبة» تحل محل تبويب «المفضلة» – والمفضلة صارت قسماً ⭐ داخل المكتبة\n• تشغيل في الخلفية مع الإشعار وأزرار البلوتوث ومؤقّت النوم والسرعة\n• صانع النغمات بموجة صوتية حقيقية واستماع مسبق وتلاشٍ تدريجي\n• كل أدوات الإصدار 2.7 (الحالات، الملصقات، تحسين الصوت…) باقية"
+  },
+  {
+   "v": "2.7.2",
+   "date": "2026-11-30",
+   "en": "• New app icon and new photo in the app\n• WhatsApp statuses: save photos and videos – one or all – share or repost\n• Animated WhatsApp stickers in your own pack\n• Tools for every file (✨ in the history): cut, GIF, enhance audio, voice message, cover image, make smaller\n• “NJ download” button in the quick settings\n• Terms of use and privacy page\n• Fixed: this “What’s new” page now always appears after an update\n• The original file always stays unchanged",
+   "de": "• Neues App-Symbol und neues Foto in der App\n• WhatsApp-Status: Fotos und Videos speichern – einzeln oder alle – teilen oder erneut posten\n• Animierte WhatsApp-Sticker im eigenen Paket\n• Werkzeuge für jede Datei (✨ im Verlauf): Schneiden, GIF, Ton verbessern, Sprachnachricht, Titelbild, Verkleinern\n• Kachel „NJ laden“ in den Schnelleinstellungen\n• Nutzungsbedingungen und Datenschutzseite\n• Behoben: Diese Seite „Was ist neu“ erscheint jetzt nach jedem Update zuverlässig\n• Das Original bleibt immer unverändert",
+   "ar": "• أيقونة جديدة للتطبيق وصورة جديدة داخله\n• حالات واتساب: حفظ الصور والفيديوهات – واحدة أو الكل – ومشاركتها أو إعادة نشرها\n• ملصقات واتساب متحركة في حزمتك الخاصة\n• أدوات لكل ملف (زر ✨ في السجل): قصّ، GIF، تحسين الصوت، رسالة صوتية، صورة الغلاف، تصغير الحجم\n• زر «NJ تنزيل» في الإعدادات السريعة\n• شروط الاستخدام وصفحة الخصوصية\n• إصلاح: صفحة «ما الجديد» هذه تظهر الآن بعد كل تحديث\n• الملف الأصلي يبقى دائمًا كما هو"
+  },
+  {
+   "v": "2.7.1",
+   "date": "2026-11-30",
+   "en": "• WhatsApp statuses: save photos and videos – one or all – share or repost\n• Animated WhatsApp stickers in your own pack\n• Tools for every file (✨ in the history): cut, GIF, enhance audio, voice message, cover image, make smaller\n• “NJ download” button in the quick settings\n• Terms of use and privacy page\n• Fixed: this “What’s new” page now always appears after an update\n• The original file always stays unchanged",
+   "de": "• WhatsApp-Status: Fotos und Videos speichern – einzeln oder alle – teilen oder erneut posten\n• Animierte WhatsApp-Sticker im eigenen Paket\n• Werkzeuge für jede Datei (✨ im Verlauf): Schneiden, GIF, Ton verbessern, Sprachnachricht, Titelbild, Verkleinern\n• Kachel „NJ laden“ in den Schnelleinstellungen\n• Nutzungsbedingungen und Datenschutzseite\n• Behoben: Diese Seite „Was ist neu“ erscheint jetzt nach jedem Update zuverlässig\n• Das Original bleibt immer unverändert",
+   "ar": "• حالات واتساب: حفظ الصور والفيديوهات – واحدة أو الكل – ومشاركتها أو إعادة نشرها\n• ملصقات واتساب متحركة في حزمتك الخاصة\n• أدوات لكل ملف (زر ✨ في السجل): قصّ، GIF، تحسين الصوت، رسالة صوتية، صورة الغلاف، تصغير الحجم\n• زر «NJ تنزيل» في الإعدادات السريعة\n• شروط الاستخدام وصفحة الخصوصية\n• إصلاح: صفحة «ما الجديد» هذه تظهر الآن بعد كل تحديث\n• الملف الأصلي يبقى دائمًا كما هو"
+  },
+  {
+   "v": "2.7.0",
+   "date": "2026-11-30",
+   "en": "• NEW: WhatsApp status – view statuses, save one or all, share or repost (new “Status” tab)\n• NEW tools for every file (✨ button in the history): cut a clip, animated WhatsApp stickers (as your own pack), GIF, enhance audio (noise, volume, speech), voice message for WhatsApp, cover image in high quality\n• NEW: “NJ download” button in the quick settings – copy a link, swipe down, tap\n• NEW: terms of use and privacy page – please confirm once\n• The original file always stays unchanged",
+   "de": "• NEU: WhatsApp-Status – Status ansehen, einzeln oder alle speichern, teilen oder erneut posten (neuer Tab „Status“)\n• NEUE Werkzeuge für jede Datei (✨-Schaltfläche im Verlauf): Ausschnitt schneiden, animierte WhatsApp-Sticker (als eigenes Paket), GIF, Ton verbessern (Rauschen, Lautstärke, Sprache), Sprachnachricht für WhatsApp, Titelbild in hoher Qualität\n• NEU: Kachel „NJ laden“ in den Schnelleinstellungen – Link kopieren, nach unten wischen, tippen\n• NEU: Nutzungsbedingungen und Datenschutzseite – bitte einmal bestätigen\n• Das Original bleibt immer unverändert",
+   "ar": "• جديد: حالات واتساب – شاهِد الحالات واحفظ واحدة أو الكل، وشاركها أو أعد نشرها (تبويب «الحالات» الجديد)\n• أدوات جديدة لكل ملف (زر ✨ في السجل): قصّ مقطع، ملصقات واتساب متحركة (في حزمة خاصة بك)، صورة GIF، تحسين الصوت (الضجيج والمستوى والكلام)، رسالة صوتية لواتساب، صورة الغلاف بجودة عالية\n• جديد: زر «NJ تنزيل» في الإعدادات السريعة – انسخ الرابط، اسحب للأسفل، اضغط\n• جديد: شروط الاستخدام وصفحة الخصوصية – يُرجى الموافقة مرة واحدة\n• الملف الأصلي يبقى دائماً كما هو"
+  },
+  {
+   "v": "2.6.4",
+   "date": "2026-11-29",
+   "en": "• Better protection: after 5 wrong PIN attempts, input is paused for a while\n• Your data (cookies and PIN) stays on the phone and is not included in automatic backups\n• English can now be chosen as app language (Settings → App language)\n• New: NJ Video for Windows – download link on the “About” page\n• From 2.6: repeat a section (A–B), continue where you stopped, kids timer, backup",
+   "de": "• Mehr Sicherheit: Nach 5 falschen PIN-Versuchen wird die Eingabe vorübergehend gesperrt\n• Ihre Daten (Cookies und PIN) bleiben auf dem Handy und werden nicht automatisch gesichert\n• Englisch ist jetzt als App-Sprache wählbar (Einstellungen → Sprache der App)\n• Neu: NJ Video für Windows – Download-Link auf der Seite „Über die App“\n• Aus 2.6: Abschnitt wiederholen (A–B), Fortsetzen, Zeitlimit im Kindermodus, Sicherung",
+   "ar": "• حماية أقوى: بعد 5 محاولات خاطئة لرمز القفل يتوقف الإدخال مؤقتًا\n• بياناتك (ملفات تعريف الارتباط والرمز) تبقى على الهاتف ولا تُنسخ في النسخ الاحتياطي التلقائي\n• يمكن الآن اختيار الإنجليزية لغةً للتطبيق (الإعدادات ← لغة التطبيق)\n• جديد: NJ Video لويندوز – رابط التحميل في صفحة «حول التطبيق»\n• من الإصدار 2.6: تكرار مقطع (A–B)، الإكمال من حيث توقفت، مؤقّت الأطفال، النسخ الاحتياطي"
+  },
+  {
+   "v": "2.6.3",
+   "date": "2026-11-29",
+   "en": "• English can now be chosen as app language (Settings → App language)\n• New: NJ Video for Windows – download link on the “About” page\n• From 2.6: repeat a section (A–B), continue where you stopped, kids timer, backup",
+   "de": "• Englisch ist jetzt als App-Sprache wählbar (Einstellungen → Sprache der App)\n• Neu: NJ Video für Windows – Download-Link auf der Seite „Über die App“\n• Aus 2.6: Abschnitt wiederholen (A–B), Fortsetzen, Zeitlimit im Kindermodus, Sicherung",
+   "ar": "• يمكن الآن اختيار الإنجليزية لغةً للتطبيق (الإعدادات ← لغة التطبيق)\n• جديد: NJ Video لويندوز – رابط التحميل في صفحة «حول التطبيق»\n• من الإصدار 2.6: تكرار مقطع (A–B)، الإكمال من حيث توقفت، مؤقّت الأطفال، النسخ الاحتياطي"
+  },
+  {
+   "v": "2.6.2",
+   "date": "2026-11-29",
+   "en": "• Repeat a section (A–B) in the player – ideal for practicing sentences\n• Videos and audio continue where you stopped\n• Time limit for kids mode and backup of favorites and settings\n• “About the app” page refreshed\n• This overview appears once after every update",
+   "de": "• Abschnitt wiederholen (A–B) im Player – ideal zum Nachsprechen\n• Videos und Audios starten dort, wo Sie aufgehört haben\n• Zeitlimit im Kindermodus sowie Sicherung von Favoriten und Einstellungen\n• Seite „Über die App“ überarbeitet\n• Diese Übersicht erscheint nach jedem Update einmal",
+   "ar": "• تكرار مقطع (A–B) في المشغّل – مثالي للتدرّب على الجمل\n• الفيديو والصوت يكملان من حيث توقفت\n• مؤقّت لوضع الأطفال ونسخ احتياطي للمفضلة والإعدادات\n• تحديث صفحة «حول التطبيق»\n• تظهر هذه النافذة مرة واحدة بعد كل تحديث"
+  },
+  {
+   "v": "2.6.1",
+   "date": "2026-11-29",
+   "en": "• Repeat a section (A–B) in the player – ideal for practicing sentences\n• Videos and audio continue where you stopped\n• Time limit for kids mode (PIN needed to continue)\n• Backup and restore of history, favorites and settings\n• New: this overview appears once after every update",
+   "de": "• Abschnitt wiederholen (A–B) im Player – ideal zum Nachsprechen\n• Videos und Audios starten dort, wo Sie aufgehört haben\n• Zeitlimit für den Kindermodus (zum Weiterschauen ist die PIN nötig)\n• Sicherung und Wiederherstellung von Verlauf, Favoriten und Einstellungen\n• Neu: Diese Übersicht erscheint nach jedem Update einmal",
+   "ar": "• تكرار مقطع (A–B) في المشغّل – مثالي للتدرّب على الجمل\n• الفيديو والصوت يكملان من حيث توقفت\n• مؤقّت لوضع الأطفال (يلزم الرمز للمتابعة)\n• نسخ احتياطي واستعادة للسجل والمفضلة والإعدادات\n• جديد: تظهر هذه النافذة مرة واحدة بعد كل تحديث"
+  }
+ ],
+ "windows": [
+  {
+   "v": "1.5.0",
+   "date": "2026-12-01",
+   "ar": "• جديد: «للحالة» – تقسيم الفيديو الطويل إلى أجزاء متساوية لحالة واتساب\n• تصغير الحجم: خيار «واتساب» يضبط الجودة تلقائيًا ليبقى الملف أقل من 16 م.ب\n• الملف الأصلي يبقى دائمًا كما هو",
+   "de": "• Neu: „Für Status“ – lange Videos in gleich lange Teile für den WhatsApp-Status teilen\n• Verkleinern: Option „WhatsApp“ passt die Qualität automatisch an, damit die Datei unter 16 MB bleibt\n• Das Original bleibt immer unverändert",
+   "en": "• New: “For status” – split long videos into equal parts for a WhatsApp status\n• Make smaller: the “WhatsApp” option adjusts the quality so the file stays under 16 MB\n• The original always stays unchanged"
+  },
+  {
+   "v": "1.4.0",
+   "date": "2026-11-30",
+   "ar": "• جديد: «الخزنة» – ملفات مخفية بكلمة سر\n• جديد: «التنظيف الذكي» – المكررات والبقايا والملفات الكبيرة، مع سلة المحذوفات\n• جديد: تنزيل صور منشورات إنستغرام وفيسبوك وX\n• زر 🔒 بجانب كل ملف في السجل",
+   "de": "• Neu: „Tresor“ – versteckte Dateien mit Passwort\n• Neu: „Aufräumen“ – Duplikate, Reste und große Dateien, mit Papierkorb\n• Neu: Bilder aus Instagram-, Facebook- und X-Beiträgen laden\n• 🔒-Taste bei jeder Datei im Verlauf",
+   "en": "• New: “Vault” – hidden files with a password\n• New: “Cleanup” – duplicates, leftovers and large files, with recycle bin\n• New: download images from Instagram, Facebook and X posts\n• 🔒 button next to every file in the history"
+  },
+  {
+   "v": "1.3.1",
+   "date": "2026-11-30",
+   "ar": "• أُزيلت صفحتا «الهاتف» و«المكتبة الصوتية» بناءً على ملاحظاتكم\n• تبقى صفحة «الأدوات»: قصّ، ملصق واتساب، GIF، مقطع صوتي، تحسين الصوت، رسالة صوتية، صورة الغلاف\n• تحسينات في الثبات",
+   "de": "• Seiten „Handy“ und „Hörbibliothek“ nach euren Rückmeldungen entfernt\n• Die Seite „Werkzeuge“ bleibt: Schneiden, WhatsApp-Sticker, GIF, Audio-Ausschnitt, Ton verbessern, Sprachnachricht, Titelbild\n• Stabilitätsverbesserungen",
+   "en": "• The “Phone” and “Audio library” pages were removed based on your feedback\n• The “Tools” page stays: cut, WhatsApp sticker, GIF, audio clip, enhance audio, voice message, cover image\n• Stability improvements"
+  },
+  {
+   "v": "1.3.0",
+   "date": "2026-11-30",
+   "ar": "• جديد: صفحة «الهاتف» – استقبال الملفات من الهاتف وإرسالها إليه عبر الواي فاي (رمز QR أو رمز من 4 أرقام)\n• جديد: «المكتبة الصوتية» بأقسام (دروس، أناشيد، قرآن، قصص)، والإكمال من حيث توقفت، ومؤقّت النوم، والسرعة\n• مشغّل صوتي صغير يبقى أسفل الشاشة أثناء التنقل",
+   "de": "• Neu: Seite „Handy“ – Dateien vom Handy empfangen und an das Handy senden, über WLAN (QR-Code oder 4-stelliger Code)\n• Neu: „Hörbibliothek“ mit Bereichen (Unterricht, Lieder, Koran, Geschichten), Fortsetzen, Schlaf-Timer und Tempo\n• Kleiner Audio-Player bleibt beim Wechseln der Seiten unten sichtbar",
+   "en": "• New: “Phone” page – receive files from the phone and send files to it via Wi-Fi (QR code or 4-digit code)\n• New: “Audio library” with sections (lessons, songs, Quran, stories), resume, sleep timer and speed\n• A small audio player stays at the bottom while you switch pages"
+  },
+  {
+   "v": "1.2.2",
+   "date": "2026-11-30",
+   "ar": "• جديد: صفحة «الأدوات» – قصّ مقطع، ملصق واتساب متحرك، صورة GIF، مقطع صوتي MP3\n• تحسين الصوت: إزالة الضجيج وتوحيد المستوى وتقوية الكلام\n• رسالة صوتية جاهزة لواتساب، وصورة الغلاف من أي لحظة\n• خيار حفظ صورة الغلاف مع كل تنزيل (الإعدادات)\n• شروط الاستخدام وصفحة الخصوصية – يُرجى الموافقة مرة واحدة\n• الملف الأصلي يبقى دائمًا كما هو",
+   "de": "• Neu: Seite „Werkzeuge“ – Ausschnitt schneiden, animierter WhatsApp-Sticker, GIF, Audio-Ausschnitt als MP3\n• Ton verbessern: Rauschen entfernen, Lautstärke angleichen, Sprache verstärken\n• Sprachnachricht für WhatsApp und Titelbild von jeder Stelle\n• Option: Titelbild zu jedem Download speichern (Einstellungen)\n• Nutzungsbedingungen und Datenschutzseite – bitte einmal bestätigen\n• Das Original bleibt immer unverändert",
+   "en": "• New: “Tools” page – cut a clip, animated WhatsApp sticker, GIF, audio clip as MP3\n• Enhance audio: remove noise, even out volume, clearer speech\n• Voice message for WhatsApp and a cover image from any moment\n• Option: save the cover image with every download (settings)\n• Terms of use and privacy page – please confirm once\n• The original always stays unchanged"
+  },
+  {
+   "v": "1.1.0",
+   "date": "2026-11-29",
+   "ar": "• إصلاح أخطاء التنزيل (دعم يوتيوب الجديد) ومكان الحفظ\n• صيغ متعددة: MP4 (موصى بها) وMKV وWEBM، وللصوت MP3 وM4A وOPUS وWAV وFLAC\n• معاينة الفيديو مع الحجم المتوقع لكل جودة\n• أيقونة بجانب الساعة، ومراقبة الروابط المنسوخة، وسحب الرابط وإفلاته\n• إشعار عند الانتهاء، ومشغّل داخلي بالسرعة وتكرار A–B\n• المفضلة، وتصغير الفيديو لواتساب، وتحديث بضغطة، ونسخة محمولة",
+   "de": "• Download-Fehler behoben (neue YouTube-Unterstützung) und Speicherort korrigiert\n• Mehrere Formate: MP4 (empfohlen), MKV, WEBM – Audio: MP3, M4A, OPUS, WAV, FLAC\n• Vorschau mit geschätzter Größe je Qualität\n• Symbol neben der Uhr, kopierte Links überwachen, Links per Drag & Drop\n• Benachrichtigung bei Abschluss, interner Player mit Tempo und A–B\n• Favoriten, Video verkleinern für WhatsApp, Ein-Klick-Update, portable Version",
+   "en": "• Fixed download errors (new YouTube support) and the download location\n• Several formats: MP4 (recommended), MKV, WEBM – audio: MP3, M4A, OPUS, WAV, FLAC\n• Preview with estimated size per quality\n• Tray icon, watching copied links, drag & drop links\n• Notification when finished, built-in player with speed and A–B\n• Favorites, shrink videos for WhatsApp, one-click update, portable version"
+  },
+  {
+   "v": "1.0.0",
+   "date": "2026-11-29",
+   "ar": "• أول نسخة من NJ Video لويندوز\n• فيديو حتى 1080p أو صوت MP3\n• ترجمة عربية وألمانية وإنجليزية\n• قوائم تشغيل كاملة وعدة روابط معًا\n• سجل مع بحث، ووضع داكن، وثلاث لغات",
+   "de": "• Erste Version von NJ Video für Windows\n• Video bis 1080p oder Audio als MP3\n• Untertitel auf Arabisch, Deutsch und Englisch\n• Ganze Playlists und mehrere Links gleichzeitig\n• Verlauf mit Suche, dunkler Modus und drei Sprachen",
+   "en": "• First version of NJ Video for Windows\n• Video up to 1080p or audio as MP3\n• Subtitles in Arabic, German and English\n• Whole playlists and several links at once\n• Searchable history, dark mode and three languages"
+  }
+ ]
+}

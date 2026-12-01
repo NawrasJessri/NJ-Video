@@ -1,0 +1,128 @@
+[
+ {
+  "slug": "download-video", "icon": "link", "tint": "g-blue",
+  "ar": {
+   "title": "كيف تنزّل فيديو من يوتيوب أو فيسبوك أو إنستغرام أو تيك توك",
+   "desc": "انسخ الرابط والصقه في NJ Video، واختر الجودة حتى 4K. مجانًا وبلا إعلانات، على الأندرويد وويندوز.",
+   "steps": ["افتح الفيديو في يوتيوب أو فيسبوك أو إنستغرام أو تيك توك، واضغط «مشاركة» ثم «نسخ الرابط».", "افتح NJ Video والصق الرابط في الخانة «الصق رابط الفيديو هنا». أو اختر NJ Video مباشرة من قائمة «مشاركة».", "اختر «فيديو»، ثم الجودة: 360p للحجم الصغير، أو 720p، أو 1080p لأفضل صورة.", "اضغط «ابدأ التنزيل» وتابع التقدّم في «التنزيلات».", "عند الانتهاء تجد الفيديو في المعرض وفي «سجل التنزيلات»."],
+   "tip": "على بيانات الهاتف يقترح التطبيق 360p ليوفّر باقتك، ويمكنك اختيار «انتظر الواي فاي» ليبدأ التنزيل لاحقًا."
+  },
+  "de": {
+   "title": "Videos von YouTube, Facebook, Instagram oder TikTok herunterladen",
+   "desc": "Link kopieren, in NJ Video einfügen und Qualität bis 4K wählen. Kostenlos und ohne Werbung, für Android und Windows.",
+   "steps": ["Öffne das Video in YouTube, Facebook, Instagram oder TikTok und tippe auf „Teilen“ und dann „Link kopieren“.", "Öffne NJ Video und füge den Link in das Feld „Link zum Video hier einfügen“ ein – oder wähle NJ Video direkt im Menü „Teilen“.", "Wähle „Video“ und die Qualität: 360p für kleine Dateien, 720p oder 1080p für das beste Bild.", "Tippe auf „Download starten“ und verfolge den Fortschritt unter „Downloads“.", "Danach findest du das Video in der Galerie und im „Download-Verlauf“."],
+   "tip": "Bei mobilen Daten schlägt die App 360p vor. Mit „Auf WLAN warten“ startet der Download später im WLAN."
+  },
+  "en": {
+   "title": "How to download a video from YouTube, Facebook, Instagram or TikTok",
+   "desc": "Copy the link, paste it into NJ Video and pick a quality up to 4K. Free and without ads, on Android and Windows.",
+   "steps": ["Open the video in YouTube, Facebook, Instagram or TikTok and tap “Share”, then “Copy link”.", "Open NJ Video and paste the link into the “Paste the video link here” field – or pick NJ Video directly from the “Share” menu.", "Choose “Video” and the quality: 360p for small files, 720p or 1080p for the best picture.", "Tap “Start download” and follow the progress under “Downloads”.", "When it is done, the video is in your gallery and in the “Download history”."],
+   "tip": "On mobile data the app suggests 360p to save data. With “Wait for Wi-Fi” the download starts later on Wi-Fi."
+  }
+ },
+ {
+  "slug": "video-to-mp3", "icon": "music", "tint": "g-gold",
+  "ar": {
+   "title": "كيف تحوّل الفيديو إلى MP3",
+   "desc": "نزّل الصوت فقط من رابط أي فيديو، أو استخرج مقطعًا صوتيًا من فيديو موجود على جهازك.",
+   "steps": ["انسخ رابط الفيديو والصقه في NJ Video.", "اختر «صوت» بدل «فيديو».", "اضغط «ابدأ التنزيل»، فيُحفظ الملف بصيغة MP3 في مجلد الموسيقى.", "لفيديو موجود عندك: افتح «سجل التنزيلات»، واضغط ✨ «الأدوات» بجانب الملف، ثم «قصّ مقطع».", "حدّد البداية والنهاية، واختر «صوت» تحت «احفظ النتيجة كـ»، ثم احفظ."],
+   "tip": "ومن ✨ يمكنك أيضًا صنع «نغمة رنين» أو «رسالة صوتية» جاهزة لواتساب."
+  },
+  "de": {
+   "title": "Video in MP3 umwandeln",
+   "desc": "Nur den Ton aus einem Video-Link laden oder einen Audio-Ausschnitt aus einem Video auf deinem Gerät speichern.",
+   "steps": ["Kopiere den Link zum Video und füge ihn in NJ Video ein.", "Wähle „Audio“ statt „Video“.", "Tippe auf „Download starten“ – die Datei wird als MP3 im Musikordner gespeichert.", "Für ein Video auf deinem Gerät: Öffne den „Download-Verlauf“, tippe neben der Datei auf ✨ „Werkzeuge“ und dann auf „Ausschnitt schneiden“.", "Wähle Anfang und Ende, unter „Ergebnis speichern als“ „Audio“ – und speichern."],
+   "tip": "Über ✨ kannst du auch einen „Klingelton“ oder eine „Sprachnachricht“ für WhatsApp erstellen."
+  },
+  "en": {
+   "title": "How to convert a video to MP3",
+   "desc": "Download only the sound from any video link, or save an audio clip from a video on your device.",
+   "steps": ["Copy the video link and paste it into NJ Video.", "Choose “Audio” instead of “Video”.", "Tap “Start download” – the file is saved as MP3 in your music folder.", "For a video already on your device: open the “Download history”, tap ✨ “Tools” next to the file, then “Cut clip”.", "Pick the start and end, choose “Audio” under “Save the result as” – and save."],
+   "tip": "With ✨ you can also make a “Ringtone” or a ready-to-send WhatsApp “Voice message”."
+  }
+ },
+ {
+  "slug": "whatsapp-status", "icon": "chat", "tint": "g-green",
+  "ar": {
+   "title": "كيف تحفظ حالات واتساب",
+   "desc": "احفظ حالة واحدة أو كل الحالات، صورًا أو مقاطع، أو فعّل الحفظ التلقائي. للاستخدام الخاص فقط.",
+   "steps": ["شاهد الحالة في واتساب أولًا، فهي لا تظهر في NJ Video قبل ذلك.", "افتح NJ Video واضغط «الحالات» في الشريط السفلي.", "في المرة الأولى اضغط «السماح بالوصول»، ثم «استخدام هذا المجلد» و«سماح».", "اختر «الكل» أو «الصور» أو «المقاطع»، واحفظ حالة واحدة أو اضغط «حفظ الكل».", "لتحفظ الحالات الجديدة وحدها، فعّل «حفظ الحالات الجديدة تلقائياً»، ويمكنك إضافة أداة «حالات واتساب» إلى الشاشة الرئيسية."],
+   "tip": "استأذن صاحب الحالة قبل إعادة نشرها، واحترم خصوصيته."
+  },
+  "de": {
+   "title": "WhatsApp-Status speichern",
+   "desc": "Einen oder alle Status speichern, Fotos oder Videos – oder automatisch speichern lassen. Nur für den privaten Gebrauch.",
+   "steps": ["Sieh dir den Status zuerst in WhatsApp an – vorher erscheint er nicht in NJ Video.", "Öffne NJ Video und tippe unten auf „Status“.", "Beim ersten Mal „Zugriff erlauben“ tippen, dann „Diesen Ordner verwenden“ und „Zulassen“.", "Wähle „Alle“, „Fotos“ oder „Videos“ und speichere einen Status oder tippe auf „Alle speichern“.", "Für neue Status ohne Zutun: „Neue Status automatisch speichern“ einschalten – dazu gibt es das Widget „WhatsApp-Status“ für den Startbildschirm."],
+   "tip": "Frage vor dem erneuten Posten um Erlaubnis und respektiere die Privatsphäre anderer."
+  },
+  "en": {
+   "title": "How to save WhatsApp statuses",
+   "desc": "Save one or all statuses, photos or videos – or let them be saved automatically. For private use only.",
+   "steps": ["Watch the status in WhatsApp first – it does not appear in NJ Video before that.", "Open NJ Video and tap “Status” in the bottom bar.", "The first time, tap “Allow access”, then “Use this folder” and “Allow”.", "Choose “All”, “Photos” or “Videos” and save one status or tap “Save all”.", "To save new statuses on their own, turn on “Save new statuses automatically” – and add the “WhatsApp status” widget to your home screen."],
+   "tip": "Ask before reposting someone’s status and respect their privacy."
+  }
+ },
+ {
+  "slug": "split-video-status", "icon": "split", "tint": "g-teal", "new": true,
+  "ar": {
+   "title": "كيف تنشر فيديو طويلًا في حالة واتساب",
+   "desc": "قسّم الفيديو الطويل إلى أجزاء متساوية بأداة «للحالة»، وانشرها في واتساب بالترتيب بضغطة واحدة.",
+   "steps": ["افتح «سجل التنزيلات» واضغط ✨ «الأدوات» بجانب الفيديو.", "اختر «للحالة».", "اختر طول الجزء: 60 ثانية تناسب حالة واتساب، أو 15 أو 30 أو 90 ثانية.", "يعرض التطبيق عدد الأجزاء وطول كل جزء. اضغط «إنشاء الأجزاء».", "اضغط «انشرها على واتساب بالترتيب» واختر «حالتي»، فتظهر الأجزاء واحدًا بعد الآخر."],
+   "tip": "في ويندوز: صفحة «الأدوات» ← «للحالة»، وتُحفظ الأجزاء مرقّمة في مجلد جديد."
+  },
+  "de": {
+   "title": "Lange Videos im WhatsApp-Status posten",
+   "desc": "Mit dem Werkzeug „Für Status“ ein langes Video in gleich lange Teile teilen und der Reihe nach in WhatsApp posten.",
+   "steps": ["Öffne den „Download-Verlauf“ und tippe neben dem Video auf ✨ „Werkzeuge“.", "Wähle „Für Status“.", "Wähle die Länge pro Teil: 60 Sekunden passen zum WhatsApp-Status, oder 15, 30, 90 Sekunden.", "Die App zeigt, wie viele Teile entstehen und wie lang sie sind. Tippe auf „Teile erstellen“.", "Tippe auf „Der Reihe nach in WhatsApp posten“ und wähle „Mein Status“ – die Teile erscheinen nacheinander."],
+   "tip": "Unter Windows: Seite „Werkzeuge“ → „Für Status“; die Teile liegen nummeriert in einem neuen Ordner."
+  },
+  "en": {
+   "title": "How to post a long video to your WhatsApp status",
+   "desc": "Split a long video into equal parts with the “For status” tool and post them to WhatsApp in order with one tap.",
+   "steps": ["Open the “Download history” and tap ✨ “Tools” next to the video.", "Choose “For status”.", "Pick the length of each part: 60 seconds fits a WhatsApp status, or 15, 30 or 90 seconds.", "The app shows how many parts you get and how long they are. Tap “Create parts”.", "Tap “Post to WhatsApp in order” and choose “My status” – the parts appear one after another."],
+   "tip": "On Windows: “Tools” page → “For status”; the parts are saved numbered in a new folder."
+  }
+ },
+ {
+  "slug": "compress-for-whatsapp", "icon": "box", "tint": "g-slate", "new": true,
+  "ar": {
+   "title": "كيف تصغّر حجم الفيديو لإرساله على واتساب",
+   "desc": "يختار خيار «واتساب» الجودة المناسبة تلقائيًا ليبقى الفيديو أقل من 16 م.ب، مع عرض الحجم المتوقع.",
+   "steps": ["افتح «سجل التنزيلات» واضغط ✨ «الأدوات» بجانب الفيديو.", "اختر «تصغير الحجم».", "اختر «واتساب – أقل من 16 م.ب». يظهر الحجم المتوقع تحت كل خيار.", "اضغط «ابدأ» وانتظر قليلًا، والأصل يبقى كما هو.", "اضغط «واتساب» لإرسال النسخة الصغيرة مباشرة."],
+   "tip": "إذا كان الفيديو طويلًا جدًا فلن يتسع في 16 م.ب، وعندها قسّمه بأداة «للحالة»."
+  },
+  "de": {
+   "title": "Video für WhatsApp verkleinern",
+   "desc": "Die Option „WhatsApp“ wählt die Qualität automatisch so, dass das Video unter 16 MB bleibt – mit geschätzter Größe.",
+   "steps": ["Öffne den „Download-Verlauf“ und tippe neben dem Video auf ✨ „Werkzeuge“.", "Wähle „Verkleinern“.", "Wähle „WhatsApp – unter 16 MB“. Unter jeder Stufe steht die geschätzte Größe.", "Tippe auf „Starten“ und warte kurz – das Original bleibt erhalten.", "Tippe auf „WhatsApp“, um die kleine Kopie direkt zu senden."],
+   "tip": "Sehr lange Videos passen nicht in 16 MB – teile sie dann mit „Für Status“."
+  },
+  "en": {
+   "title": "How to make a video smaller for WhatsApp",
+   "desc": "The “WhatsApp” option picks the quality by itself so the video stays under 16 MB – with an estimated size.",
+   "steps": ["Open the “Download history” and tap ✨ “Tools” next to the video.", "Choose “Make smaller”.", "Choose “WhatsApp – under 16 MB”. The estimated size is shown under each option.", "Tap “Start” and wait a moment – the original stays.", "Tap “WhatsApp” to send the small copy directly."],
+   "tip": "Very long videos do not fit into 16 MB – split them with “For status” instead."
+  }
+ },
+ {
+  "slug": "whatsapp-sticker", "icon": "smile", "tint": "g-violet",
+  "ar": {
+   "title": "كيف تصنع ملصق واتساب متحركًا من فيديو",
+   "desc": "اختر لحظة من أي فيديو حتى 6 ثوانٍ، فيصنع NJ Video ملصقًا متحركًا ويضيفه إلى واتساب.",
+   "steps": ["افتح «سجل التنزيلات» واضغط ✨ «الأدوات» بجانب الفيديو.", "اختر «ملصق واتساب».", "حدّد اللحظة المطلوبة (حتى 6 ثوانٍ) بالشريط.", "اضغط «حفظ الملصق». يحفظ التطبيق الملصقات في حزمة «NJ Video».", "بعد 3 ملصقات على الأقل اضغط «إضافة الحزمة إلى واتساب»."],
+   "tip": "يضبط التطبيق حجم الملصق تلقائيًا ليبقى أقل من 500 ك.ب كما يشترط واتساب."
+  },
+  "de": {
+   "title": "Animierte WhatsApp-Sticker aus einem Video erstellen",
+   "desc": "Wähle bis zu 6 Sekunden aus einem Video – NJ Video macht daraus einen animierten Sticker für WhatsApp.",
+   "steps": ["Öffne den „Download-Verlauf“ und tippe neben dem Video auf ✨ „Werkzeuge“.", "Wähle „WhatsApp-Sticker“.", "Wähle mit dem Regler den gewünschten Moment (bis 6 Sekunden).", "Tippe auf „Sticker speichern“ – er landet im Paket „NJ Video“.", "Ab 3 Stickern tippe auf „Paket zu WhatsApp hinzufügen“."],
+   "tip": "Die App hält den Sticker automatisch unter 500 KB, wie WhatsApp es verlangt."
+  },
+  "en": {
+   "title": "How to make an animated WhatsApp sticker from a video",
+   "desc": "Pick up to 6 seconds of any video – NJ Video turns it into an animated sticker for WhatsApp.",
+   "steps": ["Open the “Download history” and tap ✨ “Tools” next to the video.", "Choose “WhatsApp sticker”.", "Pick the moment you want (up to 6 seconds) with the slider.", "Tap “Save sticker” – it goes into the “NJ Video” pack.", "Once you have 3 stickers or more, tap “Add pack to WhatsApp”."],
+   "tip": "The app keeps every sticker under 500 KB, as WhatsApp requires."
+  }
+ }
+]

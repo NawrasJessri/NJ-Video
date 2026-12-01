@@ -13,6 +13,8 @@ on:
       - 'docs/**'
       - 'index.html'
       - 'de/**'
+      - 'changelog/**'
+      - 'guides/**'
       - 'en/**'
       - 'sitemap.xml'
       - 'llms.txt'

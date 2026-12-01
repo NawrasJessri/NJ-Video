@@ -2,13 +2,14 @@
 
 > NJ Video is a free app to download videos and audio from YouTube, Facebook, Instagram, TikTok and hundreds of other sites, with WhatsApp status saving, cutting and stickers. For Android and Windows, no ads and no tracking. Idea & development: Nawras Jessri.
 
-NJ Video (Android 2.9.0, Windows 1.4.0) is a free, open-source video and audio downloader built on Seal, yt-dlp and FFmpeg (GPLv3). Idea and development: Nawras Jessri (نورس جسري). Interface in Arabic, German and English. No ads, no accounts, no tracking. For private and family use only.
+NJ Video (Android 2.10.0, Windows 1.5.0) is a free, open-source video and audio downloader built on Seal, yt-dlp and FFmpeg (GPLv3). Idea and development: Nawras Jessri (نورس جسري). Interface in Arabic, German and English. No ads, no accounts, no tracking. For private and family use only.
 
 ## Downloads
 
 - [Android APK](https://github.com/NawrasJessri/NJ-Video/releases/latest/download/NJ-Video.apk): Android 7.0 or newer
 - [Windows installer](https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Setup.exe): Windows 10 and 11
 - [Source code](https://github.com/NawrasJessri/NJ-Video)
+- [Version history](https://nawrasjessri.github.io/NJ-Video/en/changelog/)
 
 ## Features
 
@@ -21,14 +22,20 @@ NJ Video (Android 2.9.0, Windows 1.4.0) is a free, open-source video and audio d
 - Lock & privacy: Lock with PIN or fingerprint – everything stays on your device.
 - Smart player: Playback speeds, A–B repeat and continue where you left off.
 
-## New in 2.9.0
+## New in 2.10.0
 
-- Private vault: Hide photos and videos from the gallery and other apps, open with fingerprint or PIN.
-- Smart clean-up: Finds duplicates, leftovers, large and old files and moves them to the trash – restorable for 30 days.
-- Auto-save statuses: Saves WhatsApp statuses about every 15 minutes, even when the app is closed – with a home-screen widget.
-- Images from posts: Download images from Instagram, Facebook, X, Threads and Pinterest by pasting the link.
-- Automatic subtitles: Subtitles in Arabic, German or English – translated automatically when needed.
-- Data saver: On mobile data the app suggests 360p to save your data plan.
+- For status: Split long videos into equal parts and post them to your WhatsApp status in order with one tap.
+- Under 16 MB: The “WhatsApp” option in “Make smaller” picks the quality by itself – with an estimated size.
+- Wait for Wi-Fi: On mobile data, save the download for later – it starts on its own on Wi-Fi.
+
+## Guides
+
+- [How to download a video from YouTube, Facebook, Instagram or TikTok](https://nawrasjessri.github.io/NJ-Video/en/guides/download-video/): Copy the link, paste it into NJ Video and pick a quality up to 4K. Free and without ads, on Android and Windows.
+- [How to convert a video to MP3](https://nawrasjessri.github.io/NJ-Video/en/guides/video-to-mp3/): Download only the sound from any video link, or save an audio clip from a video on your device.
+- [How to save WhatsApp statuses](https://nawrasjessri.github.io/NJ-Video/en/guides/whatsapp-status/): Save one or all statuses, photos or videos – or let them be saved automatically. For private use only.
+- [How to post a long video to your WhatsApp status](https://nawrasjessri.github.io/NJ-Video/en/guides/split-video-status/): Split a long video into equal parts with the “For status” tool and post them to WhatsApp in order with one tap.
+- [How to make a video smaller for WhatsApp](https://nawrasjessri.github.io/NJ-Video/en/guides/compress-for-whatsapp/): The “WhatsApp” option picks the quality by itself so the video stays under 16 MB – with an estimated size.
+- [How to make an animated WhatsApp sticker from a video](https://nawrasjessri.github.io/NJ-Video/en/guides/whatsapp-sticker/): Pick up to 6 seconds of any video – NJ Video turns it into an animated sticker for WhatsApp.
 
 ## Pages
 

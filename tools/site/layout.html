@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="{{lang}}" dir="{{dir}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{desc}}">
+<meta name="author" content="Nawras Jessri">
+<link rel="canonical" href="{{url}}">
+{{alternates}}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NJ Video">
+<meta property="og:locale" content="{{locale}}">
+<meta property="og:title" content="{{og_title}}">
+<meta property="og:description" content="{{og_desc}}">
+<meta property="og:image" content="{{site}}docs/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="{{url}}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{og_title}}">
+<meta name="twitter:description" content="{{og_desc}}">
+<meta name="twitter:image" content="{{site}}docs/assets/og.jpg">
+<meta name="theme-color" content="#0F2A4A">
+<link rel="icon" href="{{a}}favicon.png">
+<link rel="apple-touch-icon" href="{{a}}apple-touch-icon.png">
+<link rel="preload" href="{{a}}fonts/{{font}}" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">{{jsonld}}</script>
+<style>
+{{css}}</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#main">{{skip}}</a>
+<div class="offer glass" id="offer" role="status">
+  <span>🌐 {{auto_note}}</span><span class="lang mini">{{langlinks}}</span>
+  <button type="button" id="offerClose" aria-label="{{close}}">×</button>
+</div>
+<header class="top">
+  <div class="bar glass">
+    <a class="brand" href="{{home}}"><img src="{{a}}icon-96.webp" alt="" width="38" height="38">NJ Video</a>
+    <nav aria-label="NJ Video">
+      <a href="{{home}}#features">{{n_feat}}</a><a href="{{home}}#windows">{{n_win}}</a><a href="{{guides_url}}"{{cur_guides}}>{{n_guides}}</a><a href="{{changelog_url}}"{{cur_changelog}}>{{n_changelog}}</a><a href="{{home}}#faq">{{n_faq}}</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language / Sprache / اللغة">
+      {{langlinks}}
+    </div>
+  </div>
+</header>
+
+{{content}}
+
+<footer class="wrap">
+  <div class="glass foot">
+    <img src="{{a}}photo.webp" alt="" width="72" height="72" loading="lazy">
+    <div class="grow"><b>{{name}}</b> · <span>{{name2}}</span>
+      <small>{{idea}}</small><small>{{foot}}</small></div>
+    <div class="links">
+      <a href="https://github.com/NawrasJessri/NJ-Video/issues/new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>{{issue}}</a>
+      <a href="https://github.com/NawrasJessri/NJ-Video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.5-4-2-6-2.5M15 22v-3.5a3 3 0 0 0-1-2.5c3-.3 6-1.5 6-6.5a5 5 0 0 0-1.5-3.5 4.6 4.6 0 0 0-.1-3.5s-1.2-.3-3.9 1.5a13 13 0 0 0-7 0C4.8 2.2 3.6 2.5 3.6 2.5a4.6 4.6 0 0 0-.1 3.5A5 5 0 0 0 2 9.5c0 5 3 6.2 6 6.5a3 3 0 0 0-1 2.5V22"/></svg>GitHub</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Sprache: Wahl des Besuchers merken; ohne Wahl automatisch die Sprache des Geräts/Browsers öffnen
+// (Suchmaschinen-Bots werden nicht umgeleitet). Nach der automatischen Wahl kurzer Hinweis mit Umschalter.
+(function () {
+  var PAGE = '{{lang}}', URLS = {{urls_js}};
+  var store = function (k, v) { try { v === undefined ? 0 : localStorage.setItem(k, v); return localStorage.getItem(k); } catch (e) { return null; } };
+  document.querySelectorAll('.lang a').forEach(function (a) {
+    a.addEventListener('click', function () { store('nj_site_lang', a.hreflang); });
+  });
+  var saved = store('nj_site_lang');
+  var bot = /bot|crawl|spider|slurp|google|bing|yandex|baidu|duckduck|facebookexternalhit|preview|lighthouse/i.test(navigator.userAgent);
+  var want = saved;
+  if (!want && !bot) {
+    var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+    for (var i = 0; i < list.length && !want; i++) { var l = (list[i] || '').slice(0, 2).toLowerCase(); if (URLS[l]) want = l; }
+    want = want || 'en';
+  }
+  if (want && want !== PAGE && URLS[want]) {
+    if (!saved) { try { sessionStorage.setItem('nj_auto', '1'); } catch (e) {} }
+    location.replace(URLS[want] + location.hash);
+    return;
+  }
+  var auto = false;
+  try { auto = sessionStorage.getItem('nj_auto') === '1'; sessionStorage.removeItem('nj_auto'); } catch (e) {}
+  if (auto) {
+    var box = document.getElementById('offer');
+    box.classList.add('show');
+    document.getElementById('offerClose').addEventListener('click', function () { box.classList.remove('show'); store('nj_site_lang', PAGE); });
+  }
+})();
+// Sanftes Einblenden beim Scrollen
+if ('IntersectionObserver' in window) {
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: 0.12 });
+  document.querySelectorAll('.rv').forEach(function (el) { io.observe(el); });
+} else { document.querySelectorAll('.rv').forEach(function (el) { el.classList.add('in'); }); }
+</script>
+</body>
+</html>
