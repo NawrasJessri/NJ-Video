@@ -12,6 +12,10 @@ on:
       - '.github/workflows/nj-cleanup.yml'
       - 'docs/**'
       - 'index.html'
+      - 'de/**'
+      - 'en/**'
+      - 'sitemap.xml'
+      - 'llms.txt'
       - '.nojekyll'
   workflow_dispatch:
 
