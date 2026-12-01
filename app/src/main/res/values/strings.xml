@@ -614,7 +614,7 @@
     <string name="nj_backup_restored">Restored (%1$d new entries)</string>
     <string name="nj_backup_failed">Backup file could not be processed</string>
     <string name="nj_whats_new_title">What\'s new in version %1$s</string>
-    <string name="nj_whats_new_body">• Private vault with fingerprint/PIN (✨ → “To vault”, also for statuses)\n• Smart cleanup: duplicates, leftovers, large and old files, history without files – recycle bin on Android 11+\n• WhatsApp statuses: automatic saving and a new widget with “Save all”\n• Images from Instagram/Facebook/X posts\n• Automatic subtitles (Settings) and data saver on mobile data\n• Bottom bar with 4 buttons – Favorites are now in “Downloads”</string>
+    <string name="nj_whats_new_body">• New tool “For status” (✨): split long videos into equal parts and post them to your WhatsApp status in order\n• “Make smaller” → “WhatsApp”: automatically under 16 MB, with estimated size and a direct WhatsApp button\n• “Wait for Wi-Fi” on mobile data: downloads start when Wi-Fi is back</string>
     <string name="nj_whats_new_greeting">Best regards from the developer</string>
     <string name="nj_whats_new_ok">Let\'s go</string>
     <string name="nj_about_dev">Idea &amp; development</string>
@@ -704,10 +704,10 @@
     <string name="nj_cover_saved">Cover saved in Pictures/NJ Video (%1$d×%2$d)</string>
     <string name="nj_tile_label">NJ download</string>
     <string name="nj_tile_sub">copied link</string>
-    <string name="nj_whats_new_highlights">🔒|Private vault|Hide videos, photos and statuses – only you open them with fingerprint or PIN (Settings → Private vault)\n🧹|Smart cleanup|Finds duplicates, leftovers and large files – with recycle bin (Settings → Smart cleanup)\n💬|Statuses on their own|Save new WhatsApp statuses automatically + new home-screen widget “WhatsApp status”\n🖼️|Images from posts|Download images from Instagram, Facebook and X – the button appears when you paste the link\n🌐|Automatic subtitles and data saver|Subtitles in your language (translated if needed) · 360p on mobile data</string>
-    <string name="nj_whats_new_sub">Phase 3 is here – the highlights:</string>
+    <string name="nj_whats_new_highlights">🎞️|For status|Long video? NJ Video cuts it into equal parts and posts them in order (✨ → “For status”)\n📦|Under 16 MB for WhatsApp|“Make smaller” picks the right quality by itself – with estimated size\n📶|Wait for Wi-Fi|On mobile data, save the download for later – it starts on Wi-Fi</string>
+    <string name="nj_whats_new_sub">New in this version:</string>
     <string name="nj_whats_new_all">Everything new</string>
-    <string name="nj_whats_new_try">Try WhatsApp statuses now</string>
+    <string name="nj_whats_new_try">Try “For status” now</string>
     <string name="nj_tab_library">Library</string>
     <string name="nj_library">Audio library</string>
     <string name="nj_library_count">%1$d files</string>

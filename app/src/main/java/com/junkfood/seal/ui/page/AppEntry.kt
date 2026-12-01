@@ -379,7 +379,8 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
                 onTry = {
                     NjWhatsNew.markSeen(currentVersion)
                     showWhatsNew = false
-                    navigateTab(Route.NJ_STATUS)
+                    // 2.10: Werkzeuge (✨ → „Für Status“) sitzen bei den Dateien unter „Downloads“
+                    navigateTab(Route.NJ_DOWNLOADS)
                 },
             ) {
                 NjWhatsNew.markSeen(currentVersion)

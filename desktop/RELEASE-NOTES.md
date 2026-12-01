@@ -4,6 +4,10 @@
 - Installer: https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Setup.exe
 - Portable (ohne Installation, ZIP entpacken und „NJ Video.exe“ starten): https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Portable.zip
 
+### Neu in 1.5
+- **Werkzeug „Für Status“**: Video in gleich lange Teile (15/30/60/90 s) für den WhatsApp-Status schneiden – nummeriert in einem neuen Ordner „<Name> (Status)“
+- **Verkleinern „WhatsApp“**: Qualität wird aus der Länge berechnet, damit die Datei unter 16 MB bleibt
+
 ### Neu in 1.4
 - **Tresor**: versteckter, passwortgeschützter Ordner im Programm (🔒 bei jeder Datei im Verlauf) – keine Vollverschlüsselung
 - **Aufräumen**: Duplikate, Reste, große und alte Dateien, Verlauf ohne Dateien – standardmäßig in den Windows-Papierkorb

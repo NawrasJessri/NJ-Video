@@ -179,7 +179,7 @@ class NjScreenshotTest {
                         LocalDarkTheme provides
                             DarkThemePreference(if (dark.value) DarkThemePreference.ON else DarkThemePreference.OFF)
                     ) {
-                        SealTheme(darkTheme = dark.value) { com.junkfood.seal.ui.page.nj.NjWhatsNewDialog(version = "2.7.1", onTry = {}, onDismiss = {}) }
+                        SealTheme(darkTheme = dark.value) { com.junkfood.seal.ui.page.nj.NjWhatsNewDialog(version = com.junkfood.seal.BuildConfig.VERSION_NAME.substringBefore("-"), onTry = {}, onDismiss = {}) }
                     }
                     5 -> Frame(dark.value, Route.NJ_SETTINGS) {
                         com.junkfood.seal.ui.page.nj.NjCleanPage(onBack = {})

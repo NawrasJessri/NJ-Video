@@ -1,4 +1,12 @@
-## NJ Video 2.9.0
+## NJ Video 2.10.0
+
+**Neu**
+- **Für Status** (✨ bei jedem Video): lange Videos in gleich lange Teile (15/30/60/90 s) schneiden – keine winzigen Reste am Ende – und mit einer Taste der Reihe nach an WhatsApp („Mein Status“) teilen. Gespeichert unter „NJ Tools/Status“
+- **Verkleinern → WhatsApp**: berechnet die Qualität aus der Länge, damit das Video unter 16 MB bleibt; geschätzte Größe bei jeder Stufe, direkte Taste „WhatsApp“. Bei sehr langen Videos ein Hinweis auf „Für Status“
+- **Auf WLAN warten**: bei mobilen Daten den Download vormerken; sobald WLAN da ist, meldet sich NJ Video, und beim Öffnen der App startet der Download automatisch. Karte unter „Downloads“ mit „Jetzt laden“
+
+**Aus 2.9.0**
+
 
 **Neu**
 - **Privater Tresor** (Einstellungen → Privater Tresor, ✨ → „In den Tresor“, auch aus der Status-Vorschau): Dateien im app-eigenen Speicher, unsichtbar für Galerie und andere Apps, Zugang mit Fingerabdruck oder PIN, sperrt beim Verlassen
