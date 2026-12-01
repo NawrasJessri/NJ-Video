@@ -53,5 +53,5 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
   Untertitel-Übersetzung `NjSubs` (NjShared.kt). Untere Leiste: Start, Downloads, Status, Einstellungen.
 - Windows: `desktop/src-tauri/src/extra.rs` (og:image-Bilder, Tresor mit SHA-256-Passwort – kein Vollverschlüsselung, Aufräumen mit Papierkorb `trash`);
   Tests `og_parsing`, `vault_and_clean` (laufen auch lokal als eigenes Crate).
-- Phase 4 (Musik entfernen): einfache RNNoise-Modelle getestet → kaum Wirkung (~1 dB); echte Trennung bräuchte ein KI-Modell (Demucs). Noch offen.
+- Phase 4 (Musik entfernen): einfache RNNoise-Modelle getestet → kaum Wirkung (~1 dB); echte Trennung bräuchte ein KI-Modell (Demucs). Auf Wunsch des Nutzers verschoben – erst wieder anbieten, wenn er danach fragt.
 
