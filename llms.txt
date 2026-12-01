@@ -1,0 +1,41 @@
+# NJ Video
+
+> NJ Video is a free app to download videos and audio from YouTube, Facebook, Instagram, TikTok and hundreds of other sites, with WhatsApp status saving, cutting and stickers. For Android and Windows, no ads and no tracking. Idea & development: Nawras Jessri.
+
+NJ Video (Android 2.9.0, Windows 1.4.0) is a free, open-source video and audio downloader built on Seal, yt-dlp and FFmpeg (GPLv3). Idea and development: Nawras Jessri (نورس جسري). Interface in Arabic, German and English. No ads, no accounts, no tracking. For private and family use only.
+
+## Downloads
+
+- [Android APK](https://github.com/NawrasJessri/NJ-Video/releases/latest/download/NJ-Video.apk): Android 7.0 or newer
+- [Windows installer](https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Setup.exe): Windows 10 and 11
+- [Source code](https://github.com/NawrasJessri/NJ-Video)
+
+## Features
+
+- Paste the link – done: Copy the link or share it to NJ Video and pick a quality up to 4K.
+- Video or audio: MP4 or MP3 with one tap – with subtitles and whole playlists.
+- WhatsApp status: Save one or all statuses, photos or videos, share or repost them.
+- Cut & stickers: Cut a clip and make animated WhatsApp stickers, GIFs or ringtones.
+- Enhance audio: Remove noise, even out volume, clearer speech, voice messages for WhatsApp.
+- Kids mode: Big buttons, hidden settings – leaving it needs the PIN.
+- Lock & privacy: Lock with PIN or fingerprint – everything stays on your device.
+- Smart player: Playback speeds, A–B repeat and continue where you left off.
+
+## New in 2.9.0
+
+- Private vault: Hide photos and videos from the gallery and other apps, open with fingerprint or PIN.
+- Smart clean-up: Finds duplicates, leftovers, large and old files and moves them to the trash – restorable for 30 days.
+- Auto-save statuses: Saves WhatsApp statuses about every 15 minutes, even when the app is closed – with a home-screen widget.
+- Images from posts: Download images from Instagram, Facebook, X, Threads and Pinterest by pasting the link.
+- Automatic subtitles: Subtitles in Arabic, German or English – translated automatically when needed.
+- Data saver: On mobile data the app suggests 360p to save your data plan.
+
+## Pages
+
+- [English](https://nawrasjessri.github.io/NJ-Video/en/)
+- [Deutsch](https://nawrasjessri.github.io/NJ-Video/de/)
+- [العربية](https://nawrasjessri.github.io/NJ-Video/)
+
+## بالعربية
+
+NJ Video تطبيق مجاني لتنزيل الفيديو والصوت من يوتيوب وفيسبوك وإنستغرام وتيك توك ومئات المواقع، مع حفظ حالات واتساب وقصّ المقاطع وصنع الملصقات. للأندرويد وويندوز، بلا إعلانات ولا تتبّع. فكرة وتطوير: نورس جسري.

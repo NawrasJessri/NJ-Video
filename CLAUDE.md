@@ -35,9 +35,12 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 - Vorschau ohne Windows: `desktop/src/index.html` im Browser öffnen (Simulationsmodus in `bridge.js`).
 
 ## Website (GitHub Pages)
-- Quelle: `docs/index.html` (ar/de/en, Glas-Design) mit Bildern in `docs/assets/`.
-- Pages veröffentlicht derzeit aus dem Hauptordner: nach jeder Änderung `python3 tools/site/sync_root.py` ausführen
-  (erzeugt `index.html` im Hauptordner). Adresse: https://nawrasjessri.github.io/NJ-Video/
+- Quelle: `tools/site/template.html` (Glas-Design, Platzhalter `{{schlüssel}}`) + `tools/site/texts.json` (ar/de/en),
+  Bilder in `docs/assets/` (WebP), Schrift Cairo lokal in `docs/assets/fonts/` (keine Google-Fonts – DSGVO).
+- `python3 tools/site/sync_root.py` erzeugt statische Seiten mit fertigem Text: `index.html` (ar), `de/index.html`,
+  `en/index.html`, `sitemap.xml`, `llms.txt`; `docs/index.html` ist nur Weiterleitung. Versionsnummern kommen
+  automatisch aus `Version.kt`/`tauri.conf.json` → **bei jedem Release ausführen** und Abschnitt „Neu“ (`n1`–`n6`) anpassen.
+- Keine Anfragen an Drittserver (kein GitHub-API-Abruf, keine externen Schriften). Adresse: https://nawrasjessri.github.io/NJ-Video/
 
 ## Entfernt (2.8.1 / Windows 1.3.1, auf Wunsch des Nutzers)
 - Handy ↔ PC-Verbindung und Hörbibliothek wurden wieder entfernt – nicht erneut vorschlagen.

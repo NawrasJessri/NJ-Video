@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="{{lang}}" dir="{{dir}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{desc}}">
+<meta name="author" content="Nawras Jessri">
+<link rel="canonical" href="{{url}}">
+{{alternates}}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NJ Video">
+<meta property="og:locale" content="{{locale}}">
+<meta property="og:title" content="{{og_title}}">
+<meta property="og:description" content="{{og_desc}}">
+<meta property="og:image" content="{{site}}docs/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="{{url}}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{og_title}}">
+<meta name="twitter:description" content="{{og_desc}}">
+<meta name="twitter:image" content="{{site}}docs/assets/og.jpg">
+<meta name="theme-color" content="#0F2A4A">
+<link rel="icon" href="{{a}}favicon.png">
+<link rel="apple-touch-icon" href="{{a}}apple-touch-icon.png">
+<link rel="preload" href="{{a}}fonts/{{font}}" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">{{jsonld}}</script>
+<style>
+/* Schrift lokal (keine Verbindung zu Google) – Cairo, SIL Open Font License, siehe assets/fonts/OFL.txt */
+@font-face{font-family:Cairo;font-style:normal;font-display:swap;font-weight:200 1000;src:url({{a}}fonts/cairo-arabic-wght-normal.woff2) format("woff2");
+  unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Cairo;font-style:normal;font-display:swap;font-weight:200 1000;src:url({{a}}fonts/cairo-latin-ext-wght-normal.woff2) format("woff2");
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Cairo;font-style:normal;font-display:swap;font-weight:200 1000;src:url({{a}}fonts/cairo-latin-wght-normal.woff2) format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{
+  --bg1:#dbe9ff;--bg2:#f7e7d2;--bg3:#cfeee9;
+  --glass:rgba(255,255,255,.58);--glass2:rgba(255,255,255,.82);--stroke:rgba(255,255,255,.85);
+  --ink:#12223b;--soft:#4f5d75;--chip:rgba(15,42,74,.07);--shadow:0 14px 36px rgba(15,42,74,.14);
+  --gold:#d9a441;--gold2:#f3cf7a;--teal:#2bb3a9;--navy:#0F2A4A;--focus:#1f5fd1;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg1:#0b1d36;--bg2:#1c1340;--bg3:#06343a;
+  --glass:rgba(255,255,255,.08);--glass2:rgba(27,38,64,.92);--stroke:rgba(255,255,255,.16);
+  --ink:#f1f4fa;--soft:#a9b6cc;--chip:rgba(255,255,255,.08);--shadow:0 14px 36px rgba(0,0,0,.45);--focus:#f3cf7a;
+  color-scheme:dark}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+html{background:linear-gradient(155deg,var(--bg1),var(--bg2) 55%,var(--bg3));min-height:100%}
+body{font-family:Cairo,"Segoe UI",Tahoma,sans-serif;color:var(--ink);font-size:17px;line-height:1.7;min-height:100vh;overflow-x:hidden}
+body::before,body::after{content:"";position:fixed;border-radius:50%;filter:blur(100px);pointer-events:none;z-index:-1}
+body::before{width:520px;height:520px;background:var(--gold2);opacity:.38;top:-160px;inset-inline-end:-160px}
+body::after{width:560px;height:560px;background:var(--teal);opacity:.26;bottom:-220px;inset-inline-start:-140px}
+a{color:inherit}
+a:focus-visible,summary:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:8px}
+img{max-width:100%;height:auto;display:block}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.glass{background:var(--glass);border:1px solid var(--stroke);border-radius:28px;box-shadow:var(--shadow);
+  backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%)}
+svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.skip{position:absolute;inset-inline-start:12px;top:-60px;z-index:50;background:var(--navy);color:#fff;padding:10px 16px;border-radius:12px;font-weight:800;text-decoration:none}
+.skip:focus{top:12px}
+
+/* Hinweis auf andere Sprache */
+.offer{display:none;align-items:center;gap:10px;flex-wrap:wrap;max-width:1080px;margin:10px auto 0;padding:8px 14px;border-radius:16px;font-weight:700;font-size:14.5px}
+.offer.show{display:flex}
+.offer a{font-weight:900;background:var(--navy);color:#fff;text-decoration:none;padding:6px 14px;border-radius:12px}
+.offer button{margin-inline-start:auto;font:inherit;font-size:20px;line-height:1;border:0;background:none;color:var(--soft);cursor:pointer;width:36px;height:36px;border-radius:10px}
+
+/* Kopfzeile */
+header.top{position:sticky;top:12px;z-index:10;margin:12px auto 0;max-width:1120px;padding:0 20px}
+.bar{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:22px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:900;font-size:19px}
+.brand img{width:38px;height:38px;border-radius:10px}
+.bar nav{display:flex;gap:4px;margin-inline-start:auto}
+.bar nav a{text-decoration:none;font-weight:700;font-size:14.5px;color:var(--soft);padding:6px 12px;border-radius:12px}
+.bar nav a:hover{background:var(--chip);color:var(--ink)}
+.lang{display:flex;background:var(--chip);border-radius:12px;padding:3px}
+.lang a{font-weight:800;font-size:13px;text-decoration:none;color:var(--ink);padding:6px 11px;border-radius:9px;min-width:36px;text-align:center}
+.lang a[aria-current=page]{background:var(--navy);color:#fff}
+@media (prefers-color-scheme:dark){.lang a[aria-current=page]{background:#f1f4fa;color:var(--navy)}}
+
+/* Hero */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:64px 0 40px}
+.who{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.who img{width:86px;height:86px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);box-shadow:0 10px 26px rgba(212,138,28,.35)}
+.who b{display:block;font-size:24px;font-weight:900;line-height:1.2}
+.who span{color:var(--soft);font-weight:700;font-size:15px}
+h1{font-size:clamp(46px,7vw,78px);font-weight:900;line-height:1.05;letter-spacing:-.5px}
+h1 .nj{background:linear-gradient(135deg,var(--gold),#c9781a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{font-size:clamp(22px,2.6vw,30px);font-weight:800;margin-top:10px}
+.idea{color:var(--soft);font-weight:700;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 26px;list-style:none}
+.chips li{font-size:13.5px;font-weight:800;padding:5px 12px;border-radius:12px;background:var(--chip)}
+.chips .v{background:rgba(217,164,65,.22)}
+.dl{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.btn{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:24px;text-decoration:none;color:#fff;
+  box-shadow:0 14px 28px rgba(15,42,74,.25),inset 0 1px 0 rgba(255,255,255,.45);transition:transform .15s,filter .15s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:24px}
+.btn .ic{width:50px;height:50px;border-radius:16px;background:rgba(255,255,255,.2);display:grid;place-items:center;flex:none}
+.btn .ic svg{width:28px;height:28px}
+.btn>span:last-child{min-width:0;flex:1}
+.btn b{display:block;font-size:20px;font-weight:900;line-height:1.2}
+.btn small{font-size:13px;font-weight:700;opacity:.92}
+.btn.and{background:linear-gradient(150deg,#2f6fe0,#0F2A4A)}
+.btn.win{background:linear-gradient(150deg,#e0a63a,#a85f0e)}
+.alt{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:8px;font-size:14px;font-weight:700;color:var(--soft)}
+.alt a{color:var(--soft);display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+.shots{position:relative;height:560px}
+.phone{position:absolute;width:250px;border-radius:34px;overflow:hidden;box-shadow:0 0 0 8px #11151c,0 30px 60px rgba(0,0,0,.3)}
+.phone.p1{inset-inline-end:10px;top:0;z-index:2}
+.phone.p2{inset-inline-start:10px;top:70px;transform:rotate(-4deg)}
+[dir=ltr] .phone.p2{transform:rotate(4deg)}
+
+section{padding:56px 0}
+h2{font-size:clamp(28px,3.4vw,40px);font-weight:900;text-align:center;line-height:1.25}
+.sub{text-align:center;color:var(--soft);font-weight:600;max-width:680px;margin:8px auto 34px}
+
+/* Neu */
+.newsec{display:grid;grid-template-columns:1fr 280px;gap:28px;align-items:center}
+.newgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.newgrid .f{padding:18px 16px}
+.newshot{border-radius:34px;overflow:hidden;box-shadow:0 0 0 8px #11151c,0 30px 60px rgba(0,0,0,.3);max-width:260px;margin:0 auto}
+.winline{margin-top:18px;padding:12px 16px;border-radius:18px;background:rgba(217,164,65,.18);font-weight:700;text-align:center}
+
+/* Funktionen */
+.feat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.f{padding:22px 18px}
+.f .gi{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#fff;margin-bottom:12px;position:relative;overflow:hidden;
+  border:1px solid rgba(255,255,255,.6);box-shadow:0 8px 16px rgba(0,0,0,.15)}
+.f .gi::after{content:"";position:absolute;inset:0 0 50% 0;background:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,0))}
+.f .gi svg{width:26px;height:26px;position:relative;z-index:1}
+.f h3{font-size:18px;font-weight:800;line-height:1.35}
+.f p{color:var(--soft);font-size:14.5px;font-weight:600;margin-top:4px;line-height:1.6}
+.g-blue{background:linear-gradient(145deg,#5aa9ff,#1f5fd1)}.g-gold{background:linear-gradient(145deg,#f6cf72,#d48a1c)}
+.g-teal{background:linear-gradient(145deg,#48d6c5,#128a86)}.g-rose{background:linear-gradient(145deg,#ff8fa8,#e0426b)}
+.g-violet{background:linear-gradient(145deg,#b49bff,#6a4fe0)}.g-navy{background:linear-gradient(145deg,#4c74a8,#0F2A4A)}
+.g-green{background:linear-gradient(145deg,#7be08f,#25a24a)}.g-slate{background:linear-gradient(145deg,#a3b0c4,#5c6b84)}
+
+/* Windows */
+.winsec{display:grid;grid-template-columns:1.4fr 1fr;gap:28px;align-items:center}
+.winshot{border-radius:18px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.25);border:1px solid var(--stroke)}
+.winshot img{width:100%}
+.ticks{list-style:none;display:flex;flex-direction:column;gap:10px;margin:16px 0 22px}
+.ticks li{display:flex;gap:10px;font-weight:700}
+.ticks li::before{content:"";flex:none;width:22px;height:22px;margin-top:3px;border-radius:7px;background:var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/15px no-repeat}
+
+/* Installation */
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.steps .glass{padding:24px}
+.steps h3{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:900;margin-bottom:10px}
+.steps ol{list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:10px}
+.steps li{counter-increment:s;display:flex;gap:12px;font-weight:600}
+.steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:14px;color:#fff;background:linear-gradient(145deg,#f6cf72,#d48a1c)}
+.note{margin-top:14px;padding:12px 14px;border-radius:16px;background:var(--chip);font-size:14.5px;font-weight:600;color:var(--soft)}
+
+/* Fragen */
+.faq{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.faq details{padding:0 20px;border-radius:20px}
+.faq summary{cursor:pointer;font-weight:800;font-size:17px;padding:16px 0;list-style:none;display:flex;gap:12px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";margin-inline-start:auto;font-size:24px;font-weight:700;color:var(--gold);line-height:1}
+.faq details[open] summary::after{content:"−"}
+.faq p{color:var(--soft);font-weight:600;padding:0 0 18px}
+
+/* Datenschutz */
+.priv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.priv .glass{padding:22px}
+.priv h3{font-size:18px;font-weight:900;margin-bottom:6px}
+.priv p{color:var(--soft);font-weight:600;font-size:15px}
+
+footer{padding:40px 0 50px}
+.foot{display:flex;align-items:center;gap:18px;padding:24px}
+.foot img{width:72px;height:72px;border-radius:50%;border:3px solid var(--gold);object-fit:cover}
+.foot b{font-size:20px;font-weight:900}
+.foot .grow{flex:1;min-width:0}
+.foot small{display:block;color:var(--soft);font-weight:600;font-size:13.5px;line-height:1.6}
+.foot .links{display:flex;flex-direction:column;gap:8px}
+.foot .links a{display:flex;align-items:center;gap:8px;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:16px;background:var(--chip);font-size:14.5px}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;padding-top:40px}
+  .shots{height:470px;max-width:460px;margin:0 auto;width:100%}
+  .phone{width:210px}
+  .feat,.newgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .newsec,.winsec,.steps,.priv{grid-template-columns:1fr}
+  .bar nav{display:none}
+  .lang{margin-inline-start:auto}
+}
+@media (max-width:520px){
+  .dl{grid-template-columns:1fr}
+  .feat,.newgrid{grid-template-columns:1fr}
+  .shots{height:400px}.phone{width:170px}
+  .foot{flex-direction:column;text-align:center}
+}
+@media (prefers-reduced-motion:no-preference){
+  .js .rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+  .js .rv.in{opacity:1;transform:none}
+}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#main">{{skip}}</a>
+<div class="offer glass" id="offer" role="region" aria-label="Language">
+  <span id="offerText"></span><a id="offerGo" href="#"></a>
+  <button type="button" id="offerClose" aria-label="{{close}}">×</button>
+</div>
+<header class="top">
+  <div class="bar glass">
+    <a class="brand" href="{{home}}"><img src="{{a}}icon-96.webp" alt="" width="38" height="38">NJ Video</a>
+    <nav aria-label="NJ Video">
+      <a href="#new">{{n_new}}</a><a href="#features">{{n_feat}}</a><a href="#windows">{{n_win}}</a><a href="#install">{{n_inst}}</a><a href="#faq">{{n_faq}}</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language / Sprache / اللغة">
+      {{langlinks}}
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <section class="hero" id="top">
+    <div>
+      <div class="who"><img src="{{a}}photo.webp" alt="Nawras Jessri – نورس جسري" width="86" height="86"><div><b>{{name}}</b><span>{{name2}}</span></div></div>
+      <h1><span class="nj">NJ</span> Video</h1>
+      <p class="tag">{{tagline}}</p>
+      <p class="idea">{{idea}}</p>
+      <ul class="chips">
+        <li class="v">Android {{verA}}</li><li class="v">Windows {{verW}}</li>
+        <li>{{c_free}}</li><li>{{c_noads}}</li><li>{{c_lang}}</li>
+      </ul>
+      <div class="dl">
+        <a class="btn and" href="https://github.com/NawrasJessri/NJ-Video/releases/latest/download/NJ-Video.apk">
+          <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></span>
+          <span><b>{{d_and}}</b><small>{{d_and_s}}</small></span></a>
+        <a class="btn win" href="https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Setup.exe">
+          <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
+          <span><b>{{d_win}}</b><small>{{d_win_s}}</small></span></a>
+      </div>
+      <div class="alt">
+        <a href="https://github.com/NawrasJessri/NJ-Video/releases/latest/download/NJ-Video-universal.apk">{{d_uni}}</a>
+        <a href="https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Portable.zip">{{d_port}}</a>
+      </div>
+    </div>
+    <div class="shots">
+      <div class="phone p2"><img src="{{a}}ar_downloads_dark.webp" alt="{{shot2_alt}}" width="540" height="1161"></div>
+      <div class="phone p1"><img src="{{a}}ar_home_light.webp" alt="{{shot1_alt}}" width="540" height="1161" fetchpriority="high"></div>
+    </div>
+  </section>
+
+  <section id="new">
+    <h2 class="rv">{{nw_title}}</h2>
+    <p class="sub rv">{{nw_sub}}</p>
+    <div class="newsec">
+      <div>
+        <div class="newgrid">
+          <article class="glass f rv"><div class="gi g-navy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.5"/></svg></div><h3>{{n1}}</h3><p>{{n1d}}</p></article>
+          <article class="glass f rv"><div class="gi g-teal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v5M14 11v5"/></svg></div><h3>{{n2}}</h3><p>{{n2d}}</p></article>
+          <article class="glass f rv"><div class="gi g-green"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>{{n3}}</h3><p>{{n3d}}</p></article>
+          <article class="glass f rv"><div class="gi g-rose"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></div><h3>{{n4}}</h3><p>{{n4d}}</p></article>
+          <article class="glass f rv"><div class="gi g-violet"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 15h4M13 15h4M7 11h10"/></svg></div><h3>{{n5}}</h3><p>{{n5d}}</p></article>
+          <article class="glass f rv"><div class="gi g-gold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18a10 10 0 0 1 14 0"/><path d="M8 15a6 6 0 0 1 8 0"/><circle cx="12" cy="19" r="1"/></svg></div><h3>{{n6}}</h3><p>{{n6d}}</p></article>
+        </div>
+        <p class="winline rv">{{nw_win}}</p>
+      </div>
+      <div class="newshot rv"><img src="{{a}}ar_status_light.webp" alt="{{status_alt}}" width="540" height="1161" loading="lazy" decoding="async"></div>
+    </div>
+  </section>
+
+  <section id="features">
+    <h2 class="rv">{{f_title}}</h2>
+    <p class="sub rv">{{f_sub}}</p>
+    <div class="feat">
+      <article class="glass f rv"><div class="gi g-blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></div><h3>{{f1}}</h3><p>{{f1d}}</p></article>
+      <article class="glass f rv"><div class="gi g-gold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></div><h3>{{f2}}</h3><p>{{f2d}}</p></article>
+      <article class="glass f rv"><div class="gi g-green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/></svg></div><h3>{{f3}}</h3><p>{{f3d}}</p></article>
+      <article class="glass f rv"><div class="gi g-violet"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg></div><h3>{{f4}}</h3><p>{{f4d}}</p></article>
+      <article class="glass f rv"><div class="gi g-teal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20L16 8"/><path d="M15 4v2M19 8h2M18 5l1.5-1.5M13 3l.5 1M20 11l1 .5"/></svg></div><h3>{{f5}}</h3><p>{{f5d}}</p></article>
+      <article class="glass f rv"><div class="gi g-rose"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4 4 0 0 0 7 0"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></div><h3>{{f6}}</h3><p>{{f6d}}</p></article>
+      <article class="glass f rv"><div class="gi g-navy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><h3>{{f7}}</h3><p>{{f7d}}</p></article>
+      <article class="glass f rv"><div class="gi g-slate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></div><h3>{{f8}}</h3><p>{{f8d}}</p></article>
+    </div>
+  </section>
+
+  <section id="windows">
+    <div class="winsec">
+      <div class="winshot rv"><img src="{{a}}win_tools.webp" alt="{{win_alt}}" width="1400" height="901" loading="lazy" decoding="async"></div>
+      <div class="rv">
+        <h2 style="text-align:start">{{w_title}}</h2>
+        <ul class="ticks"><li>{{w1}}</li><li>{{w2}}</li><li>{{w3}}</li><li>{{w4}}</li><li>{{w5}}</li></ul>
+        <a class="btn win" href="https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Setup.exe" style="display:inline-flex">
+          <span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg></span>
+          <span><b>{{d_win}}</b><small>{{d_win_s}}</small></span></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <h2 class="rv">{{i_title}}</h2>
+    <p class="sub rv">{{i_sub}}</p>
+    <div class="steps">
+      <div class="glass rv"><h3><span aria-hidden="true">📱</span><span>{{i_and}}</span></h3>
+        <ol><li>{{ia1}}</li><li>{{ia2}}</li><li>{{ia3}}</li><li>{{ia4}}</li></ol>
+        <p class="note">{{ia_note}}</p></div>
+      <div class="glass rv"><h3><span aria-hidden="true">💻</span><span>{{i_win}}</span></h3>
+        <ol><li>{{iw1}}</li><li>{{iw2}}</li><li>{{iw3}}</li></ol>
+        <p class="note">{{iw_note}}</p></div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2 class="rv" style="margin-bottom:30px">{{q_title}}</h2>
+    <div class="faq">
+      <details class="glass rv"><summary>{{q1}}</summary><p>{{a1}}</p></details>
+      <details class="glass rv"><summary>{{q2}}</summary><p>{{a2}}</p></details>
+      <details class="glass rv"><summary>{{q3}}</summary><p>{{a3}}</p></details>
+      <details class="glass rv"><summary>{{q4}}</summary><p>{{a4}}</p></details>
+      <details class="glass rv"><summary>{{q5}}</summary><p>{{a5}}</p></details>
+      <details class="glass rv"><summary>{{q6}}</summary><p>{{a6}}</p></details>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <h2 class="rv">{{p_title}}</h2>
+    <p class="sub rv">{{p_sub}}</p>
+    <div class="priv">
+      <div class="glass rv"><h3>{{p1}}</h3><p>{{p1d}}</p></div>
+      <div class="glass rv"><h3>{{p2}}</h3><p>{{p2d}}</p></div>
+      <div class="glass rv"><h3>{{p3}}</h3><p>{{p3d}}</p></div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <div class="glass foot">
+    <img src="{{a}}photo.webp" alt="" width="72" height="72" loading="lazy">
+    <div class="grow"><b>{{name}}</b> · <span>{{name2}}</span>
+      <small>{{idea}}</small><small>{{foot}}</small></div>
+    <div class="links">
+      <a href="https://github.com/NawrasJessri/NJ-Video/issues/new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>{{issue}}</a>
+      <a href="https://github.com/NawrasJessri/NJ-Video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.5-4-2-6-2.5M15 22v-3.5a3 3 0 0 0-1-2.5c3-.3 6-1.5 6-6.5a5 5 0 0 0-1.5-3.5 4.6 4.6 0 0 0-.1-3.5s-1.2-.3-3.9 1.5a13 13 0 0 0-7 0C4.8 2.2 3.6 2.5 3.6 2.5a4.6 4.6 0 0 0-.1 3.5A5 5 0 0 0 2 9.5c0 5 3 6.2 6 6.5a3 3 0 0 0-1 2.5V22"/></svg>GitHub</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Sprachwahl: gespeicherte Wahl beachten, sonst passende Sprache nur vorschlagen (kein Zwangs-Umleiten)
+(function () {
+  var PAGE = '{{lang}}', URLS = {{urls_js}}, OFFER = {{offer_js}};
+  var saved = null;
+  try { saved = localStorage.getItem('nj_site_lang'); } catch (e) {}
+  if (saved && saved !== PAGE && URLS[saved]) { location.replace(URLS[saved] + location.hash); return; }
+  document.querySelectorAll('.lang a').forEach(function (a) {
+    a.addEventListener('click', function () { try { localStorage.setItem('nj_site_lang', a.hreflang); } catch (e) {} });
+  });
+  if (saved) return;
+  var nav = (navigator.language || '').slice(0, 2).toLowerCase();
+  if (nav !== PAGE && OFFER[nav]) {
+    var box = document.getElementById('offer');
+    document.getElementById('offerText').textContent = OFFER[nav][0];
+    var go = document.getElementById('offerGo');
+    go.textContent = OFFER[nav][1]; go.href = URLS[nav]; go.lang = nav; go.hreflang = nav;
+    go.addEventListener('click', function () { try { localStorage.setItem('nj_site_lang', nav); } catch (e) {} });
+    document.getElementById('offerClose').addEventListener('click', function () {
+      box.classList.remove('show'); try { localStorage.setItem('nj_site_lang', PAGE); } catch (e) {}
+    });
+    box.lang = nav; box.dir = nav === 'ar' ? 'rtl' : 'ltr';
+    box.classList.add('show');
+  }
+})();
+// Sanftes Einblenden beim Scrollen
+if ('IntersectionObserver' in window) {
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: 0.12 });
+  document.querySelectorAll('.rv').forEach(function (el) { io.observe(el); });
+} else { document.querySelectorAll('.rv').forEach(function (el) { el.classList.add('in'); }); }
+</script>
+</body>
+</html>
