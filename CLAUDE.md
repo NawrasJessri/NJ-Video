@@ -64,3 +64,6 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 - `NjSmartLink` (NjHomePage.kt): Link-Erkennung mit „Smart laden“.
 - Windows 1.5.1: Werkzeuge `split`/`speed`, Bild-für-Bild-Tasten, smarter Link. Kein Live-Hintergrund auf Windows.
 - Teilen für Status: FFmpeg-Segment braucht `-segment_time_delta 0.05` und Teile 0,2 s unter der Grenze.
+
+## Neue App-Ideen
+- Ausgewählte Ideen für eigene, neue Apps: `tools/ideen/neue-apps.md` – erst nach Einzelbesprechung beginnen.
