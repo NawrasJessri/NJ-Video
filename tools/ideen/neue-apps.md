@@ -11,9 +11,13 @@ Vom Nutzer am 02.12.2026 ausgewählt – **noch nicht beginnen**, jede Idee wird
 | 5 | 📝 Formbrief-Generator | Situation wählen (Kündigung, Widerspruch, Terminanfrage, Beschwerde beim Vermieter …), Daten eintragen → korrekter deutscher Brief als PDF | „auch wichtig“ |
 | 9 | 🎓 Lehrer-Plattform | Unterrichtsvorbereitung, druckfertige Arbeitsblätter, Korrektur, Anwesenheit und Fortschritt der Teilnehmenden | für DaF-/Integrationskurs-Lehrkräfte |
 | 11 | 💼 Bewerbungsassistent (**Priorität hoch – „sehr wichtig für meine Arbeit“, sehr professionell**) | Stellenanzeige in jeder Form einlesen: Foto/Screenshot (OCR), Link zur Anzeige, PDF, Text → Anforderungen analysieren → persönliche, professionelle Bewerbung (Anschreiben + Lebenslauf, angepasst an die Stelle) als PDF; Vorbereitung aufs Vorstellungsgespräch; Anerkennung-Unterlagen | Sprachen: Arabisch, Deutsch, Englisch, **Russisch, Ukrainisch** – Lesen und Übersetzen zwischen allen; als erstes großes Projekt später beginnen |
+| 11+24 | 🗂️ Kompetenz-Mappe (in App 11 integriert) | Zeugnisse, Erfahrungen, Kurse fotografieren und ordnen; daraus Lebenslauf und Bewerbungsmappe – **Teil von App 11**, keine eigene App | Nutzer wünscht Zusammenlegung mit 11 |
+| 17 | 🧾 Steuer-Assistent | Belege übers Jahr fotografieren (Fahrtkosten, Arbeitsmittel, Fortbildungen), grobe Erstattung schätzen, ELSTER-Schritte auf Arabisch erklären | „für mich sehr wichtig“, später |
+| 31 | 📚 Fernstudium-Assistent | Module, Zusammenfassungen, Lernplan, Prüfungstermine (z. B. FernUni Hagen) | später, nützlich für eigenen Master |
+| 32 | ✍️ Deutsch-Schreibkorrektur | Text korrigieren, jeden Fehler auf Arabisch erklären, Niveau anheben (A2→B1→B2), B1-Briefe üben | später |
 | 12 | 🧒 Schule & Eltern | Elternbriefe auf Arabisch erklären, fertige Nachrichten an Lehrkräfte (Fehlen, Krankheit, Termin), deutsches Schulsystem erklärt | später |
 | 16 | 📖 Zweisprachige Kindergeschichten | Kurze Geschichten Arabisch + Deutsch nebeneinander mit Audio, Arabisch in der Fremde erhalten | später, wichtig |
 
-Nicht gewählt: 3 (Deutschtrainer A1–B1), 6 (Muslim-Begleiter), 7 (Familienheft), 8 (Überweisungen/Ausgaben), 10 (Arzt-Übersetzer), 13 (Stadtführer Neuankömmlinge), 14 (Text vorlesen/übersetzen per Kamera), 15 (Senioren-Begleiter).
+Nicht gewählt: 3 (Deutschtrainer A1–B1), 6 (Muslim-Begleiter), 7 (Familienheft), 8 (Überweisungen/Ausgaben), 10 (Arzt-Übersetzer), 18–23, 25–30, 33–35 (zweite Runde), 13 (Stadtführer Neuankömmlinge), 14 (Text vorlesen/übersetzen per Kamera), 15 (Senioren-Begleiter).
 
 Reihenfolge laut Nutzer: **11 zuerst** (später, nach Besprechung), dann die übrigen einzeln besprechen.
