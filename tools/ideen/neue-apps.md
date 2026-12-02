@@ -1,5 +1,8 @@
 # Neue App-Ideen (eigene Projekte, getrennt von NJ Video)
 
+**Zweck: zunächst nur für den Nutzer persönlich und seine täglichen Aufgaben – nicht veröffentlichen** (anders als NJ Video, das veröffentlicht und ausgebaut wird).
+Daher: kein Impressum/Play Store nötig; KI-Schlüssel gibt der Nutzer selbst in den App-Einstellungen ein (verschlüsselt auf dem Gerät), kein Proxy-Server nötig.
+
 Vom Nutzer am 02.12.2026 ausgewählt – **noch nicht beginnen**, jede Idee wird später einzeln besprochen
 (Konzept, Seiten, Design-Vorschau, dann Umsetzung). Gleiches Glas-Design, Android + Windows, ar/de/en.
 
