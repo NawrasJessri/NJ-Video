@@ -18,7 +18,6 @@
       <button class="nav" data-view="downloads"><svg><use href="#i-down"/></svg><span data-t="nav_downloads"></span><b class="count" id="dlCount" hidden></b></button>
       <button class="nav" data-view="history"><svg><use href="#i-history"/></svg><span data-t="nav_history"></span></button>
       <button class="nav" data-view="tools"><svg><use href="#i-wand"/></svg><span data-t="nav_tools"></span></button>
-      <button class="nav" data-view="studio"><svg><use href="#i-palette"/></svg><span data-t="nav_studio"></span></button>
       <button class="nav" data-view="vault"><svg><use href="#i-lock"/></svg><span data-t="nav_vault"></span></button>
       <button class="nav" data-view="clean"><svg><use href="#i-broom"/></svg><span data-t="nav_clean"></span></button>
       <button class="nav" data-view="favorites"><svg><use href="#i-star"/></svg><span data-t="nav_favorites"></span></button>
@@ -115,7 +114,6 @@
           <button data-k="enhance"><span class="gi g-teal"><svg><use href="#i-wand"/></svg></span><b data-t="t_enhance"></b><small data-t="t_enhance_d"></small></button>
           <button data-k="voice"><span class="gi g-rose"><svg><use href="#i-mic"/></svg></span><b data-t="t_voice"></b><small data-t="t_voice_d"></small></button>
           <button data-k="cover" data-v="1"><span class="gi g-navy"><svg><use href="#i-img"/></svg></span><b data-t="t_cover"></b><small data-t="t_cover_d"></small></button>
-          <button data-k="status" data-v="1"><span class="gi g-rose"><svg><use href="#i-palette"/></svg></span><b data-t="nav_studio"></b><small data-t="t_status_d"></small></button>
           <button data-k="split" data-v="1"><span class="gi g-green"><svg><use href="#i-cut"/></svg></span><b data-t="t_split"></b><small data-t="t_split_d"></small></button>
           <button data-k="speed"><span class="gi g-violet"><svg><use href="#i-speed"/></svg></span><b data-t="t_speed"></b><small>0.5× – 2×</small></button>
           <button data-k="compress" data-v="1"><span class="gi g-slate"><svg><use href="#i-compress"/></svg></span><b data-t="compress"></b><small data-t="t_compress_d"></small></button>
@@ -145,42 +143,6 @@
     </section>
 
     <!-- Tresor -->
-    <section class="view" id="v-studio">
-      <div class="head"><h1 data-t="nav_studio"></h1></div>
-      <div class="studio">
-        <div class="glass sprev"><canvas id="sCanvas" width="540" height="960"></canvas><video id="sVideo" muted preload="auto" hidden></video></div>
-        <div class="sctl">
-          <div class="glass spad">
-            <b class="lbl" data-t="s_templates"></b>
-            <div class="chips" id="sTpl"></div>
-            <textarea id="sText" rows="3" dir="auto" class="stext" data-tp="s_text"></textarea>
-            <b class="lbl" data-t="s_bg"></b>
-            <div class="chips" id="sBg"><button class="pill" id="sPick">📷 <span data-t="s_pick"></span></button><button class="pill" id="sClear" hidden>✕ <span data-t="s_remove"></span></button></div>
-            <b class="lbl" data-t="s_color"></b>
-            <div class="chips" id="sInk"></div>
-            <div class="srow"><div class="seg" id="sPos"><button data-v="0" data-t="s_top"></button><button data-v="1" data-t="s_center"></button><button data-v="2" data-t="s_bottom"></button></div>
-              <label class="pill"><input type="checkbox" id="sBox"> <span data-t="s_box"></span></label></div>
-            <div class="srow"><span data-t="s_size"></span><input type="range" id="sSize" min="0.6" max="1.6" step="0.05" value="1"></div>
-            <div class="srow" id="sStartRow" hidden><span id="sStartLbl"></span><input type="range" id="sStart" min="0" max="1" step="0.1" value="0"></div>
-            <button class="primary" id="sGo" data-t="s_save"></button>
-            <div class="sres" id="sRes" hidden><b id="sResText"></b><div class="bar" id="sBarBox"><i id="sBar" style="width:0"></i></div><small class="muted" id="sResPath" dir="auto"></small><div class="ibtns" id="sResBtns"></div></div>
-          </div>
-          <div class="glass spad">
-            <b class="lbl" data-t="ts_title"></b><small class="muted" data-t="ts_hint"></small>
-            <div class="srow">
-              <canvas id="tsCanvas" width="512" height="512" class="tscv"></canvas>
-              <div class="grow scol">
-                <input id="tsText" class="stext" dir="auto" maxlength="40" data-tp="ts_ph">
-                <div class="chips" id="tsInk"></div>
-                <div class="seg" id="tsStyle"><button data-v="0" class="on" data-t="ts_outline"></button><button data-v="1" data-t="ts_bubble"></button></div>
-              </div>
-            </div>
-            <button class="primary" id="tsGo" data-t="ts_save"></button>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <section class="view" id="v-vault">
       <div class="head"><h1 data-t="nav_vault"></h1><small id="vaultInfo"></small>
         <div class="actions" id="vaultActions" hidden><button class="pill" id="vaultAdd"><svg><use href="#i-down"/></svg><span data-t="vault_add"></span></button><button class="pill" id="vaultLock"><svg><use href="#i-lock"/></svg><span data-t="vault_lock"></span></button></div></div>
@@ -336,7 +298,6 @@
  <symbol id="i-open" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v6H4V6h6"/></symbol>
  <symbol id="i-lib" viewBox="0 0 24 24"><path d="M4 19V5M8 19V5M12 19l4-14 4 14"/></symbol>
  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
- <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.8-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4-4-7.4-9-7.4z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="14.5" cy="7" r="1"/><circle cx="17" cy="10.5" r="1"/></symbol>
  <symbol id="i-speed" viewBox="0 0 24 24"><path d="M12 14l4-5"/><path d="M4.5 18a9 9 0 1 1 15 0"/></symbol>
  <symbol id="i-wand" viewBox="0 0 24 24"><path d="M4 20L16 8"/><path d="M15 4v2M19 8h2M18 5l1.5-1.5M13 3l.5 1M20 11l1 .5"/></symbol>
  <symbol id="i-cut" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></symbol>

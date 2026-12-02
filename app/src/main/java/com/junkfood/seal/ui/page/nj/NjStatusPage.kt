@@ -190,7 +190,6 @@ fun NjStatusPage(bottomPadding: androidx.compose.ui.unit.Dp) {
     var refresh by remember { mutableIntStateOf(0) }
     var savedTick by remember { mutableIntStateOf(0) }
     var preview by remember { mutableStateOf<NjStatusItem?>(null) }
-    var studio by remember { mutableIntStateOf(0) } // 1 = Status-Studio, 2 = Text-Sticker
     val source = if (tab < 2) NjStatusSource.entries[tab] else null
     var tree by remember(tab, refresh) { mutableStateOf(source?.let { NjStatuses.treeUri(context, it) }) }
 
@@ -219,10 +218,6 @@ fun NjStatusPage(bottomPadding: androidx.compose.ui.unit.Dp) {
     val shown = when (kind) { 1 -> items.filter { !it.isVideo }; 2 -> items.filter { it.isVideo }; else -> items }
     val unsaved = if (tab == 2) 0 else shown.count { !NjStatuses.isSaved(it) }.also { savedTick.let { } }
 
-    when (studio) {
-        1 -> NjStatusMakerSheet(null) { studio = 0 }
-        2 -> NjTextStickerSheet { studio = 0 }
-    }
     Box(Modifier.fillMaxSize()) {
         LazyVerticalGrid(
             columns = GridCells.Fixed(3),
@@ -259,34 +254,6 @@ fun NjStatusPage(bottomPadding: androidx.compose.ui.unit.Dp) {
                                 .clickable { tab = i }.padding(vertical = 9.dp),
                         )
                     }
-                }
-            }
-            item(span = { GridItemSpan(3) }) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(
-                            Triple("🎨", R.string.nj_tool_studio, R.string.nj_studio_card),
-                            Triple("🔤", R.string.nj_text_sticker, R.string.nj_ts_card),
-                        )
-                        .forEachIndexed { i, (emoji, title, sub) ->
-                            Row(
-                                Modifier.weight(1f).clip(RoundedCornerShape(18.dp))
-                                    .background(
-                                        Brush.linearGradient(
-                                            if (i == 0) listOf(GlassTint.Rose.c1.copy(alpha = .35f), GlassTint.Violet.c1.copy(alpha = .25f))
-                                            else listOf(GlassTint.Green.c1.copy(alpha = .35f), GlassTint.Teal.c1.copy(alpha = .25f))
-                                        )
-                                    )
-                                    .clickable { studio = i + 1 }.padding(horizontal = 10.dp, vertical = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                Text(emoji, fontSize = 24.sp)
-                                Column {
-                                    Text(stringResource(title), fontWeight = FontWeight.ExtraBold, fontSize = 13.5.sp, maxLines = 1)
-                                    Text(stringResource(sub), color = c.inkSoft, fontSize = 10.5.sp, maxLines = 1)
-                                }
-                            }
-                        }
                 }
             }
             if (tab < 2 && tree != null)

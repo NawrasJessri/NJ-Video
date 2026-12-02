@@ -8,7 +8,6 @@ import androidx.compose.material.icons.outlined.PhotoCamera
 
 import androidx.compose.material.icons.outlined.ViewWeek
 
-import androidx.compose.material.icons.outlined.AutoAwesome
 
 import android.app.Activity
 import android.content.ContentValues
@@ -116,7 +115,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 
 /** Werkzeuge für eine heruntergeladene Datei. */
-enum class NjTool { Studio, Split, Frame, Vault, Ringtone, Trim, Sticker, Gif, Speed, Enhance, Voice, Wallpaper, Cover, Compress }
+enum class NjTool { Split, Frame, Vault, Ringtone, Trim, Sticker, Gif, Speed, Enhance, Voice, Wallpaper, Cover, Compress }
 
 private enum class NjOut(val ext: String) { Video("mp4"), Sticker("webp"), Gif("gif"), Audio("mp3") }
 
@@ -183,7 +182,6 @@ fun NjToolsSheet(info: DownloadedVideoInfo, onDismiss: () -> Unit, onPlay: () ->
                 }
                 val items = buildList {
                     if (!audio) {
-                        add(Triple(NjTool.Studio, Icons.Outlined.AutoAwesome, GlassTint.Rose))
                         add(Triple(NjTool.Split, Icons.Outlined.ViewWeek, GlassTint.Green))
                         add(Triple(NjTool.Frame, Icons.Outlined.PhotoCamera, GlassTint.Blue))
                     }
@@ -232,7 +230,6 @@ fun NjToolsSheet(info: DownloadedVideoInfo, onDismiss: () -> Unit, onPlay: () ->
         NjTool.Cover -> NjCoverSheet(info, onDismiss)
         NjTool.Ringtone -> NjRingtoneSheet(info, onDismiss)
         NjTool.Vault -> NjMoveToVaultDialog(info, onDismiss)
-        NjTool.Studio -> NjStatusMakerSheet(info.videoPath, onDismiss)
         NjTool.Split -> NjSplitSheet(info, onDismiss)
         NjTool.Frame -> NjFrameSheet(info, onDismiss)
         NjTool.Speed -> NjSpeedSheet(info, onDismiss)
@@ -253,7 +250,6 @@ private fun NjTool.title() =
         NjTool.Compress -> R.string.nj_compress
         NjTool.Ringtone -> R.string.nj_tool_ringtone
         NjTool.Vault -> R.string.nj_tool_vault
-        NjTool.Studio -> R.string.nj_tool_studio
         NjTool.Split -> R.string.nj_tool_split
         NjTool.Frame -> R.string.nj_tool_frame
         NjTool.Speed -> R.string.nj_tool_speed
@@ -271,7 +267,6 @@ private fun NjTool.hint() =
         NjTool.Compress -> R.string.nj_tool_compress_hint
         NjTool.Ringtone -> R.string.nj_tool_ringtone_hint
         NjTool.Vault -> R.string.nj_tool_vault_hint
-        NjTool.Studio -> R.string.nj_tool_studio_hint
         NjTool.Split -> R.string.nj_tool_split_hint
         NjTool.Frame -> R.string.nj_tool_frame_hint
         NjTool.Speed -> R.string.nj_tool_speed_hint

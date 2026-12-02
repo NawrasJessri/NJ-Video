@@ -4,6 +4,9 @@
 - Installer: https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Setup.exe
 - Portable (ohne Installation, ZIP entpacken und „NJ Video.exe“ starten): https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Portable.zip
 
+### 1.5.1
+- Status-Studio (Vorlagen) und Text-Sticker nach Rückmeldung entfernt – Für Status teilen, Tempo, Bild für Bild und smarter Link bleiben
+
 ### Neu in 1.5 – das Status-Update
 - **Status-Studio** (neue Seite): eigener Text (Cairo) auf Foto, Video oder Farbverlauf im Format 9:16 – Video bis 60 s mit unscharfem Rand, Foto als JPG
 - **Vorlagen für Anlässe**: Freitag, Ramadan, Eid al-Fitr/al-Adha, islamisches Neujahr, Morgen/Abend/Nacht, Dank – nach Hidschri-Kalender (Umm al-Qura), Wochentag und Uhrzeit vorgeschlagen

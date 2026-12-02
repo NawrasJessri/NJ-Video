@@ -1,4 +1,11 @@
-## NJ Video 3.0.1
+## NJ Video 3.0.2
+
+**Entfernt (nach Rückmeldung)**
+- Status-Studio (Vorlagen für Anlässe) und Text-Sticker
+
+**Bleibt aus 3.0**: Für Status teilen, Foto aus Video, Tempo, Live-Hintergrund, smarter Link
+
+**Aus 3.0.1**
 
 **Behoben**
 - **Für Status teilen**: Teile haben jetzt genau die gewählte Länge (29,8 / 59,8 / 89,8 s) – vorher konnte der erste Teil länger werden, weil FFmpeg nur an Schlüsselbildern teilt (`-segment_time_delta`)

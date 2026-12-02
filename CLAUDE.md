@@ -42,6 +42,7 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 ## Entfernt (2.8.1 / Windows 1.3.1, auf Wunsch des Nutzers)
 - Handy ↔ PC-Verbindung und Hörbibliothek wurden wieder entfernt – nicht erneut vorschlagen.
 - Erhalten: Klingelton-Werkstatt (`NjRingtone.kt`).
+- 3.0.2 / Windows 1.5.1: Status-Studio (Vorlagen für Anlässe) und Text-Sticker entfernt – Nutzer: Design, Bedienung, Ergebnis und Idee gefallen nicht. Nicht erneut vorschlagen.
 
 ## Musik für Videos
 - Mitreißende Musik: `python3 tools/promo-video/music_upbeat.py musik.wav 60` (benötigt numpy + scipy),
@@ -57,10 +58,9 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 
 
 ## Seit 3.0.0 (Status-Update)
-- `NjStudio.kt`: `NjArt` (Text/Verlauf-Grafik mit Cairo + StaticLayout – FFmpeg auf Android hat kein drawtext/libass, Text wird als PNG überlagert),
-  `NjStickerMaker` (animierte WebP-Sticker aus Einzelbildern), `NjOccasions` (Vorlagen nach Hidschri-Datum/Wochentag/Uhrzeit),
-  Sheets: Status-Studio, Text-Sticker, Für Status teilen, Foto aus Video, Tempo, Live-Hintergrund (`NjVideoWallpaper`, Datei filesDir/nj_wallpaper.mp4).
+- `NjStudio.kt`: `NjArt` (Sticker-Bildhilfen), `NjStickerMaker` (animierte WebP-Sticker aus Einzelbildern),
+  Sheets: Für Status teilen, Foto aus Video, Tempo, Live-Hintergrund (`NjVideoWallpaper`, Datei filesDir/nj_wallpaper.mp4).
+  Hinweis: FFmpeg auf Android hat kein drawtext/libass.
 - `NjSmartLink` (NjHomePage.kt): Link-Erkennung mit „Smart laden“.
-- Windows 1.5: Seite „Status-Studio“ (Canvas in `app.js` erzeugt Text-PNG → `nj_write_temp`; Bild-/Videohintergrund über `nj_tool` kind `status`,
-  Verlauf direkt über `nj_save_media`), Text-Sticker (`tsticker`, Bildfolge f%02d.png), Werkzeuge `split`/`speed`, smarter Link. Kein Live-Hintergrund auf Windows.
+- Windows 1.5.1: Werkzeuge `split`/`speed`, Bild-für-Bild-Tasten, smarter Link. Kein Live-Hintergrund auf Windows.
 - Teilen für Status: FFmpeg-Segment braucht `-segment_time_delta 0.05` und Teile 0,2 s unter der Grenze.

@@ -645,9 +645,6 @@ pub struct ToolOpts {
     /// Tempo 0,5 – 2
     #[serde(default)]
     pub speed: f64,
-    /// Status-Studio: PNG mit dem Text (transparent, 1080×1920)
-    #[serde(default)]
-    pub overlay: String,
 }
 
 fn probe_duration(app: &AppHandle, input: &str) -> f64 {
@@ -765,31 +762,6 @@ pub fn tool_args(kind: &str, input: &str, out: &str, o: &ToolOpts) -> Result<Vec
             silent = tail(silent);
             if audio_only { vec![tail(base)] } else { vec![tail(base), silent] }
         }
-        "status" => {
-            if o.overlay.is_empty() { return Err("no overlay".into()); }
-            let img = out.ends_with(".jpg");
-            let len = (o.end - o.start).clamp(1.0, 60.0);
-            if !img { base.extend([s("-ss"), format!("{:.3}", o.start), s("-t"), format!("{len:.3}")]); }
-            base.extend([s("-i"), s(input), s("-i"), o.overlay.clone()]);
-            base.extend([s("-filter_complex"),
-                s("[0:v]split[a][b];[a]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,gblur=sigma=10,colorchannelmixer=rr=0.6:gg=0.6:bb=0.6,scale=1080:1920[bg];[b]scale=1080:1920:force_original_aspect_ratio=decrease[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2[v0];[v0][1:v]overlay=0:0,format=yuv420p[v]"),
-                s("-map"), s("[v]")]);
-            if img {
-                base.extend(["-frames:v", "1", "-q:v", "2"].map(s));
-            } else {
-                base.extend(["-map", "0:a:0?", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart"].map(s));
-            }
-            vec![tail(base)]
-        }
-        "tsticker" => [75, 55, 35, 20]
-            .iter()
-            .map(|q| {
-                let mut v = base.clone();
-                v.extend([s("-framerate"), s("10"), s("-i"), s(input), s("-vf"), s("format=rgba"), s("-an"), s("-c:v"), s("libwebp"),
-                    s("-lossless"), s("0"), s("-q:v"), q.to_string(), s("-compression_level"), s("4"), s("-loop"), s("0"), s("-preset"), s("picture")]);
-                tail(v)
-            })
-            .collect(),
         "cover" => {
             base.extend([s("-ss"), format!("{:.3}", o.start), s("-i"), s(input)]);
             base.extend(["-frames:v", "1", "-q:v", "2"].map(s));
@@ -801,41 +773,6 @@ pub fn tool_args(kind: &str, input: &str, out: &str, o: &ToolOpts) -> Result<Vec
 
 /// Werkzeug ausführen: Schneiden, Sticker, GIF, Audio-Ausschnitt, Ton verbessern, Sprachnachricht, Titelbild.
 /// Das Original bleibt unverändert; das Ergebnis liegt im selben Ordner.
-fn safe_component(s: &str) -> String {
-    let c: String = s.chars().map(|c| if "\\/:*?\"<>|".contains(c) { '_' } else { c }).take(80).collect();
-    if c.is_empty() || c.chars().all(|x| x == '.') { "NJ".into() } else { c }
-}
-
-/// Schreibt Daten aus der Oberfläche (Text-PNG, Sticker-Bilder) in den Temp-Ordner „NJ Video“.
-/// `name` darf einen Unterordner enthalten; `fresh` leert diesen Unterordner vorher (neue Bildfolge).
-#[tauri::command]
-fn nj_write_temp(name: String, data: Vec<u8>, fresh: Option<bool>) -> Result<String, String> {
-    let root = std::env::temp_dir().join("NJ Video");
-    let mut p = root.clone();
-    for part in name.split(['/', '\\']).filter(|x| !x.is_empty()) {
-        p = p.join(safe_component(part));
-    }
-    let d = p.parent().map(Path::to_path_buf).unwrap_or_else(|| root.clone());
-    if fresh.unwrap_or(false) && d != root {
-        let _ = std::fs::remove_dir_all(&d);
-    }
-    std::fs::create_dir_all(&d).map_err(|e| e.to_string())?;
-    std::fs::write(&p, data).map_err(|e| e.to_string())?;
-    Ok(p.to_string_lossy().to_string())
-}
-
-/// Speichert ein in der Oberfläche erzeugtes Bild (Status als Bild) unter „NJ Video/<sub>“.
-#[tauri::command]
-fn nj_save_media(app: AppHandle, sub: String, stem: String, ext: String, data: Vec<u8>) -> Result<String, String> {
-    let base = default_dirs(&app).0.parent().map(Path::to_path_buf).unwrap_or_default();
-    let d = base.join(safe_component(&sub));
-    std::fs::create_dir_all(&d).map_err(|e| e.to_string())?;
-    let ext = if ["jpg", "png", "webp"].contains(&ext.as_str()) { ext } else { "jpg".into() };
-    let p = unique_path(&d, &stem, &ext);
-    std::fs::write(&p, data).map_err(|e| e.to_string())?;
-    Ok(p.to_string_lossy().to_string())
-}
-
 #[tauri::command]
 fn nj_tool(app: AppHandle, jobs: State<Jobs>, id: String, input: String, kind: String, opts: ToolOpts) -> Result<String, String> {
     let tools = tools_dir(&app);
@@ -846,7 +783,6 @@ fn nj_tool(app: AppHandle, jobs: State<Jobs>, id: String, input: String, kind: S
     let is_audio = ["mp3", "m4a", "opus", "ogg", "wav", "flac", "aac"].contains(&ext_in.as_str());
     let total = probe_duration(&app, &input);
     let range = format!("{}-{}", hms(opts.start), hms(opts.end));
-    let base_dir = default_dirs(&app).0.parent().map(Path::to_path_buf).unwrap_or_default();
     let mut result_dir: Option<PathBuf> = None;
     let out = match kind.as_str() {
         "split" => {
@@ -866,17 +802,6 @@ fn nj_tool(app: AppHandle, jobs: State<Jobs>, id: String, input: String, kind: S
             let ext = if !is_audio { "mp4" } else if ext_in == "mp3" { "mp3" } else { "m4a" };
             unique_path(&dir, &format!("{stem} ({}x)", format!("{sp:.2}").trim_end_matches('0').trim_end_matches('.')), ext)
         }
-        "status" => {
-            let d = base_dir.join("Status");
-            std::fs::create_dir_all(&d).map_err(|e| e.to_string())?;
-            let img = ["jpg", "jpeg", "png", "webp", "bmp"].contains(&ext_in.as_str());
-            unique_path(&d, &format!("NJ Status – {stem}"), if img { "jpg" } else { "mp4" })
-        }
-        "tsticker" => {
-            let d = base_dir.join("Sticker");
-            std::fs::create_dir_all(&d).map_err(|e| e.to_string())?;
-            unique_path(&d, "NJ Text-Sticker", "webp")
-        }
         "clip" => unique_path(&dir, &format!("{stem} (Clip {range})"), "mp4"),
         "audio" => unique_path(&dir, &format!("{stem} (Audio {range})"), "mp3"),
         "gif" => unique_path(&dir, &format!("{stem} (GIF)"), "gif"),
@@ -890,9 +815,7 @@ fn nj_tool(app: AppHandle, jobs: State<Jobs>, id: String, input: String, kind: S
     let attempts = tool_args(&kind, &input, &out_s, &opts)?;
     let dur = match kind.as_str() {
         "clip" | "audio" | "gif" | "sticker" => (opts.end - opts.start).max(0.3),
-        "status" => if out.extension().is_some_and(|e| e == "jpg") { 0.0 } else { (opts.end - opts.start).clamp(1.0, 60.0) },
         "speed" => total / if opts.speed > 0.0 { opts.speed.clamp(0.5, 2.0) } else { 1.5 },
-        "tsticker" => 0.0,
         _ => total,
     };
     let ffmpeg = tools.join(bin_name("ffmpeg"));
@@ -937,7 +860,7 @@ fn nj_tool(app: AppHandle, jobs: State<Jobs>, id: String, input: String, kind: S
             }
             // WhatsApp-Sticker: höchstens 500 KB
             let size = std::fs::metadata(&out2).map(|m| m.len()).unwrap_or(0);
-            if (kind == "sticker" || kind == "tsticker") && size > 490_000 {
+            if kind == "sticker" && size > 490_000 {
                 ok = false;
                 continue;
             }
@@ -1237,7 +1160,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             nj_init, nj_start, nj_cancel, nj_probe, nj_update_ytdlp, nj_file_info, nj_delete_file,
             nj_open, nj_reveal, nj_open_log, nj_settings, nj_tray_labels, nj_compress,
-            nj_tool, nj_write_temp, nj_save_media, nj_images, nj_vault_state, nj_vault_setpw, nj_vault_list, nj_vault_add, nj_vault_restore,
+            nj_tool, nj_images, nj_vault_state, nj_vault_setpw, nj_vault_list, nj_vault_add, nj_vault_restore,
             nj_vault_delete, nj_clean_scan, nj_clean_delete, nj_install_update,
             nj_toast_url, nj_toast_action
         ])
@@ -1296,7 +1219,6 @@ mod tests {
         let o = ToolOpts { start: 1.0, end: 4.0, noise: true, level: true, speech: false, ..Default::default() };
         assert!(tool_args("split", "in.mp4", "o %02d.mp4", &ToolOpts { seg: 30.0, ..Default::default() }).unwrap()[0].iter().any(|x| x == "segment"));
         assert_eq!(tool_args("speed", "in.mp4", "o.mp4", &ToolOpts { speed: 2.0, ..Default::default() }).unwrap().len(), 2);
-        assert!(tool_args("status", "in.mp4", "o.mp4", &ToolOpts::default()).is_err());
         assert_eq!(tool_args("sticker", "in.mp4", "o.webp", &o).unwrap().len(), 4);
         let e = tool_args("enhance", "in.mp4", "o.mp4", &o).unwrap();
         assert!(e[0].iter().any(|x| x.contains("afftdn") && x.contains("loudnorm")));

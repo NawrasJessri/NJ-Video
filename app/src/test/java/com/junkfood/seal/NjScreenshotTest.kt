@@ -202,30 +202,6 @@ class NjScreenshotTest {
         }
     }
 
-    /** Vorschau der Status-Studio-Grafiken und Text-Sticker (ohne Oberfläche). */
-    @Test
-    @Config(qualifiers = "+ar-ldrtl")
-    fun studioArt() {
-        val ctx = rule.activity
-        val dir = File(System.getProperty("user.dir"), "build/nj-shots").apply { mkdirs() }
-        val art = com.junkfood.seal.ui.page.nj.NjArt
-        val sug = com.junkfood.seal.ui.page.nj.NjOccasions.suggested()
-        println("NJ suggested: $sug")
-        listOf(
-                Triple("friday", R.string.nj_tpl_friday, 3),
-                Triple("ramadan", R.string.nj_tpl_ramadan, 7),
-                Triple("morning", R.string.nj_tpl_morning, 2),
-            )
-            .forEachIndexed { i, (n, res, g) ->
-                val b = art.compose(ctx, 540, 960, null, art.gradients[g], ctx.getString(res), art.inks[if (n == "ramadan") 1 else 0], i == 2, 1, 1f)
-                FileOutputStream(File(dir, "studio_$n.png")).use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
-            }
-        listOf(0 to false, 1 to true, 3 to false).forEach { (ink, bubble) ->
-            val b = art.stickerBase(ctx, "تصبحون على خير 🌙", art.inks[ink], bubble)
-            FileOutputStream(File(dir, "sticker_${ink}_$bubble.png")).use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        }
-    }
-
     @Test @Config(qualifiers = "+ar-ldrtl") fun arabic() = shots("ar")
 
     @Test @Config(qualifiers = "+de") fun german() = shots("de")
