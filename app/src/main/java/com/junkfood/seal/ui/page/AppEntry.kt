@@ -379,7 +379,7 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
                 onTry = {
                     NjWhatsNew.markSeen(currentVersion)
                     showWhatsNew = false
-                    navigateTab(Route.NJ_STATUS)
+                    navigateTab(Route.HOME)
                 },
             ) {
                 NjWhatsNew.markSeen(currentVersion)
@@ -387,6 +387,15 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
             }
             }
         }
+
+        // Anonyme Zählung (3.1.0): einmal fragen – nicht in derselben Sitzung wie „Was ist neu“
+        val hadWhatsNew = remember(disclaimerOk) { showWhatsNew }
+        var askStats by remember { mutableStateOf(com.junkfood.seal.ui.page.nj.NjStats.choice() == 0) }
+        LaunchedEffect(Unit) { com.junkfood.seal.ui.page.nj.NjStats.ping() }
+        if (askStats && settled && disclaimerOk && !hadWhatsNew && !showWhatsNew && !kids && (!NjLock.lockEnabled() || unlockedNow))
+            com.junkfood.seal.ui.page.nj.NjInAppLanguage {
+                com.junkfood.seal.ui.page.nj.NjStatsAskDialog(onDone = { askStats = false })
+            }
 
         // Sperre per PIN oder Fingerabdruck
         val unlocked by NjLock.isUnlocked.collectAsStateWithLifecycle()

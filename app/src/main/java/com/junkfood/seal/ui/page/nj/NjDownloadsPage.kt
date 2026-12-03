@@ -46,6 +46,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -282,6 +284,7 @@ private fun NjTaskItem(
                     )
                 }
             }
+            if (ds is DownloadState.Error) NjErrorHint(NjError.of(ds.throwable), onResume)
             when (ds) {
                 is DownloadState.Running ->
                     GlassProgressBar(progress = ds.progress)
@@ -419,3 +422,38 @@ fun GlassProgressBar(progress: Float, modifier: Modifier = Modifier, paused: Boo
     }
 }
 
+
+/** Verständliche Fehlerursache mit nächstem Schritt und ggf. „Download-Werkzeug aktualisieren“. */
+@Composable
+private fun NjErrorHint(err: NjError, onRetry: () -> Unit) {
+    val c = LocalGlassColors.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var busy by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFFE0426B).copy(alpha = .10f)).padding(10.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text("⚠ " + stringResource(err.reason), color = Color(0xFFE0426B), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Text("💡 " + stringResource(err.fix), color = c.ink, fontSize = 12.5.sp)
+        if (err.canUpdateTool)
+            Text(
+                if (busy) "⏳ " + stringResource(R.string.nj_err_updating) else "🔄 " + stringResource(R.string.nj_err_update_tool),
+                color = GlassPalette.Teal,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable {
+                    if (busy) return@clickable
+                    busy = true
+                    scope.launch {
+                        val ok = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            runCatching { com.junkfood.seal.util.UpdateUtil.updateYtDlp() }.isSuccess
+                        }
+                        busy = false
+                        com.junkfood.seal.util.ToastUtil.makeToast(context.getString(if (ok) R.string.nj_ytdlp_updated else R.string.nj_ytdlp_failed))
+                        if (ok) onRetry()
+                    }
+                }.padding(vertical = 4.dp, horizontal = 2.dp),
+            )
+    }
+}

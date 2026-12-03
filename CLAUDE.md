@@ -65,5 +65,14 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 - Windows 1.5.1: Werkzeuge `split`/`speed`, Bild-für-Bild-Tasten, smarter Link. Kein Live-Hintergrund auf Windows.
 - Teilen für Status: FFmpeg-Segment braucht `-segment_time_delta 0.05` und Teile 0,2 s unter der Grenze.
 
+## Seit 3.1.0
+- Startseite: mit Link eine Download-Karte (Video/Audio-Umschalter, Vorschlag, „Jetzt herunterladen“, „Ändern“ → Qualitätsblatt); ohne Link Video/Audio-Tasten.
+- `NjErrors.kt` (`NjError.of(throwable)` → Ursache/Lösung, ggf. yt-dlp aktualisieren) – Anzeige in `NjDownloadsPage`.
+- `NjVaultBackup.kt`: verschlüsselte Tresor-Sicherung `*.njvault` (AES-256-CTR, PBKDF2, HMAC-Prüfwert).
+- `NjStats.kt`: anonyme Zählung **nur nach Zustimmung** (Abacus-Zähler, Namespace `njvideo-nawras`, keine Kennung);
+  Auswertung `docs/stats.html` → https://nawrasjessri.github.io/NJ-Video/stats.html (sync_root kopiert sie). „NJ Video teilen“ + QR (`nj_qr_site.png`, `docs/assets/qr.png`).
+- README = NJ Video (Seal-README als `SEAL-README.md`), fastlane-Texte nur ar-SA/de-DE/en-US (Changelog je versionCode).
+  Anleitung für Uptodown/APKPure/IzzyOnDroid/F-Droid: `tools/stores/anleitung-stores.md`.
+
 ## Neue App-Ideen
 - Ausgewählte Ideen für eigene, neue Apps: `tools/ideen/neue-apps.md` – erst nach Einzelbesprechung beginnen.

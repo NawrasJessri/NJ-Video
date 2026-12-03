@@ -89,6 +89,12 @@ class NjScreenshotTest {
                     ),
                 t("https://youtu.be/b", true) to
                     Task.State(Task.DownloadState.Canceled(Task.RestartableAction.Download, .3f), null, vs("Morgenrezitation")),
+                t("https://youtu.be/e", false) to
+                    Task.State(
+                        Task.DownloadState.Error(Exception("ERROR: [youtube] e: Private video. Sign in if you've been granted access"), Task.RestartableAction.Download),
+                        null,
+                        vs("Elternabend – Aufzeichnung"),
+                    ),
                 t("https://youtu.be/c", false, NjQuality.Q1080) to
                     Task.State(Task.DownloadState.Completed("/x.mp4"), null, vs("Ausflug Koblenz")),
             )

@@ -53,6 +53,8 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.SettingsSuggest
 import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.outlined.SystemUpdate
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.QueryStats
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -114,6 +116,8 @@ fun NjSettingsPage(
     var pinThen by remember { mutableStateOf<(() -> Unit)?>(null) }
     var kidsTimer by remember { mutableStateOf(NjKids.timerMinutes) }
     var showTimer by remember { mutableStateOf(false) }
+    var showShareApp by remember { mutableStateOf(false) }
+    var statsOn by remember { mutableStateOf(NjStats.enabled()) }
     val exportLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
             uri ?: return@rememberLauncherForActivityResult
@@ -436,6 +440,24 @@ fun NjSettingsPage(
                     onClick = onOpenAllSettings,
                 )
                 GlassRow(
+                    icon = Icons.Outlined.Share,
+                    tint = GlassTint.Violet,
+                    title = stringResource(R.string.nj_share_app),
+                    subtitle = stringResource(R.string.nj_share_app_desc),
+                    onClick = { showShareApp = true },
+                )
+                GlassRow(
+                    icon = Icons.Outlined.QueryStats,
+                    tint = GlassTint.Teal,
+                    title = stringResource(R.string.nj_stats_title),
+                    subtitle = stringResource(R.string.nj_stats_desc),
+                    checked = statsOn,
+                    onClick = {
+                        statsOn = !statsOn
+                        NjStats.setEnabled(statsOn)
+                    },
+                )
+                GlassRow(
                     icon = Icons.Outlined.Info,
                     tint = GlassTint.Slate,
                     title = stringResource(R.string.nj_about),
@@ -445,6 +467,7 @@ fun NjSettingsPage(
         }
     }
 
+    if (showShareApp) NjShareAppDialog(onDismiss = { showShareApp = false })
     pinThen?.let { then ->
         NjSetPinDialog(onDismiss = { pinThen = null }) {
             pinThen = null

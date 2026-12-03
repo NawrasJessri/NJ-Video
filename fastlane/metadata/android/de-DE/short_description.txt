@@ -1,1 +1,1 @@
-Video-/Audio-Downloader, gestaltet und designt mit Material You
+Einfacher Video- & Audio-Downloader mit Status-Speicher, Tresor und Werkzeugen

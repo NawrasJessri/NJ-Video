@@ -112,6 +112,8 @@ object NjVault {
 
     private fun save(context: Context, list: List<Entry>) = index(context).writeText(json.encodeToString(list))
 
+    internal fun saveIndex(context: Context, list: List<Entry>) = save(context, list)
+
     fun file(context: Context, e: Entry) = File(dir(context), e.id)
 
     fun kindOf(name: String): String {
@@ -271,6 +273,7 @@ private fun NjVaultContent(onBack: () -> Unit) {
                 }
             }
         }
+        item(span = { GridItemSpan(3) }) { NjVaultBackupCard(onRestored = { tick++ }) }
         if (list.isEmpty())
             item(span = { GridItemSpan(3) }) {
                 GlassCard(Modifier.fillMaxWidth()) {

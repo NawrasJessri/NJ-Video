@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>إحصاءات NJ Video</title>
+<style>
+:root{--bg:#eef3fb;--ink:#14294d;--soft:#5b6b86;--card:rgba(255,255,255,.75);--stroke:rgba(20,41,77,.10);--teal:#13a89e;--gold:#e7a321;--navy:#14294d}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1526;--ink:#eef3fb;--soft:#9fb0cc;--card:rgba(255,255,255,.06);--stroke:rgba(255,255,255,.12);--navy:#7fa6e6}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo","Segoe UI",Tahoma,sans-serif;padding:16px}
+main{max-width:900px;margin:0 auto;display:grid;gap:14px}
+h1{margin:4px 0 0;font-size:24px}
+.sub{color:var(--soft);font-size:13px;margin:0}
+.card{background:var(--card);border:1px solid var(--stroke);border-radius:22px;padding:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi b{display:block;font-size:30px;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--soft);font-size:13px}
+h2{font-size:16px;margin:0 0 12px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:150px;direction:ltr}
+.bar{flex:1;background:var(--teal);border-radius:6px 6px 2px 2px;min-height:2px;position:relative}
+.bar:hover::after{content:attr(data-t);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--navy);color:var(--bg);font-size:11px;padding:3px 6px;border-radius:6px;white-space:nowrap}
+.axis{display:flex;justify-content:space-between;color:var(--soft);font-size:11px;direction:ltr;margin-top:6px}
+.row{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:14px}
+.row .l{width:90px;flex:none}
+.row .t{flex:1;height:14px;background:var(--stroke);border-radius:8px;overflow:hidden}
+.row .f{height:100%;background:var(--gold);border-radius:8px}
+.row .n{width:48px;text-align:left;font-variant-numeric:tabular-nums}
+.note{font-size:12.5px;color:var(--soft);line-height:1.7}
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <h1>📊 إحصاءات NJ Video</h1>
+    <p class="sub" id="upd">جارٍ التحميل…</p>
+  </div>
+  <div class="kpis">
+    <div class="card kpi"><b id="today">–</b><span>مستخدمون اليوم</span></div>
+    <div class="card kpi"><b id="week">–</b><span>مجموع آخر 7 أيام (استخدام يومي)</span></div>
+    <div class="card kpi"><b id="month">–</b><span>مستخدمون هذا الشهر</span></div>
+    <div class="card kpi"><b id="install">–</b><span>أجهزة وافقت على الإحصاء منذ البداية</span></div>
+  </div>
+  <div class="card"><h2>المستخدمون يومياً – آخر 30 يوماً</h2><div class="bars" id="days"></div><div class="axis"><span id="a0"></span><span id="a1"></span></div></div>
+  <div class="card"><h2>المستخدمون شهرياً</h2><div id="months"></div></div>
+  <div class="card"><h2>النسخ (أجهزة وصلت إلى كل نسخة)</h2><div id="versions"></div></div>
+  <div class="card"><h2>لغة التطبيق – هذا الشهر</h2><div id="langs"></div></div>
+  <div class="card"><h2>⬇ تنزيلات ملفات التطبيق من GitHub</h2><div id="gh"></div></div>
+  <p class="note">الأرقام مجهولة تماماً: كل جهاز وافق على الإحصاء يزيد العدّاد مرة واحدة في اليوم وفي الشهر ولكل نسخة، بلا أي اسم أو رقم أو معرّف. الأجهزة التي رفضت الإحصاء لا تظهر هنا، فالعدد الحقيقي أكبر. الأيام والأشهر بتوقيت UTC.</p>
+</main>
+<script>
+const NS='njvideo-nawras', API='https://abacus.jasoncameron.dev/get/'+NS+'/';
+const get=k=>fetch(API+k).then(r=>r.ok?r.json():{value:0}).then(j=>j.value||0).catch(()=>0);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getUTCFullYear()+pad(d.getUTCMonth()+1)+pad(d.getUTCDate());
+const ym=d=>d.getUTCFullYear()+pad(d.getUTCMonth()+1);
+const fmt=n=>n.toLocaleString('ar-EG');
+function rows(el,list){const max=Math.max(1,...list.map(x=>x[1]));el.innerHTML=list.map(([l,n])=>`<div class="row"><span class="l">${l}</span><span class="t"><span class="f" style="width:${n/max*100}%"></span></span><span class="n">${fmt(n)}</span></div>`).join('')||'<p class="note">لا توجد بيانات بعد.</p>'}
+(async()=>{
+  const now=new Date(), days=[];
+  for(let i=29;i>=0;i--){const d=new Date(now);d.setUTCDate(d.getUTCDate()-i);days.push(d)}
+  const dv=await Promise.all(days.map(d=>get('d-'+ymd(d))));
+  const max=Math.max(1,...dv);
+  document.getElementById('days').innerHTML=dv.map((v,i)=>`<div class="bar" style="height:${v/max*100}%" data-t="${days[i].getUTCDate()}/${days[i].getUTCMonth()+1}: ${v}"></div>`).join('');
+  document.getElementById('a0').textContent=days[0].toISOString().slice(0,10);
+  document.getElementById('a1').textContent=days[29].toISOString().slice(0,10);
+  document.getElementById('today').textContent=fmt(dv[29]);
+  document.getElementById('week').textContent=fmt(dv.slice(-7).reduce((a,b)=>a+b,0));
+  const months=[];for(let i=5;i>=0;i--){const d=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()-i,1));months.push(d)}
+  const mv=await Promise.all(months.map(d=>get('m-'+ym(d))));
+  document.getElementById('month').textContent=fmt(mv[5]);
+  rows(document.getElementById('months'),months.map((d,i)=>[ym(d).slice(0,4)+'/'+ym(d).slice(4),mv[i]]));
+  document.getElementById('install').textContent=fmt(await get('install'));
+  const langs=[['العربية','ar'],['Deutsch','de'],['English','en'],['أخرى','xx']];
+  const lv=await Promise.all(langs.map(l=>get('l-'+l[1]+'-'+ym(now))));
+  rows(document.getElementById('langs'),langs.map((l,i)=>[l[0],lv[i]]).filter(x=>x[1]>0||x[0]!=='أخرى'));
+  let rel=[];try{rel=await fetch('https://api.github.com/repos/NawrasJessri/NJ-Video/releases?per_page=30').then(r=>r.json())}catch(e){}
+  if(!Array.isArray(rel))rel=[];
+  const tags=rel.map(r=>r.tag_name).filter(t=>/^v\d/.test(t)).map(t=>t.slice(1));
+  const vs=await Promise.all(tags.map(t=>get('v-'+t)));
+  rows(document.getElementById('versions'),tags.map((t,i)=>[t,vs[i]]).filter(x=>x[1]>0));
+  rows(document.getElementById('gh'),rel.map(r=>[r.tag_name,(r.assets||[]).reduce((a,x)=>a+x.download_count,0)]));
+  document.getElementById('upd').textContent='آخر تحديث: '+now.toLocaleString('ar-EG');
+})();
+</script>
+</body>
+</html>

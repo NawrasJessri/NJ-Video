@@ -1,0 +1,5 @@
+• One smart download button
+• Clear error messages with solutions
+• Encrypted vault backup
+• Share the app with a QR code
+• Optional anonymous usage count

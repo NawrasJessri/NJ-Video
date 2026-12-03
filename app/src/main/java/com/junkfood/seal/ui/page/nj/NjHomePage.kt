@@ -382,44 +382,87 @@ fun NjHomePage(
             }
         }
 
-        // Intelligente Link-Erkennung (21)
-        NjSmartLink.of(urls)?.let { kind ->
-            Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-                    .background(Brush.linearGradient(listOf(GlassPalette.Teal.copy(alpha = .22f), GlassPalette.Gold.copy(alpha = .14f))))
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Text(kind.emoji, fontSize = 26.sp)
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(kind.title), color = c.ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
-                    Text(stringResource(kind.sub), color = c.inkSoft, fontSize = 11.5.sp)
+        // Ein klarer Download-Weg (3.1.0): Mit Link → ein Vorschlag + eine Taste, sonst Video/Audio
+        val smart = NjSmartLink.of(urls)
+        if (smart != null) {
+            var audioPick by remember(smart) { mutableStateOf(smart == NjSmartLink.Audio) }
+            // runCatching: Vorschau/Tests ohne MMKV
+            val q = remember(urls) { runCatching { NjDataSaver.quality(context) }.getOrDefault(NjQuality.Q720) }
+            val subs = remember(urls) { runCatching { NJ_SUBTITLES.getBoolean() }.getOrDefault(false) }
+            val summary =
+                when {
+                    smart == NjSmartLink.Playlist -> stringResource(R.string.nj_dl_sum_playlist)
+                    audioPick -> stringResource(R.string.nj_dl_sum_audio)
+                    else -> stringResource(R.string.nj_dl_sum_video, q.label) +
+                        if (subs) stringResource(R.string.nj_dl_sum_sub) else ""
                 }
-                Text(
-                    "⚡ " + stringResource(R.string.nj_smart_go),
-                    color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 12.5.sp,
-                    modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(GlassPalette.Teal)
-                        .clickable {
-                            val list = requireUrls() ?: return@clickable
-                            if (kind == NjSmartLink.Audio)
-                                guarded {
-                                    NjDownloads.enqueueAudio(downloader, list)
-                                    ToastUtil.makeToast(context.getString(R.string.nj_added_to_queue))
-                                    text = ""
-                                    onOpenDownloads()
-                                }
-                            else {
-                                sheetAudio = false
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
+                    .background(Brush.linearGradient(listOf(GlassPalette.Teal.copy(alpha = .20f), GlassPalette.Gold.copy(alpha = .12f))))
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(smart.emoji, fontSize = 26.sp)
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(smart.title), color = c.ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                        Text(stringResource(smart.sub), color = c.inkSoft, fontSize = 11.5.sp)
+                    }
+                }
+                if (smart != NjSmartLink.Playlist)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(false to ("🎬 " + stringResource(R.string.nj_video)), true to ("🎵 " + stringResource(R.string.nj_audio))).forEach { (isAudio, label) ->
+                            val sel = audioPick == isAudio
+                            Text(
+                                label,
+                                color = if (sel) Color.White else c.ink,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                modifier = Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
+                                    .background(if (sel) (if (isAudio) GlassPalette.Gold else GlassPalette.Teal) else c.chip)
+                                    .clickable { audioPick = isAudio }
+                                    .padding(vertical = 9.dp),
+                            )
+                        }
+                    }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("✔ $summary", color = c.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    Text(
+                        "⚙ " + stringResource(R.string.nj_dl_change),
+                        color = GlassPalette.Teal,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp,
+                        modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable {
+                            if (requireUrls() != null) {
+                                sheetAudio = audioPick && smart != NjSmartLink.Playlist
                                 showQuality = true
                             }
-                        }
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                )
+                        }.padding(horizontal = 8.dp, vertical = 6.dp),
+                    )
+                }
+                GlassPrimaryButton(
+                    "⬇  " + stringResource(R.string.nj_dl_now),
+                    Modifier.fillMaxWidth(),
+                    tint = if (audioPick) GlassTint.Gold else GlassTint.Teal,
+                ) {
+                    val list = requireUrls() ?: return@GlassPrimaryButton
+                    if (smart == NjSmartLink.Playlist) {
+                        sheetAudio = false
+                        showQuality = true
+                        return@GlassPrimaryButton
+                    }
+                    guarded {
+                        if (audioPick) NjDownloads.enqueueAudio(downloader, list)
+                        else NjDownloads.enqueueVideo(downloader, list, q, subs, rememberQuality = false)
+                        ToastUtil.makeToast(context.getString(R.string.nj_added_to_queue))
+                        text = ""
+                        onOpenDownloads()
+                    }
+                }
             }
-        }
-
-        // Zwei große Tasten
+        } else
+        // Zwei große Tasten (noch kein Link)
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             GlassBigButton(
                 text = stringResource(R.string.nj_video),

@@ -1,4 +1,17 @@
-## NJ Video 3.0.2
+## NJ Video 3.1.0
+
+**Neu**
+- **Eine smarte Download-Taste**: Sobald ein Link da ist, zeigt die Startseite eine Karte mit erkannter Linkart, Umschalter Video/Audio, Vorschlag (z. B. „Video MP4 · 720p“) und „Jetzt herunterladen“; „Ändern“ öffnet die bisherige Auswahl. Ohne Link bleiben die Tasten Video/Audio.
+- **Klare Fehlermeldungen** in den Downloads: Ursache + nächster Schritt (Internet, privat, Altersgrenze, blockiert, gelöscht, Land, nicht unterstützt, Speicher, Berechtigung, veraltet) und „Download-Werkzeug aktualisieren und erneut versuchen“ (`NjErrors.kt`)
+- **Tresor-Sicherung**: verschlüsselte Datei `*.njvault` (AES-256-CTR, PBKDF2, Passwortprüfung per HMAC) speichern und wiederherstellen; Hinweis, dass Tresor-Dateien beim Löschen der App verloren gehen (`NjVaultBackup.kt`)
+- **NJ Video teilen**: Link senden, kopieren oder QR-Code zur Webseite zeigen (Einstellungen → Mehr)
+- **Anonyme Nutzungszählung** nur nach Zustimmung (einmalige Frage, abschaltbar): keine Kennung, nur Zähler pro Tag/Monat/Version/Sprache; Auswertung unter https://nawrasjessri.github.io/NJ-Video/stats.html (`NjStats.kt`)
+
+**Geändert**
+- README und Store-Texte (fastlane, ar/de/en) zeigen NJ Video; Seal-README als `SEAL-README.md` mit Quellenangabe erhalten
+- Zustimmungstext angepasst (keine persönlichen Daten; anonyme Zählung nur mit Zustimmung)
+
+**Aus 3.0.2**
 
 **Entfernt (nach Rückmeldung)**
 - Status-Studio (Vorlagen für Anlässe) und Text-Sticker

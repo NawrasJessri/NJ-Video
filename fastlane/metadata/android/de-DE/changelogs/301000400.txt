@@ -1,0 +1,5 @@
+• Eine smarte Download-Taste
+• Klare Fehlermeldungen mit Lösung
+• Verschlüsselte Tresor-Sicherung
+• App teilen mit QR-Code
+• Optionale anonyme Nutzungszählung

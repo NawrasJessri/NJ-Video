@@ -1,10 +1,21 @@
-<b>Funktionen</b>
-Herunterladen von Videos und Audiodateien von Videoplattformen, die von yt-dlp unterstützt werden
-Einbetten von Metadaten und Videovorschaubildern in extrahierte Audiodateien
-Download aller Videos in der Wiedergabeliste mit einem Klick
-Nutzung des eingebetteten Aria2c als externen Downloader für alle Downloads
-Untertitel in heruntergeladene Videos einbetten
-Ausführen von benutzerdefinierten yt-dlp-Befehlen mit Vorlagen
-Verwalten von In-App-Downloads und benutzerdefinierte Befehlsvorlagen
-Einfach zu bedienen und benutzerfreundlich
-Benutzeroberfläche im Material Design 3 Stil mit dynamischem Farbdesigns
+<b>NJ Video</b> – deine einfache Lösung zum Herunterladen von Videos. Idee & Entwicklung: Nawras Jessri.
+
+<b>Herunterladen</b>
+• Eine smarte Download-Taste: erkennt die Linkart (Video, Audio, Playlist, Kurzvideo) und schlägt Format und Qualität vor
+• YouTube, Facebook, Instagram, TikTok und Hunderte weitere Seiten (mit yt-dlp)
+• Video MP4 (360p / 720p / 1080p) oder Audio MP3, Untertitel, nur einen Ausschnitt laden
+• Klare Fehlermeldungen: Ursache und Lösung in einfachen Worten, Download-Werkzeug mit einem Tipp aktualisieren
+
+<b>WhatsApp-Status</b>
+• Status speichern, automatisch sichern und Widget auf dem Startbildschirm
+• Lange Videos in Status-Teile schneiden, Standbild aus einem Video
+
+<b>Tresor & Werkzeuge</b>
+• Privater Tresor mit PIN oder Fingerabdruck und verschlüsselter Sicherung
+• Komprimieren, Zuschneiden, GIF, Sticker, Tempo, Stimme verbessern, Klingeltöne, Live-Hintergrund, Aufräumen
+
+<b>Familie & Datenschutz</b>
+• Arabisch, Deutsch und Englisch · Kindermodus · App-Sperre
+• Kostenlos, ohne Werbung. Keine persönlichen Daten; eine anonyme Nutzungszählung nur mit deiner Zustimmung.
+
+Basiert auf Seal von JunkFood02 (GPL-3.0).

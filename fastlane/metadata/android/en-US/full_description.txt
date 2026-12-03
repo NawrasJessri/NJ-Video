@@ -1,10 +1,21 @@
-<b>Features</b>
-Download videos and audio files from video platforms supported by yt-dlp
-Embed metadata and video thumbnail into extracted audio files
-Download all videos in the playlist with one click
-Use embedded aria2c as external downloader for all your downloads
-Embed subtitles into downloaded videos
-Execute custom yt-dlp commands with templates
-Manage in-app downloads and custom command templates
-Easy to use and user-friendly
-Material Design 3 style UI, with dynamic color theme
+<b>NJ Video</b> – your simple video downloader. Idea & development: Nawras Jessri.
+
+<b>Download</b>
+• One smart download button: recognizes the link type (video, audio, playlist, short clip) and suggests format and quality
+• YouTube, Facebook, Instagram, TikTok and hundreds of other sites (powered by yt-dlp)
+• Video MP4 (360p / 720p / 1080p) or audio MP3, subtitles, download only a part of a video
+• Clear error messages: cause and fix in plain words, one tap to update the download tool
+
+<b>WhatsApp status</b>
+• Save statuses, automatic saving and home-screen widget
+• Split long videos into status parts, take a still image from a video
+
+<b>Vault & tools</b>
+• Private vault with PIN or fingerprint and encrypted backup
+• Compress, trim, GIF, stickers, speed, voice enhance, ringtone maker, live wallpaper, cleanup
+
+<b>Family & privacy</b>
+• Arabic, German and English · kids mode · app lock
+• Free, no ads. No personal data; an anonymous usage count is sent only with your consent.
+
+Based on Seal by JunkFood02 (GPL-3.0).
