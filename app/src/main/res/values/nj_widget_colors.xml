@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 3.3.0: Glas-Widget, hell am Tag -->
+    <color name="nj_wg_text">#FF10233F</color>
+    <color name="nj_wg_sub">#CC10233F</color>
+    <color name="nj_wg_glass">#B8FFFFFF</color>
+    <color name="nj_wg_stroke">#E6FFFFFF</color>
+    <color name="nj_wg_chip">#99FFFFFF</color>
+    <color name="nj_wg_track">#2610233F</color>
+</resources>

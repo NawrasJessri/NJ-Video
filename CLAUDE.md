@@ -13,7 +13,9 @@
 - Berichte an den Nutzer auf Arabisch.
 - In **allen Designs** (Videos, Plakate, Beiträge) immer das Foto des Nutzers verwenden
   (`tools/promo-video/photo_hq.png` bzw. `app/src/main/res/drawable-nodpi/nj_profile.png`), Name „نورس جسري“ / „Nawras Jessri“,
-  **keine Berufsbezeichnung**. Plakat: `node tools/promo-video/poster.js <datei>.png 4` (3840×4800).
+  **keine Berufsbezeichnung**. Weitere Fotos des Nutzers (dauerhaftes Referenzarchiv, frei für Designs zu bearbeiten):
+  `tools/promo-video/photos/` (01 Medaille, 02 Plakat nur als Referenz – enthält Berufsbezeichnungen, nicht übernehmen,
+  03–10 Alltagsfotos). Foto mit Kind wurde bewusst nicht gespeichert. Plakat: `node tools/promo-video/poster.js <datei>.png 4` (3840×4800).
 
 ## Nach jedem Release: Erklärvideo erstellen
 Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, max. 60 s) erzeugen und dem Nutzer schicken:
@@ -89,6 +91,13 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
   Web Speech API), Akku-Schutz (`navigator.getBattery`), Teilen + QR (`assets/qr.png`), anonyme Zählung mit Schlüsseln `w-*` (stats.html).
 - Erklärvideo: `render.js … --lang=de` erzeugt die deutsche Fassung (Texte in `DE` in video.html, bei neuer Version Szene 6 ergänzen);
   Titelbilder: `node tools/promo-video/cover.js <datei>.png wide|tall ar|de`.
+
+## Seit 3.3.0
+- Haupt-Widget neu (`nj_widget.xml`, `NjWidgetState` in `NjWidget.kt`): Glas hell/dunkel (`values-night/nj_widget_colors.xml`),
+  Foto `drawable-nodpi/nj_widget_photo.png` (aus photos/04), „Einfügen & laden“, Audio, Status, Fortschritt (Hooks in `DownloaderV2`), letztes Video ▶.
+  Vorschau: Test `NjWidgetShotTest` → `app/build/nj-shots/widget_*.png`.
+- Facebook-Stories (`NjFbStories.kt`): WebView-Browser, Erkennung per JS + `shouldInterceptRequest` (fbcdn, efg-Tag → DASH Bild/Ton, mit FFmpeg zusammengefügt);
+  Zugang: Seite Status, Story-Link auf der Startseite (`NjSmartLink.FbStory`). yt-dlp kann keine Stories.
 
 ## Neue App-Ideen
 - Ausgewählte Ideen für eigene, neue Apps: `tools/ideen/neue-apps.md` – erst nach Einzelbesprechung beginnen.

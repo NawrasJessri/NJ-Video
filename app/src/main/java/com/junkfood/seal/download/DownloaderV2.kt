@@ -303,6 +303,7 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
                                         title = viewState.title,
                                         taskId = id,
                                     )
+                                    runCatching { com.junkfood.seal.NjWidgetState.progress(appContext, id, viewState.title, progressPercentage.toInt()) }
                                 }
                                 else -> {}
                             }
@@ -310,6 +311,7 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
                     )
                     .onSuccess { pathList ->
                         downloadState = Completed(pathList.firstOrNull())
+                        runCatching { com.junkfood.seal.NjWidgetState.done(appContext, id, pathList.firstOrNull(), viewState.title) }
                         runCatching {
                             com.junkfood.seal.ui.page.nj.NjQuick.onCompleted(appContext, url, pathList.firstOrNull(), viewState.title)
                         }
@@ -341,6 +343,7 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
                         }
                     }
                     .onFailure { throwable ->
+                        runCatching { com.junkfood.seal.NjWidgetState.stopped(appContext, id) }
                         if (throwable is YoutubeDL.CanceledException) {
                             return@onFailure
                         }
@@ -357,6 +360,7 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
     }
 
     private fun Task.cancelImpl(): Boolean {
+        runCatching { com.junkfood.seal.NjWidgetState.stopped(appContext, id) }
         when (val preState = downloadState) {
             is DownloadState.Cancelable -> {
                 val res = YoutubeDL.destroyProcessById(preState.taskId)

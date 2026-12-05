@@ -614,7 +614,10 @@
     <string name="nj_backup_restored">Restored (%1$d new entries)</string>
     <string name="nj_backup_failed">Backup file could not be processed</string>
     <string name="nj_whats_new_title">What\'s new in version %1$s</string>
-    <string name="nj_whats_new_body">• Listen in your language: in the player, the phone reads the translated subtitles aloud in sync (Arabic, German, English) – the original sound gets quieter\n• One-tap sharing: “NJ · Video”, “NJ · Audio MP3” and “NJ · For status” in the share menu – the download starts without opening the app; “For status” cuts the video into status parts automatically\n• Floating download bubble (optional): copy a link, tap the bubble\n• Long-press the app icon: download copied link as video or MP3, WhatsApp statuses\n• Buttons in the “Download finished” notification: WhatsApp · For status · Play\n• “Already downloaded!”: open the file instead of downloading again\n• Battery protection: downloads pause when the battery is low and continue when charging</string>
+    <string name="nj_whats_new_body">• New widget with your developer\'s photo: glass look – light by day, dark at night – with a big “Paste &amp; download” button plus Audio and Status
+• The widget shows the running download with a progress bar, and afterwards the last video with ▶ play
+• Facebook stories: open Facebook inside NJ Video (sign in once – the login stays on your phone), play a story and tap “Download this story” (Status page or paste a story link)
+• Includes everything from 3.2.0: listen in your language, one-tap sharing, floating bubble, “Already downloaded!”, battery protection</string>
     <string name="nj_whats_new_greeting">Best regards from the developer</string>
     <string name="nj_whats_new_ok">Let\'s go</string>
     <string name="nj_about_dev">Idea &amp; development</string>
@@ -704,7 +707,10 @@
     <string name="nj_cover_saved">Cover saved in Pictures/NJ Video (%1$d×%2$d)</string>
     <string name="nj_tile_label">NJ download</string>
     <string name="nj_tile_sub">copied link</string>
-    <string name="nj_whats_new_highlights">🗣️|Listen in your language|The phone reads the translated subtitles aloud with the video\n📤|One-tap sharing|Video, MP3 or status parts straight from the share menu\n🫧|Floating bubble|Copy the link, tap the bubble – done\n🔔|Smart notification|WhatsApp · For status · Play\n🧠|Already downloaded!|Open it instead of wasting data</string>
+    <string name="nj_whats_new_highlights">🪟|New widget|Glass look with photo – light by day, dark at night
+⬇️|Paste &amp; download|One big button – plus Audio and Status
+📊|Progress on the home screen|See the download and play the last video
+📖|Facebook stories|Open a story and save it with one tap</string>
     <string name="nj_whats_new_sub">Version 3 – the status update:</string>
     <string name="nj_whats_new_all">Everything new</string>
     <string name="nj_whats_new_try">Try WhatsApp statuses now</string>
@@ -967,4 +973,22 @@
     <string name="nj_dub_nosubs">This video has no subtitles in this language (YouTube usually has them). Downloaded from another site? Try another language.</string>
     <string name="nj_dub_novoice">No voice for this language is installed on the phone.</string>
     <string name="nj_dub_install_voice">Install voice</string>
+    <string name="nj_wg_hint">Copy a link, then tap</string>
+    <string name="nj_wg_paste_dl">⬇ Paste &amp; download</string>
+    <string name="nj_wg_audio">🎵 Audio</string>
+    <string name="nj_wg_status">📱 Status</string>
+    <string name="nj_wg_play">Play</string>
+    <string name="nj_wg_progress">⬇ %1$d%% downloading…</string>
+    <string name="nj_wg_more">(+%1$d)</string>
+    <string name="nj_wg_last">✔ %1$s</string>
+    <string name="nj_fb_title">Facebook stories</string>
+    <string name="nj_fb_hint">Sign in once, open a story, then tap the download button</string>
+    <string name="nj_fb_card_sub">Open a story and save it – your login stays on this phone</string>
+    <string name="nj_fb_download">⬇ Download this story</string>
+    <string name="nj_fb_none">No story found yet – play the story first, then tap again</string>
+    <string name="nj_fb_saved">Saved ✔ – videos: NJ Video/Video/Facebook · photos: Pictures/NJ Video</string>
+    <string name="nj_fb_failed">Could not save – play the story again and retry</string>
+    <string name="nj_fb_open">Open story and download</string>
+    <string name="nj_smart_fbstory">Facebook story</string>
+    <string name="nj_smart_fbstory_sub">Opens in the built-in browser – sign in once</string>
 </resources>

@@ -1,4 +1,10 @@
-## NJ Video 3.2.0
+## NJ Video 3.3.0
+
+**Neu**
+- **Neues Haupt-Widget** (`nj_widget.xml`, `NjWidgetState` in `NjWidget.kt`): Glas-Optik (hell/dunkel über `values-night`), Foto des Entwicklers (`nj_widget_photo.png`), großer Knopf „Einfügen & laden“, Audio, Status; zeigt laufende Downloads mit Fortschritt und danach das letzte Video mit ▶
+- **Facebook-Stories** (`NjFbStories.kt`): eingebauter Browser (Anmeldung bleibt auf dem Gerät), erkennt Video/Ton/Bild der gezeigten Story, fügt DASH-Bild und -Ton mit FFmpeg zusammen; Zugang über Seite Status und Story-Links auf der Startseite (yt-dlp unterstützt Stories nicht)
+
+**Aus 3.2.0**
 
 **Neu**
 - **In deiner Sprache hören** (Player, nur Video): Untertitel in Arabisch/Deutsch/Englisch (Datei daneben oder per yt-dlp, bei YouTube auch automatisch übersetzt) werden synchron mit der Android-Sprachausgabe vorgelesen; Originalton auf 22 %, Sprechtempo passt sich an (`NjDub.kt`, Test `NjDubTest`)

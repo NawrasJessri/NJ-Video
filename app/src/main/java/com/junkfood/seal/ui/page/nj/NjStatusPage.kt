@@ -256,6 +256,24 @@ fun NjStatusPage(bottomPadding: androidx.compose.ui.unit.Dp) {
                     }
                 }
             }
+            item(span = { GridItemSpan(3) }) {
+                // 3.3.0: Facebook-Stories
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                        .background(Brush.linearGradient(listOf(Color(0xFF1877F2).copy(alpha = .22f), GlassPalette.Gold.copy(alpha = .14f))))
+                        .clickable { NjFbStoriesActivity.open(context) }
+                        .padding(horizontal = 14.dp, vertical = 11.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text("📖", fontSize = 24.sp)
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.nj_fb_title), color = c.ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                        Text(stringResource(R.string.nj_fb_card_sub), color = c.inkSoft, fontSize = 11.5.sp)
+                    }
+                    Text("›", color = c.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                }
+            }
             if (tab < 2 && tree != null)
                 item(span = { GridItemSpan(3) }) {
                     var auto by remember { mutableStateOf(NjStatusAuto.enabled()) }

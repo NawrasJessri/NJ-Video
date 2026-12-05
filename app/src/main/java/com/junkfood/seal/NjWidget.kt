@@ -16,6 +16,7 @@ import com.junkfood.seal.ui.page.nj.NjDownloads
 import com.junkfood.seal.ui.page.nj.NjQuality
 import com.junkfood.seal.util.PreferenceUtil
 import com.junkfood.seal.util.PreferenceUtil.getBoolean
+import com.junkfood.seal.util.PreferenceUtil.getString
 import com.junkfood.seal.util.findURLsFromString
 import org.koin.java.KoinJavaComponent
 
@@ -39,8 +40,103 @@ abstract class NjBaseWidgetProvider(private val layout: Int) : AppWidgetProvider
         )
 }
 
-/** Widget „Einfügen & Laden“ mit beiden Tasten (Video und Audio). */
-class NjWidgetProvider : NjBaseWidgetProvider(R.layout.nj_widget)
+/** 3.3.0: Glas-Widget mit Foto – „Einfügen & laden“, Audio, Status, Fortschritt und letzter Download. */
+class NjWidgetProvider : AppWidgetProvider() {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        val views = NjWidgetState.build(context)
+        ids.forEach { manager.updateAppWidget(it, views) }
+    }
+}
+
+/**
+ * Zustand des Haupt-Widgets: laufende Downloads (im Speicher) und der letzte fertige Download
+ * (in den Einstellungen). Updates sind auf ~1 pro Sekunde gedrosselt.
+ */
+object NjWidgetState {
+    private data class Run(val title: String, val percent: Int)
+    private val running = java.util.concurrent.ConcurrentHashMap<String, Run>()
+    @Volatile private var lastPush = 0L
+    private const val LAST_PATH = "nj_wg_last_path"
+    private const val LAST_TITLE = "nj_wg_last_title"
+
+    fun progress(context: Context, id: String, title: String, percent: Int) {
+        running[id] = Run(title, percent.coerceIn(0, 100))
+        val now = System.currentTimeMillis()
+        if (now - lastPush > 1000) { lastPush = now; push(context) }
+    }
+
+    fun done(context: Context, id: String, path: String?, title: String) {
+        running.remove(id)
+        if (path != null && java.io.File(path).exists()) {
+            PreferenceUtil.encodeString(LAST_PATH, path)
+            PreferenceUtil.encodeString(LAST_TITLE, title)
+        }
+        push(context)
+    }
+
+    fun stopped(context: Context, id: String) {
+        if (running.remove(id) != null) push(context)
+    }
+
+    fun push(context: Context) {
+        runCatching {
+            val m = AppWidgetManager.getInstance(context)
+            val ids = m.getAppWidgetIds(android.content.ComponentName(context, NjWidgetProvider::class.java))
+            if (ids.isNotEmpty()) { val v = build(context); ids.forEach { m.updateAppWidget(it, v) } }
+        }
+    }
+
+    private fun paste(context: Context, mode: String, code: Int): PendingIntent =
+        PendingIntent.getActivity(
+            context, code,
+            Intent(context, NjPasteActivity::class.java)
+                .putExtra(NjPasteActivity.EXTRA_MODE, mode)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+
+    fun build(context: Context): RemoteViews {
+        val v = RemoteViews(context.packageName, R.layout.nj_widget)
+        v.setOnClickPendingIntent(R.id.nj_widget_video, paste(context, NjPasteActivity.MODE_VIDEO, 1))
+        v.setOnClickPendingIntent(R.id.nj_widget_audio, paste(context, NjPasteActivity.MODE_AUDIO, 2))
+        v.setOnClickPendingIntent(R.id.nj_widget_status, paste(context, NjPasteActivity.MODE_STATUS, 3))
+        v.setOnClickPendingIntent(
+            R.id.nj_widget_head,
+            PendingIntent.getActivity(context, 4, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT),
+        )
+        val runs = running.values.toList()
+        val lastPath = runCatching { LAST_PATH.getString("") }.getOrNull()?.takeIf { it.isNotBlank() && java.io.File(it).exists() }
+        if (runs.isNotEmpty()) {
+            val r = runs.first()
+            val more = if (runs.size > 1) " " + context.getString(R.string.nj_wg_more, runs.size - 1) else ""
+            v.setTextViewText(R.id.nj_widget_title, r.title.ifBlank { "NJ Video" })
+            v.setTextViewText(R.id.nj_widget_sub, context.getString(R.string.nj_wg_progress, r.percent) + more)
+            v.setViewVisibility(R.id.nj_widget_bar, android.view.View.VISIBLE)
+            v.setProgressBar(R.id.nj_widget_bar, 100, r.percent, false)
+            v.setViewVisibility(R.id.nj_widget_play, android.view.View.GONE)
+        } else {
+            v.setViewVisibility(R.id.nj_widget_bar, android.view.View.GONE)
+            if (lastPath != null) {
+                v.setTextViewText(R.id.nj_widget_title, "NJ Video")
+                v.setTextViewText(R.id.nj_widget_sub, context.getString(R.string.nj_wg_last, runCatching { LAST_TITLE.getString("") }.getOrNull().orEmpty()))
+                v.setViewVisibility(R.id.nj_widget_play, android.view.View.VISIBLE)
+                v.setOnClickPendingIntent(
+                    R.id.nj_widget_play,
+                    PendingIntent.getActivity(context, 5,
+                        Intent(context, MainActivity::class.java).putExtra("nj_play_path", lastPath)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+                        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT),
+                )
+            } else {
+                v.setTextViewText(R.id.nj_widget_title, "NJ Video")
+                v.setTextViewText(R.id.nj_widget_sub, context.getString(R.string.nj_wg_hint))
+                v.setViewVisibility(R.id.nj_widget_play, android.view.View.GONE)
+            }
+        }
+        return v
+    }
+}
 
 /** Widget nur für Video. */
 class NjVideoWidgetProvider : NjBaseWidgetProvider(R.layout.nj_widget_video)

@@ -615,7 +615,10 @@
     <string name="nj_backup_restored">تمت الاستعادة (%1$d إدخال جديد)</string>
     <string name="nj_backup_failed">تعذّرت معالجة ملف النسخة الاحتياطية</string>
     <string name="nj_whats_new_title">الجديد في الإصدار %1$s</string>
-    <string name="nj_whats_new_body">• اسمع الفيديو بالعربي: في المشغّل يقرأ الهاتف الترجمة بصوت مسموع مع الفيديو (عربي، ألماني، إنجليزي) ويُخفَض الصوت الأصلي\n• مشاركة بضغطة واحدة: «NJ · فيديو» و«NJ · صوت MP3» و«NJ · لحالة واتساب» في قائمة المشاركة – يبدأ التنزيل دون فتح التطبيق، و«لحالة واتساب» يقطّع الفيديو تلقائياً\n• فقاعة التنزيل العائمة (اختيارية): انسخ الرابط واضغط الفقاعة\n• ضغطة طويلة على أيقونة التطبيق: نزّل المنسوخ فيديو أو صوت، وحالات واتساب\n• أزرار في إشعار «اكتمل التنزيل»: واتساب · قصّ للحالة · شغّل\n• «نزّلته من قبل!»: افتح الملف بدل تنزيله من جديد\n• حماية البطارية: يتوقف التنزيل عند ضعف البطارية ويكمل عند الشحن</string>
+    <string name="nj_whats_new_body">• ويدجت جديد بصورة المطوّر: تصميم زجاجي – فاتح في النهار وداكن في الليل – مع زر كبير «الصق ونزّل» وزرّي صوت وحالة
+• الويدجت يعرض التنزيل الجاري مع شريط التقدّم، وبعد الانتهاء آخر فيديو مع زر ▶ تشغيل
+• قصص فيسبوك: افتح فيسبوك داخل NJ Video (تسجيل دخول مرة واحدة – يبقى في هاتفك فقط)، شغّل القصة واضغط «نزّل هذه القصة» (من صفحة الحالات أو بلصق رابط القصة)
+• وكل ما في 3.2.0: اسمع بلغتك، المشاركة بضغطة، الفقاعة العائمة، «نزّلته من قبل!»، حماية البطارية</string>
     <string name="nj_whats_new_greeting">مع تحيات المطوّر</string>
     <string name="nj_whats_new_ok">لنبدأ</string>
     <string name="nj_about_dev">فكرة وتطوير</string>
@@ -705,7 +708,10 @@
     <string name="nj_cover_saved">حُفظت صورة الغلاف في الصور/NJ Video (%1$d×%2$d)</string>
     <string name="nj_tile_label">NJ تنزيل</string>
     <string name="nj_tile_sub">الرابط المنسوخ</string>
-    <string name="nj_whats_new_highlights">🗣️|اسمع الفيديو بالعربي|الهاتف يقرأ الترجمة بصوت مسموع مع الفيديو\n📤|مشاركة بضغطة واحدة|فيديو أو صوت أو أجزاء حالة مباشرة من قائمة المشاركة\n🫧|فقاعة عائمة|انسخ الرابط واضغط الفقاعة – انتهى\n🔔|إشعار ذكي|واتساب · قصّ للحالة · شغّل\n🧠|نزّلته من قبل!|افتحه بدل هدر باقتك</string>
+    <string name="nj_whats_new_highlights">🪟|ويدجت جديد|تصميم زجاجي بصورتك – فاتح نهاراً وداكن ليلاً
+⬇️|الصق ونزّل|زر واحد كبير – مع صوت وحالة
+📊|التقدّم على الشاشة الرئيسية|تابع التنزيل وشغّل آخر فيديو
+📖|قصص فيسبوك|افتح القصة واحفظها بضغطة</string>
     <string name="nj_whats_new_sub">الإصدار 3 – تحديث الحالات:</string>
     <string name="nj_whats_new_all">كل الجديد</string>
     <string name="nj_whats_new_try">جرّب حالات واتساب الآن</string>
@@ -968,4 +974,22 @@
     <string name="nj_dub_nosubs">لا توجد ترجمة لهذا الفيديو بهذه اللغة (غالباً متوفرة في يوتيوب). جرّب لغة أخرى.</string>
     <string name="nj_dub_novoice">لا يوجد صوت قراءة لهذه اللغة على هاتفك.</string>
     <string name="nj_dub_install_voice">تثبيت صوت القراءة</string>
+    <string name="nj_wg_hint">انسخ الرابط ثم اضغط</string>
+    <string name="nj_wg_paste_dl">⬇ الصق ونزّل</string>
+    <string name="nj_wg_audio">🎵 صوت</string>
+    <string name="nj_wg_status">📱 حالة</string>
+    <string name="nj_wg_play">تشغيل</string>
+    <string name="nj_wg_progress">⬇ جارٍ التنزيل %1$d٪</string>
+    <string name="nj_wg_more">(+%1$d)</string>
+    <string name="nj_wg_last">✔ %1$s</string>
+    <string name="nj_fb_title">قصص فيسبوك</string>
+    <string name="nj_fb_hint">سجّل دخولك مرة واحدة، افتح القصة، ثم اضغط زر التنزيل</string>
+    <string name="nj_fb_card_sub">افتح القصة واحفظها – تسجيل الدخول يبقى في هاتفك فقط</string>
+    <string name="nj_fb_download">⬇ نزّل هذه القصة</string>
+    <string name="nj_fb_none">لم تُكتشف قصة بعد – شغّل القصة أولاً ثم اضغط مرة أخرى</string>
+    <string name="nj_fb_saved">تم الحفظ ✔ – الفيديو في NJ Video/Video/Facebook والصور في Pictures/NJ Video</string>
+    <string name="nj_fb_failed">تعذّر الحفظ – شغّل القصة من جديد وحاول مرة أخرى</string>
+    <string name="nj_fb_open">افتح القصة ونزّلها</string>
+    <string name="nj_smart_fbstory">قصة فيسبوك</string>
+    <string name="nj_smart_fbstory_sub">تُفتح في المتصفح المدمج – سجّل دخولك مرة واحدة</string>
 </resources>

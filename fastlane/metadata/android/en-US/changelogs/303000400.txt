@@ -1,0 +1,2 @@
+• New widget with photo: glass look, “Paste & download”, Audio and Status, shows progress and the last video
+• Download Facebook stories with the built-in browser

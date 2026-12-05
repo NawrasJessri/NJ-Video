@@ -604,7 +604,10 @@
     <string name="nj_backup_restored">Wiederhergestellt (%1$d neue Einträge)</string>
     <string name="nj_backup_failed">Sicherungsdatei konnte nicht verarbeitet werden</string>
     <string name="nj_whats_new_title">Neu in Version %1$s</string>
-    <string name="nj_whats_new_body">• In deiner Sprache hören: Im Player liest das Handy die übersetzten Untertitel synchron vor (Arabisch, Deutsch, Englisch) – der Originalton wird leiser\n• Teilen mit einem Tipp: „NJ · Video“, „NJ · Audio MP3“ und „NJ · Für Status“ im Teilen-Menü – der Download startet, ohne die App zu öffnen; „Für Status“ schneidet automatisch in Status-Teile\n• Schwebende Download-Blase (optional): Link kopieren, Blase antippen\n• Lange auf das App-Symbol drücken: kopierten Link als Video oder MP3 laden, WhatsApp-Status\n• Knöpfe in der Fertig-Benachrichtigung: WhatsApp · Für Status · Abspielen\n• „Schon geladen!“: Datei öffnen statt erneut laden\n• Akku-Schutz: Downloads pausieren bei schwachem Akku und laufen beim Laden weiter</string>
+    <string name="nj_whats_new_body">• Neues Widget mit Foto des Entwicklers: Glas-Optik – hell am Tag, dunkel in der Nacht – mit großem Knopf „Einfügen &amp; laden“ sowie Audio und Status
+• Das Widget zeigt den laufenden Download mit Fortschrittsbalken und danach das letzte Video mit ▶ Abspielen
+• Facebook-Stories: Facebook in NJ Video öffnen (einmal anmelden – die Anmeldung bleibt auf dem Handy), Story abspielen und „Diese Story laden“ tippen (Seite Status oder Story-Link einfügen)
+• Alles aus 3.2.0: In deiner Sprache hören, Teilen mit einem Tipp, schwebende Blase, „Schon geladen!“, Akku-Schutz</string>
     <string name="nj_whats_new_greeting">Mit herzlichen Grüßen vom Entwickler</string>
     <string name="nj_whats_new_ok">Los geht\'s</string>
     <string name="nj_about_dev">Idee &amp; Entwicklung</string>
@@ -694,7 +697,10 @@
     <string name="nj_cover_saved">Titelbild unter Bilder/NJ Video gespeichert (%1$d×%2$d)</string>
     <string name="nj_tile_label">NJ laden</string>
     <string name="nj_tile_sub">kopierter Link</string>
-    <string name="nj_whats_new_highlights">🗣️|In deiner Sprache hören|Das Handy liest die übersetzten Untertitel zum Video vor\n📤|Teilen mit einem Tipp|Video, MP3 oder Status-Teile direkt aus dem Teilen-Menü\n🫧|Schwebende Blase|Link kopieren, Blase antippen – fertig\n🔔|Kluge Benachrichtigung|WhatsApp · Für Status · Abspielen\n🧠|Schon geladen!|Öffnen statt Datenvolumen verschwenden</string>
+    <string name="nj_whats_new_highlights">🪟|Neues Widget|Glas-Optik mit Foto – hell am Tag, dunkel in der Nacht
+⬇️|Einfügen &amp; laden|Ein großer Knopf – dazu Audio und Status
+📊|Fortschritt auf dem Startbildschirm|Download sehen und letztes Video abspielen
+📖|Facebook-Stories|Story öffnen und mit einem Tipp speichern</string>
     <string name="nj_whats_new_sub">Version 3 – das Status-Update:</string>
     <string name="nj_whats_new_all">Alle Neuerungen</string>
     <string name="nj_whats_new_try">WhatsApp-Status jetzt ausprobieren</string>
@@ -957,4 +963,22 @@
     <string name="nj_dub_nosubs">Dieses Video hat keine Untertitel in dieser Sprache (bei YouTube meist vorhanden). Von einer anderen Seite? Versuche eine andere Sprache.</string>
     <string name="nj_dub_novoice">Für diese Sprache ist auf dem Handy keine Stimme installiert.</string>
     <string name="nj_dub_install_voice">Stimme installieren</string>
+    <string name="nj_wg_hint">Link kopieren, dann tippen</string>
+    <string name="nj_wg_paste_dl">⬇ Einfügen &amp; laden</string>
+    <string name="nj_wg_audio">🎵 Audio</string>
+    <string name="nj_wg_status">📱 Status</string>
+    <string name="nj_wg_play">Abspielen</string>
+    <string name="nj_wg_progress">⬇ %1$d %% wird geladen…</string>
+    <string name="nj_wg_more">(+%1$d)</string>
+    <string name="nj_wg_last">✔ %1$s</string>
+    <string name="nj_fb_title">Facebook-Stories</string>
+    <string name="nj_fb_hint">Einmal anmelden, Story öffnen, dann auf Laden tippen</string>
+    <string name="nj_fb_card_sub">Story öffnen und speichern – die Anmeldung bleibt auf dem Handy</string>
+    <string name="nj_fb_download">⬇ Diese Story laden</string>
+    <string name="nj_fb_none">Noch keine Story erkannt – Story zuerst abspielen, dann erneut tippen</string>
+    <string name="nj_fb_saved">Gespeichert ✔ – Videos: NJ Video/Video/Facebook · Fotos: Bilder/NJ Video</string>
+    <string name="nj_fb_failed">Speichern nicht möglich – Story erneut abspielen und noch einmal versuchen</string>
+    <string name="nj_fb_open">Story öffnen und laden</string>
+    <string name="nj_smart_fbstory">Facebook-Story</string>
+    <string name="nj_smart_fbstory_sub">Öffnet im eingebauten Browser – einmal anmelden</string>
 </resources>

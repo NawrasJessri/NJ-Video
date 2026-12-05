@@ -385,7 +385,26 @@ fun NjHomePage(
 
         // Ein klarer Download-Weg (3.1.0): Mit Link → ein Vorschlag + eine Taste, sonst Video/Audio
         val smart = NjSmartLink.of(urls)
-        if (smart != null) {
+        if (smart == NjSmartLink.FbStory) {
+            // 3.3.0: Facebook-Stories → eingebauter Browser
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
+                    .background(Brush.linearGradient(listOf(GlassPalette.Teal.copy(alpha = .20f), GlassPalette.Gold.copy(alpha = .12f))))
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(smart.emoji, fontSize = 26.sp)
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(smart.title), color = c.ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                        Text(stringResource(smart.sub), color = c.inkSoft, fontSize = 11.5.sp)
+                    }
+                }
+                GlassPrimaryButton("📖  " + stringResource(R.string.nj_fb_open), Modifier.fillMaxWidth(), tint = GlassTint.Gold) {
+                    NjFbStoriesActivity.open(context, urls.first())
+                }
+            }
+        } else if (smart != null) {
             var audioPick by remember(smart) { mutableStateOf(smart == NjSmartLink.Audio) }
             // runCatching: Vorschau/Tests ohne MMKV
             val q = remember(urls) { runCatching { NjDataSaver.quality(context) }.getOrDefault(NjQuality.Q720) }
@@ -815,6 +834,7 @@ enum class NjSmartLink(val emoji: String, val title: Int, val sub: Int) {
     Audio("🎵", R.string.nj_smart_audio, R.string.nj_smart_audio_sub),
     Short("📱", R.string.nj_smart_short, R.string.nj_smart_short_sub),
     Post("🖼️", R.string.nj_smart_post, R.string.nj_smart_post_sub),
+    FbStory("📖", R.string.nj_smart_fbstory, R.string.nj_smart_fbstory_sub),
     Video("🎬", R.string.nj_smart_video, R.string.nj_smart_video_sub);
 
     companion object {
@@ -825,6 +845,7 @@ enum class NjSmartLink(val emoji: String, val title: Int, val sub: Int) {
             val u = urls.firstOrNull() ?: return null
             return when {
                 urls.any(::isPlaylistUrl) -> Playlist
+                u.contains("facebook.com/stories", ignoreCase = true) || u.contains("facebook.com/story.php", ignoreCase = true) -> FbStory
                 audioHosts.any { u.contains(it, ignoreCase = true) } -> Audio
                 shortHints.any { u.contains(it, ignoreCase = true) } -> Short
                 NjImages.looksLikeImagePost(u) -> Post

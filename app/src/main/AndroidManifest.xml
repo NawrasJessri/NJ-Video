@@ -164,6 +164,12 @@
         </activity>
 
         <activity
+            android:name=".ui.page.nj.NjFbStoriesActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false"
+            android:theme="@style/Theme.Seal" />
+
+        <activity
             android:name=".ui.page.nj.NjNotifyActionActivity"
             android:excludeFromRecents="true"
             android:exported="false"

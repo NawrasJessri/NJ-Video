@@ -3,7 +3,7 @@
     android:description="@string/nj_widget_desc"
     android:initialLayout="@layout/nj_widget"
     android:minWidth="180dp"
-    android:minHeight="110dp"
+    android:minHeight="140dp"
     android:previewLayout="@layout/nj_widget"
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="3"
