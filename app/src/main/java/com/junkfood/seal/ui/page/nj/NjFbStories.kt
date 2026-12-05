@@ -132,6 +132,9 @@ object NjFbLogin {
 
     fun ua(desktop: Boolean) = if (desktop) DESKTOP_UA else UA
 
+    /** Liste der Stories (Facebook bestimmt das Aussehen). */
+    fun storiesUrl(desktop: Boolean) = if (desktop) "https://www.facebook.com/stories/" else "https://m.facebook.com/stories/"
+
     fun loginUrl(desktop: Boolean) = if (desktop) "https://www.facebook.com/login/" else LOGIN_URL
 
     fun desktop(): Boolean = runCatching { com.junkfood.seal.util.PreferenceUtil.run { PREF_DESKTOP.getBoolean(false) } }.getOrDefault(false)
@@ -167,12 +170,13 @@ class NjFbStoriesActivity : ComponentActivity() {
     private val desktop = mutableStateOf(false)
     private val seen = java.util.Collections.synchronizedList(mutableListOf<NjFbMedia.Media>())
     private var lastPage = ""
-    private var wanted = "https://m.facebook.com/"
+    private var wanted: String? = null
+    private var introView: android.view.View? = null
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        wanted = intent.getStringExtra(EXTRA_URL)?.takeIf { it.contains("facebook.com") } ?: "https://m.facebook.com/"
+        wanted = intent.getStringExtra(EXTRA_URL)?.takeIf { it.contains("facebook.com") }
         desktop.value = NjFbLogin.desktop()
         loggedIn.value = NjFbLogin.loggedIn()
 
@@ -221,7 +225,10 @@ class NjFbStoriesActivity : ComponentActivity() {
 
             override fun onPageFinished(view: WebView, url: String) {
                 CookieManager.getInstance().flush()
+                val was = loggedIn.value
                 loggedIn.value = NjFbLogin.loggedIn()
+                // Gerade angemeldet → direkt zur Liste der Stories (bzw. zum geteilten Story-Link)
+                if (!was && loggedIn.value) view.post { view.loadUrl(afterLoginUrl()) }
             }
 
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: android.webkit.WebResourceError) {
@@ -243,25 +250,91 @@ class NjFbStoriesActivity : ComponentActivity() {
         fun compose(content: @Composable () -> Unit) =
             androidx.compose.ui.platform.ComposeView(this).apply { setContent(content) }
 
+        val frame = android.widget.FrameLayout(this).apply { setBackgroundColor(0xFF0B1D36.toInt()); fitsSystemWindows = true }
         val root = android.widget.LinearLayout(this).apply {
             orientation = android.widget.LinearLayout.VERTICAL
-            setBackgroundColor(0xFF0B1D36.toInt())
-            fitsSystemWindows = true
         }
         val wrap = android.widget.LinearLayout.LayoutParams.MATCH_PARENT
         val wrapC = android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
         root.addView(compose { FbHeader() }, android.widget.LinearLayout.LayoutParams(wrap, wrapC))
         root.addView(web, android.widget.LinearLayout.LayoutParams(wrap, 0, 1f))
         root.addView(compose { FbFooter() }, android.widget.LinearLayout.LayoutParams(wrap, wrapC))
-        setContentView(root)
+        frame.addView(root, android.widget.FrameLayout.LayoutParams(wrap, wrap))
+        // Startbildschirm mit 3 Schritten, solange nicht angemeldet (3.3.4)
+        if (!loggedIn.value && savedInstanceState == null) {
+            introView = compose { FbIntro() }
+            frame.addView(introView, android.widget.FrameLayout.LayoutParams(wrap, wrap))
+        }
+        setContentView(frame)
 
-        if (savedInstanceState == null) web.loadUrl(startUrl())
-        else web.restoreState(savedInstanceState)
+        if (savedInstanceState != null) web.restoreState(savedInstanceState)
+        else if (loggedIn.value) web.loadUrl(afterLoginUrl())
     }
 
-    private fun startUrl(): String =
-        if (NjFbLogin.loggedIn()) (if (desktop.value) wanted.replace("://m.facebook.com", "://www.facebook.com") else wanted)
-        else NjFbLogin.loginUrl(desktop.value)
+    /** Nach der Anmeldung: geteilter Story-Link oder die Liste der Stories. */
+    private fun afterLoginUrl(): String {
+        val u = wanted ?: NjFbLogin.storiesUrl(desktop.value)
+        return if (desktop.value) u.replace("://m.facebook.com", "://www.facebook.com") else u
+    }
+
+    private fun startLogin() {
+        introView?.let { (it.parent as? android.view.ViewGroup)?.removeView(it) }
+        introView = null
+        web.loadUrl(NjFbLogin.loginUrl(desktop.value))
+    }
+
+    @Composable
+    private fun FbIntro() {
+        Column(
+            Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF101A2E), Color(0xFF0A2A33))))
+                .clickable(enabled = false) {}.padding(horizontal = 26.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Row(Modifier.fillMaxWidth().padding(top = 10.dp)) {
+                Text("✕", color = Color.White, fontSize = 20.sp, modifier = Modifier.clip(CircleShape).clickable { finish() }.padding(8.dp))
+            }
+            androidx.compose.foundation.layout.Spacer(Modifier.weight(0.6f))
+            Box(
+                Modifier.size(86.dp).clip(RoundedCornerShape(26.dp)).background(Color(0xFF1877F2)),
+                contentAlignment = Alignment.Center,
+            ) { Text("f", color = Color.White, fontSize = 58.sp, fontWeight = FontWeight.Black) }
+            Text(stringResource(R.string.nj_fb_intro_title), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black,
+                textAlign = TextAlign.Center, modifier = Modifier.padding(top = 16.dp))
+            Text(stringResource(R.string.nj_fb_intro_sub), color = Color(0xCCFFFFFF), fontSize = 15.sp, textAlign = TextAlign.Center)
+            Column(Modifier.fillMaxWidth().padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                listOf(R.string.nj_fb_step1, R.string.nj_fb_step2, R.string.nj_fb_step3).forEachIndexed { i, res ->
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color(0x1FFFFFFF))
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Box(Modifier.size(30.dp).clip(CircleShape).background(Color(0xFFF6CF72)), contentAlignment = Alignment.Center) {
+                            Text("${i + 1}", color = navy, fontWeight = FontWeight.Black, fontSize = 15.sp)
+                        }
+                        Text(stringResource(res), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    }
+                }
+            }
+            Text(
+                stringResource(R.string.nj_fb_intro_login),
+                color = navy, fontWeight = FontWeight.Black, fontSize = 18.sp, textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 24.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.White)
+                    .clickable { startLogin() }.padding(vertical = 16.dp),
+            )
+            Text(stringResource(R.string.nj_fb_intro_lock), color = Color(0xBFFFFFFF), fontSize = 13.sp, modifier = Modifier.padding(top = 12.dp))
+            androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+            Text(
+                stringResource(R.string.nj_fb_intro_desktop), color = Color(0xFFC7D2E6), fontSize = 13.sp, textAlign = TextAlign.Center,
+                modifier = Modifier.padding(bottom = 18.dp).clip(RoundedCornerShape(14.dp)).clickable {
+                    desktop.value = true
+                    NjFbLogin.setDesktop(true)
+                    web.settings.userAgentString = NjFbLogin.ua(true)
+                    startLogin()
+                }.padding(horizontal = 12.dp, vertical = 8.dp),
+            )
+        }
+    }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
@@ -290,6 +363,11 @@ class NjFbStoriesActivity : ComponentActivity() {
                     Text(stringResource(R.string.nj_fb_title), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
                     Text(stringResource(R.string.nj_fb_hint), color = Color(0xFFC7D2E6), fontSize = 11.sp, maxLines = 2)
                 }
+                if (loggedIn.value) Text(
+                    stringResource(R.string.nj_fb_stories_btn), color = navy, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold,
+                    modifier = Modifier.clip(RoundedCornerShape(16.dp)).background(Color(0xFFF6CF72))
+                        .clickable { web.loadUrl(NjFbLogin.storiesUrl(desktop.value)) }.padding(horizontal = 10.dp, vertical = 6.dp),
+                )
                 Text("⟳", color = Color.White, fontSize = 20.sp, modifier = Modifier.clip(CircleShape).clickable { web.reload() }.padding(8.dp))
             }
             val p = progress.value
@@ -306,7 +384,7 @@ class NjFbStoriesActivity : ComponentActivity() {
         desktop.value = !desktop.value
         NjFbLogin.setDesktop(desktop.value)
         web.settings.userAgentString = NjFbLogin.ua(desktop.value)
-        web.loadUrl(startUrl())
+        web.loadUrl(if (NjFbLogin.loggedIn()) afterLoginUrl() else NjFbLogin.loginUrl(desktop.value))
     }
 
     @Composable

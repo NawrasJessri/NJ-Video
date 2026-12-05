@@ -102,6 +102,7 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
   3.3.2: Anmeldung über `NjFbLogin` (Chrome-UA ohne `wv`, Login-Seite wenn kein `c_user`-Cookie, fb://-/intent://-Links abgefangen).
   Facebook ist in der Sandbox nicht erreichbar – Änderungen nur auf dem Gerät des Nutzers prüfbar.
   3.3.3: WebView klassisch im LinearLayout (nicht Compose-AndroidView – grauer Bildschirm), X-Requested-With aus (androidx.webkit), Schalter Computer-Version.
+  3.3.4: Startbildschirm `FbIntro` (3 Schritte + Anmelde-Knopf, nur ohne Anmeldung), danach automatisch Story-Liste (`NjFbLogin.storiesUrl`), Knopf „📚 القصص“.
 
 ## Neue App-Ideen
 - Ausgewählte Ideen für eigene, neue Apps: `tools/ideen/neue-apps.md` – erst nach Einzelbesprechung beginnen.

@@ -615,7 +615,8 @@
     <string name="nj_backup_restored">تمت الاستعادة (%1$d إدخال جديد)</string>
     <string name="nj_backup_failed">تعذّرت معالجة ملف النسخة الاحتياطية</string>
     <string name="nj_whats_new_title">الجديد في الإصدار %1$s</string>
-    <string name="nj_whats_new_body">• قصص فيسبوك: إصلاح الشاشة الرمادية – تظهر الآن صفحة فيسبوك ونوافذه (مثل الموافقة على ملفات تعريف الارتباط) وتسجيل الدخول بشكل صحيح، مع شريط تحميل، ورسالة واضحة عند الخطأ، وزر «نسخة الكمبيوتر» كبديل
+    <string name="nj_whats_new_body">• قصص فيسبوك أسهل: شاشة بداية واضحة بثلاث خطوات وزر واحد لتسجيل الدخول، وبعد الدخول تُفتح قائمة القصص تلقائيًا، مع زر «📚 القصص» للعودة إليها
+• قصص فيسبوك: إصلاح الشاشة الرمادية – تظهر الآن صفحة فيسبوك ونوافذه (مثل الموافقة على ملفات تعريف الارتباط) وتسجيل الدخول بشكل صحيح، مع شريط تحميل، ورسالة واضحة عند الخطأ، وزر «نسخة الكمبيوتر» كبديل
 • ويدجتات جديدة بتصميم «زجاج سائل» الحديث – شفافة بحواف لامعة، وتتبع لغة التطبيق أو الهاتف
 • الويدجت الكامل: مفتاح «فيديو | صوت» وزر كبير «الصق ونزّل»، وأثناء التنزيل حلقة تقدّم مع «عرض» و«إلغاء»
 • ويدجتات منفردة صغيرة (1×1): فيديو، صوت، حالة – أضف ما تحتاجه فقط
@@ -710,10 +711,10 @@
     <string name="nj_cover_saved">حُفظت صورة الغلاف في الصور/NJ Video (%1$d×%2$d)</string>
     <string name="nj_tile_label">NJ تنزيل</string>
     <string name="nj_tile_sub">الرابط المنسوخ</string>
-    <string name="nj_whats_new_highlights">🫧|زجاج سائل|ويدجتات شفافة بحواف لامعة
+    <string name="nj_whats_new_highlights">📖|قصص فيسبوك|سجّل الدخول مرة – وتُفتح قائمة القصص وحدها
+🫧|زجاج سائل|ويدجتات شفافة بحواف لامعة
 🔀|فيديو أو صوت|اختر من الويدجت ثم «الصق ونزّل»
-⭕|حلقة التقدّم|تابع التنزيل وألغِه من الشاشة الرئيسية
-📖|قصص فيسبوك|افتح القصة واحفظها بضغطة</string>
+⭕|حلقة التقدّم|تابع التنزيل وألغِه من الشاشة الرئيسية</string>
     <string name="nj_whats_new_sub">الإصدار 3 – تحديث الحالات:</string>
     <string name="nj_whats_new_all">كل الجديد</string>
     <string name="nj_whats_new_try">جرّب حالات واتساب الآن</string>
@@ -977,7 +978,6 @@
     <string name="nj_dub_novoice">لا يوجد صوت قراءة لهذه اللغة على هاتفك.</string>
     <string name="nj_dub_install_voice">تثبيت صوت القراءة</string>
     <string name="nj_fb_title">قصص فيسبوك</string>
-    <string name="nj_fb_hint">سجّل دخولك مرة واحدة، افتح القصة، ثم اضغط زر التنزيل</string>
     <string name="nj_fb_card_sub">افتح القصة واحفظها – تسجيل الدخول يبقى في هاتفك فقط</string>
     <string name="nj_fb_download">⬇ نزّل هذه القصة</string>
     <string name="nj_fb_none">لم تُكتشف قصة بعد – شغّل القصة أولاً ثم اضغط مرة أخرى</string>
@@ -1001,4 +1001,14 @@
     <string name="nj_fb_page_error">تعذّر تحميل الصفحة: %1$s</string>
     <string name="nj_fb_desktop_mode">💻 نسخة الكمبيوتر</string>
     <string name="nj_fb_mobile_mode">📱 نسخة الهاتف</string>
+    <string name="nj_fb_intro_title">احفظ قصص فيسبوك</string>
+    <string name="nj_fb_intro_sub">ثلاث خطوات فقط</string>
+    <string name="nj_fb_step1">سجّل الدخول مرة واحدة فقط</string>
+    <string name="nj_fb_step2">اختر قصة من القائمة</string>
+    <string name="nj_fb_step3">اضغط «نزّل» – وانتهى ✔</string>
+    <string name="nj_fb_intro_login">تسجيل الدخول إلى فيسبوك</string>
+    <string name="nj_fb_intro_lock">🔒 الدخول يبقى على هاتفك فقط</string>
+    <string name="nj_fb_intro_desktop">مشكلة في الدخول؟ استخدم 💻 نسخة الكمبيوتر</string>
+    <string name="nj_fb_stories_btn">📚 القصص</string>
+    <string name="nj_fb_hint">اختر قصة ثم اضغط زر التنزيل</string>
 </resources>

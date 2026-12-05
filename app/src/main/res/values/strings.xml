@@ -614,7 +614,8 @@
     <string name="nj_backup_restored">Restored (%1$d new entries)</string>
     <string name="nj_backup_failed">Backup file could not be processed</string>
     <string name="nj_whats_new_title">What\'s new in version %1$s</string>
-    <string name="nj_whats_new_body">• Facebook stories: grey screen fixed – the Facebook page, its dialogs (e.g. cookie consent) and sign-in now show correctly, with a loading bar, a clear error message and a “Desktop version” fallback
+    <string name="nj_whats_new_body">• Facebook stories made easy: a clear start screen with 3 steps and one sign-in button; after signing in, the stories list opens automatically, plus a “📚 Stories” button to return to it
+• Facebook stories: grey screen fixed – the Facebook page, its dialogs (e.g. cookie consent) and sign-in now show correctly, with a loading bar, a clear error message and a “Desktop version” fallback
 • New widgets in the modern “Liquid Glass” design – clear with a glowing edge, in the app or device language
 • Large widget: “Video | Audio” switch and a big “Download” button; while downloading, a progress ring with “View” and “Cancel”
 • Small single widgets (1×1): Video, Audio, Status – add only what you need
@@ -709,10 +710,10 @@
     <string name="nj_cover_saved">Cover saved in Pictures/NJ Video (%1$d×%2$d)</string>
     <string name="nj_tile_label">NJ download</string>
     <string name="nj_tile_sub">copied link</string>
-    <string name="nj_whats_new_highlights">🫧|Liquid Glass|Clear widgets with a glowing edge
+    <string name="nj_whats_new_highlights">📖|Facebook stories|Sign in once – the stories list opens by itself
+🫧|Liquid Glass|Clear widgets with a glowing edge
 🔀|Video or audio|Choose in the widget, then “Download”
-⭕|Progress ring|Follow and cancel downloads on your home screen
-📖|Facebook stories|Open a story and save it with one tap</string>
+⭕|Progress ring|Follow and cancel downloads on your home screen</string>
     <string name="nj_whats_new_sub">Version 3 – the status update:</string>
     <string name="nj_whats_new_all">Everything new</string>
     <string name="nj_whats_new_try">Try WhatsApp statuses now</string>
@@ -976,7 +977,6 @@
     <string name="nj_dub_novoice">No voice for this language is installed on the phone.</string>
     <string name="nj_dub_install_voice">Install voice</string>
     <string name="nj_fb_title">Facebook stories</string>
-    <string name="nj_fb_hint">Sign in once, open a story, then tap the download button</string>
     <string name="nj_fb_card_sub">Open a story and save it – your login stays on this phone</string>
     <string name="nj_fb_download">⬇ Download this story</string>
     <string name="nj_fb_none">No story found yet – play the story first, then tap again</string>
@@ -1000,4 +1000,14 @@
     <string name="nj_fb_page_error">Page could not load: %1$s</string>
     <string name="nj_fb_desktop_mode">💻 Desktop version</string>
     <string name="nj_fb_mobile_mode">📱 Mobile version</string>
+    <string name="nj_fb_intro_title">Save Facebook stories</string>
+    <string name="nj_fb_intro_sub">Just three steps</string>
+    <string name="nj_fb_step1">Sign in once only</string>
+    <string name="nj_fb_step2">Pick a story from the list</string>
+    <string name="nj_fb_step3">Tap “Download” – done ✔</string>
+    <string name="nj_fb_intro_login">Sign in to Facebook</string>
+    <string name="nj_fb_intro_lock">🔒 Your sign-in stays on your phone only</string>
+    <string name="nj_fb_intro_desktop">Problems signing in? Use the 💻 desktop version</string>
+    <string name="nj_fb_stories_btn">📚 Stories</string>
+    <string name="nj_fb_hint">Pick a story, then tap Download</string>
 </resources>

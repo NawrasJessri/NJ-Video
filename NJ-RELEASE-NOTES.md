@@ -1,4 +1,11 @@
-## NJ Video 3.3.3
+## NJ Video 3.3.4
+
+**Verbessert** (Wunsch des Nutzers: „besser und einfacher“ – aus Entwürfen „Start + Story-Liste“ gewählt)
+- **Facebook-Stories**: Startbildschirm (`FbIntro` in `NjFbStories.kt`) mit Facebook-Logo, 3 nummerierten Schritten, großem Knopf „Bei Facebook anmelden“, Hinweis „Anmeldung bleibt auf dem Handy“ und Ausweg „Computer-Version“ – erscheint nur ohne Anmeldung, die Seite lädt erst nach dem Tippen
+- Nach erfolgreicher Anmeldung (Cookie `c_user`) öffnet sich automatisch die Story-Liste (`NjFbLogin.storiesUrl`) bzw. der geteilte Story-Link; neuer Knopf „📚 Stories“ in der Kopfzeile
+
+**Aus 3.3.3**
+
 
 **Behoben**
 - **Facebook-Stories – grauer Bildschirm** (Screenshot des Nutzers: Fläche einheitlich RGB 127 = weiße Seite unter halbtransparentem Dialog-Hintergrund, Dialog selbst unsichtbar):
