@@ -74,5 +74,14 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 - README = NJ Video (Seal-README als `SEAL-README.md`), fastlane-Texte nur ar-SA/de-DE/en-US (Changelog je versionCode).
   Anleitung für Uptodown/APKPure/IzzyOnDroid/F-Droid: `tools/stores/anleitung-stores.md`.
 
+## Seit 3.2.0
+- `NjDub.kt`: „In deiner Sprache hören“ im Player (Untertitel per yt-dlp/Datei → Android-TTS synchron, Originalton 22 %).
+- Teilen-Ziele `NjShareVideo/Audio/StatusActivity` (Unterklassen von `NjPasteActivity` in `NjWidget.kt`); „Für Status“ merkt den Link
+  (`NjQuick.markForStatus`) → nach Download automatisch `NjStatusSplit` (NjStudio.kt) + Benachrichtigung.
+- `NjBubble.kt` (schwebende Blase, SYSTEM_ALERT_WINDOW, FGS specialUse), `res/xml/nj_shortcuts.xml` (targetPackage fest = Release-ID),
+  Fertig-Benachrichtigung mit Knöpfen über `NjNotifyActionActivity`, „Schon geladen“ (`NjQuick.alreadyDownloaded`), `NjBatteryGuard`.
+- Kachel `NjTileService` und Widgets gab es schon vorher – nicht erneut als neu vorschlagen.
+- Android erlaubt kein Erkennen des Kopierens im Hintergrund (ab Android 10) – deshalb Blase/Kachel/Teilen.
+
 ## Neue App-Ideen
 - Ausgewählte Ideen für eigene, neue Apps: `tools/ideen/neue-apps.md` – erst nach Einzelbesprechung beginnen.

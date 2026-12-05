@@ -39,6 +39,8 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState == null) {
             intent?.getSharedURL()?.let { NjBus.sharedUrl.value = it }
             if (intent?.getBooleanExtra("nj_open_status", false) == true) NjBus.openStatus.value = true
+            intent?.let(::njExtras)
+            runCatching { NjBubbleService.restore(this) }
         }
         setContent {
             KoinContext {
@@ -68,10 +70,19 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (intent.getBooleanExtra("nj_open_status", false)) NjBus.openStatus.value = true
+        njExtras(intent)
         val url = intent.getSharedURL()
         if (url != null) {
             NjBus.sharedUrl.value = url
         }
+    }
+
+    /** Knöpfe aus der Fertig-Benachrichtigung (3.2.0) */
+    private fun njExtras(intent: Intent) {
+        intent.getStringExtra("nj_split_path")?.let { NjBus.splitPath.value = it }
+        intent.getStringExtra("nj_play_path")?.let { NjBus.playerItem.value = it to java.io.File(it).nameWithoutExtension }
+        intent.removeExtra("nj_split_path")
+        intent.removeExtra("nj_play_path")
     }
 
     private fun Intent.getSharedURL(): String? {

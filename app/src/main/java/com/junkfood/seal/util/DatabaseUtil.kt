@@ -37,6 +37,8 @@ object DatabaseUtil {
 
     private suspend fun getDownloadHistory() = dao.getDownloadHistory()
 
+    suspend fun getHistoryList(): List<DownloadedVideoInfo> = dao.getDownloadHistory()
+
     fun getTemplateFlow() = dao.getTemplateFlow()
 
     fun getCookiesFlow() = dao.getCookieProfileFlow()

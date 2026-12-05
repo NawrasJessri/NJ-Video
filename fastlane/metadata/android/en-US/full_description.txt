@@ -1,6 +1,8 @@
 <b>NJ Video</b> – your simple video downloader. Idea & development: Nawras Jessri.
 
 <b>Download</b>
+• Listen in your language: the phone reads translated subtitles aloud with the video
+• One-tap share targets (video, MP3, status parts) and a floating download bubble
 • One smart download button: recognizes the link type (video, audio, playlist, short clip) and suggests format and quality
 • YouTube, Facebook, Instagram, TikTok and hundreds of other sites (powered by yt-dlp)
 • Video MP4 (360p / 720p / 1080p) or audio MP3, subtitles, download only a part of a video

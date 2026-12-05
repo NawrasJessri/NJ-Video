@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lange auf das App-Symbol drücken (3.2.0) -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_round"
+        android:shortcutId="nj_paste_video"
+        android:shortcutLongLabel="@string/nj_sc_video"
+        android:shortcutShortLabel="@string/nj_sc_video">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.junkfood.seal.NjShareVideoActivity"
+            android:targetPackage="com.nawrasjessri.njvideo" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_round"
+        android:shortcutId="nj_paste_audio"
+        android:shortcutLongLabel="@string/nj_sc_audio"
+        android:shortcutShortLabel="@string/nj_sc_audio">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.junkfood.seal.NjShareAudioActivity"
+            android:targetPackage="com.nawrasjessri.njvideo" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_round"
+        android:shortcutId="nj_status"
+        android:shortcutLongLabel="@string/nj_sc_status"
+        android:shortcutShortLabel="@string/nj_sc_status">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.junkfood.seal.MainActivity"
+            android:targetPackage="com.nawrasjessri.njvideo">
+            <extra android:name="nj_open_status" android:value="true" />
+        </intent>
+    </shortcut>
+</shortcuts>

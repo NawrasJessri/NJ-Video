@@ -210,7 +210,7 @@ object NjStickerMaker {
 
 private val videoExt = setOf("mp4", "mkv", "webm", "mov", "3gp", "m4v", "avi")
 
-private fun isVideoPath(path: String) = File(path).extension.lowercase() in videoExt
+internal fun isVideoPath(path: String) = File(path).extension.lowercase() in videoExt
 
 private fun loadBitmap(path: String, maxSide: Int = 1280): Bitmap? =
     runCatching {
@@ -292,6 +292,44 @@ private fun ChoiceRow(labels: List<String>, selected: Int, enabled: Boolean = tr
 // 1 · Für den Status teilen (30 / 60 / 90 s)
 // ---------------------------------------------------------------------------------------------
 
+/** Teilt ein Video in Status-Teile (30/60/90 s); gemeinsam für das Blatt und die automatische Variante (3.2.0). */
+internal object NjStatusSplit {
+    suspend fun run(
+        context: android.content.Context,
+        path: String,
+        title: String,
+        secs: Int,
+        total: Long = NjFfmpeg.durationMs(path).coerceAtLeast(1000L),
+        onProgress: (Float) -> Unit = {},
+    ): Pair<File, List<File>>? {
+        val base = safeName(title)
+        var dir = File(toolsDir("Status"), base)
+        var n = 2
+        while (dir.exists()) dir = File(toolsDir("Status"), "$base ($n)").also { n++ }
+        dir.mkdirs()
+        // etwas kürzer als die Grenze, damit WhatsApp nicht nachschneidet
+        val cut = String.format(Locale.US, "%.1f", secs - 0.2)
+        val ok = NjFfmpeg.run(
+            context,
+            listOf("-i", path, "-map", "0:v:0", "-map", "0:a:0?", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+                "-pix_fmt", "yuv420p", "-force_key_frames", "expr:gte(t,n_forced*$cut)", "-c:a", "aac", "-b:a", "128k",
+                "-f", "segment", "-segment_time", cut, "-segment_time_delta", "0.05", "-reset_timestamps", "1", "-segment_start_number", "1",
+                "-segment_format_options", "movflags=+faststart", File(dir, "$base %02d.mp4").absolutePath),
+            total,
+            onProgress,
+        )
+        val files = dir.listFiles { f -> f.extension == "mp4" && f.length() > 0 }.orEmpty().sortedBy { it.name }
+        if (!ok || files.isEmpty()) {
+            dir.deleteRecursively()
+            return null
+        }
+        // sehr kurzen Rest (< 1,5 s) entfernen
+        val list = files.filterIndexed { i, f -> i == 0 || NjFfmpeg.durationMs(f.absolutePath) >= 1500 || run { f.delete(); false } }
+        list.forEach { scan(context, it) }
+        return dir to list
+    }
+}
+
 @Composable
 internal fun NjSplitSheet(info: DownloadedVideoInfo, onDismiss: () -> Unit) {
     val context = LocalContext.current
@@ -310,32 +348,11 @@ internal fun NjSplitSheet(info: DownloadedVideoInfo, onDismiss: () -> Unit) {
     fun start() {
         job = scope.launch {
             state = JobState.Running(0f)
-            val base = safeName(info.videoTitle)
-            var dir = File(toolsDir("Status"), base)
-            var n = 2
-            while (dir.exists()) dir = File(toolsDir("Status"), "$base ($n)").also { n++ }
-            dir.mkdirs()
-            // etwas kürzer als die Grenze, damit WhatsApp nicht nachschneidet
-            val cut = String.format(Locale.US, "%.1f", secs - 0.2)
-            val ok = NjFfmpeg.run(
-                context,
-                listOf("-i", info.videoPath, "-map", "0:v:0", "-map", "0:a:0?", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
-                    "-pix_fmt", "yuv420p", "-force_key_frames", "expr:gte(t,n_forced*$cut)", "-c:a", "aac", "-b:a", "128k",
-                    "-f", "segment", "-segment_time", cut, "-segment_time_delta", "0.05", "-reset_timestamps", "1", "-segment_start_number", "1",
-                    "-segment_format_options", "movflags=+faststart", File(dir, "$base %02d.mp4").absolutePath),
-                total,
-            ) { state = JobState.Running(it) }
-            val files = dir.listFiles { f -> f.extension == "mp4" && f.length() > 0 }.orEmpty().sortedBy { it.name }
-            if (ok && files.isNotEmpty()) {
-                // sehr kurzen Rest (< 1,5 s) entfernen
-                val list = files.filterIndexed { i, f -> i == 0 || NjFfmpeg.durationMs(f.absolutePath) >= 1500 || run { f.delete(); false } }
-                list.forEach { scan(context, it) }
-                parts = list
-                state = JobState.Done(dir)
-            } else {
-                dir.deleteRecursively()
-                state = JobState.Failed(context.getString(R.string.nj_tool_failed))
-            }
+            val res = NjStatusSplit.run(context, info.videoPath, info.videoTitle, secs, total) { state = JobState.Running(it) }
+            if (res != null) {
+                parts = res.second
+                state = JobState.Done(res.first)
+            } else state = JobState.Failed(context.getString(R.string.nj_tool_failed))
         }
     }
 

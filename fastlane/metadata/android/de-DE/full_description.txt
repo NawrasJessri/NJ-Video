@@ -1,6 +1,8 @@
 <b>NJ Video</b> – deine einfache Lösung zum Herunterladen von Videos. Idee & Entwicklung: Nawras Jessri.
 
 <b>Herunterladen</b>
+• In deiner Sprache hören: Das Handy liest übersetzte Untertitel zum Video vor
+• Teilen mit einem Tipp (Video, MP3, Status-Teile) und schwebende Download-Blase
 • Eine smarte Download-Taste: erkennt die Linkart (Video, Audio, Playlist, Kurzvideo) und schlägt Format und Qualität vor
 • YouTube, Facebook, Instagram, TikTok und Hunderte weitere Seiten (mit yt-dlp)
 • Video MP4 (360p / 720p / 1080p) oder Audio MP3, Untertitel, nur einen Ausschnitt laden

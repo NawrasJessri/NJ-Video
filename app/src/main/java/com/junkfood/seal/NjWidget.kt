@@ -2,6 +2,7 @@ package com.junkfood.seal
 
 import android.app.Activity
 import android.app.PendingIntent
+import kotlinx.coroutines.launch
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ClipboardManager
@@ -51,7 +52,16 @@ class NjAudioWidgetProvider : NjBaseWidgetProvider(R.layout.nj_widget_audio)
  * Unsichtbare Aktivität: Android erlaubt das Lesen der Zwischenablage nur einer App im
  * Vordergrund. Sie liest den Link, reiht den Download ein und schließt sich sofort wieder.
  */
-class NjPasteActivity : Activity() {
+open class NjPasteActivity : Activity() {
+    /** Feste Art für die Teilen-Ziele (3.2.0); sonst aus dem Intent. */
+    protected open val fixedMode: String? = null
+
+    private fun mode() = fixedMode ?: intent.getStringExtra(EXTRA_MODE) ?: MODE_VIDEO
+
+    /** Text aus „Teilen“ – dann wird die Zwischenablage nicht gebraucht. */
+    private fun sharedText(): String? =
+        if (intent?.action == android.content.Intent.ACTION_SEND) intent.getStringExtra(android.content.Intent.EXTRA_TEXT) else null
+
     private var handled = false
     private var retries = 0
 
@@ -70,6 +80,10 @@ class NjPasteActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        if (!handled && sharedText() != null) {
+            process()
+            return
+        }
         // Falls das Fenster den Fokus verzögert bekommt: nach kurzer Zeit trotzdem versuchen
         handler.postDelayed({ if (!handled && hasWindowFocus()) process() }, 350)
         handler.postDelayed({ if (!handled) process() }, 1500)
@@ -83,7 +97,7 @@ class NjPasteActivity : Activity() {
     private fun process() {
         if (handled) return
         handled = true
-        var clip = readClip()
+        var clip = sharedText() ?: readClip()
         if (clip.isBlank()) {
             // Android gibt die Zwischenablage manchmal erst einen Augenblick später frei
             handled = false
@@ -96,17 +110,43 @@ class NjPasteActivity : Activity() {
         }
         val urls = findURLsFromString(clip)
         when {
-            urls.isEmpty() -> toast(R.string.nj_widget_no_link)
-            !PreferenceUtil.isNetworkAvailableForDownload() -> toast(R.string.nj_widget_no_wifi)
+            urls.isEmpty() -> {
+                toast(R.string.nj_widget_no_link)
+                close()
+            }
+            !PreferenceUtil.isNetworkAvailableForDownload() -> {
+                toast(R.string.nj_widget_no_wifi)
+                close()
+            }
             else -> {
-                val downloader = KoinJavaComponent.get<DownloaderV2>(DownloaderV2::class.java)
-                if (intent.getStringExtra(EXTRA_MODE) == MODE_AUDIO)
-                    NjDownloads.enqueueAudio(downloader, urls)
-                else
-                    NjDownloads.enqueueVideo(downloader, urls, com.junkfood.seal.ui.page.nj.NjDataSaver.quality(this), NJ_SUBTITLES.getBoolean(), rememberQuality = !com.junkfood.seal.ui.page.nj.NjDataSaver.active(this))
-                toast(R.string.nj_added_to_queue)
+                // „Schon geladen?“ – Daten sparen (3.2.0)
+                val ctx = applicationContext
+                val mode = mode()
+                kotlinx.coroutines.MainScope().launch {
+                    val dup = runCatching { com.junkfood.seal.ui.page.nj.NjQuick.alreadyDownloaded(urls) }.getOrDefault(emptyList())
+                    val dupUrls = dup.map { it.videoUrl }.toSet()
+                    val fresh = urls.filter { u -> dup.none { d -> com.junkfood.seal.ui.page.nj.NjQuick.sameUrl(d.videoUrl, u) } }
+                    if (fresh.isEmpty()) {
+                        Toast.makeText(ctx, ctx.getString(R.string.nj_dup_quick, dup.first().videoTitle), Toast.LENGTH_LONG).show()
+                    } else {
+                        val downloader = KoinJavaComponent.get<DownloaderV2>(DownloaderV2::class.java)
+                        when (mode) {
+                            MODE_AUDIO -> NjDownloads.enqueueAudio(downloader, fresh)
+                            else -> {
+                                if (mode == MODE_STATUS) com.junkfood.seal.ui.page.nj.NjQuick.markForStatus(fresh)
+                                NjDownloads.enqueueVideo(downloader, fresh, com.junkfood.seal.ui.page.nj.NjDataSaver.quality(ctx), NJ_SUBTITLES.getBoolean(), rememberQuality = !com.junkfood.seal.ui.page.nj.NjDataSaver.active(ctx))
+                            }
+                        }
+                        Toast.makeText(ctx, if (mode == MODE_STATUS) R.string.nj_quick_status_queued else R.string.nj_added_to_queue, Toast.LENGTH_SHORT).show()
+                    }
+                    if (dupUrls.isNotEmpty() && fresh.isNotEmpty()) Toast.makeText(ctx, R.string.nj_dup_some_skipped, Toast.LENGTH_SHORT).show()
+                }
+                close()
             }
         }
+    }
+
+    private fun close() {
         finish()
         @Suppress("DEPRECATION") overridePendingTransition(0, 0)
     }
@@ -117,7 +157,21 @@ class NjPasteActivity : Activity() {
         const val EXTRA_MODE = "nj_mode"
         const val MODE_VIDEO = "video"
         const val MODE_AUDIO = "audio"
+        const val MODE_STATUS = "status"
     }
+}
+
+/** Teilen-Ziele mit einem Tipp (3.2.0): „NJ · Video“, „NJ · Audio MP3“, „NJ · Für WhatsApp-Status“. */
+class NjShareVideoActivity : NjPasteActivity() {
+    override val fixedMode: String? = MODE_VIDEO
+}
+
+class NjShareAudioActivity : NjPasteActivity() {
+    override val fixedMode: String? = MODE_AUDIO
+}
+
+class NjShareStatusActivity : NjPasteActivity() {
+    override val fixedMode: String? = MODE_STATUS
 }
 
 /** Kachel in den Schnelleinstellungen: lädt den kopierten Link als Video herunter. */

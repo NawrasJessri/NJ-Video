@@ -33,6 +33,8 @@
 ## ✨ المزايا
 
 - **زر تنزيل واحد ذكي:** يتعرّف على نوع الرابط (فيديو، صوت، قائمة، مقطع قصير) ويقترح الصيغة والجودة.
+- **اسمع الفيديو بالعربي:** الهاتف يقرأ الترجمة بصوت مسموع مع الفيديو.
+- **مشاركة بضغطة** (فيديو، صوت، أجزاء حالة) و**فقاعة تنزيل عائمة**.
 - تنزيل من يوتيوب وفيسبوك وإنستغرام وتيك توك ومئات المواقع – فيديو MP4 أو صوت MP3.
 - **حالات واتساب:** حفظ تلقائي، ودجت، تقطيع الفيديو لأجزاء الحالة، صورة من الفيديو.
 - **الخزنة:** ملفات خاصة بالبصمة أو الرمز، مع نسخة احتياطية مشفّرة.
@@ -42,7 +44,7 @@
 
 ## ✨ Features (EN)
 
-One smart download button · YouTube, Facebook, Instagram, TikTok and hundreds more · MP4 / MP3 ·
+One smart download button · listen in your language (subtitles read aloud) · one-tap share & floating bubble · YouTube, Facebook, Instagram, TikTok and hundreds more · MP4 / MP3 ·
 WhatsApp status saver with auto-save, widget and status splitter · private vault with encrypted backup ·
 compress, trim, GIF, stickers, speed, ringtone maker, live wallpaper, cleanup · clear error messages ·
 Arabic, German, English · kids mode · fingerprint lock · free, no ads.

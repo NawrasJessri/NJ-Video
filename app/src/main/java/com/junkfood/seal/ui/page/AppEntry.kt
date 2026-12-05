@@ -397,6 +397,20 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
                 com.junkfood.seal.ui.page.nj.NjStatsAskDialog(onDone = { askStats = false })
             }
 
+        // „Für Status“ aus der Benachrichtigung (3.2.0)
+        val splitPath by NjBus.splitPath.collectAsStateWithLifecycle()
+        splitPath?.let { p ->
+            val info by androidx.compose.runtime.produceState<com.junkfood.seal.database.objects.DownloadedVideoInfo?>(null, p) {
+                value = com.junkfood.seal.ui.page.nj.NjQuick.infoForPath(p)
+                    ?: com.junkfood.seal.database.objects.DownloadedVideoInfo(0, java.io.File(p).nameWithoutExtension, "", "", "", p)
+            }
+            info?.let { i ->
+                com.junkfood.seal.ui.page.nj.NjInAppLanguage {
+                    com.junkfood.seal.ui.page.nj.NjSplitSheet(i, onDismiss = { NjBus.splitPath.value = null })
+                }
+            }
+        }
+
         // Sperre per PIN oder Fingerabdruck
         val unlocked by NjLock.isUnlocked.collectAsStateWithLifecycle()
         if (NjLock.lockEnabled() && !unlocked) {

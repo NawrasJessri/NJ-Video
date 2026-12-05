@@ -295,6 +295,9 @@ fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
                 fontWeight = FontWeight.Bold,
             )
 
+        // „Hör das Video auf Arabisch“ (3.2.0) – nur bei Videos
+        if (!audio) NjDubCard(player, path)
+
         // A–B-Wiederholung
         GlassCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

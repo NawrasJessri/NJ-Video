@@ -310,6 +310,9 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
                     )
                     .onSuccess { pathList ->
                         downloadState = Completed(pathList.firstOrNull())
+                        runCatching {
+                            com.junkfood.seal.ui.page.nj.NjQuick.onCompleted(appContext, url, pathList.firstOrNull(), viewState.title)
+                        }
 
                         val text =
                             appContext.getString(
@@ -330,6 +333,10 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
                                             PendingIntent.FLAG_IMMUTABLE,
                                         )
                                     else null,
+                                actions =
+                                    pathList.firstOrNull()?.let {
+                                        runCatching { com.junkfood.seal.ui.page.nj.NjQuick.completionActions(appContext, it, notificationId) }.getOrNull()
+                                    } ?: emptyList(),
                             )
                         }
                     }

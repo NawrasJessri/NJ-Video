@@ -32,6 +32,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.sp
+import com.junkfood.seal.ui.glass.LocalGlassColors
 import com.junkfood.seal.ui.common.LocalDarkTheme
 import com.junkfood.seal.util.CELLULAR_DOWNLOAD
 import com.junkfood.seal.util.DarkThemePreference
@@ -54,6 +55,8 @@ import androidx.compose.material.icons.outlined.SettingsSuggest
 import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.BubbleChart
+import androidx.compose.material.icons.outlined.BatterySaver
 import androidx.compose.material.icons.outlined.QueryStats
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -118,6 +121,12 @@ fun NjSettingsPage(
     var showTimer by remember { mutableStateOf(false) }
     var showShareApp by remember { mutableStateOf(false) }
     var statsOn by remember { mutableStateOf(NjStats.enabled()) }
+    var bubbleOn by remember { mutableStateOf(com.junkfood.seal.NjBubbleService.enabled()) }
+    var batteryOn by remember { mutableStateOf(NjBatteryGuard.enabled()) }
+    // Nach Rückkehr aus der Android-Einstellung „Über anderen Apps“: Blase starten
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+        if (bubbleOn && com.junkfood.seal.NjBubbleService.canDraw(context)) com.junkfood.seal.NjBubbleService.setEnabled(context, true)
+    }
     val exportLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
             uri ?: return@rememberLauncherForActivityResult
@@ -258,6 +267,47 @@ fun NjSettingsPage(
                     saver = !saver
                     NjDataSaver.set(saver)
                 }
+            }
+        }
+
+        GlassSectionTitle(stringResource(R.string.nj_section_quick))
+        GlassCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(6.dp)) {
+                GlassRow(
+                    icon = Icons.Outlined.BubbleChart,
+                    tint = GlassTint.Teal,
+                    title = stringResource(R.string.nj_bubble_title),
+                    subtitle = stringResource(if (bubbleOn && !com.junkfood.seal.NjBubbleService.canDraw(context)) R.string.nj_bubble_need_perm else R.string.nj_bubble_desc),
+                    checked = bubbleOn,
+                    onClick = {
+                        if (!bubbleOn && !com.junkfood.seal.NjBubbleService.canDraw(context)) {
+                            bubbleOn = true
+                            com.junkfood.seal.NjBubbleService.setEnabled(context, true)
+                            com.junkfood.seal.NjBubbleService.requestPermission(context)
+                        } else {
+                            bubbleOn = !bubbleOn
+                            com.junkfood.seal.NjBubbleService.setEnabled(context, bubbleOn)
+                        }
+                    },
+                )
+                GlassRow(
+                    icon = Icons.Outlined.BatterySaver,
+                    tint = GlassTint.Green,
+                    title = stringResource(R.string.nj_battery_title),
+                    subtitle = stringResource(R.string.nj_battery_desc),
+                    checked = batteryOn,
+                    onClick = {
+                        batteryOn = !batteryOn
+                        NjBatteryGuard.setEnabled(batteryOn)
+                    },
+                )
+                Text(
+                    "💡 " + stringResource(R.string.nj_quick_tips),
+                    color = LocalGlassColors.current.inkSoft,
+                    fontSize = 12.5.sp,
+                    lineHeight = 19.sp,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                )
             }
         }
 

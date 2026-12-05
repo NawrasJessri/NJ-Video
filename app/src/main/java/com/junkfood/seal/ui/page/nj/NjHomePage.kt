@@ -131,6 +131,7 @@ fun NjHomePage(
     var sheetAudio by remember { mutableStateOf(false) }
     var fromShare by remember { mutableStateOf(false) }
     var pendingCellular by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var dupAsk by remember { mutableStateOf<Pair<com.junkfood.seal.database.objects.DownloadedVideoInfo, () -> Unit>?>(null) }
     val notifLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
@@ -452,12 +453,19 @@ fun NjHomePage(
                         showQuality = true
                         return@GlassPrimaryButton
                     }
-                    guarded {
-                        if (audioPick) NjDownloads.enqueueAudio(downloader, list)
-                        else NjDownloads.enqueueVideo(downloader, list, q, subs, rememberQuality = false)
-                        ToastUtil.makeToast(context.getString(R.string.nj_added_to_queue))
-                        text = ""
-                        onOpenDownloads()
+                    val go = {
+                        guarded {
+                            if (audioPick) NjDownloads.enqueueAudio(downloader, list)
+                            else NjDownloads.enqueueVideo(downloader, list, q, subs, rememberQuality = false)
+                            ToastUtil.makeToast(context.getString(R.string.nj_added_to_queue))
+                            text = ""
+                            onOpenDownloads()
+                        }
+                    }
+                    // „Schon geladen?“ (3.2.0)
+                    scope.launch {
+                        val d = runCatching { NjQuick.alreadyDownloaded(list) }.getOrDefault(emptyList())
+                        if (d.isNotEmpty()) dupAsk = d.first() to go else go()
                     }
                 }
             }
@@ -753,6 +761,23 @@ fun NjHomePage(
                 }
             }
         }
+    }
+
+    dupAsk?.let { (info, go) ->
+        AlertDialog(
+            onDismissRequest = { dupAsk = null },
+            icon = { Text("🧠", fontSize = 30.sp) },
+            title = { Text(stringResource(R.string.nj_dup_title)) },
+            text = { Text(stringResource(R.string.nj_dup_text, info.videoTitle)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    dupAsk = null
+                    text = ""
+                    NjBus.playerItem.value = info.videoPath to info.videoTitle
+                }) { Text("▶ " + stringResource(R.string.nj_dup_open), fontWeight = FontWeight.Bold) }
+            },
+            dismissButton = { TextButton(onClick = { dupAsk = null; go() }) { Text(stringResource(R.string.nj_dup_again)) } },
+        )
     }
 
     // Hinweis bei „Nur über WLAN“, wenn gerade mobile Daten genutzt werden

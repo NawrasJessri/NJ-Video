@@ -1,4 +1,17 @@
-## NJ Video 3.1.0
+## NJ Video 3.2.0
+
+**Neu**
+- **In deiner Sprache hören** (Player, nur Video): Untertitel in Arabisch/Deutsch/Englisch (Datei daneben oder per yt-dlp, bei YouTube auch automatisch übersetzt) werden synchron mit der Android-Sprachausgabe vorgelesen; Originalton auf 22 %, Sprechtempo passt sich an (`NjDub.kt`, Test `NjDubTest`)
+- **Teilen mit einem Tipp**: Teilen-Ziele „NJ · Video“, „NJ · Audio MP3“, „NJ · Für Status“ (`NjShareVideoActivity` usw.) – laden ohne die App zu öffnen; „Für Status“ schneidet nach dem Download automatisch in 60-s-Teile und meldet „An WhatsApp senden“
+- **Schwebende Download-Blase** (optional, Einstellungen → Schnell herunterladen): antippen = kopierten Link laden, lange drücken = Video/Audio/Status, auf ✕ ziehen = aus (`NjBubble.kt`, Recht „Über anderen Apps einblenden“)
+- **App-Verknüpfungen** (lange auf das Symbol): kopierten Link als Video/MP3 laden, WhatsApp-Status
+- **Fertig-Benachrichtigung** mit Knöpfen WhatsApp · Für Status · Abspielen (`NjQuick.completionActions`)
+- **„Schon geladen!“**: Startseite fragt „Öffnen oder erneut laden?“, Schnellwege überspringen bereits geladene Links
+- **Akku-Schutz**: bei „Akku schwach“ ohne Ladegerät Downloads pausieren, beim Anschließen fortsetzen (`NjBatteryGuard`)
+
+**Hinweis**: Kachel „NJ“ in den Schnelleinstellungen und Widgets gab es schon – jetzt in den Einstellungen erklärt.
+
+**Aus 3.1.0**
 
 **Neu**
 - **Eine smarte Download-Taste**: Sobald ein Link da ist, zeigt die Startseite eine Karte mit erkannter Linkart, Umschalter Video/Audio, Vorschlag (z. B. „Video MP4 · 720p“) und „Jetzt herunterladen“; „Ändern“ öffnet die bisherige Auswahl. Ohne Link bleiben die Tasten Video/Audio.

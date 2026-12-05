@@ -110,6 +110,7 @@ object NotificationUtil {
         title: String? = null,
         text: String? = null,
         intent: PendingIntent? = null,
+        actions: List<NotificationCompat.Action> = emptyList(),
     ) {
         Log.d(TAG, "finishNotification: ")
         notificationManager.cancel(notificationId)
@@ -123,6 +124,7 @@ object NotificationUtil {
                 .setAutoCancel(true)
         title?.let { builder.setContentTitle(title) }
         intent?.let { builder.setContentIntent(intent) }
+        actions.forEach { builder.addAction(it) }
         notificationManager.notify(notificationId, builder.build())
     }
 

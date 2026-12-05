@@ -39,6 +39,12 @@ object NjBus {
 
     /** Widget „Status“ → Status-Tab öffnen */
     val openStatus = MutableStateFlow(false)
+
+    /** Benachrichtigung „Für Status“ → Teilen-Blatt für diese Datei öffnen (3.2.0) */
+    val splitPath = MutableStateFlow<String?>(null)
+
+    /** Link schon einmal geladen → Hinweis „Schon geladen“ (3.2.0) */
+    val pendingDuplicate = MutableStateFlow<String?>(null)
 }
 
 const val NJ_LAST_QUALITY = "nj_last_quality"
