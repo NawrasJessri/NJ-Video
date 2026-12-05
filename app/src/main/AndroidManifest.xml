@@ -226,6 +226,7 @@
             android:label="@string/nj_widget_video_title">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
@@ -238,10 +239,24 @@
             android:label="@string/nj_widget_audio_title">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/nj_widget_audio_info" />
+        </receiver>
+
+        <receiver
+            android:name=".NjStatusPasteWidgetProvider"
+            android:exported="true"
+            android:label="@string/nj_widget_spaste_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/nj_widget_spaste_info" />
         </receiver>
 
         <service

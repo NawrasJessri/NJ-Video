@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 3.3.1 „Liquid Glass“ 1×1: Video, Audio oder Status – Antippen = kopierten Link laden; beim Download Ring um das Symbol. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/nj_widget_single"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/nj_wg_glass_s"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="6dp">
+
+    <FrameLayout
+        android:layout_width="44dp"
+        android:layout_height="44dp">
+
+        <ProgressBar
+            android:id="@+id/nj_widget_bar"
+            style="@android:style/Widget.ProgressBar.Horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:indeterminate="false"
+            android:max="100"
+            android:progress="0"
+            android:progressDrawable="@drawable/nj_wg_ring"
+            android:visibility="gone" />
+
+        <ImageView
+            android:id="@+id/nj_widget_icon"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/nj_wg_ic_video" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/nj_widget_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:maxLines="1"
+        android:text="@string/nj_wg_video"
+        android:textColor="#FFFFFFFF"
+        android:textSize="13sp"
+        android:textStyle="bold"
+            android:shadowColor="#59000000"
+            android:shadowDy="1"
+            android:shadowRadius="3" />
+</LinearLayout>

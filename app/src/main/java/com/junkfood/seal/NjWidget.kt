@@ -19,27 +19,29 @@ import com.junkfood.seal.util.PreferenceUtil.getBoolean
 import com.junkfood.seal.util.findURLsFromString
 import org.koin.java.KoinJavaComponent
 
-/** Gemeinsame Logik der drei Widgets: Tasten öffnen die unsichtbare Einfüge-Aktivität. */
-abstract class NjBaseWidgetProvider(private val layout: Int) : AppWidgetProvider() {
+/** 3.3.1 „Liquid Glass“: Einzel-Widgets 1×1 (Video, Audio, Status) – Antippen = kopierten Link laden. */
+abstract class NjSingleWidgetProvider(val kind: String) : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        val views = RemoteViews(context.packageName, layout)
-        views.setOnClickPendingIntent(R.id.nj_widget_video, pending(context, NjPasteActivity.MODE_VIDEO, 1))
-        views.setOnClickPendingIntent(R.id.nj_widget_audio, pending(context, NjPasteActivity.MODE_AUDIO, 2))
+        val views = NjWidgetState.buildSingle(context, kind)
         ids.forEach { manager.updateAppWidget(it, views) }
     }
 
-    private fun pending(context: Context, mode: String, code: Int): PendingIntent =
-        PendingIntent.getActivity(
-            context,
-            code,
-            Intent(context, NjPasteActivity::class.java)
-                .putExtra(NjPasteActivity.EXTRA_MODE, mode)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action == Intent.ACTION_LOCALE_CHANGED) NjWidgetState.push(context)
+    }
 }
 
-/** 3.3.1: Glas-Widget 2×2 – Video, Audio, Status, Meine Downloads (mit Fortschrittsring). */
+/** Widget nur für Video. */
+class NjVideoWidgetProvider : NjSingleWidgetProvider(NjPasteActivity.MODE_VIDEO)
+
+/** Widget nur für Audio (MP3). */
+class NjAudioWidgetProvider : NjSingleWidgetProvider(NjPasteActivity.MODE_AUDIO)
+
+/** Widget nur für Status (laden + für WhatsApp-Status schneiden). */
+class NjStatusPasteWidgetProvider : NjSingleWidgetProvider(NjPasteActivity.MODE_STATUS)
+
+/** 3.3.1 „Liquid Glass“ 2×2: Umschalter Video|Audio, „Einfügen & laden“, Fortschrittsring mit Anzeigen/Abbrechen. */
 class NjWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         val views = NjWidgetState.build(context)
@@ -48,16 +50,32 @@ class NjWidgetProvider : AppWidgetProvider() {
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
-        // Gerätesprache geändert → Texte neu setzen
-        if (intent.action == Intent.ACTION_LOCALE_CHANGED) NjWidgetState.push(context)
+        when (intent.action) {
+            Intent.ACTION_LOCALE_CHANGED -> NjWidgetState.push(context)
+            NjWidgetState.ACTION_MODE -> {
+                val m = if (intent.getStringExtra(NjPasteActivity.EXTRA_MODE) == NjPasteActivity.MODE_AUDIO) NjPasteActivity.MODE_AUDIO else NjPasteActivity.MODE_VIDEO
+                PreferenceUtil.encodeString(NjWidgetState.PREF_MODE, m)
+                NjWidgetState.push(context)
+            }
+            NjWidgetState.ACTION_CANCEL -> {
+                intent.getStringExtra(NjWidgetState.EXTRA_ID)?.let { id ->
+                    runCatching { KoinJavaComponent.get<DownloaderV2>(DownloaderV2::class.java).cancel(id) }
+                    NjWidgetState.stopped(context, id)
+                }
+            }
+        }
     }
 }
 
 /**
- * Zustand des Haupt-Widgets: laufende Downloads (im Speicher) und der letzte fertige Download
+ * Zustand der Widgets: laufende Downloads (im Speicher) und der letzte fertige Download
  * (in den Einstellungen). Updates sind auf ~1 pro Sekunde gedrosselt.
  */
 object NjWidgetState {
+    const val ACTION_MODE = "com.nawrasjessri.njvideo.WIDGET_MODE"
+    const val ACTION_CANCEL = "com.nawrasjessri.njvideo.WIDGET_CANCEL"
+    const val EXTRA_ID = "nj_task_id"
+    const val PREF_MODE = "nj_wg_mode"
     private data class Run(val title: String, val percent: Int)
     private val running = java.util.concurrent.ConcurrentHashMap<String, Run>()
     @Volatile private var lastPush = 0L
@@ -83,11 +101,21 @@ object NjWidgetState {
         if (running.remove(id) != null) push(context)
     }
 
+    private val singles = listOf(
+        NjVideoWidgetProvider::class.java to NjPasteActivity.MODE_VIDEO,
+        NjAudioWidgetProvider::class.java to NjPasteActivity.MODE_AUDIO,
+        NjStatusPasteWidgetProvider::class.java to NjPasteActivity.MODE_STATUS,
+    )
+
     fun push(context: Context) {
         runCatching {
             val m = AppWidgetManager.getInstance(context)
             val ids = m.getAppWidgetIds(android.content.ComponentName(context, NjWidgetProvider::class.java))
             if (ids.isNotEmpty()) { val v = build(context); ids.forEach { m.updateAppWidget(it, v) } }
+            singles.forEach { (cls, kind) ->
+                val sIds = m.getAppWidgetIds(android.content.ComponentName(context, cls))
+                if (sIds.isNotEmpty()) { val v = buildSingle(context, kind); sIds.forEach { m.updateAppWidget(it, v) } }
+            }
         }
     }
 
@@ -97,6 +125,13 @@ object NjWidgetState {
             Intent(context, NjPasteActivity::class.java)
                 .putExtra(NjPasteActivity.EXTRA_MODE, mode)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+
+    private fun broadcast(context: Context, action: String, code: Int, extra: (Intent) -> Unit): PendingIntent =
+        PendingIntent.getBroadcast(
+            context, code,
+            Intent(context, NjWidgetProvider::class.java).setAction(action).also(extra),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
@@ -113,49 +148,72 @@ object NjWidgetState {
         return context.createConfigurationContext(cfg)
     }
 
+    private fun mode(): String =
+        runCatching { with(PreferenceUtil) { PREF_MODE.getString(NjPasteActivity.MODE_VIDEO) } }.getOrDefault(NjPasteActivity.MODE_VIDEO)
+
     fun build(context: Context): RemoteViews {
         val l = localized(context)
         val v = RemoteViews(context.packageName, R.layout.nj_widget)
-        v.setOnClickPendingIntent(R.id.nj_widget_video, paste(context, NjPasteActivity.MODE_VIDEO, 1))
-        v.setOnClickPendingIntent(R.id.nj_widget_audio, paste(context, NjPasteActivity.MODE_AUDIO, 2))
-        v.setOnClickPendingIntent(R.id.nj_widget_status, paste(context, NjPasteActivity.MODE_STATUS, 3))
-        v.setOnClickPendingIntent(
-            R.id.nj_widget_dl,
+        val audio = mode() == NjPasteActivity.MODE_AUDIO
+        v.setTextViewText(R.id.nj_widget_seg_video, l.getString(R.string.nj_wg_video))
+        v.setTextViewText(R.id.nj_widget_seg_audio, l.getString(R.string.nj_wg_audio))
+        v.setInt(R.id.nj_widget_seg_video, "setBackgroundResource", if (audio) 0 else R.drawable.nj_wg_seg_on)
+        v.setInt(R.id.nj_widget_seg_audio, "setBackgroundResource", if (audio) R.drawable.nj_wg_seg_on else 0)
+        v.setTextColor(R.id.nj_widget_seg_video, if (audio) 0xD9FFFFFF.toInt() else 0xFF10203A.toInt())
+        v.setTextColor(R.id.nj_widget_seg_audio, if (audio) 0xFF10203A.toInt() else 0xD9FFFFFF.toInt())
+        v.setOnClickPendingIntent(R.id.nj_widget_seg_video,
+            broadcast(context, ACTION_MODE, 11) { it.putExtra(NjPasteActivity.EXTRA_MODE, NjPasteActivity.MODE_VIDEO) })
+        v.setOnClickPendingIntent(R.id.nj_widget_seg_audio,
+            broadcast(context, ACTION_MODE, 12) { it.putExtra(NjPasteActivity.EXTRA_MODE, NjPasteActivity.MODE_AUDIO) })
+        v.setTextViewText(R.id.nj_widget_go_text, l.getString(R.string.nj_wg_go))
+        v.setOnClickPendingIntent(R.id.nj_widget_go,
+            paste(context, if (audio) NjPasteActivity.MODE_AUDIO else NjPasteActivity.MODE_VIDEO, 1))
+        v.setTextViewText(R.id.nj_widget_view, l.getString(R.string.nj_wg_view))
+        v.setTextViewText(R.id.nj_widget_cancel, l.getString(R.string.nj_wg_cancel))
+        v.setOnClickPendingIntent(R.id.nj_widget_view,
             PendingIntent.getActivity(context, 4,
                 Intent(context, MainActivity::class.java).putExtra("nj_open_downloads", true)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT),
-        )
-        val tap = l.getString(R.string.nj_wg_tap)
-        v.setTextViewText(R.id.nj_widget_hint, l.getString(R.string.nj_wg_hint))
-        v.setTextViewText(R.id.nj_widget_video_label, l.getString(R.string.nj_wg_video))
-        v.setTextViewText(R.id.nj_widget_audio_label, l.getString(R.string.nj_wg_audio))
-        v.setTextViewText(R.id.nj_widget_status_label, l.getString(R.string.nj_wg_status))
-        listOf(R.id.nj_widget_video_sub, R.id.nj_widget_audio_sub, R.id.nj_widget_status_sub).forEach { v.setTextViewText(it, tap) }
-        v.setTextViewText(R.id.nj_widget_dl_label, l.getString(R.string.nj_wg_mine))
-        v.setTextViewText(R.id.nj_widget_dl_sub, l.getString(R.string.nj_wg_open))
-        val runs = running.values.toList()
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+        val runs = running.entries.toList()
         if (runs.isNotEmpty()) {
-            val r = runs.first()
-            v.setViewVisibility(R.id.nj_widget_dl_idle, android.view.View.GONE)
-            v.setViewVisibility(R.id.nj_widget_dl_run, android.view.View.VISIBLE)
+            val (id, r) = runs.first().let { it.key to it.value }
+            v.setViewVisibility(R.id.nj_widget_idle, android.view.View.GONE)
+            v.setViewVisibility(R.id.nj_widget_run, android.view.View.VISIBLE)
+            v.setTextViewText(R.id.nj_widget_hint, r.title + if (runs.size > 1) " (+" + (runs.size - 1) + ")" else "")
             v.setProgressBar(R.id.nj_widget_bar, 100, r.percent, false)
             v.setTextViewText(R.id.nj_widget_percent, l.getString(R.string.nj_wg_percent, r.percent))
-            v.setTextViewText(R.id.nj_widget_running,
-                l.getString(R.string.nj_wg_running) + if (runs.size > 1) " +" + (runs.size - 1) else "")
+            v.setOnClickPendingIntent(R.id.nj_widget_cancel, broadcast(context, ACTION_CANCEL, 13) { it.putExtra(EXTRA_ID, id) })
         } else {
-            v.setViewVisibility(R.id.nj_widget_dl_run, android.view.View.GONE)
-            v.setViewVisibility(R.id.nj_widget_dl_idle, android.view.View.VISIBLE)
+            v.setViewVisibility(R.id.nj_widget_run, android.view.View.GONE)
+            v.setViewVisibility(R.id.nj_widget_idle, android.view.View.VISIBLE)
+            v.setTextViewText(R.id.nj_widget_hint, l.getString(R.string.nj_wg_hint))
+        }
+        return v
+    }
+
+    fun buildSingle(context: Context, kind: String): RemoteViews {
+        val l = localized(context)
+        val v = RemoteViews(context.packageName, R.layout.nj_wg_single)
+        val (icon, label, code) = when (kind) {
+            NjPasteActivity.MODE_AUDIO -> Triple(R.drawable.nj_wg_ic_audio, R.string.nj_wg_audio, 22)
+            NjPasteActivity.MODE_STATUS -> Triple(R.drawable.nj_wg_ic_status, R.string.nj_wg_status, 23)
+            else -> Triple(R.drawable.nj_wg_ic_video, R.string.nj_wg_video, 21)
+        }
+        v.setImageViewResource(R.id.nj_widget_icon, icon)
+        v.setOnClickPendingIntent(R.id.nj_widget_single, paste(context, kind, code))
+        val r = running.values.firstOrNull()
+        if (r != null) {
+            v.setViewVisibility(R.id.nj_widget_bar, android.view.View.VISIBLE)
+            v.setProgressBar(R.id.nj_widget_bar, 100, r.percent, false)
+            v.setTextViewText(R.id.nj_widget_label, l.getString(R.string.nj_wg_percent, r.percent))
+        } else {
+            v.setViewVisibility(R.id.nj_widget_bar, android.view.View.GONE)
+            v.setTextViewText(R.id.nj_widget_label, l.getString(label))
         }
         return v
     }
 }
-
-/** Widget nur für Video. */
-class NjVideoWidgetProvider : NjBaseWidgetProvider(R.layout.nj_widget_video)
-
-/** Widget nur für Audio (MP3). */
-class NjAudioWidgetProvider : NjBaseWidgetProvider(R.layout.nj_widget_audio)
 
 /**
  * Unsichtbare Aktivität: Android erlaubt das Lesen der Zwischenablage nur einer App im

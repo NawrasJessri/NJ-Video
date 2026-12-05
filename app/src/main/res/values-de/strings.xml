@@ -976,10 +976,11 @@
     <string name="nj_wg_video">Video</string>
     <string name="nj_wg_audio">Audio</string>
     <string name="nj_wg_status">Status</string>
-    <string name="nj_wg_mine">Downloads</string>
     <string name="nj_wg_percent">%1$d %%</string>
-    <string name="nj_wg_hint">📋 Link kopieren &amp; tippen</string>
-    <string name="nj_wg_tap">Antippen</string>
-    <string name="nj_wg_open">Öffnen</string>
-    <string name="nj_wg_running">Lädt…</string>
+    <string name="nj_wg_hint">Link kopieren, dann tippen</string>
+    <string name="nj_wg_go">Link laden</string>
+    <string name="nj_wg_view">Anzeigen</string>
+    <string name="nj_wg_cancel">✕ Abbrechen</string>
+    <string name="nj_widget_spaste_title">NJ Video – Status</string>
+    <string name="nj_widget_spaste_desc">Lädt den kopierten Link und schneidet ihn für den Status</string>
 </resources>

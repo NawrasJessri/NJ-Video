@@ -986,10 +986,11 @@
     <string name="nj_wg_video">Video</string>
     <string name="nj_wg_audio">Audio</string>
     <string name="nj_wg_status">Status</string>
-    <string name="nj_wg_mine">My downloads</string>
     <string name="nj_wg_percent">%1$d%%</string>
-    <string name="nj_wg_hint">📋 Copy a link, then tap</string>
-    <string name="nj_wg_tap">Tap to get</string>
-    <string name="nj_wg_open">Open</string>
-    <string name="nj_wg_running">Loading…</string>
+    <string name="nj_wg_hint">Copy a link, then tap</string>
+    <string name="nj_wg_go">Download</string>
+    <string name="nj_wg_view">View</string>
+    <string name="nj_wg_cancel">✕ Cancel</string>
+    <string name="nj_widget_spaste_title">NJ Video – Status</string>
+    <string name="nj_widget_spaste_desc">Downloads the copied link and cuts it for status</string>
 </resources>

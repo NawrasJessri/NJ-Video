@@ -987,10 +987,11 @@
     <string name="nj_wg_video">فيديو</string>
     <string name="nj_wg_audio">صوت</string>
     <string name="nj_wg_status">حالة</string>
-    <string name="nj_wg_mine">تنزيلاتي</string>
     <string name="nj_wg_percent">%1$d٪</string>
-    <string name="nj_wg_hint">📋 انسخ الرابط ثم اضغط للتنزيل</string>
-    <string name="nj_wg_tap">اضغط للتنزيل</string>
-    <string name="nj_wg_open">اضغط للفتح</string>
-    <string name="nj_wg_running">جارٍ التنزيل…</string>
+    <string name="nj_wg_hint">انسخ الرابط ثم اضغط</string>
+    <string name="nj_wg_go">الصق ونزّل</string>
+    <string name="nj_wg_view">عرض</string>
+    <string name="nj_wg_cancel">✕ إلغاء</string>
+    <string name="nj_widget_spaste_title">NJ Video – حالة</string>
+    <string name="nj_widget_spaste_desc">ينزّل الرابط المنسوخ ويقطّعه للحالة</string>
 </resources>

@@ -1,245 +1,187 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 3.3.1: Glas-Widget 2×2 – vier farbige Kacheln (Video, Audio, Status, Meine Downloads).
-     Antippen = kopierten Link laden; beim Download zeigt die vierte Kachel einen Fortschrittsring.
-     Texte werden in NjWidgetState in der App-/Gerätesprache gesetzt. -->
+<!-- 3.3.1 „Liquid Glass“: Umschalter Video|Audio, großer Knopf „Einfügen & laden“;
+     beim Download Fortschrittsring mit „Anzeigen“ und „Abbrechen“. Texte setzt NjWidgetState (App-/Gerätesprache). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/nj_widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/nj_wg_glass"
     android:orientation="vertical"
-    android:padding="8dp">
-
-    <TextView
-        android:id="@+id/nj_widget_hint"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="6dp"
-        android:ellipsize="end"
-        android:gravity="center"
-        android:maxLines="1"
-        android:text="@string/nj_wg_hint"
-        android:textColor="@color/nj_wg_text"
-        android:textSize="12sp"
-        android:textStyle="bold" />
+    android:padding="14dp">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <LinearLayout
-            android:id="@+id/nj_widget_video"
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="NJ Video"
+            android:textColor="#FFFFFFFF"
+            android:textDirection="ltr"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:shadowColor="#59000000"
+            android:shadowDy="1"
+            android:shadowRadius="3" />
+
+        <TextView
+            android:id="@+id/nj_widget_hint"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
             android:layout_weight="1"
-            android:layout_marginEnd="6dp"
-            android:background="@drawable/nj_wg_tile_video"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="4dp">
+            android:ellipsize="end"
+            android:gravity="end"
+            android:maxLines="1"
+            android:text="@string/nj_wg_hint"
+            android:textColor="#F2FFFFFF"
+            android:textSize="11sp"
+            android:shadowColor="#59000000"
+            android:shadowDy="1"
+            android:shadowRadius="3" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/nj_widget_idle"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="34dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/nj_wg_seg_track"
+            android:orientation="horizontal"
+            android:padding="3dp">
 
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:text="🎬"
-                android:textSize="24sp" />
-
-            <TextView
-                android:id="@+id/nj_widget_video_label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:maxLines="1"
+                android:id="@+id/nj_widget_seg_video"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/nj_wg_seg_on"
+                android:gravity="center"
                 android:text="@string/nj_wg_video"
-                android:textColor="#FFFFFFFF"
-                android:textSize="14sp"
+                android:textColor="#FF10203A"
+                android:textSize="13sp"
                 android:textStyle="bold" />
 
             <TextView
-                android:id="@+id/nj_widget_video_sub"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:maxLines="1"
-                android:text="@string/nj_wg_tap"
-                android:textColor="#E6FFFFFF"
-                android:textSize="10sp" />
+                android:id="@+id/nj_widget_seg_audio"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="@string/nj_wg_audio"
+                android:textColor="#D9FFFFFF"
+                android:textSize="13sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <LinearLayout
-            android:id="@+id/nj_widget_audio"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:id="@+id/nj_widget_go"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="10dp"
             android:layout_weight="1"
-            android:background="@drawable/nj_wg_tile_audio"
+            android:background="@drawable/nj_wg_go"
             android:gravity="center"
-            android:orientation="vertical"
-            android:padding="4dp">
+            android:minHeight="48dp"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/nj_wg_ic_download" />
 
             <TextView
+                android:id="@+id/nj_widget_go_text"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:text="🎵"
-                android:textSize="24sp" />
-
-            <TextView
-                android:id="@+id/nj_widget_audio_label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
+                android:layout_marginStart="8dp"
                 android:maxLines="1"
-                android:text="@string/nj_wg_audio"
-                android:textColor="#FFFFFFFF"
-                android:textSize="14sp"
+                android:text="@string/nj_wg_go"
+                android:textColor="#FF0E1D35"
+                android:textSize="16sp"
                 android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/nj_widget_audio_sub"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:maxLines="1"
-                android:text="@string/nj_wg_tap"
-                android:textColor="#E6FFFFFF"
-                android:textSize="10sp" />
         </LinearLayout>
     </LinearLayout>
 
     <LinearLayout
+        android:id="@+id/nj_widget_run"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="6dp"
         android:layout_weight="1"
-        android:orientation="horizontal">
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="4dp"
+            android:layout_weight="1">
+
+            <ProgressBar
+                android:id="@+id/nj_widget_bar"
+                style="@android:style/Widget.ProgressBar.Horizontal"
+                android:layout_width="84dp"
+                android:layout_height="84dp"
+                android:layout_gravity="center"
+                android:indeterminate="false"
+                android:max="100"
+                android:progress="0"
+                android:progressDrawable="@drawable/nj_wg_ring" />
+
+            <TextView
+                android:id="@+id/nj_widget_percent"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="0"
+                android:textColor="#FFFFFFFF"
+                android:textSize="20sp"
+                android:textStyle="bold"
+            android:shadowColor="#59000000"
+            android:shadowDy="1"
+            android:shadowRadius="3" />
+        </FrameLayout>
 
         <LinearLayout
-            android:id="@+id/nj_widget_status"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:layout_marginEnd="6dp"
-            android:background="@drawable/nj_wg_tile_status"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="4dp">
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal">
 
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:text="📱"
-                android:textSize="24sp" />
-
-            <TextView
-                android:id="@+id/nj_widget_status_label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:maxLines="1"
-                android:text="@string/nj_wg_status"
-                android:textColor="#FFFFFFFF"
-                android:textSize="14sp"
+                android:id="@+id/nj_widget_view"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/nj_wg_go"
+                android:gravity="center"
+                android:text="@string/nj_wg_view"
+                android:textColor="#FF0E1D35"
+                android:textSize="13sp"
                 android:textStyle="bold" />
 
             <TextView
-                android:id="@+id/nj_widget_status_sub"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:maxLines="1"
-                android:text="@string/nj_wg_tap"
-                android:textColor="#E6FFFFFF"
-                android:textSize="10sp" />
+                android:id="@+id/nj_widget_cancel"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/nj_wg_go"
+                android:gravity="center"
+                android:text="@string/nj_wg_cancel"
+                android:textColor="#FF0E1D35"
+                android:textSize="13sp"
+                android:textStyle="bold" />
         </LinearLayout>
-
-        <FrameLayout
-            android:id="@+id/nj_widget_dl"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="@drawable/nj_wg_tile_dl">
-
-            <LinearLayout
-                android:id="@+id/nj_widget_dl_idle"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:padding="4dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:includeFontPadding="false"
-                    android:text="📂"
-                    android:textSize="24sp" />
-
-                <TextView
-                    android:id="@+id/nj_widget_dl_label"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:maxLines="1"
-                    android:text="@string/nj_wg_mine"
-                    android:textColor="#FFFFFFFF"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/nj_widget_dl_sub"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:maxLines="1"
-                    android:text="@string/nj_wg_open"
-                    android:textColor="#E6FFFFFF"
-                    android:textSize="10sp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/nj_widget_dl_run"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:visibility="gone">
-
-                <FrameLayout
-                    android:layout_width="52dp"
-                    android:layout_height="52dp">
-
-                    <ProgressBar
-                        android:id="@+id/nj_widget_bar"
-                        style="@android:style/Widget.ProgressBar.Horizontal"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:indeterminate="false"
-                        android:max="100"
-                        android:progress="0"
-                        android:progressDrawable="@drawable/nj_wg_ring" />
-
-                    <TextView
-                        android:id="@+id/nj_widget_percent"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:gravity="center"
-                        android:text="0"
-                        android:textColor="#FFFFFFFF"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-                </FrameLayout>
-
-                <TextView
-                    android:id="@+id/nj_widget_running"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:maxLines="1"
-                    android:text="@string/nj_wg_running"
-                    android:textColor="#FFFFFFFF"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-        </FrameLayout>
     </LinearLayout>
 </LinearLayout>
