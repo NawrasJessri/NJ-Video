@@ -48,6 +48,11 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 - Erhalten: Klingelton-Werkstatt (`NjRingtone.kt`).
 - 3.0.2 / Windows 1.5.1: Status-Studio (Vorlagen für Anlässe) und Text-Sticker entfernt – Nutzer: Design, Bedienung, Ergebnis und Idee gefallen nicht. Nicht erneut vorschlagen.
 
+## Widget-Video („Schnellster Weg“)
+- `tools/promo-video/widget.html` (45 s, ar/de): Widget hinzufügen → Link kopieren → „الصق ونزّل“ tippen → lädt automatisch (Ring) → Benachrichtigung → Zusammenfassung → Abschluss.
+  `python3 tools/promo-video/music_trailer.py m.wav 45 --cuts=4.5,13,19,31,38 --minor=21.1,27.2`,
+  dann `node tools/promo-video/render.js NJ-Video-Widget-Schnellster-Weg.mp4 --html=widget.html --audio=m.wav [--lang=de]`.
+
 ## Musik für Videos
 - Standard seit 3.3.4: spannende Trailer-Musik passend zu den Szenenwechseln:
   `python3 tools/promo-video/music_trailer.py musik.wav 60 --cuts=4.5,20.5,27.5,34.5,41,46,52.5 --minor=8.54,12.73,16.93`
