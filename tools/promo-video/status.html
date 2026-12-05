@@ -1,0 +1,373 @@
+<!doctype html>
+<!-- NJ Video – NJ Video – Video „WhatsApp-Status speichern“ (ar/de, 9:16, 45 s). Aufruf: node render.js out.mp4 --html=status.html [--lang=de] -->
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Cairo;src:url(../../app/src/main/res/font/cairo.ttf);font-weight:100 900}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:720px;height:1280px;overflow:hidden;font-family:Cairo,sans-serif;background:#0b1d36}
+#stage{position:relative;width:720px;height:1280px;overflow:hidden;background:linear-gradient(155deg,#0b1d36 0%,#1c1340 55%,#06343a 100%)}
+.blob{position:absolute;border-radius:50%;filter:blur(70px)}
+.b1{width:520px;height:520px;background:#d9a441;opacity:.35;top:-160px;left:-140px;animation:drift 60s linear}
+.b2{width:560px;height:560px;background:#2bb3a9;opacity:.35;bottom:-180px;right:-160px;animation:drift2 60s linear}
+@keyframes drift{to{transform:translate(160px,220px)}}
+@keyframes drift2{to{transform:translate(-160px,-260px)}}
+@keyframes show{0%{opacity:0}6%{opacity:1}94%{opacity:1}100%{opacity:0}}
+@keyframes layer{0%{opacity:0}4%{opacity:1}96%{opacity:1}100%{opacity:0}}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes sheet{from{transform:translateY(105%)}to{transform:none}}
+@keyframes tap{0%{opacity:0;transform:scale(1.6)}30%{opacity:1;transform:scale(1)}45%{transform:scale(.8)}60%{transform:scale(1)}100%{opacity:0}}
+@keyframes ringin{0%{opacity:0;transform:scale(1.12)}12%{opacity:1;transform:scale(1)}88%{opacity:1}100%{opacity:0}}
+@keyframes toast{0%{opacity:0;transform:translateY(20px)}15%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
+.scene,.layer,.capx{position:absolute;opacity:0}
+.scene{inset:0;display:flex;flex-direction:column;align-items:center}
+.glass{background:rgba(255,255,255,.10);border:1.5px solid rgba(255,255,255,.22);border-radius:34px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+/* intro */
+#s1{justify-content:center;gap:16px;animation:show 4.67s 0.0s both}
+.photo{border-radius:50%;border:8px solid #d9a441;object-fit:cover;box-shadow:0 0 0 14px rgba(217,164,65,.18),0 30px 70px rgba(0,0,0,.5)}
+#s1 .photo{width:290px;height:290px;animation:pop 1.0s 0.17s both cubic-bezier(.2,1.4,.4,1)}
+.name{font-size:76px;font-weight:800;color:#fff}
+#s1 .name{animation:up 0.7s 0.67s both}
+#s1 .role{font-size:29px;font-weight:600;color:#c7d2e6;animation:up 0.7s 0.92s both}
+#s1 .pres{margin-top:22px;font-size:34px;font-weight:700;color:#f3cf7a;animation:up 0.7s 1.42s both}
+.logo{font-size:94px;font-weight:800;direction:ltr;background:linear-gradient(90deg,#f6cf72,#fff 50%,#48d6c5);-webkit-background-clip:text;color:transparent}
+#s1 .logo{animation:up 0.7s 1.75s both}
+/* captions */
+.caphead{position:absolute;top:58px;left:40px;right:40px;height:190px;text-align:center}
+.capx{left:0;right:0;top:0}
+.step{display:inline-block;font-size:27px;font-weight:800;color:#0b1d36;background:linear-gradient(135deg,#f6cf72,#d48a1c);border-radius:20px;padding:3px 22px;margin-bottom:8px}
+.t{font-size:43px;font-weight:800;color:#fff;line-height:1.3}
+.s{font-size:26px;color:#c7d2e6;font-weight:600;margin-top:4px}
+/* phone */
+.phone{position:absolute;left:140px;top:262px;width:440px;height:946px;border-radius:56px;overflow:hidden;box-shadow:0 0 0 12px #0e1118,0 40px 90px rgba(0,0,0,.6);background:#000}
+.layer{inset:0}
+.layer>img.shot{width:100%;height:100%;display:block}
+.finger{position:absolute;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:rgba(255,255,255,.85);border:4px solid #d9a441;opacity:0;z-index:20}
+.ring{position:absolute;border:6px solid #f3cf7a;border-radius:28px;box-shadow:0 0 0 9999px rgba(5,10,25,.38),0 0 30px #f3cf7a;opacity:0;z-index:10}
+/* generic video app mock (kein echtes Markenlogo) */
+.vapp{position:absolute;inset:0;background:#121214;color:#fff;direction:rtl}
+.vapp .bar{height:58px;display:flex;align-items:center;padding:0 22px;font-size:20px;font-weight:700;color:#bbb;direction:ltr;justify-content:space-between}
+.vapp .player{height:248px;background:linear-gradient(135deg,#355c9a,#0F2A4A 60%,#d9a441);display:grid;place-items:center}
+.vapp .player i{width:0;height:0;border-style:solid;border-width:26px 0 26px 44px;border-color:transparent transparent transparent #fff;opacity:.9}
+.vapp .ttl{font-size:25px;font-weight:800;padding:16px 22px 2px}
+.vapp .ch{font-size:18px;color:#aaa;padding:0 22px}
+.vapp .acts{display:flex;gap:12px;padding:18px 22px}
+.vapp .act{display:flex;align-items:center;gap:8px;background:#2a2a2e;border-radius:24px;padding:10px 18px;font-size:19px;font-weight:700}
+.vapp .act svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vapp .rel{margin:10px 22px;height:120px;border-radius:16px;background:#1f1f23}
+.shsheet{position:absolute;left:0;right:0;bottom:0;background:#232327;border-radius:30px 30px 0 0;padding:16px 20px 40px;transform:translateY(105%);color:#fff;z-index:5}
+.shsheet .h{font-size:22px;font-weight:800;margin-bottom:16px}
+.shsheet .row{display:flex;gap:16px;justify-content:space-around}
+.shsheet .it{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:17px;font-weight:700;width:90px;text-align:center}
+.shsheet .ic{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:#3a3a40}
+.shsheet .ic svg{width:34px;height:34px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.shsheet .ic img{width:72px;height:72px;border-radius:50%;object-fit:cover;object-position:center;transform:scale(1.5)}
+.toastx{position:absolute;left:60px;right:60px;bottom:70px;background:#e9e9ee;color:#111;border-radius:22px;padding:12px;text-align:center;font-size:20px;font-weight:700;opacity:0;z-index:6}
+.chip{position:absolute;left:28px;right:28px;border-radius:18px;padding:10px 16px;font-size:19px;font-weight:800;color:#12223b;background:#c9efe9;border:2px solid #2bb3a9;display:flex;gap:10px;align-items:center;opacity:0;z-index:9}
+.chip b{width:12px;height:12px;border-radius:50%;background:#2bb3a9;flex:none}
+.qcard{position:absolute;left:24px;right:24px;bottom:140px;padding:20px;display:flex;gap:12px;opacity:0;background:rgba(20,30,55,.94);border-radius:32px;border:1.5px solid rgba(255,255,255,.25);z-index:12}
+.q{flex:1;text-align:center;font-size:29px;font-weight:800;color:#fff;border-radius:20px;padding:12px 0;background:rgba(255,255,255,.08);direction:ltr}
+.q.on{background:rgba(217,164,65,.3);border:3px solid #d9a441}
+/* new features */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:0 40px;width:100%;margin-top:28px}
+.feat{padding:22px 16px;text-align:center;opacity:0}
+.gi{width:92px;height:92px;margin:0 auto 12px;border-radius:28px;display:grid;place-items:center;position:relative;overflow:hidden;border:2px solid rgba(255,255,255,.55);box-shadow:0 12px 26px rgba(0,0,0,.35)}
+.gi::after{content:"";position:absolute;inset:0 0 50% 0;background:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,0))}
+.gi svg{width:48px;height:48px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;position:relative;z-index:1}
+.feat .ft{font-size:29px;font-weight:800;color:#fff}
+.feat .fs{font-size:21px;color:#c7d2e6;font-weight:600;line-height:1.35}
+.badge{display:inline-block;font-size:26px;font-weight:800;color:#0b1d36;background:linear-gradient(135deg,#48d6c5,#128a86);border-radius:18px;padding:4px 20px;direction:rtl}
+.widget{margin:26px auto 0;width:470px;padding:16px;border-radius:30px;background:linear-gradient(135deg,rgba(11,29,54,.95),rgba(28,19,64,.95),rgba(6,52,58,.95));border:1.5px solid rgba(255,255,255,.25);opacity:0}
+.widget .wt{color:#f3cf7a;text-align:center;font-weight:800;font-size:22px;margin-bottom:10px}
+.widget .wb{display:flex;gap:12px}
+.widget .wb div{flex:1;border-radius:22px;padding:16px 0;text-align:center;color:#fff;font-weight:800;font-size:24px}
+.also{margin-top:22px;font-size:23px;color:#c7d2e6;font-weight:700;text-align:center;padding:0 40px;opacity:0}
+/* Video/Audio-Karte, Widget-Startbildschirm, Status */
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes blink{0%{opacity:0}10%{opacity:1}90%{opacity:1}100%{opacity:0}}
+@keyframes fill{from{stroke-dashoffset:251}to{stroke-dashoffset:0}}
+.vacard{position:absolute;left:24px;right:24px;top:560px;height:150px;opacity:0;z-index:12}
+.va{position:absolute;top:0;width:186px;height:150px;border-radius:30px;background:rgba(20,30,55,.94);border:2px solid rgba(255,255,255,.25);color:#fff;font-size:28px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.va span{font-size:46px;line-height:1}
+.va:nth-child(1){right:0}.va:nth-child(2),.va:nth-child(3){left:0}
+.va.on{background:#e3b04f;border:3px solid #fff;color:#0b1d36;opacity:0;box-shadow:0 0 30px #d9a441}
+.va i{font-style:normal;font-size:18px;background:#0b1d36;color:#f3cf7a;border-radius:10px;padding:0 10px}
+.home{position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,#3a6fb0,#16244a 55%,#0d3b3f);color:#fff}
+.hclock{text-align:center;font-size:78px;font-weight:300;margin-top:46px;direction:ltr}
+.hdate{text-align:center;font-size:20px;color:#d7e2f5;margin-top:-6px}
+.wg2{position:absolute;left:60px;right:60px;top:232px;height:300px;border-radius:36px;background:linear-gradient(160deg,rgba(255,255,255,.38),rgba(255,255,255,.12) 55%,rgba(255,255,255,.2));border:1.5px solid rgba(255,255,255,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 20px 40px rgba(0,0,0,.35);padding:18px;opacity:0}
+.wh{font-size:22px;font-weight:800;direction:ltr;text-align:center}
+.wseg{display:flex;margin:12px 6px;border-radius:20px;background:rgba(0,0,0,.22);padding:4px}
+.wseg div{flex:1;text-align:center;font-size:20px;font-weight:800;padding:6px 0;border-radius:16px;color:#dfe7f5}
+.wseg .on{background:rgba(255,255,255,.85);color:#12223b}
+.wgo{margin:16px 6px 0;height:92px;border-radius:26px;background:linear-gradient(135deg,#f6cf72,#d48a1c);color:#0b1d36;font-size:30px;font-weight:800;display:grid;place-items:center}
+.wrun{position:absolute;inset:0;border-radius:36px;background:rgba(18,34,59,.82);opacity:0;display:grid;place-items:center}
+.wrun svg{width:170px;height:170px;transform:rotate(-90deg)}
+.wrun circle{fill:none;stroke-width:9}.wrun .trk{stroke:rgba(255,255,255,.2)}
+.wrun .prg{stroke:#f3cf7a;stroke-linecap:round;stroke-dasharray:251;stroke-dashoffset:251}
+.wrun .pc{position:absolute;font-size:38px;font-weight:800;opacity:0;direction:ltr}
+.wrow{position:absolute;left:60px;right:60px;top:562px;display:flex;gap:16px;opacity:0}
+.wg1{flex:1;height:96px;border-radius:26px;background:rgba(255,255,255,.22);border:1.5px solid rgba(255,255,255,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:18px;font-weight:800}
+.wg1 b{font-size:34px;line-height:1.1}
+.happs{position:absolute;left:44px;right:44px;bottom:110px;display:grid;grid-template-columns:repeat(4,1fr);gap:26px 0;justify-items:center}
+.happs i{width:66px;height:66px;border-radius:18px;background:rgba(255,255,255,.18)}
+.stp{position:absolute;inset:0;background:#0f1a2b;color:#fff}
+.sth{font-size:30px;font-weight:800;padding:46px 26px 16px}
+.stgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 20px}
+.stt{height:250px;border-radius:24px;position:relative}
+.stt i{position:absolute;left:50%;top:50%;margin:-20px 0 0 -14px;border-style:solid;border-width:20px 0 20px 32px;border-color:transparent transparent transparent rgba(255,255,255,.9)}
+.stgrid .stt:nth-child(n+5){height:120px}
+.stbtn{position:absolute;left:40px;right:40px;bottom:200px;height:84px;border-radius:26px;background:linear-gradient(135deg,#f6cf72,#d48a1c);color:#0b1d36;font-size:32px;font-weight:800;display:grid;place-items:center;opacity:0;z-index:7}
+.stbtn.auto{bottom:104px;height:72px;font-size:24px;background:#c9efe9;border:2px solid #2bb3a9;color:#12223b}
+/* outro */
+#s8{justify-content:center;gap:12px;animation:show 6.100000000000001s 38.9s both}
+#s8 .photo{width:220px;height:220px;animation:pop 1.0s 39.2s both cubic-bezier(.2,1.4,.4,1)}
+#s8 .name{animation:up 0.7s 39.7s both}
+#s8 .lat{font-size:30px;color:#c7d2e6;font-weight:700;direction:ltr;margin-top:-12px;animation:up 0.7s 39.9s both}
+#s8 .box{margin-top:16px;padding:22px 36px;text-align:center;animation:up 0.7s 40.3s both}
+#s8 .box .a{font-size:38px;font-weight:800;color:#fff}
+#s8 .box .v{font-size:26px;font-weight:800;color:#48d6c5;margin-top:2px}
+#s8 .box .b{font-size:24px;font-weight:700;color:#f3cf7a;direction:ltr;margin-top:4px}
+#s8 .qr{display:flex;align-items:center;gap:18px;background:#fff;border-radius:24px;padding:10px 22px 10px 10px;animation:up 0.7s 40.7s both}
+#s8 .qr img{width:150px;height:150px;display:block}
+#s8 .qr span{font-size:26px;font-weight:800;color:#0b1d36}
+#s8 .thanks{font-size:34px;font-weight:800;color:#fff;margin-top:6px;animation:up 0.7s 41.1s both}
+#s8 .disc{position:absolute;bottom:38px;left:40px;right:40px;text-align:center;font-size:19px;color:#97a5bf;animation:up 0.7s 41.3s both}
+</style>
+<style>
+@keyframes hold{0%{opacity:0;transform:scale(1.6)}20%{opacity:1;transform:scale(1)}35%{transform:scale(.8)}85%{opacity:1;transform:scale(.8)}100%{opacity:0}}
+@keyframes notif{0%{opacity:0;transform:translateY(-120%)}10%{opacity:1;transform:none}92%{opacity:1}100%{opacity:0}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(246,207,114,0)}50%{box-shadow:0 0 0 14px rgba(246,207,114,.35)}}
+.big{font-size:52px;font-weight:800;color:#fff;text-align:center;line-height:1.25}
+.happs.top{top:300px;bottom:auto}
+.menu{position:absolute;left:60px;right:60px;top:420px;border-radius:26px;background:rgba(245,247,252,.97);color:#12223b;padding:10px;opacity:0;z-index:8}
+.menu div{font-size:24px;font-weight:800;padding:14px 18px;border-radius:16px}
+.menu .hl{background:#fdf0d2;border:2px solid #d9a441}
+.picker{position:absolute;left:0;right:0;bottom:0;height:640px;background:#f4f6fb;border-radius:34px 34px 0 0;transform:translateY(105%);color:#12223b;padding:26px 24px;z-index:9}
+.picker .h{font-size:28px;font-weight:800;margin-bottom:14px}
+.pitem{border-radius:22px;background:#fff;padding:16px;margin-bottom:14px;font-size:22px;font-weight:800;display:flex;align-items:center;gap:14px;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.pitem i{width:56px;height:56px;border-radius:16px;background:#d6dbe6;flex:none}
+.pitem.nj{flex-direction:column;align-items:stretch;border:3px solid #d9a441}
+.pitem.nj .pv{height:150px;border-radius:22px;background:linear-gradient(160deg,#5b7fb8,#1d2f57);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;font-size:18px}
+.pitem.nj .pv b{background:linear-gradient(135deg,#f6cf72,#d48a1c);color:#0b1d36;border-radius:16px;padding:8px 30px;font-size:22px}
+.notif{position:absolute;left:14px;right:14px;top:14px;border-radius:26px;background:rgba(248,249,252,.98);color:#12223b;padding:16px 18px;opacity:0;z-index:15;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.notif .nt{font-size:20px;font-weight:800}.notif .nb{font-size:18px;color:#4a5872;margin-top:2px}
+.notif .nbtn{display:flex;gap:10px;margin-top:12px}.notif .nbtn span{flex:1;text-align:center;background:#e5ebf5;border-radius:14px;padding:8px 0;font-size:18px;font-weight:800}
+.flow{display:flex;gap:16px;margin-top:40px;align-items:center}
+.fc{width:184px;padding:26px 10px;text-align:center;opacity:0}
+.fc .e{font-size:64px;line-height:1}.fc .l{font-size:30px;font-weight:800;color:#fff;margin-top:10px}.fc .d{font-size:19px;color:#c7d2e6;font-weight:600}
+.arrow{font-size:40px;color:#f3cf7a;font-weight:800;opacity:0}
+</style>
+<style>
+.app{position:absolute;inset:0;background:radial-gradient(circle at 80% 0%,#2a2f55,#141a35 45%,#0d2a33);color:#fff}
+.ah{display:flex;align-items:center;gap:12px;padding:30px 20px 12px}
+.ah .ic{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#6be08a,#2aa74e);display:grid;place-items:center;font-size:28px}
+.ah .tt{font-size:30px;font-weight:800;flex:1}
+.tabs{display:flex;gap:8px;padding:4px 16px}
+.tabs div{flex:1;text-align:center;border-radius:18px;padding:10px 0;font-size:18px;font-weight:800;background:rgba(255,255,255,.08);color:#dfe6f3}
+.tabs .on{background:#eef2fa;color:#12223b}
+.card{margin:12px 16px;border-radius:24px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.16);padding:16px}
+.fbcard{display:flex;align-items:center;gap:12px;background:linear-gradient(120deg,#1b3a7a,#3a2f55)}
+.fbcard .e{font-size:40px}.fbcard b{display:block;font-size:22px}.fbcard span{font-size:15px;color:#c7d2e6}
+.gbtn{border-radius:20px;background:linear-gradient(135deg,#6be08a,#2aa74e);color:#06240f;font-size:22px;font-weight:800;text-align:center;padding:14px 0;margin-top:12px}
+.cnt{display:flex;justify-content:space-between;align-items:center;padding:6px 20px;font-size:17px;color:#c7d2e6;font-weight:700}
+.cnt .chips{display:flex;gap:6px}.cnt .chips i{font-style:normal;background:rgba(255,255,255,.1);border-radius:12px;padding:3px 12px}
+.sgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:6px 16px}
+.sg{height:200px;border-radius:18px;position:relative;overflow:hidden}
+.sg .pl{position:absolute;left:50%;top:50%;margin:-14px 0 0 -9px;border-style:solid;border-width:14px 0 14px 22px;border-color:transparent transparent transparent rgba(255,255,255,.9)}
+.sg .sv{position:absolute;bottom:8px;left:8px;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.45);display:grid;place-items:center;font-size:20px}
+.sg .ok{position:absolute;inset:0;background:rgba(42,167,78,.55);display:grid;place-items:center;font-size:56px;opacity:0}
+.saveall{position:absolute;left:24px;right:24px;bottom:96px;height:76px;border-radius:24px;background:linear-gradient(135deg,#f6cf72,#d48a1c);color:#0b1d36;font-size:26px;font-weight:800;display:grid;place-items:center}
+.nav{position:absolute;left:14px;right:14px;bottom:12px;height:70px;border-radius:26px;background:rgba(20,28,55,.95);border:1px solid rgba(255,255,255,.15);display:flex;justify-content:space-around;align-items:center;font-size:14px;font-weight:700;color:#c7d2e6}
+.nav span{padding:6px 12px;border-radius:16px}.nav .on{background:linear-gradient(135deg,#f6cf72,#d48a1c);color:#0b1d36}
+.sw{display:flex;align-items:center;gap:12px}.sw .tx{flex:1}.sw b{display:block;font-size:20px}.sw span{font-size:15px;color:#c7d2e6}
+.tog{width:70px;height:40px;border-radius:20px;background:rgba(255,255,255,.2);position:relative;flex:none}
+.tog i{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;background:#fff}
+.tog.on{background:#2aa74e;opacity:0;position:absolute;top:0;right:0}
+.tog.on i{right:auto;left:4px}
+.sys{position:absolute;inset:0;background:#f3f5f9;color:#1b2333;z-index:6}
+.sys .sh{background:#dfe6f2;padding:40px 20px 16px;font-size:22px;font-weight:800}
+.sys .row{padding:16px 22px;border-bottom:1px solid #e1e5ee;font-size:20px;display:flex;gap:12px;align-items:center}
+.sys .row:before{content:"📁"}
+.sys .use{position:absolute;left:20px;right:20px;bottom:40px;height:70px;border-radius:35px;background:#2f6fe0;color:#fff;font-size:22px;font-weight:800;display:grid;place-items:center}
+.dlg{position:absolute;left:30px;right:30px;top:330px;border-radius:28px;background:#fff;color:#1b2333;padding:24px;z-index:8;opacity:0;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.dlg .q{font-size:20px;font-weight:700;line-height:1.5}
+.dlg .bt{display:flex;justify-content:flex-end;gap:24px;margin-top:20px;font-size:20px;font-weight:800;color:#2f6fe0}
+.chat{position:absolute;inset:0;background:#10161d;color:#e9edef}
+.chat .h{padding:40px 22px 14px;font-size:28px;font-weight:800}
+.chat .sub{padding:4px 22px 10px;font-size:18px;color:#8a96a3;font-weight:700}
+.crow{display:flex;align-items:center;gap:16px;padding:12px 22px}
+.crow .av{width:70px;height:70px;border-radius:50%;border:4px solid #2bb3a9;padding:3px;flex:none}
+.crow .av i{display:block;width:100%;height:100%;border-radius:50%}
+.crow b{display:block;font-size:21px}.crow span{font-size:16px;color:#8a96a3}
+.viewer{position:absolute;inset:0;z-index:5;opacity:0}
+.viewer .bars{position:absolute;top:18px;left:14px;right:14px;display:flex;gap:6px}
+.viewer .bars i{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.4);overflow:hidden}
+.viewer .bars i b{display:block;height:100%;width:100%;background:#fff;transform-origin:right;transform:scaleX(0)}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.viewer .who{position:absolute;top:38px;right:20px;font-size:20px;font-weight:800}
+.viewer .cap{position:absolute;bottom:120px;left:20px;right:20px;text-align:center;font-size:30px;font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.fbh{display:flex;align-items:center;gap:10px;padding:26px 14px 10px;background:#0f1a2b}
+.fbh .x{font-size:22px;padding:0 6px}.fbh .tt{flex:1}.fbh .tt b{display:block;font-size:20px}.fbh .tt span{font-size:13px;color:#c7d2e6}
+.fbh .st{background:linear-gradient(135deg,#f6cf72,#d48a1c);color:#0b1d36;border-radius:14px;padding:6px 12px;font-size:16px;font-weight:800}
+.web{position:absolute;top:110px;bottom:110px;left:0;right:0;background:#f0f2f5;color:#1c1e21;overflow:hidden}
+.web .wt{font-size:22px;font-weight:800;padding:16px 16px 8px}
+.srow{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:6px 16px}
+.story{height:300px;border-radius:18px;position:relative;overflow:hidden}
+.story .ava{position:absolute;top:10px;right:10px;width:46px;height:46px;border-radius:50%;border:4px solid #2f6fe0;background:#ddd}
+.story .nm{position:absolute;bottom:10px;right:12px;left:12px;font-size:17px;font-weight:800;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.fbf{position:absolute;left:0;right:0;bottom:0;height:110px;background:#0f1a2b;padding:14px 18px}
+.fbf .dl{height:62px;border-radius:22px;background:linear-gradient(135deg,#f6cf72,#d48a1c);color:#0b1d36;font-size:24px;font-weight:800;display:grid;place-items:center}
+.login{position:absolute;inset:0;top:110px;bottom:110px;background:#fff;color:#1c1e21;padding:40px 30px;z-index:4;opacity:0}
+.login .lg{width:80px;height:80px;border-radius:50%;background:#1877f2;color:#fff;font-size:56px;font-weight:900;display:grid;place-items:center;margin:0 auto 26px;font-family:Arial}
+.login .in{height:60px;border-radius:14px;border:1.5px solid #ccd0d5;margin-bottom:14px;padding:0 16px;display:flex;align-items:center;font-size:19px;color:#606770;direction:ltr}
+.login .lb{height:60px;border-radius:30px;background:#1877f2;color:#fff;font-size:22px;font-weight:800;display:grid;place-items:center;margin-top:8px}
+</style>
+</head>
+<body><div id="stage">
+<div class="blob b1"></div><div class="blob b2"></div>
+
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></symbol>
+ <symbol id="i-like" viewBox="0 0 24 24"><path d="M7 11v9H4v-9zM7 11l4-8a2 2 0 0 1 3 2l-1 4h6a2 2 0 0 1 2 2.3l-1.5 7A2 2 0 0 1 17.5 20H7"/></symbol>
+ <symbol id="i-save" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></symbol>
+ <symbol id="i-msg" viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></symbol>
+ <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+ <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></symbol>
+ <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h11M4 12h11M4 18h7"/><path d="M17 14l4 3-4 3z"/></symbol>
+ <symbol id="i-widget" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></symbol>
+ <symbol id="i-update" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></symbol>
+ <symbol id="i-loop" viewBox="0 0 24 24"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></symbol>
+ <symbol id="i-resume" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></symbol>
+ <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></symbol>
+ <symbol id="i-backup" viewBox="0 0 24 24"><path d="M7 18a5 5 0 0 1-1-9.9A6 6 0 0 1 17.7 8 4.5 4.5 0 0 1 17 18"/><path d="M12 12v9M9 15l3-3 3 3"/></symbol>
+ <symbol id="i-compress" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
+</svg>
+
+<!-- 1 Einleitung -->
+<section class="scene" id="s1">
+  <img class="photo" src="../../app/src/main/res/drawable-nodpi/nj_profile.png">
+  <div class="name">نورس جسري</div>
+  <div class="pres">💬 احفظ حالات واتساب</div>
+  <div class="logo">NJ Video</div>
+  <div class="s" style="font-size:30px;animation:up .7s 2.4s both;opacity:0">صور وفيديو – بضغطة واحدة</div>
+</section>
+
+<!-- 2 Status in WhatsApp ansehen -->
+<section class="scene" style="animation:show 6.5s 4.5s both">
+  <div class="caphead"><div class="capx" style="animation:show 6.5s 4.5s both"><span class="step">الخطوة ١</span><div class="t">شاهد الحالة في واتساب</div><div class="s">كل حالة تشاهدها تظهر بعدها في NJ Video</div></div></div>
+  <div class="phone">
+    <div class="chat">
+      <div class="h">المستجدات</div><div class="sub">الحالات الحديثة</div>
+      <div class="crow"><div class="av"><i style="background:linear-gradient(150deg,#46c7b8,#235d9c)"></i></div><div><b>أحمد</b><span>قبل 5 دقائق</span></div></div>
+      <div class="crow"><div class="av"><i style="background:linear-gradient(150deg,#f6a35b,#c2416b)"></i></div><div><b>سلمى</b><span>قبل 20 دقيقة</span></div></div>
+      <div class="crow"><div class="av"><i style="background:linear-gradient(150deg,#59a96a,#1d4f36)"></i></div><div><b>خالد</b><span>اليوم 08:15</span></div></div>
+      <div class="viewer" style="background:linear-gradient(150deg,#46c7b8,#235d9c);animation:layer 4.2s 6.6s both">
+        <div class="bars"><i><b style="animation:grow 3.8s 6.7s both linear"></b></i><i></i></div>
+        <div class="who">أحمد</div><div class="cap">صباح الخير 🌞</div>
+      </div>
+    </div>
+    <div class="finger" style="left:300px;top:205px;animation:tap .9s 5.6s both"></div>
+  </div>
+</section>
+
+<!-- 3 Zugriff einmalig erlauben -->
+<section class="scene" style="animation:show 8s 11s both">
+  <div class="caphead"><div class="capx" style="animation:show 8s 11s both"><span class="step">الخطوة ٢ – أول مرة فقط</span><div class="t">افتح «الحالات» واسمح بالوصول</div><div class="s">«السماح بالوصول» ← «استخدام هذا المجلد» ← «سماح»</div></div></div>
+  <div class="phone">
+    <div class="app">
+      <div class="ah"><div class="ic">💬</div><div class="tt">حالات واتساب</div></div>
+      <div class="tabs"><div class="on">واتساب</div><div>للأعمال</div><div>المحفوظة</div></div>
+      <div class="card" style="text-align:center"><div style="font-size:54px">📂</div>
+        <div style="font-size:18px;color:#dfe6f3;line-height:1.5">لعرض الحالات يحتاج NJ Video إلى إذن لمرة واحدة للوصول إلى مجلد حالات واتساب.</div>
+        <div class="gbtn">السماح بالوصول</div></div>
+      <div class="nav"><span>الإعدادات</span><span class="on">الحالات</span><span>التنزيلات</span><span>الرئيسية</span></div>
+      <div class="sys" style="animation:layer 4.4s 13.4s both"><div class="sh">.Statuses</div>
+        <div class="row">صور</div><div class="row">فيديو</div><div class="row">ملفات</div>
+        <div class="use">استخدام هذا المجلد</div></div>
+      <div class="dlg" style="animation:layer 2.4s 15.6s both"><div class="q">السماح لـ NJ Video بالوصول إلى الملفات في المجلد ‎.Statuses؟</div><div class="bt"><span style="color:#888">إلغاء</span><span>سماح</span></div></div>
+    </div>
+    <div class="finger" style="left:220px;top:348px;animation:tap .9s 12.4s both"></div>
+    <div class="finger" style="left:220px;top:870px;animation:tap .9s 14.6s both"></div>
+    <div class="finger" style="left:110px;top:470px;animation:tap .9s 16.6s both"></div>
+  </div>
+</section>
+
+<!-- 4 Speichern -->
+<section class="scene" style="animation:show 9s 19s both">
+  <div class="caphead">
+    <div class="capx" style="animation:show 5.4s 19s both"><span class="step">الخطوة ٣</span><div class="t">اضغط ⬇ على الحالة</div><div class="s">تُحفظ فورًا في معرض الصور</div></div>
+    <div class="capx" style="animation:show 3.6s 24.4s both"><span class="step">أو</span><div class="t">«حفظ الكل» بضغطة واحدة</div><div class="s">كل حالات آخر 24 ساعة دفعة واحدة</div></div>
+  </div>
+  <div class="phone">
+    <div class="app">
+      <div class="ah"><div class="ic">💬</div><div class="tt">حالات واتساب</div></div>
+      <div class="tabs"><div class="on">واتساب</div><div>للأعمال</div><div>المحفوظة</div></div>
+      <div class="cnt"><span>6 حالة من آخر 24 ساعة</span><span class="chips"><i>صور</i><i>فيديو</i></span></div>
+      <div class="sgrid"><div class="sg" style="background:linear-gradient(150deg,#f6a35b,#c2416b)"><i class=pl></i><div class="sv">⬇</div><div class="ok" style="animation:fadein .3s 25.60s both">✓</div></div><div class="sg" style="background:linear-gradient(150deg,#46c7b8,#235d9c)"><div class="sv">⬇</div><div class="ok" style="animation:fadein .3s 23.40s both">✓</div></div><div class="sg" style="background:linear-gradient(150deg,#8f6ae0,#3b2d7a)"><i class=pl></i><div class="sv">⬇</div><div class="ok" style="animation:fadein .3s 25.76s both">✓</div></div><div class="sg" style="background:linear-gradient(150deg,#f3cf7a,#b36b16)"><div class="sv">⬇</div><div class="ok" style="animation:fadein .3s 25.84s both">✓</div></div><div class="sg" style="background:linear-gradient(150deg,#59a96a,#1d4f36)"><i class=pl></i><div class="sv">⬇</div><div class="ok" style="animation:fadein .3s 25.92s both">✓</div></div><div class="sg" style="background:linear-gradient(150deg,#e35d6a,#6b1f3a)"><div class="sv">⬇</div><div class="ok" style="animation:fadein .3s 26.00s both">✓</div></div></div>
+      <div class="saveall">⬇ حفظ الكل (6)</div>
+      <div class="nav"><span>الإعدادات</span><span class="on">الحالات</span><span>التنزيلات</span><span>الرئيسية</span></div>
+      <div class="toastx" style="bottom:190px;animation:toast 1.6s 23.4s both">تم الحفظ</div>
+      <div class="toastx" style="bottom:190px;animation:toast 1.8s 25.9s both">تم حفظ 6 حالة</div>
+    </div>
+    <div class="finger" style="left:186px;top:401px;animation:tap .9s 22.6s both"></div>
+    <div class="finger" style="left:220px;top:788px;animation:tap .9s 25.1s both"></div>
+  </div>
+</section>
+
+<!-- 5 Automatisch -->
+<section class="scene" style="animation:show 7s 28s both">
+  <div class="caphead"><div class="capx" style="animation:show 7s 28s both"><span class="step">🔄 ميزة ذكية</span><div class="t">حفظ الحالات تلقائيًا</div><div class="s">فعّلها مرة – يحفظ الجديد كل 15 دقيقة حتى والتطبيق مغلق</div></div></div>
+  <div class="phone">
+    <div class="app">
+      <div class="ah"><div class="ic">💬</div><div class="tt">حالات واتساب</div></div>
+      <div class="tabs"><div>واتساب</div><div>للأعمال</div><div class="on">المحفوظة</div></div>
+      <div class="card sw"><div class="tx"><b>حفظ الحالات الجديدة تلقائياً</b><span>يفحص كل 15 دقيقة تقريباً – حتى والتطبيق مغلق</span></div>
+        <div style="position:relative"><div class="tog"><i></i></div><div class="tog on" style="animation:fadein .3s 30s both"><i></i></div></div></div>
+      <div class="cnt"><span>6 محفوظة</span></div>
+      <div class="sgrid"><div class="sg" style="background:linear-gradient(150deg,#f6a35b,#c2416b)"><i class=pl></i></div><div class="sg" style="background:linear-gradient(150deg,#46c7b8,#235d9c)"></div><div class="sg" style="background:linear-gradient(150deg,#8f6ae0,#3b2d7a)"><i class=pl></i></div><div class="sg" style="background:linear-gradient(150deg,#f3cf7a,#b36b16)"></div><div class="sg" style="background:linear-gradient(150deg,#59a96a,#1d4f36)"><i class=pl></i></div><div class="sg" style="background:linear-gradient(150deg,#e35d6a,#6b1f3a)"></div></div>
+      <div class="nav"><span>الإعدادات</span><span class="on">الحالات</span><span>التنزيلات</span><span>الرئيسية</span></div>
+      <div class="toastx" style="bottom:110px;animation:toast 2.2s 31.8s both">🔔 تم حفظ حالة جديدة تلقائيًا</div>
+    </div>
+    <div class="ring" style="left:12px;top:176px;width:416px;height:118px;animation:ringin 2.6s 28.6s both"></div>
+    <div class="finger" style="left:60px;top:236px;animation:tap .9s 29.4s both"></div>
+  </div>
+</section>
+<!-- Zusammenfassung -->
+<section class="scene" style="animation:show 3.9s 35s both">
+  <div style="margin-top:150px"><span class="badge" style="background:linear-gradient(135deg,#f6cf72,#d48a1c)">الخلاصة</span></div>
+  <div class="flow"><div class="fc glass" style="animation:pop .7s 35.6s both cubic-bezier(.2,1.3,.4,1)"><div class="e">👀</div><div class="l">شاهد</div><div class="d">الحالة في واتساب</div></div><div class="arrow" style="animation:fadein .3s 36.7s both">←</div><div class="fc glass" style="animation:pop .7s 36.6s both cubic-bezier(.2,1.3,.4,1)"><div class="e">📂</div><div class="l">افتح</div><div class="d">«الحالات»</div></div><div class="arrow" style="animation:fadein .3s 37.7s both">←</div><div class="fc glass" style="animation:pop .7s 37.6s both cubic-bezier(.2,1.3,.4,1)"><div class="e">⬇</div><div class="l">احفظ</div><div class="d">بضغطة</div></div></div>
+  <div class="glass" style="margin-top:44px;width:640px;padding:20px 24px;text-align:center;opacity:0;animation:up .6s 37.4s both">
+    <div style="font-size:22px;color:#e6ecf7;font-weight:700">🤝 احفظ للاستخدام الخاص واستأذن صاحب الحالة قبل إعادة نشرها</div>
+  </div>
+</section>
+
+<!-- 6 Abschluss -->
+<section class="scene" id="s8">
+  <img class="photo" src="../../app/src/main/res/drawable-nodpi/nj_profile.png">
+  <div class="name">نورس جسري</div>
+  <div class="box glass"><div class="a">NJ Video</div><div class="v">الإصدار <span class="ver"></span></div><div class="b">nawrasjessri.github.io/NJ-Video</div></div>
+  <div class="qr"><img src="../../docs/assets/qr.png"><span>امسح الرمز للتنزيل</span></div>
+  <div class="thanks">جرّبه الآن!</div>
+  <div class="disc">للاستخدام الشخصي فقط · يُرجى احترام حقوق المؤلف</div>
+</section>
+</div>
+<script>
+const DE={"الخلاصة": "Kurz gesagt", "←": "→", "الإصدار": "Version", "امسح الرمز للتنزيل": "Code scannen und laden", "جرّبه الآن!": "Jetzt ausprobieren!", "للاستخدام الشخصي فقط · يُرجى احترام حقوق المؤلف": "Nur für den privaten Gebrauch · Bitte Urheberrechte beachten", "الرئيسية": "Start", "التنزيلات": "Downloads", "الحالات": "Status", "الإعدادات": "Einstellungen", "💬 احفظ حالات واتساب": "💬 WhatsApp-Status speichern", "صور وفيديو – بضغطة واحدة": "Fotos und Videos – mit einem Tipp", "الخطوة ١": "Schritt 1", "شاهد الحالة في واتساب": "Status in WhatsApp ansehen", "كل حالة تشاهدها تظهر بعدها في NJ Video": "Jeder angesehene Status erscheint danach in NJ Video", "المستجدات": "Aktuelles", "الحالات الحديثة": "Neue Status", "أحمد": "Ahmad", "سلمى": "Salma", "خالد": "Khaled", "قبل 5 دقائق": "vor 5 Minuten", "قبل 20 دقيقة": "vor 20 Minuten", "اليوم 08:15": "heute 08:15", "صباح الخير 🌞": "Guten Morgen 🌞", "الخطوة ٢ – أول مرة فقط": "Schritt 2 – nur beim ersten Mal", "افتح «الحالات» واسمح بالوصول": "Einmal Zugriff erlauben", "«السماح بالوصول» ← «استخدام هذا المجلد» ← «سماح»": "Erlauben → Ordner verwenden → Zulassen", "حالات واتساب": "WhatsApp-Status", "واتساب": "WhatsApp", "للأعمال": "Business", "المحفوظة": "Gespeichert", "لعرض الحالات يحتاج NJ Video إلى إذن لمرة واحدة للوصول إلى مجلد حالات واتساب.": "Für die Anzeige braucht NJ Video einmalig Zugriff auf den WhatsApp-Statusordner.", "السماح بالوصول": "Zugriff erlauben", "صور": "Fotos", "فيديو": "Videos", "ملفات": "Dateien", "استخدام هذا المجلد": "Diesen Ordner verwenden", "السماح لـ NJ Video بالوصول إلى الملفات في المجلد ‎.Statuses؟": "NJ Video Zugriff auf Dateien in ».Statuses« erlauben?", "إلغاء": "Abbrechen", "سماح": "Zulassen", "الخطوة ٣": "Schritt 3", "اضغط ⬇ على الحالة": "⬇ auf dem Status tippen", "تُحفظ فورًا في معرض الصور": "Sofort in der Galerie gespeichert", "أو": "Oder", "«حفظ الكل» بضغطة واحدة": "»Alle speichern« mit einem Tipp", "كل حالات آخر 24 ساعة دفعة واحدة": "Alle Status der letzten 24 Stunden auf einmal", "6 حالة من آخر 24 ساعة": "6 Status der letzten 24 Stunden", "⬇ حفظ الكل (6)": "⬇ Alle speichern (6)", "تم الحفظ": "Gespeichert", "تم حفظ 6 حالة": "6 Status gespeichert", "🔄 ميزة ذكية": "🔄 Clevere Funktion", "حفظ الحالات تلقائيًا": "Status automatisch sichern", "فعّلها مرة – يحفظ الجديد كل 15 دقيقة حتى والتطبيق مغلق": "Einmal einschalten – alle 15 Min., auch wenn die App zu ist", "حفظ الحالات الجديدة تلقائياً": "Neue Status automatisch speichern", "يفحص كل 15 دقيقة تقريباً – حتى والتطبيق مغلق": "Prüft etwa alle 15 Minuten – auch bei geschlossener App", "6 محفوظة": "6 gespeichert", "🔔 تم حفظ حالة جديدة تلقائيًا": "🔔 Neuer Status automatisch gespeichert", "👀": "👀", "شاهد": "Ansehen", "الحالة في واتساب": "in WhatsApp", "افتح": "Öffnen", "«الحالات»": "»Status«", "احفظ": "Speichern", "بضغطة": "mit einem Tipp", "🤝 احفظ للاستخدام الخاص واستأذن صاحب الحالة قبل إعادة نشرها": "🤝 Nur privat nutzen – vor dem Weiterposten um Erlaubnis fragen"};
+const qp=new URLSearchParams(location.search), v=qp.get('v');
+if(qp.get('lang')==='de'){
+  document.documentElement.lang='de'; document.documentElement.dir='ltr';
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); let n;
+  while(n=w.nextNode()){const k=n.nodeValue.trim(); if(DE[k]) n.nodeValue=n.nodeValue.replace(k,DE[k]);}
+  document.querySelectorAll('.phone .finger').forEach(f=>{f.style.left=(440-parseFloat(f.style.left))+'px';});
+  document.querySelectorAll('.phone .ring').forEach(r=>{r.style.left=(440-parseFloat(r.style.left)-parseFloat(r.style.width))+'px';});
+  document.querySelectorAll('img').forEach(i=>{const a=i.getAttribute('src'); if(a&&a.startsWith('shots/ar_')) i.setAttribute('src',a.replace('shots/ar_','shots/de_'));});
+  document.querySelectorAll('.name').forEach(e=>e.style.direction='rtl');
+  document.querySelectorAll('.login .in,.login .lb').forEach(e=>e.style.direction='ltr');
+} if(v) document.querySelectorAll('.ver').forEach(e=>e.textContent=v);
+document.getAnimations().forEach(a=>a.pause());
+window.seek=(ms)=>{document.getAnimations().forEach(a=>{a.currentTime=ms});};
+window.TOTAL_MS=45000;
+</script>
+</body></html>
