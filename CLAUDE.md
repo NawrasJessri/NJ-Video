@@ -93,9 +93,10 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
   Titelbilder: `node tools/promo-video/cover.js <datei>.png wide|tall ar|de`.
 
 ## Seit 3.3.0
-- Haupt-Widget neu (`nj_widget.xml`, `NjWidgetState` in `NjWidget.kt`): Glas hell/dunkel (`values-night/nj_widget_colors.xml`),
-  Foto `drawable-nodpi/nj_widget_photo.png` (aus photos/04), „Einfügen & laden“, Audio, Status, Fortschritt (Hooks in `DownloaderV2`), letztes Video ▶.
-  Vorschau: Test `NjWidgetShotTest` → `app/build/nj-shots/widget_*.png`.
+- Widgets seit 3.3.1 „Liquid Glass“ (vom Nutzer aus 3 Entwürfen gewählt – Entwürfe immer vorher zeigen):
+  2×2 `nj_widget.xml` (Umschalter Video|Audio, „Einfügen & laden“, Ring + Anzeigen/Abbrechen) und 1×1 `nj_wg_single.xml`
+  (`NjVideo/Audio/StatusPasteWidgetProvider`), alles in `NjWidgetState` (NjWidget.kt), Texte in App-/Gerätesprache.
+  Glas-Widget mit Foto (3.3.0) und 2×2-Farbkacheln gefielen nicht – nicht erneut vorschlagen. Vorschau: Test `NjWidgetShotTest`.
 - Facebook-Stories (`NjFbStories.kt`): WebView-Browser, Erkennung per JS + `shouldInterceptRequest` (fbcdn, efg-Tag → DASH Bild/Ton, mit FFmpeg zusammengefügt);
   Zugang: Seite Status, Story-Link auf der Startseite (`NjSmartLink.FbStory`). yt-dlp kann keine Stories.
 

@@ -604,10 +604,11 @@
     <string name="nj_backup_restored">Wiederhergestellt (%1$d neue Einträge)</string>
     <string name="nj_backup_failed">Sicherungsdatei konnte nicht verarbeitet werden</string>
     <string name="nj_whats_new_title">Neu in Version %1$s</string>
-    <string name="nj_whats_new_body">• Neues Widget mit Foto des Entwicklers: Glas-Optik – hell am Tag, dunkel in der Nacht – mit großem Knopf „Einfügen &amp; laden“ sowie Audio und Status
-• Das Widget zeigt den laufenden Download mit Fortschrittsbalken und danach das letzte Video mit ▶ Abspielen
-• Facebook-Stories: Facebook in NJ Video öffnen (einmal anmelden – die Anmeldung bleibt auf dem Handy), Story abspielen und „Diese Story laden“ tippen (Seite Status oder Story-Link einfügen)
-• Alles aus 3.2.0: In deiner Sprache hören, Teilen mit einem Tipp, schwebende Blase, „Schon geladen!“, Akku-Schutz</string>
+    <string name="nj_whats_new_body">• Neue Widgets im modernen „Liquid Glass“-Design – klar, mit leuchtendem Rand, in App- oder Gerätesprache
+• Großes Widget: Umschalter „Video | Audio“ und Knopf „Link laden“; beim Download Fortschrittsring mit „Anzeigen“ und „Abbrechen“
+• Kleine Einzel-Widgets (1×1): Video, Audio, Status – füge nur hinzu, was du brauchst
+• Facebook-Stories: Story in NJ Video öffnen und speichern (über die Seite Status oder einen Story-Link)
+• Die Download-Seite zeigt nur noch die neueste Version</string>
     <string name="nj_whats_new_greeting">Mit herzlichen Grüßen vom Entwickler</string>
     <string name="nj_whats_new_ok">Los geht\'s</string>
     <string name="nj_about_dev">Idee &amp; Entwicklung</string>
@@ -697,9 +698,9 @@
     <string name="nj_cover_saved">Titelbild unter Bilder/NJ Video gespeichert (%1$d×%2$d)</string>
     <string name="nj_tile_label">NJ laden</string>
     <string name="nj_tile_sub">kopierter Link</string>
-    <string name="nj_whats_new_highlights">🪟|Neues Widget|Glas-Optik mit Foto – hell am Tag, dunkel in der Nacht
-⬇️|Einfügen &amp; laden|Ein großer Knopf – dazu Audio und Status
-📊|Fortschritt auf dem Startbildschirm|Download sehen und letztes Video abspielen
+    <string name="nj_whats_new_highlights">🫧|Liquid Glass|Klare Widgets mit leuchtendem Rand
+🔀|Video oder Audio|Im Widget wählen, dann „Link laden“
+⭕|Fortschrittsring|Download verfolgen und abbrechen
 📖|Facebook-Stories|Story öffnen und mit einem Tipp speichern</string>
     <string name="nj_whats_new_sub">Version 3 – das Status-Update:</string>
     <string name="nj_whats_new_all">Alle Neuerungen</string>

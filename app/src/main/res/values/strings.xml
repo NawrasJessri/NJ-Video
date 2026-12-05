@@ -614,10 +614,11 @@
     <string name="nj_backup_restored">Restored (%1$d new entries)</string>
     <string name="nj_backup_failed">Backup file could not be processed</string>
     <string name="nj_whats_new_title">What\'s new in version %1$s</string>
-    <string name="nj_whats_new_body">• New widget with your developer\'s photo: glass look – light by day, dark at night – with a big “Paste &amp; download” button plus Audio and Status
-• The widget shows the running download with a progress bar, and afterwards the last video with ▶ play
-• Facebook stories: open Facebook inside NJ Video (sign in once – the login stays on your phone), play a story and tap “Download this story” (Status page or paste a story link)
-• Includes everything from 3.2.0: listen in your language, one-tap sharing, floating bubble, “Already downloaded!”, battery protection</string>
+    <string name="nj_whats_new_body">• New widgets in the modern “Liquid Glass” design – clear with a glowing edge, in the app or device language
+• Large widget: “Video | Audio” switch and a big “Download” button; while downloading, a progress ring with “View” and “Cancel”
+• Small single widgets (1×1): Video, Audio, Status – add only what you need
+• Facebook stories: open a story inside NJ Video and save it (from the Status page or by pasting a story link)
+• The download page now shows only the latest version</string>
     <string name="nj_whats_new_greeting">Best regards from the developer</string>
     <string name="nj_whats_new_ok">Let\'s go</string>
     <string name="nj_about_dev">Idea &amp; development</string>
@@ -707,9 +708,9 @@
     <string name="nj_cover_saved">Cover saved in Pictures/NJ Video (%1$d×%2$d)</string>
     <string name="nj_tile_label">NJ download</string>
     <string name="nj_tile_sub">copied link</string>
-    <string name="nj_whats_new_highlights">🪟|New widget|Glass look with photo – light by day, dark at night
-⬇️|Paste &amp; download|One big button – plus Audio and Status
-📊|Progress on the home screen|See the download and play the last video
+    <string name="nj_whats_new_highlights">🫧|Liquid Glass|Clear widgets with a glowing edge
+🔀|Video or audio|Choose in the widget, then “Download”
+⭕|Progress ring|Follow and cancel downloads on your home screen
 📖|Facebook stories|Open a story and save it with one tap</string>
     <string name="nj_whats_new_sub">Version 3 – the status update:</string>
     <string name="nj_whats_new_all">Everything new</string>

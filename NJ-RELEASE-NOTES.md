@@ -1,4 +1,13 @@
-## NJ Video 3.3.0
+## NJ Video 3.3.1
+
+**Geändert** (Wunsch des Nutzers – Glas-Widget mit Foto aus 3.3.0 gefiel nicht; Entwürfe vorab gezeigt, Stil „Liquid Glass“ gewählt)
+- **Haupt-Widget 2×2 „Liquid Glass“** (`nj_widget.xml`, `nj_wg_glass.xml`, `NjWidgetState` in `NjWidget.kt`): klares Glas mit Lichtrand, Umschalter Video|Audio (Broadcast `WIDGET_MODE`, gespeichert in `nj_wg_mode`), Knopf „Einfügen & laden“; beim Download Fortschrittsring + Prozent, „Anzeigen“ (Downloads-Tab) und „Abbrechen“ (`WIDGET_CANCEL` → `DownloaderV2.cancel`)
+- **Einzel-Widgets 1×1**: Video, Audio und neu Status (`NjStatusPasteWidgetProvider`), Layout `nj_wg_single.xml`, Linien-Symbole `nj_wg_ic_*`; beim Download Ring um das Symbol
+- Texte in App-Sprache (LocaleManager ab API 33, sonst Einstellung), sonst Gerätesprache; Aktualisierung bei `LOCALE_CHANGED` und Sprachwechsel in der App
+- Foto-Widget, `nj_widget_photo.png` und alte Widget-Layouts `nj_widget_video/audio.xml` entfernt
+- Release-Seite, Webseite und README zeigen nur die neueste Version (ältere Releases bleiben Entwürfe)
+
+**Aus 3.3.0**
 
 **Neu**
 - **Neues Haupt-Widget** (`nj_widget.xml`, `NjWidgetState` in `NjWidget.kt`): Glas-Optik (hell/dunkel über `values-night`), Foto des Entwicklers (`nj_widget_photo.png`), großer Knopf „Einfügen & laden“, Audio, Status; zeigt laufende Downloads mit Fortschritt und danach das letzte Video mit ▶
