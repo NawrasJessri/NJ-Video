@@ -16,7 +16,6 @@ import com.junkfood.seal.ui.page.nj.NjDownloads
 import com.junkfood.seal.ui.page.nj.NjQuality
 import com.junkfood.seal.util.PreferenceUtil
 import com.junkfood.seal.util.PreferenceUtil.getBoolean
-import com.junkfood.seal.util.PreferenceUtil.getString
 import com.junkfood.seal.util.findURLsFromString
 import org.koin.java.KoinJavaComponent
 
@@ -40,11 +39,17 @@ abstract class NjBaseWidgetProvider(private val layout: Int) : AppWidgetProvider
         )
 }
 
-/** 3.3.0: Glas-Widget mit Foto – „Einfügen & laden“, Audio, Status, Fortschritt und letzter Download. */
+/** 3.3.1: Glas-Widget 2×2 – Video, Audio, Status, Meine Downloads (mit Fortschrittsring). */
 class NjWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         val views = NjWidgetState.build(context)
         ids.forEach { manager.updateAppWidget(it, views) }
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        // Gerätesprache geändert → Texte neu setzen
+        if (intent.action == Intent.ACTION_LOCALE_CHANGED) NjWidgetState.push(context)
     }
 }
 
@@ -95,44 +100,52 @@ object NjWidgetState {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
+    /** Texte in der App-Sprache (falls in NJ Video gewählt), sonst in der Gerätesprache. */
+    private fun localized(context: Context): Context {
+        val locale = runCatching {
+            if (android.os.Build.VERSION.SDK_INT >= 33)
+                context.getSystemService(android.app.LocaleManager::class.java)?.applicationLocales?.get(0)
+            else @Suppress("DEPRECATION") PreferenceUtil.getLocaleFromPreference()
+        }.getOrNull() ?: return context
+        val cfg = android.content.res.Configuration(context.resources.configuration)
+        cfg.setLocale(locale)
+        cfg.setLayoutDirection(locale)
+        return context.createConfigurationContext(cfg)
+    }
+
     fun build(context: Context): RemoteViews {
+        val l = localized(context)
         val v = RemoteViews(context.packageName, R.layout.nj_widget)
         v.setOnClickPendingIntent(R.id.nj_widget_video, paste(context, NjPasteActivity.MODE_VIDEO, 1))
         v.setOnClickPendingIntent(R.id.nj_widget_audio, paste(context, NjPasteActivity.MODE_AUDIO, 2))
         v.setOnClickPendingIntent(R.id.nj_widget_status, paste(context, NjPasteActivity.MODE_STATUS, 3))
         v.setOnClickPendingIntent(
-            R.id.nj_widget_head,
-            PendingIntent.getActivity(context, 4, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            R.id.nj_widget_dl,
+            PendingIntent.getActivity(context, 4,
+                Intent(context, MainActivity::class.java).putExtra("nj_open_downloads", true)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT),
         )
+        val tap = l.getString(R.string.nj_wg_tap)
+        v.setTextViewText(R.id.nj_widget_hint, l.getString(R.string.nj_wg_hint))
+        v.setTextViewText(R.id.nj_widget_video_label, l.getString(R.string.nj_wg_video))
+        v.setTextViewText(R.id.nj_widget_audio_label, l.getString(R.string.nj_wg_audio))
+        v.setTextViewText(R.id.nj_widget_status_label, l.getString(R.string.nj_wg_status))
+        listOf(R.id.nj_widget_video_sub, R.id.nj_widget_audio_sub, R.id.nj_widget_status_sub).forEach { v.setTextViewText(it, tap) }
+        v.setTextViewText(R.id.nj_widget_dl_label, l.getString(R.string.nj_wg_mine))
+        v.setTextViewText(R.id.nj_widget_dl_sub, l.getString(R.string.nj_wg_open))
         val runs = running.values.toList()
-        val lastPath = runCatching { LAST_PATH.getString("") }.getOrNull()?.takeIf { it.isNotBlank() && java.io.File(it).exists() }
         if (runs.isNotEmpty()) {
             val r = runs.first()
-            val more = if (runs.size > 1) " " + context.getString(R.string.nj_wg_more, runs.size - 1) else ""
-            v.setTextViewText(R.id.nj_widget_title, r.title.ifBlank { "NJ Video" })
-            v.setTextViewText(R.id.nj_widget_sub, context.getString(R.string.nj_wg_progress, r.percent) + more)
-            v.setViewVisibility(R.id.nj_widget_bar, android.view.View.VISIBLE)
+            v.setViewVisibility(R.id.nj_widget_dl_idle, android.view.View.GONE)
+            v.setViewVisibility(R.id.nj_widget_dl_run, android.view.View.VISIBLE)
             v.setProgressBar(R.id.nj_widget_bar, 100, r.percent, false)
-            v.setViewVisibility(R.id.nj_widget_play, android.view.View.GONE)
+            v.setTextViewText(R.id.nj_widget_percent, l.getString(R.string.nj_wg_percent, r.percent))
+            v.setTextViewText(R.id.nj_widget_running,
+                l.getString(R.string.nj_wg_running) + if (runs.size > 1) " +" + (runs.size - 1) else "")
         } else {
-            v.setViewVisibility(R.id.nj_widget_bar, android.view.View.GONE)
-            if (lastPath != null) {
-                v.setTextViewText(R.id.nj_widget_title, "NJ Video")
-                v.setTextViewText(R.id.nj_widget_sub, context.getString(R.string.nj_wg_last, runCatching { LAST_TITLE.getString("") }.getOrNull().orEmpty()))
-                v.setViewVisibility(R.id.nj_widget_play, android.view.View.VISIBLE)
-                v.setOnClickPendingIntent(
-                    R.id.nj_widget_play,
-                    PendingIntent.getActivity(context, 5,
-                        Intent(context, MainActivity::class.java).putExtra("nj_play_path", lastPath)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
-                        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT),
-                )
-            } else {
-                v.setTextViewText(R.id.nj_widget_title, "NJ Video")
-                v.setTextViewText(R.id.nj_widget_sub, context.getString(R.string.nj_wg_hint))
-                v.setViewVisibility(R.id.nj_widget_play, android.view.View.GONE)
-            }
+            v.setViewVisibility(R.id.nj_widget_dl_run, android.view.View.GONE)
+            v.setViewVisibility(R.id.nj_widget_dl_idle, android.view.View.VISIBLE)
         }
         return v
     }

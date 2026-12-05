@@ -115,4 +115,6 @@ fun setLanguage(locale: Locale?) {
     val localeList =
         locale?.let { LocaleListCompat.create(it) } ?: LocaleListCompat.getEmptyLocaleList()
     AppCompatDelegate.setApplicationLocales(localeList)
+    // Widget-Texte sofort in der neuen App-Sprache (3.3.1)
+    runCatching { com.junkfood.seal.NjWidgetState.push(com.junkfood.seal.App.context) }
 }

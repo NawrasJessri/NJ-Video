@@ -974,14 +974,6 @@
     <string name="nj_dub_nosubs">لا توجد ترجمة لهذا الفيديو بهذه اللغة (غالباً متوفرة في يوتيوب). جرّب لغة أخرى.</string>
     <string name="nj_dub_novoice">لا يوجد صوت قراءة لهذه اللغة على هاتفك.</string>
     <string name="nj_dub_install_voice">تثبيت صوت القراءة</string>
-    <string name="nj_wg_hint">انسخ الرابط ثم اضغط</string>
-    <string name="nj_wg_paste_dl">⬇ الصق ونزّل</string>
-    <string name="nj_wg_audio">🎵 صوت</string>
-    <string name="nj_wg_status">📱 حالة</string>
-    <string name="nj_wg_play">تشغيل</string>
-    <string name="nj_wg_progress">⬇ جارٍ التنزيل %1$d٪</string>
-    <string name="nj_wg_more">(+%1$d)</string>
-    <string name="nj_wg_last">✔ %1$s</string>
     <string name="nj_fb_title">قصص فيسبوك</string>
     <string name="nj_fb_hint">سجّل دخولك مرة واحدة، افتح القصة، ثم اضغط زر التنزيل</string>
     <string name="nj_fb_card_sub">افتح القصة واحفظها – تسجيل الدخول يبقى في هاتفك فقط</string>
@@ -992,4 +984,13 @@
     <string name="nj_fb_open">افتح القصة ونزّلها</string>
     <string name="nj_smart_fbstory">قصة فيسبوك</string>
     <string name="nj_smart_fbstory_sub">تُفتح في المتصفح المدمج – سجّل دخولك مرة واحدة</string>
+    <string name="nj_wg_video">فيديو</string>
+    <string name="nj_wg_audio">صوت</string>
+    <string name="nj_wg_status">حالة</string>
+    <string name="nj_wg_mine">تنزيلاتي</string>
+    <string name="nj_wg_percent">%1$d٪</string>
+    <string name="nj_wg_hint">📋 انسخ الرابط ثم اضغط للتنزيل</string>
+    <string name="nj_wg_tap">اضغط للتنزيل</string>
+    <string name="nj_wg_open">اضغط للفتح</string>
+    <string name="nj_wg_running">جارٍ التنزيل…</string>
 </resources>

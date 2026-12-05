@@ -196,6 +196,13 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
             NjBus.openStatus.value = false
         }
     }
+    val openDownloads by NjBus.openDownloads.collectAsStateWithLifecycle()
+    LaunchedEffect(openDownloads) {
+        if (openDownloads) {
+            navigateTab(Route.NJ_DOWNLOADS)
+            NjBus.openDownloads.value = false
+        }
+    }
     LaunchedEffect(Unit) { com.junkfood.seal.ui.page.nj.NjStatusAuto.schedule(context) }
     val openPlayer: (String, String) -> Unit = { path, title ->
         NjBus.playerItem.value = path to title

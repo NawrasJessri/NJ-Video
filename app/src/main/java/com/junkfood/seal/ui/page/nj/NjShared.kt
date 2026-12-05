@@ -40,6 +40,9 @@ object NjBus {
     /** Widget „Status“ → Status-Tab öffnen */
     val openStatus = MutableStateFlow(false)
 
+    /** Widget-Kachel „Meine Downloads“ → Downloads-Tab öffnen (3.3.1) */
+    val openDownloads = MutableStateFlow(false)
+
     /** Benachrichtigung „Für Status“ → Teilen-Blatt für diese Datei öffnen (3.2.0) */
     val splitPath = MutableStateFlow<String?>(null)
 

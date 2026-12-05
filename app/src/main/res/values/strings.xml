@@ -973,14 +973,6 @@
     <string name="nj_dub_nosubs">This video has no subtitles in this language (YouTube usually has them). Downloaded from another site? Try another language.</string>
     <string name="nj_dub_novoice">No voice for this language is installed on the phone.</string>
     <string name="nj_dub_install_voice">Install voice</string>
-    <string name="nj_wg_hint">Copy a link, then tap</string>
-    <string name="nj_wg_paste_dl">⬇ Paste &amp; download</string>
-    <string name="nj_wg_audio">🎵 Audio</string>
-    <string name="nj_wg_status">📱 Status</string>
-    <string name="nj_wg_play">Play</string>
-    <string name="nj_wg_progress">⬇ %1$d%% downloading…</string>
-    <string name="nj_wg_more">(+%1$d)</string>
-    <string name="nj_wg_last">✔ %1$s</string>
     <string name="nj_fb_title">Facebook stories</string>
     <string name="nj_fb_hint">Sign in once, open a story, then tap the download button</string>
     <string name="nj_fb_card_sub">Open a story and save it – your login stays on this phone</string>
@@ -991,4 +983,13 @@
     <string name="nj_fb_open">Open story and download</string>
     <string name="nj_smart_fbstory">Facebook story</string>
     <string name="nj_smart_fbstory_sub">Opens in the built-in browser – sign in once</string>
+    <string name="nj_wg_video">Video</string>
+    <string name="nj_wg_audio">Audio</string>
+    <string name="nj_wg_status">Status</string>
+    <string name="nj_wg_mine">My downloads</string>
+    <string name="nj_wg_percent">%1$d%%</string>
+    <string name="nj_wg_hint">📋 Copy a link, then tap</string>
+    <string name="nj_wg_tap">Tap to get</string>
+    <string name="nj_wg_open">Open</string>
+    <string name="nj_wg_running">Loading…</string>
 </resources>
