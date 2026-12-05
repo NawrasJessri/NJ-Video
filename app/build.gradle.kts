@@ -47,7 +47,7 @@ android {
         applicationId = "com.nawrasjessri.njvideo"
         minSdk = 24
         targetSdk = 35
-        versionCode = 303_020_400
+        versionCode = 303_030_400
         check(versionCode == currentVersionCode)
 
         versionName = baseVersionName
@@ -164,6 +164,8 @@ dependencies {
     implementation(project(":color"))
 
     implementation(libs.bundles.core)
+
+    implementation(libs.androidx.webkit)
 
     implementation(libs.androidx.lifecycle.runtimeCompose)
 

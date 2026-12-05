@@ -101,6 +101,7 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
   Zugang: Seite Status, Story-Link auf der Startseite (`NjSmartLink.FbStory`). yt-dlp kann keine Stories.
   3.3.2: Anmeldung über `NjFbLogin` (Chrome-UA ohne `wv`, Login-Seite wenn kein `c_user`-Cookie, fb://-/intent://-Links abgefangen).
   Facebook ist in der Sandbox nicht erreichbar – Änderungen nur auf dem Gerät des Nutzers prüfbar.
+  3.3.3: WebView klassisch im LinearLayout (nicht Compose-AndroidView – grauer Bildschirm), X-Requested-With aus (androidx.webkit), Schalter Computer-Version.
 
 ## Neue App-Ideen
 - Ausgewählte Ideen für eigene, neue Apps: `tools/ideen/neue-apps.md` – erst nach Einzelbesprechung beginnen.

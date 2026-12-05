@@ -1,4 +1,13 @@
-## NJ Video 3.3.2
+## NJ Video 3.3.3
+
+**Behoben**
+- **Facebook-Stories – grauer Bildschirm** (Screenshot des Nutzers: Fläche einheitlich RGB 127 = weiße Seite unter halbtransparentem Dialog-Hintergrund, Dialog selbst unsichtbar):
+  Browser nicht mehr per Compose `AndroidView` eingebettet, sondern klassisch im `LinearLayout` (WebView mit Gewicht 1, Kopf/Fuß als `ComposeView`);
+  `WebChromeClient` mit Ladebalken, Fehlermeldung bei `onReceivedError`, Header `X-Requested-With` abgeschaltet (`androidx.webkit` 1.12.1),
+  Schalter „Computer-Version“ (Desktop-UA, www.facebook.com), `shouldOverrideUrlLoading` lässt about:/data:/blob: durch, Zustand bei Drehung erhalten.
+  Test `NjFbLayoutTest` prüft den Platz für den Browser.
+
+**Aus 3.3.2**
 
 **Behoben**
 - **Facebook-Stories – Anmeldung**: Nutzer konnte sich nicht anmelden. Jetzt: ohne Cookie `c_user` direkt `m.facebook.com/login/?next=…`, Hinweis + Knopf „Anmelden“ statt Download-Knopf (`NjFbLogin`);
