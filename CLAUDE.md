@@ -20,8 +20,9 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 1. Screenshots aktualisieren: `./gradlew testGenericDebugUnitTest --tests "*NjScreenshotTest*" -PnoSplits`,
    dann `app/build/nj-shots/ar_home_light.png` und `ar_downloads_dark.png` nach `tools/promo-video/shots/` kopieren.
 2. In `tools/promo-video/video.html` die Szene „جديد في الإصدار“ an die neuen Funktionen anpassen
-   (Aufbau: Einleitung mit Foto, Name „نورس جسري“, darunter „Nawras Jessri“, dann „حلّك البسيط لتنزيل الفيديو“,
-   Logo „NJ Video“, „فكرة وتطوير: نورس جسري“ – **keine Berufsbezeichnung** → Link kopieren aus YouTube/Facebook und einfügen →
+   (Aufbau: Einleitung mit Foto-Medaille (enthält bereits „Nawras Jessri“), darunter **nur einmal** „نورس جسري“ –
+   Name nicht wiederholen (Wunsch des Nutzers: 1× Arabisch + 1× Latein), dann „حلّك البسيط لتنزيل الفيديو“,
+   Logo „NJ Video“ – **keine Berufsbezeichnung** → Link kopieren aus YouTube/Facebook und einfügen →
    Teilen an NJ Video → Video/Audio + Qualität → Downloads → Neu in dieser Version → Abschluss).
 3. `node tools/promo-video/render.js NJ-Video-<version>-Erklaervideo.mp4` (Versionsnummer wird automatisch eingesetzt).
 
