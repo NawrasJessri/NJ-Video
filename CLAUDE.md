@@ -25,7 +25,8 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
    (Aufbau: Einleitung mit Foto-Medaille (enthält bereits „Nawras Jessri“), darunter **nur einmal** „نورس جسري“ –
    Name nicht wiederholen (Wunsch des Nutzers: 1× Arabisch + 1× Latein), dann „حلّك البسيط لتنزيل الفيديو“,
    Logo „NJ Video“ – **keine Berufsbezeichnung** → Link kopieren aus YouTube/Facebook und einfügen →
-   Teilen an NJ Video → Video/Audio + Qualität → Downloads → Neu in dieser Version → Abschluss).
+   Teilen an NJ Video → Video oder nur Audio (MP3) + Qualität → Widget: Laden mit einem Tipp → WhatsApp-Status speichern →
+   Downloads → Neu in dieser Version → Abschluss). Kein „للعائلة“ / „für die Familie“ im Video (Wunsch des Nutzers).
 3. `node tools/promo-video/render.js NJ-Video-<version>-Erklaervideo.mp4` (Versionsnummer wird automatisch eingesetzt).
 
 ## Windows-Version (`desktop/`, Tauri 2)
@@ -48,8 +49,10 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 - 3.0.2 / Windows 1.5.1: Status-Studio (Vorlagen für Anlässe) und Text-Sticker entfernt – Nutzer: Design, Bedienung, Ergebnis und Idee gefallen nicht. Nicht erneut vorschlagen.
 
 ## Musik für Videos
-- Mitreißende Musik: `python3 tools/promo-video/music_upbeat.py musik.wav 60` (benötigt numpy + scipy),
-  dann `render.js … --audio=musik.wav`. Die ruhige `music.py` nicht mehr verwenden.
+- Standard seit 3.3.4: spannende Trailer-Musik passend zu den Szenenwechseln:
+  `python3 tools/promo-video/music_trailer.py musik.wav 60 --cuts=4.5,20.5,27.5,34.5,41,46,52.5 --minor=8.54,12.73,16.93`
+  (Whoosh vor, Impact/Braam auf jedem Wechsel; bei geänderten Szenenzeiten die Werte anpassen), dann `render.js … --audio=musik.wav`.
+  `music_upbeat.py` als Alternative; die ruhige `music.py` nicht mehr verwenden.
 
 ## Seit 2.9.0 / Windows 1.4.0
 - Android: Tresor `NjVault.kt` (filesDir/vault + index.json, Zugang über `NjLockScreen(forceBiometric = true)`), Aufräumen `NjClean.kt`

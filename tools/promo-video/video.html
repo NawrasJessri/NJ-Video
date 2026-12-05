@@ -23,15 +23,15 @@ html,body{width:720px;height:1280px;overflow:hidden;font-family:Cairo,sans-serif
 .scene{inset:0;display:flex;flex-direction:column;align-items:center}
 .glass{background:rgba(255,255,255,.10);border:1.5px solid rgba(255,255,255,.22);border-radius:34px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
 /* intro */
-#s1{justify-content:center;gap:16px;animation:show 5.6s 0s both}
+#s1{justify-content:center;gap:16px;animation:show 4.67s 0.0s both}
 .photo{border-radius:50%;border:8px solid #d9a441;object-fit:cover;box-shadow:0 0 0 14px rgba(217,164,65,.18),0 30px 70px rgba(0,0,0,.5)}
-#s1 .photo{width:290px;height:290px;animation:pop 1s .2s both cubic-bezier(.2,1.4,.4,1)}
+#s1 .photo{width:290px;height:290px;animation:pop 1.0s 0.17s both cubic-bezier(.2,1.4,.4,1)}
 .name{font-size:76px;font-weight:800;color:#fff}
-#s1 .name{animation:up .7s .8s both}
-#s1 .role{font-size:29px;font-weight:600;color:#c7d2e6;animation:up .7s 1.1s both}
-#s1 .pres{margin-top:22px;font-size:34px;font-weight:700;color:#f3cf7a;animation:up .7s 1.7s both}
+#s1 .name{animation:up 0.7s 0.67s both}
+#s1 .role{font-size:29px;font-weight:600;color:#c7d2e6;animation:up 0.7s 0.92s both}
+#s1 .pres{margin-top:22px;font-size:34px;font-weight:700;color:#f3cf7a;animation:up 0.7s 1.42s both}
 .logo{font-size:94px;font-weight:800;direction:ltr;background:linear-gradient(90deg,#f6cf72,#fff 50%,#48d6c5);-webkit-background-clip:text;color:transparent}
-#s1 .logo{animation:up .7s 2.1s both}
+#s1 .logo{animation:up 0.7s 1.75s both}
 /* captions */
 .caphead{position:absolute;top:58px;left:40px;right:40px;height:190px;text-align:center}
 .capx{left:0;right:0;top:0}
@@ -82,20 +82,57 @@ html,body{width:720px;height:1280px;overflow:hidden;font-family:Cairo,sans-serif
 .widget .wb{display:flex;gap:12px}
 .widget .wb div{flex:1;border-radius:22px;padding:16px 0;text-align:center;color:#fff;font-weight:800;font-size:24px}
 .also{margin-top:22px;font-size:23px;color:#c7d2e6;font-weight:700;text-align:center;padding:0 40px;opacity:0}
+/* Video/Audio-Karte, Widget-Startbildschirm, Status */
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes blink{0%{opacity:0}10%{opacity:1}90%{opacity:1}100%{opacity:0}}
+@keyframes fill{from{stroke-dashoffset:251}to{stroke-dashoffset:0}}
+.vacard{position:absolute;left:24px;right:24px;top:560px;height:150px;opacity:0;z-index:12}
+.va{position:absolute;top:0;width:186px;height:150px;border-radius:30px;background:rgba(20,30,55,.94);border:2px solid rgba(255,255,255,.25);color:#fff;font-size:28px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.va span{font-size:46px;line-height:1}
+.va:nth-child(1){right:0}.va:nth-child(2),.va:nth-child(3){left:0}
+.va.on{background:#e3b04f;border:3px solid #fff;color:#0b1d36;opacity:0;box-shadow:0 0 30px #d9a441}
+.va i{font-style:normal;font-size:18px;background:#0b1d36;color:#f3cf7a;border-radius:10px;padding:0 10px}
+.home{position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,#3a6fb0,#16244a 55%,#0d3b3f);color:#fff}
+.hclock{text-align:center;font-size:78px;font-weight:300;margin-top:46px;direction:ltr}
+.hdate{text-align:center;font-size:20px;color:#d7e2f5;margin-top:-6px}
+.wg2{position:absolute;left:60px;right:60px;top:232px;height:300px;border-radius:36px;background:linear-gradient(160deg,rgba(255,255,255,.38),rgba(255,255,255,.12) 55%,rgba(255,255,255,.2));border:1.5px solid rgba(255,255,255,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 20px 40px rgba(0,0,0,.35);padding:18px;opacity:0}
+.wh{font-size:22px;font-weight:800;direction:ltr;text-align:center}
+.wseg{display:flex;margin:12px 6px;border-radius:20px;background:rgba(0,0,0,.22);padding:4px}
+.wseg div{flex:1;text-align:center;font-size:20px;font-weight:800;padding:6px 0;border-radius:16px;color:#dfe7f5}
+.wseg .on{background:rgba(255,255,255,.85);color:#12223b}
+.wgo{margin:16px 6px 0;height:92px;border-radius:26px;background:linear-gradient(135deg,#f6cf72,#d48a1c);color:#0b1d36;font-size:30px;font-weight:800;display:grid;place-items:center}
+.wrun{position:absolute;inset:0;border-radius:36px;background:rgba(18,34,59,.82);opacity:0;display:grid;place-items:center}
+.wrun svg{width:170px;height:170px;transform:rotate(-90deg)}
+.wrun circle{fill:none;stroke-width:9}.wrun .trk{stroke:rgba(255,255,255,.2)}
+.wrun .prg{stroke:#f3cf7a;stroke-linecap:round;stroke-dasharray:251;stroke-dashoffset:251}
+.wrun .pc{position:absolute;font-size:38px;font-weight:800;opacity:0;direction:ltr}
+.wrow{position:absolute;left:60px;right:60px;top:562px;display:flex;gap:16px;opacity:0}
+.wg1{flex:1;height:96px;border-radius:26px;background:rgba(255,255,255,.22);border:1.5px solid rgba(255,255,255,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:18px;font-weight:800}
+.wg1 b{font-size:34px;line-height:1.1}
+.happs{position:absolute;left:44px;right:44px;bottom:110px;display:grid;grid-template-columns:repeat(4,1fr);gap:26px 0;justify-items:center}
+.happs i{width:66px;height:66px;border-radius:18px;background:rgba(255,255,255,.18)}
+.stp{position:absolute;inset:0;background:#0f1a2b;color:#fff}
+.sth{font-size:30px;font-weight:800;padding:46px 26px 16px}
+.stgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 20px}
+.stt{height:250px;border-radius:24px;position:relative}
+.stt i{position:absolute;left:50%;top:50%;margin:-20px 0 0 -14px;border-style:solid;border-width:20px 0 20px 32px;border-color:transparent transparent transparent rgba(255,255,255,.9)}
+.stgrid .stt:nth-child(n+5){height:120px}
+.stbtn{position:absolute;left:40px;right:40px;bottom:200px;height:84px;border-radius:26px;background:linear-gradient(135deg,#f6cf72,#d48a1c);color:#0b1d36;font-size:32px;font-weight:800;display:grid;place-items:center;opacity:0;z-index:7}
+.stbtn.auto{bottom:104px;height:72px;font-size:24px;background:#c9efe9;border:2px solid #2bb3a9;color:#12223b}
 /* outro */
-#s8{justify-content:center;gap:12px;animation:show 9s 51s both}
-#s8 .photo{width:220px;height:220px;animation:pop 1s 51.3s both cubic-bezier(.2,1.4,.4,1)}
-#s8 .name{animation:up .7s 51.8s both}
-#s8 .lat{font-size:30px;color:#c7d2e6;font-weight:700;direction:ltr;margin-top:-12px;animation:up .7s 52s both}
-#s8 .box{margin-top:16px;padding:22px 36px;text-align:center;animation:up .7s 52.5s both}
+#s8{justify-content:center;gap:12px;animation:show 7.5s 52.5s both}
+#s8 .photo{width:220px;height:220px;animation:pop 1.0s 52.75s both cubic-bezier(.2,1.4,.4,1)}
+#s8 .name{animation:up 0.7s 53.17s both}
+#s8 .lat{font-size:30px;color:#c7d2e6;font-weight:700;direction:ltr;margin-top:-12px;animation:up 0.7s 53.33s both}
+#s8 .box{margin-top:16px;padding:22px 36px;text-align:center;animation:up 0.7s 53.75s both}
 #s8 .box .a{font-size:38px;font-weight:800;color:#fff}
 #s8 .box .v{font-size:26px;font-weight:800;color:#48d6c5;margin-top:2px}
 #s8 .box .b{font-size:24px;font-weight:700;color:#f3cf7a;direction:ltr;margin-top:4px}
-#s8 .qr{display:flex;align-items:center;gap:18px;background:#fff;border-radius:24px;padding:10px 22px 10px 10px;animation:up .7s 52.9s both}
+#s8 .qr{display:flex;align-items:center;gap:18px;background:#fff;border-radius:24px;padding:10px 22px 10px 10px;animation:up 0.7s 54.08s both}
 #s8 .qr img{width:150px;height:150px;display:block}
 #s8 .qr span{font-size:26px;font-weight:800;color:#0b1d36}
-#s8 .thanks{font-size:34px;font-weight:800;color:#fff;margin-top:6px;animation:up .7s 53.4s both}
-#s8 .disc{position:absolute;bottom:38px;left:40px;right:40px;text-align:center;font-size:19px;color:#97a5bf;animation:up .7s 53.6s both}
+#s8 .thanks{font-size:34px;font-weight:800;color:#fff;margin-top:6px;animation:up 0.7s 54.5s both}
+#s8 .disc{position:absolute;bottom:38px;left:40px;right:40px;text-align:center;font-size:19px;color:#97a5bf;animation:up 0.7s 54.67s both}
 </style></head>
 <body><div id="stage">
 <div class="blob b1"></div><div class="blob b2"></div>
@@ -127,16 +164,16 @@ html,body{width:720px;height:1280px;overflow:hidden;font-family:Cairo,sans-serif
 </section>
 
 <!-- 2+3 Link holen: Kopieren oder Teilen -->
-<section class="scene" style="animation:show 20.6s 5.4s both">
+<section class="scene" style="animation:show 16.0s 4.5s both">
   <div class="caphead">
-    <div class="capx" style="animation:show 5.2s 5.4s both"><span class="step">الطريقة ١: نسخ الرابط</span><div class="t">في يوتيوب أو فيسبوك:<br>«مشاركة» ثم «نسخ الرابط»</div></div>
-    <div class="capx" style="animation:show 5.4s 10.6s both"><span class="step">الطريقة ١: نسخ الرابط</span><div class="t">افتح NJ Video</div><div class="s">يظهر الرابط المنسوخ تلقائيًا – اضغط عليه</div></div>
-    <div class="capx" style="animation:show 5.4s 16s both"><span class="step">الطريقة ٢: زر المشاركة</span><div class="t">اضغط «مشاركة»<br>واختر NJ Video</div></div>
-    <div class="capx" style="animation:show 4.6s 21.4s both"><span class="step">الطريقة ٢: زر المشاركة</span><div class="t">يظهر الرابط فورًا في التطبيق</div></div>
+    <div class="capx" style="animation:show 4.04s 4.5s both"><span class="step">الطريقة ١: نسخ الرابط</span><div class="t">في يوتيوب أو فيسبوك:<br>«مشاركة» ثم «نسخ الرابط»</div></div>
+    <div class="capx" style="animation:show 4.19s 8.54s both"><span class="step">الطريقة ١: نسخ الرابط</span><div class="t">افتح NJ Video</div><div class="s">يظهر الرابط المنسوخ تلقائيًا – اضغط عليه</div></div>
+    <div class="capx" style="animation:show 4.19s 12.73s both"><span class="step">الطريقة ٢: زر المشاركة</span><div class="t">اضغط «مشاركة»<br>واختر NJ Video</div></div>
+    <div class="capx" style="animation:show 3.57s 16.93s both"><span class="step">الطريقة ٢: زر المشاركة</span><div class="t">يظهر الرابط فورًا في التطبيق</div></div>
   </div>
   <div class="phone">
     <!-- A: Video-App, Link kopieren -->
-    <div class="layer" style="animation:layer 5.2s 5.4s both">
+    <div class="layer" style="animation:layer 4.04s 4.5s both">
       <div class="vapp">
         <div class="bar"><span>9:41</span><span>●●● ▮</span></div>
         <div class="player"><i></i></div>
@@ -148,7 +185,7 @@ html,body{width:720px;height:1280px;overflow:hidden;font-family:Cairo,sans-serif
           <div class="act"><svg><use href="#i-save"/></svg>حفظ</div>
         </div>
         <div class="rel"></div><div class="rel"></div>
-        <div class="shsheet" style="animation:sheet .5s 7.2s both">
+        <div class="shsheet" style="animation:sheet 0.5s 5.9s both">
           <div class="h">مشاركة</div>
           <div class="row">
             <div class="it"><div class="ic" style="background:#2f6fe0"><svg><use href="#i-link"/></svg></div>نسخ الرابط</div>
@@ -157,20 +194,20 @@ html,body{width:720px;height:1280px;overflow:hidden;font-family:Cairo,sans-serif
             <div class="it"><div class="ic"><svg><use href="#i-more"/></svg></div>المزيد</div>
           </div>
         </div>
-        <div class="toastx" style="animation:toast 1.4s 9s both">تم نسخ الرابط</div>
+        <div class="toastx" style="animation:toast 1.09s 7.3s both">تم نسخ الرابط</div>
       </div>
-      <div class="finger" style="left:222px;top:467px;animation:tap 1.1s 6.2s both"></div>
-      <div class="finger" style="left:356px;top:832px;animation:tap 1.1s 8.1s both"></div>
+      <div class="finger" style="left:222px;top:467px;animation:tap 0.85s 5.12s both"></div>
+      <div class="finger" style="left:356px;top:832px;animation:tap 0.85s 6.6s both"></div>
     </div>
     <!-- B: NJ Video mit erkanntem Link -->
-    <div class="layer" style="animation:layer 5.4s 10.6s both">
+    <div class="layer" style="animation:layer 4.19s 8.54s both">
       <img class="shot" src="shots/ar_home_light.png">
-      <div class="chip" style="top:248px;animation:up .5s 11.2s both"><b></b>تم اكتشاف رابط منسوخ – اضغط للصقه</div>
-      <div class="finger" style="left:220px;top:272px;animation:tap 1.1s 12.6s both"></div>
-      <div class="ring" style="left:16px;top:146px;width:408px;height:96px;animation:ringin 2.6s 13.4s both"></div>
+      <div class="chip" style="top:248px;animation:up 0.5s 9.0s both"><b></b>تم اكتشاف رابط منسوخ – اضغط للصقه</div>
+      <div class="finger" style="left:220px;top:272px;animation:tap 0.85s 10.09s both"></div>
+      <div class="ring" style="left:16px;top:146px;width:408px;height:96px;animation:ringin 2.02s 10.71s both"></div>
     </div>
     <!-- C: Video-App, Teilen an NJ Video -->
-    <div class="layer" style="animation:layer 5.4s 16s both">
+    <div class="layer" style="animation:layer 4.19s 12.73s both">
       <div class="vapp">
         <div class="bar"><span>9:42</span><span>●●● ▮</span></div>
         <div class="player"><i></i></div>
@@ -182,7 +219,7 @@ html,body{width:720px;height:1280px;overflow:hidden;font-family:Cairo,sans-serif
           <div class="act"><svg><use href="#i-save"/></svg>حفظ</div>
         </div>
         <div class="rel"></div><div class="rel"></div>
-        <div class="shsheet" style="animation:sheet .5s 17.6s both">
+        <div class="shsheet" style="animation:sheet 0.5s 13.98s both">
           <div class="h">مشاركة عبر</div>
           <div class="row">
             <div class="it"><div class="ic"><svg><use href="#i-msg"/></svg></div>رسائل</div>
@@ -192,74 +229,137 @@ html,body{width:720px;height:1280px;overflow:hidden;font-family:Cairo,sans-serif
           </div>
         </div>
       </div>
-      <div class="finger" style="left:222px;top:467px;animation:tap 1.1s 16.7s both"></div>
-      <div class="finger" style="left:264px;top:832px;animation:tap 1.1s 19.3s both"></div>
+      <div class="finger" style="left:222px;top:467px;animation:tap 0.85s 13.28s both"></div>
+      <div class="finger" style="left:264px;top:832px;animation:tap 0.85s 15.3s both"></div>
     </div>
     <!-- D: Link ist da -->
-    <div class="layer" style="animation:layer 4.6s 21.4s both">
+    <div class="layer" style="animation:layer 3.57s 16.93s both">
       <img class="shot" src="shots/ar_home_light.png">
-      <div class="chip" style="top:98px;background:#fdf0d2;border-color:#d9a441;animation:up .5s 21.8s both"><b style="background:#d9a441"></b>تم استلام الرابط عبر المشاركة ✓</div>
-      <div class="ring" style="left:16px;top:146px;width:408px;height:96px;animation:ringin 3.4s 22.4s both"></div>
+      <div class="chip" style="top:98px;background:#fdf0d2;border-color:#d9a441;animation:up 0.5s 17.24s both"><b style="background:#d9a441"></b>تم استلام الرابط عبر المشاركة ✓</div>
+      <div class="ring" style="left:16px;top:146px;width:408px;height:96px;animation:ringin 2.64s 17.7s both"></div>
     </div>
   </div>
 </section>
 
-<!-- 4 Video/Audio + Qualität -->
-<section class="scene" style="animation:show 7s 26s both">
-  <div class="caphead"><div class="capx" style="opacity:1"><span class="step">ثم</span><div class="t">اضغط «فيديو» أو «صوت»</div><div class="s">واختر الجودة: 360 أو 720 أو 1080</div></div></div>
+<!-- 4 Video ODER nur Audio + Qualität -->
+<section class="scene" style="animation:show 7.0s 20.5s both">
+  <div class="caphead">
+    <div class="capx" style="animation:show 3.6s 20.5s both"><span class="step">ثم اختر</span><div class="t">🎬 فيديو أو 🎵 صوت فقط</div><div class="s">الصوت فقط MP3 – للأغاني والدروس والبودكاست</div></div>
+    <div class="capx" style="animation:show 3.4s 24.1s both"><span class="step">ثم اختر</span><div class="t">الجودة التي تناسبك</div><div class="s">360 أو 720 أو 1080 – وفّر باقتك</div></div>
+  </div>
   <div class="phone"><img src="shots/ar_home_light.png" style="width:100%;height:100%">
-    <div class="ring" style="left:14px;top:262px;width:412px;height:208px;animation:ringin 3s 26.5s both"></div>
-    <div class="finger" style="left:312px;top:366px;animation:tap 1.1s 28.1s both"></div>
-    <div class="qcard" style="animation:up .6s 29.4s both"><div class="q">360p</div><div class="q on">720p</div><div class="q">1080p</div></div>
+    <div class="vacard" style="animation:layer 3.6s 20.9s both">
+      <div class="va"><span>🎬</span>فيديو</div>
+      <div class="va"><span>🎵</span>صوت فقط</div>
+      <div class="va on" style="animation:fadein .3s 22.4s both"><span>🎵</span>صوت فقط<i>MP3</i></div>
+    </div>
+    <div class="finger" style="left:110px;top:640px;animation:tap 1.0s 21.8s both"></div>
+    <div class="qcard" style="animation:up 0.6s 24.4s both"><div class="q">360p</div><div class="q on">720p</div><div class="q">1080p</div></div>
+    <div class="finger" style="left:220px;top:762px;animation:tap 1.0s 25.3s both"></div>
+  </div>
+</section>
+
+<!-- 4b Widget: Download mit einem Tipp -->
+<section class="scene" style="animation:show 7.0s 27.5s both">
+  <div class="caphead">
+    <div class="capx" style="animation:show 7.0s 27.5s both"><span class="step">⚡ ميزة</span><div class="t">ويدجت: تنزيل بضغطة واحدة</div><div class="s">انسخ الرابط ثم اضغط «الصق ونزّل» من الشاشة الرئيسية</div></div>
+  </div>
+  <div class="phone">
+    <div class="home">
+      <div class="hclock">9:41</div><div class="hdate">السبت · 5 ديسمبر</div>
+      <div class="wg2" style="animation:pop .7s 27.9s both cubic-bezier(.2,1.3,.4,1)">
+        <div class="wh">NJ Video</div>
+        <div class="wseg"><div class="on">فيديو</div><div>صوت</div></div>
+        <div class="wgo">⬇ الصق ونزّل</div>
+        <div class="wrun" style="animation:fadein .3s 30.2s both">
+          <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" class="trk"/><circle cx="50" cy="50" r="40" class="prg" style="animation:fill 2.6s 30.4s both linear"/></svg>
+          <div class="pc" style="animation:blink 0.9s 30.4s both">25%</div>
+          <div class="pc" style="animation:blink 0.9s 31.3s both">68%</div>
+          <div class="pc" style="animation:fadein .2s 32.2s both">✓</div>
+        </div>
+      </div>
+      <div class="wrow" style="animation:up .6s 28.6s both">
+        <div class="wg1"><b>🎬</b>فيديو</div><div class="wg1"><b>🎵</b>صوت</div><div class="wg1"><b>💬</b>حالة</div>
+      </div>
+      <div class="happs"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="toastx" style="animation:toast 2s 32.4s both">✓ تم التنزيل – اضغط للمشاهدة</div>
+    </div>
+    <div class="finger" style="left:220px;top:404px;animation:tap 1.0s 29.4s both"></div>
+  </div>
+</section>
+
+<!-- 4c WhatsApp-Status speichern -->
+<section class="scene" style="animation:show 6.5s 34.5s both">
+  <div class="caphead">
+    <div class="capx" style="animation:show 6.5s 34.5s both"><span class="step">💬 ميزة</span><div class="t">احفظ حالات واتساب</div><div class="s">شاهد حالات أصدقائك واحفظها في المعرض بضغطة</div></div>
+  </div>
+  <div class="phone">
+    <div class="stp">
+      <div class="sth">الحالات</div>
+      <div class="stgrid">
+        <div class="stt" style="background:linear-gradient(150deg,#f6a35b,#c2416b)"><i></i></div>
+        <div class="stt sel" style="background:linear-gradient(150deg,#46c7b8,#235d9c)"><i></i></div>
+        <div class="stt" style="background:linear-gradient(150deg,#8f6ae0,#3b2d7a)"></div>
+        <div class="stt" style="background:linear-gradient(150deg,#f3cf7a,#b36b16)"><i></i></div>
+        <div class="stt" style="background:linear-gradient(150deg,#59a96a,#1d4f36)"></div>
+        <div class="stt" style="background:linear-gradient(150deg,#e35d6a,#6b1f3a)"><i></i></div>
+      </div>
+      <div class="stbtn" style="animation:up .5s 36.6s both">⬇ حفظ</div>
+      <div class="stbtn auto" style="animation:up .5s 38.4s both">🔄 حفظ تلقائي للحالات</div>
+      <div class="toastx" style="bottom:300px;animation:toast 1.8s 37.6s both">✓ تم الحفظ في المعرض</div>
+    </div>
+    <div class="ring" style="left:20px;top:118px;width:194px;height:250px;animation:ringin 1.8s 35.4s both"></div>
+    <div class="finger" style="left:117px;top:243px;animation:tap 1.0s 35.8s both"></div>
+    <div class="finger" style="left:220px;top:690px;animation:tap 1.0s 37.2s both"></div>
   </div>
 </section>
 
 <!-- 5 Downloads -->
-<section class="scene" style="animation:show 6.2s 33s both">
+<section class="scene" style="animation:show 5.08s 41.0s both">
   <div class="caphead"><div class="capx" style="opacity:1"><span class="step">وأخيرًا</span><div class="t">تابع التنزيل بسهولة</div><div class="s">أوقفه مؤقتًا وأكمله متى شئت</div></div></div>
   <div class="phone"><img src="shots/ar_downloads_dark.png" style="width:100%;height:100%">
-    <div class="ring" style="left:12px;top:488px;width:416px;height:160px;animation:ringin 5s 33.6s both"></div>
-    <div class="finger" style="left:86px;top:600px;animation:tap 1.1s 36s both"></div>
+    <div class="ring" style="left:12px;top:680px;width:416px;height:156px;animation:ringin 4.1s 41.49s both"></div>
+    <div class="finger" style="left:105px;top:800px;animation:tap 0.9s 43.46s both"></div>
   </div>
 </section>
 
 <!-- 6 Neu in dieser Version -->
-<section class="scene" style="animation:show 12s 39.1s both">
+<section class="scene" style="animation:show 6.55s 46.0s both">
   <div style="margin-top:70px;text-align:center"><span class="badge">جديد في الإصدار <span class="ver"></span></span><div class="t" style="margin-top:8px">قصص فيسبوك أسهل ✨</div></div>
   <div style="margin-top:30px;width:640px;display:grid;grid-template-columns:1fr 1fr;gap:18px">
-    <div class="glass" style="padding:24px 16px;text-align:center;opacity:0;animation:pop .8s 39.9s both cubic-bezier(.2,1.3,.4,1)">
+    <div class="glass" style="padding:24px 16px;text-align:center;opacity:0;animation:pop 0.8s 46.44s both cubic-bezier(.2,1.3,.4,1)">
       <div style="font-size:66px;line-height:1">🫧</div>
       <div style="font-size:29px;font-weight:800;color:#fff;margin-top:10px">زجاج سائل</div>
       <div style="font-size:20px;color:#c7d2e6;font-weight:600;margin-top:4px">ويدجتات شفافة أنيقة</div>
     </div>
-    <div class="glass" style="padding:24px 16px;text-align:center;opacity:0;animation:pop .8s 40.9s both cubic-bezier(.2,1.3,.4,1)">
+    <div class="glass" style="padding:24px 16px;text-align:center;opacity:0;animation:pop 0.8s 46.98s both cubic-bezier(.2,1.3,.4,1)">
       <div style="font-size:66px;line-height:1">🔀</div>
       <div style="font-size:29px;font-weight:800;color:#fff;margin-top:10px">فيديو أو صوت</div>
       <div style="font-size:20px;color:#c7d2e6;font-weight:600;margin-top:4px">اختر ثم «الصق ونزّل»</div>
     </div>
-    <div class="glass" style="padding:24px 16px;text-align:center;opacity:0;animation:pop .8s 41.9s both cubic-bezier(.2,1.3,.4,1)">
+    <div class="glass" style="padding:24px 16px;text-align:center;opacity:0;animation:pop 0.8s 47.53s both cubic-bezier(.2,1.3,.4,1)">
       <div style="font-size:66px;line-height:1">⭕</div>
       <div style="font-size:29px;font-weight:800;color:#fff;margin-top:10px">حلقة التقدّم</div>
       <div style="font-size:20px;color:#c7d2e6;font-weight:600;margin-top:4px">تابع وألغِ من الشاشة</div>
     </div>
-    <div class="glass" style="padding:24px 16px;text-align:center;opacity:0;animation:pop .8s 42.9s both cubic-bezier(.2,1.3,.4,1)">
+    <div class="glass" style="padding:24px 16px;text-align:center;opacity:0;animation:pop 0.8s 48.08s both cubic-bezier(.2,1.3,.4,1)">
       <div style="font-size:66px;line-height:1">📖</div>
       <div style="font-size:29px;font-weight:800;color:#fff;margin-top:10px">قصص فيسبوك</div>
       <div style="font-size:20px;color:#c7d2e6;font-weight:600;margin-top:4px">دخول مرة – والقائمة تُفتح وحدها</div>
     </div>
   </div>
-  <div class="glass" style="margin-top:20px;width:640px;padding:18px 24px;text-align:center;opacity:0;animation:up .6s 44.4s both">
+  <div class="glass" style="margin-top:20px;width:640px;padding:18px 24px;text-align:center;opacity:0;animation:up 0.6s 48.89s both">
     <div style="font-size:25px;font-weight:800;color:#fff">🧩 ويدجتات منفردة</div>
     <div style="font-size:20px;color:#c7d2e6;font-weight:600;margin-top:4px">فيديو · صوت · حالة – أضف ما تحتاجه</div>
   </div>
-  <div class="also" style="animation:up .6s 46s both">🌐 nawrasjessri.github.io/NJ-Video</div>
+  <div class="also" style="animation:up 0.6s 49.77s both">🌐 nawrasjessri.github.io/NJ-Video</div>
 </section>
 
 <!-- 7 Abschluss -->
 <section class="scene" id="s8">
   <img class="photo" src="../../app/src/main/res/drawable-nodpi/nj_profile.png">
   <div class="name">نورس جسري</div>
-  <div class="box glass"><div class="a">NJ Video – للعائلة</div><div class="v">الإصدار <span class="ver">2.4.0</span></div><div class="b">nawrasjessri.github.io/NJ-Video</div></div>
+  <div class="box glass"><div class="a">NJ Video</div><div class="v">الإصدار <span class="ver">2.4.0</span></div><div class="b">nawrasjessri.github.io/NJ-Video</div></div>
   <div class="qr"><img src="../../docs/assets/qr.png"><span>امسح الرمز للتنزيل</span></div>
   <div class="thanks">شكرًا لمتابعتكم</div>
   <div class="disc">للاستخدام الشخصي فقط · يُرجى احترام حقوق المؤلف</div>
@@ -269,7 +369,7 @@ html,body{width:720px;height:1280px;overflow:hidden;font-family:Cairo,sans-serif
 const qp=new URLSearchParams(location.search), v=qp.get('v');
 /* Deutsche Fassung: ?lang=de – Texte ersetzen, Layout spiegeln, deutsche Screenshots.
    Bei neuer Version auch die Texte der Szene „Neu in dieser Version“ hier ergänzen. */
-const DE={"حلّك البسيط لتنزيل الفيديو":"Videos einfach herunterladen","الطريقة ١: نسخ الرابط":"Weg 1: Link kopieren","في يوتيوب أو فيسبوك:":"In YouTube oder Facebook:","«مشاركة» ثم «نسخ الرابط»":"»Teilen« → »Link kopieren«","افتح NJ Video":"NJ Video öffnen","يظهر الرابط المنسوخ تلقائيًا – اضغط عليه":"Der kopierte Link erscheint automatisch – antippen","الطريقة ٢: زر المشاركة":"Weg 2: Teilen","اضغط «مشاركة»":"Auf »Teilen« tippen","واختر NJ Video":"und NJ Video wählen","يظهر الرابط فورًا في التطبيق":"Der Link ist sofort in der App","درس ألماني A2 – الأفعال المنفصلة":"Deutsch A2 – Trennbare Verben","قناة تعليمية · 12:48":"Lernkanal · 12:48","مشاركة":"Teilen","حفظ":"Speichern","نسخ الرابط":"Link kopieren","رسائل":"Nachrichten","بريد":"E-Mail","المزيد":"Mehr","تم نسخ الرابط":"Link kopiert","تم اكتشاف رابط منسوخ – اضغط للصقه":"Kopierter Link erkannt – zum Einfügen tippen","مشاركة عبر":"Teilen über","تم استلام الرابط عبر المشاركة ✓":"Link über Teilen empfangen ✓","ثم":"Dann","اضغط «فيديو» أو «صوت»":"»Video« oder »Audio« tippen","واختر الجودة: 360 أو 720 أو 1080":"Qualität wählen: 360, 720 oder 1080","وأخيرًا":"Zum Schluss","تابع التنزيل بسهولة":"Download bequem verfolgen","أوقفه مؤقتًا وأكمله متى شئت":"Pausieren und jederzeit fortsetzen","جديد في الإصدار":"Neu in Version","زجاج سائل وقصص فيسبوك ✨":"Schneller und näher bei dir 🚀","اسمع بالعربي":"In deiner Sprache","الهاتف يقرأ الترجمة":"Das Handy liest Untertitel vor","مشاركة بضغطة":"Teilen mit einem Tipp","فيديو · صوت · حالة":"Video · Audio · Status","فقاعة عائمة":"Schwebende Blase","انسخ واضغط – انتهى":"Kopieren, tippen – fertig","نزّلته من قبل!":"Schon geladen!","وفّر باقتك":"Spart Datenvolumen","🔔 إشعار ذكي":"🔔 Smarte Benachrichtigung","واتساب · قصّ للحالة · شغّل":"WhatsApp · Für Status kürzen · Abspielen","NJ Video – للعائلة":"NJ Video – für die Familie","الإصدار":"Version","امسح الرمز للتنزيل":"Code scannen und laden","شكرًا لمتابعتكم":"Danke fürs Zuschauen","للاستخدام الشخصي فقط · يُرجى احترام حقوق المؤلف":"Nur für den privaten Gebrauch · Bitte Urheberrechte beachten","زجاج سائل وقصص فيسبوك ✨":"Neues Widget und Facebook-Stories ✨","ويدجت بصورتي":"Widget mit Foto","فاتح نهاراً وداكن ليلاً":"Hell am Tag, dunkel in der Nacht","الصق ونزّل":"Einfügen & laden","زر واحد من الشاشة الرئيسية":"Ein Knopf auf dem Startbildschirm","تابع التنزيل":"Download verfolgen","التقدّم وآخر فيديو ▶":"Fortschritt und letztes Video ▶","قصص فيسبوك":"Facebook-Stories","افتح القصة واحفظها":"Story öffnen und speichern","➕ وكل جديد 3.2.0":"➕ Und alles aus 3.2.0","اسمع بلغتك · مشاركة بضغطة · فقاعة عائمة":"In deiner Sprache · Teilen mit einem Tipp · Blase","زجاج سائل وقصص فيسبوك ✨":"Liquid Glass und Facebook-Stories ✨","قصص فيسبوك أسهل ✨":"Facebook-Stories einfacher ✨","زجاج سائل":"Liquid Glass","ويدجتات شفافة أنيقة":"Klare, elegante Widgets","فيديو أو صوت":"Video oder Audio","اختر ثم «الصق ونزّل»":"Wählen, dann »Link laden«","حلقة التقدّم":"Fortschrittsring","تابع وألغِ من الشاشة":"Verfolgen und abbrechen","🧩 ويدجتات منفردة":"🧩 Einzel-Widgets","فيديو · صوت · حالة – أضف ما تحتاجه":"Video · Audio · Status – nur was du brauchst","سجّل دخولك واحفظ القصة":"Anmelden und Story speichern","دخول مرة – والقائمة تُفتح وحدها":"Einmal anmelden – Liste öffnet sich"};
+const DE={"ثم اختر": "Dann wählen", "🎬 فيديو أو 🎵 صوت فقط": "🎬 Video oder 🎵 nur Audio", "الصوت فقط MP3 – للأغاني والدروس والبودكاست": "Nur Ton als MP3 – für Musik, Kurse, Podcasts", "الجودة التي تناسبك": "Die passende Qualität", "360 أو 720 أو 1080 – وفّر باقتك": "360, 720 oder 1080 – spart Datenvolumen", "فيديو": "Video", "صوت فقط": "Nur Audio", "⚡ ميزة": "⚡ Funktion", "ويدجت: تنزيل بضغطة واحدة": "Widget: Laden mit einem Tipp", "انسخ الرابط ثم اضغط «الصق ونزّل» من الشاشة الرئيسية": "Link kopieren, dann »Link laden« auf dem Startbildschirm", "السبت · 5 ديسمبر": "Samstag · 5. Dezember", "صوت": "Audio", "⬇ الصق ونزّل": "⬇ Link laden", "حالة": "Status", "✓ تم التنزيل – اضغط للمشاهدة": "✓ Geladen – zum Ansehen tippen", "💬 ميزة": "💬 Funktion", "احفظ حالات واتساب": "WhatsApp-Status speichern", "شاهد حالات أصدقائك واحفظها في المعرض بضغطة": "Status deiner Kontakte ansehen und mit einem Tipp speichern", "الحالات": "Status", "⬇ حفظ": "⬇ Speichern", "🔄 حفظ تلقائي للحالات": "🔄 Status automatisch sichern", "✓ تم الحفظ في المعرض": "✓ In der Galerie gespeichert","حلّك البسيط لتنزيل الفيديو":"Videos einfach herunterladen","الطريقة ١: نسخ الرابط":"Weg 1: Link kopieren","في يوتيوب أو فيسبوك:":"In YouTube oder Facebook:","«مشاركة» ثم «نسخ الرابط»":"»Teilen« → »Link kopieren«","افتح NJ Video":"NJ Video öffnen","يظهر الرابط المنسوخ تلقائيًا – اضغط عليه":"Der kopierte Link erscheint automatisch – antippen","الطريقة ٢: زر المشاركة":"Weg 2: Teilen","اضغط «مشاركة»":"Auf »Teilen« tippen","واختر NJ Video":"und NJ Video wählen","يظهر الرابط فورًا في التطبيق":"Der Link ist sofort in der App","درس ألماني A2 – الأفعال المنفصلة":"Deutsch A2 – Trennbare Verben","قناة تعليمية · 12:48":"Lernkanal · 12:48","مشاركة":"Teilen","حفظ":"Speichern","نسخ الرابط":"Link kopieren","رسائل":"Nachrichten","بريد":"E-Mail","المزيد":"Mehr","تم نسخ الرابط":"Link kopiert","تم اكتشاف رابط منسوخ – اضغط للصقه":"Kopierter Link erkannt – zum Einfügen tippen","مشاركة عبر":"Teilen über","تم استلام الرابط عبر المشاركة ✓":"Link über Teilen empfangen ✓","ثم":"Dann","اضغط «فيديو» أو «صوت»":"»Video« oder »Audio« tippen","واختر الجودة: 360 أو 720 أو 1080":"Qualität wählen: 360, 720 oder 1080","وأخيرًا":"Zum Schluss","تابع التنزيل بسهولة":"Download bequem verfolgen","أوقفه مؤقتًا وأكمله متى شئت":"Pausieren und jederzeit fortsetzen","جديد في الإصدار":"Neu in Version","زجاج سائل وقصص فيسبوك ✨":"Schneller und näher bei dir 🚀","اسمع بالعربي":"In deiner Sprache","الهاتف يقرأ الترجمة":"Das Handy liest Untertitel vor","مشاركة بضغطة":"Teilen mit einem Tipp","فيديو · صوت · حالة":"Video · Audio · Status","فقاعة عائمة":"Schwebende Blase","انسخ واضغط – انتهى":"Kopieren, tippen – fertig","نزّلته من قبل!":"Schon geladen!","وفّر باقتك":"Spart Datenvolumen","🔔 إشعار ذكي":"🔔 Smarte Benachrichtigung","واتساب · قصّ للحالة · شغّل":"WhatsApp · Für Status kürzen · Abspielen","الإصدار":"Version","امسح الرمز للتنزيل":"Code scannen und laden","شكرًا لمتابعتكم":"Danke fürs Zuschauen","للاستخدام الشخصي فقط · يُرجى احترام حقوق المؤلف":"Nur für den privaten Gebrauch · Bitte Urheberrechte beachten","زجاج سائل وقصص فيسبوك ✨":"Neues Widget und Facebook-Stories ✨","ويدجت بصورتي":"Widget mit Foto","فاتح نهاراً وداكن ليلاً":"Hell am Tag, dunkel in der Nacht","الصق ونزّل":"Einfügen & laden","زر واحد من الشاشة الرئيسية":"Ein Knopf auf dem Startbildschirm","تابع التنزيل":"Download verfolgen","التقدّم وآخر فيديو ▶":"Fortschritt und letztes Video ▶","قصص فيسبوك":"Facebook-Stories","افتح القصة واحفظها":"Story öffnen und speichern","➕ وكل جديد 3.2.0":"➕ Und alles aus 3.2.0","اسمع بلغتك · مشاركة بضغطة · فقاعة عائمة":"In deiner Sprache · Teilen mit einem Tipp · Blase","زجاج سائل وقصص فيسبوك ✨":"Liquid Glass und Facebook-Stories ✨","قصص فيسبوك أسهل ✨":"Facebook-Stories einfacher ✨","زجاج سائل":"Liquid Glass","ويدجتات شفافة أنيقة":"Klare, elegante Widgets","فيديو أو صوت":"Video oder Audio","اختر ثم «الصق ونزّل»":"Wählen, dann »Link laden«","حلقة التقدّم":"Fortschrittsring","تابع وألغِ من الشاشة":"Verfolgen und abbrechen","🧩 ويدجتات منفردة":"🧩 Einzel-Widgets","فيديو · صوت · حالة – أضف ما تحتاجه":"Video · Audio · Status – nur was du brauchst","سجّل دخولك واحفظ القصة":"Anmelden und Story speichern","دخول مرة – والقائمة تُفتح وحدها":"Einmal anmelden – Liste öffnet sich"};
 if(qp.get('lang')==='de'){
   document.documentElement.lang='de'; document.documentElement.dir='ltr';
   const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); let n;
@@ -279,6 +379,7 @@ if(qp.get('lang')==='de'){
   document.querySelectorAll('.phone .finger').forEach(f=>{f.style.left=(440-parseFloat(f.style.left))+'px';});
   document.querySelectorAll('.phone .ring').forEach(r=>{r.style.left=(440-parseFloat(r.style.left)-parseFloat(r.style.width))+'px';});
   document.querySelectorAll('.name').forEach(e=>e.style.direction='rtl');
+  document.querySelectorAll('.va').forEach((e,i)=>{if(i%3===0){e.style.left='0';e.style.right='auto'}else{e.style.right='0';e.style.left='auto'}});
 } if(v) document.querySelectorAll('.ver').forEach(e=>e.textContent=v);
 document.getAnimations().forEach(a=>a.pause());
 window.seek=(ms)=>{document.getAnimations().forEach(a=>{a.currentTime=ms});};
