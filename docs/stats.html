@@ -42,7 +42,8 @@ h2{font-size:16px;margin:0 0 12px}
     <div class="card kpi"><b id="month">–</b><span>مستخدمون هذا الشهر</span></div>
     <div class="card kpi"><b id="install">–</b><span>أجهزة وافقت على الإحصاء منذ البداية</span></div>
   </div>
-  <div class="card"><h2>المستخدمون يومياً – آخر 30 يوماً</h2><div class="bars" id="days"></div><div class="axis"><span id="a0"></span><span id="a1"></span></div></div>
+  <div class="card"><h2>💻 نسخة ويندوز</h2><div id="win"></div></div>
+  <div class="card"><h2>المستخدمون يومياً – آخر 30 يوماً (أندرويد)</h2><div class="bars" id="days"></div><div class="axis"><span id="a0"></span><span id="a1"></span></div></div>
   <div class="card"><h2>المستخدمون شهرياً</h2><div id="months"></div></div>
   <div class="card"><h2>النسخ (أجهزة وصلت إلى كل نسخة)</h2><div id="versions"></div></div>
   <div class="card"><h2>لغة التطبيق – هذا الشهر</h2><div id="langs"></div></div>
@@ -81,6 +82,8 @@ function rows(el,list){const max=Math.max(1,...list.map(x=>x[1]));el.innerHTML=l
   const vs=await Promise.all(tags.map(t=>get('v-'+t)));
   rows(document.getElementById('versions'),tags.map((t,i)=>[t,vs[i]]).filter(x=>x[1]>0));
   rows(document.getElementById('gh'),rel.map(r=>[r.tag_name,(r.assets||[]).reduce((a,x)=>a+x.download_count,0)]));
+  const [wt,wm,wi]=await Promise.all([get('w-d-'+ymd(now)),get('w-m-'+ym(now)),get('w-install')]);
+  rows(document.getElementById('win'),[['اليوم',wt],['هذا الشهر',wm],['منذ البداية',wi]]);
   document.getElementById('upd').textContent='آخر تحديث: '+now.toLocaleString('ar-EG');
 })();
 </script>

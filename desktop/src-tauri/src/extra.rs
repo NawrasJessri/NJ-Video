@@ -327,9 +327,42 @@ pub fn remove(paths: &[String], recycle: bool) -> (u64, usize) {
     (freed, n)
 }
 
+// ---------------------------------------------------------------- 1.6 Untertitel
+
+/// 1.6 „In deiner Sprache hören“: Untertiteldatei neben dem Video suchen (z. B. „Titel.ar.vtt“).
+pub fn find_sidecar_subs(video: &Path, lang: &str) -> Option<PathBuf> {
+    let dir = video.parent()?;
+    let stem = video.file_stem()?.to_string_lossy().to_string();
+    let mut found: Vec<PathBuf> = std::fs::read_dir(dir).ok()?.flatten().map(|e| e.path()).filter(|p| {
+        let n = p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+        let ext = p.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
+        (ext == "vtt" || ext == "srt") && n.starts_with(&stem) && n.len() > stem.len() + ext.len() && {
+            let mid = &n[stem.len()..n.len() - ext.len() - 1];
+            let mid = mid.trim_start_matches('.');
+            mid == lang || mid.starts_with(&format!("{lang}-")) || mid.starts_with(&format!("{lang}."))
+        }
+    }).collect();
+    found.sort_by_key(|p| p.to_string_lossy().contains("-orig"));
+    found.into_iter().next()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn sidecar_subs() {
+        let d = std::env::temp_dir().join("nj_sidecar_test");
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        let v = d.join("درس A2.mp4");
+        for n in ["درس A2.mp4", "درس A2.en.vtt", "درس A2.ar-orig.vtt", "درس A2.ar.vtt", "آخر.ar.vtt"] {
+            std::fs::write(d.join(n), "WEBVTT").unwrap();
+        }
+        assert_eq!(find_sidecar_subs(&v, "ar").unwrap().file_name().unwrap().to_string_lossy(), "درس A2.ar.vtt");
+        assert!(find_sidecar_subs(&v, "de").is_none());
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
     #[test]
     fn og_parsing() {
         let html = r#"<meta property="og:image" content="https://a.example/x.jpg?x=1&amp;y=2"><meta property="og:image:width" content="10"><META name="twitter:image" content='https://b.example/y.png'>"#;

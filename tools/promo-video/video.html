@@ -91,7 +91,10 @@ html,body{width:720px;height:1280px;overflow:hidden;font-family:Cairo,sans-serif
 #s8 .box .a{font-size:38px;font-weight:800;color:#fff}
 #s8 .box .v{font-size:26px;font-weight:800;color:#48d6c5;margin-top:2px}
 #s8 .box .b{font-size:24px;font-weight:700;color:#f3cf7a;direction:ltr;margin-top:4px}
-#s8 .thanks{font-size:34px;font-weight:800;color:#fff;margin-top:14px;animation:up .7s 53.2s both}
+#s8 .qr{display:flex;align-items:center;gap:18px;background:#fff;border-radius:24px;padding:10px 22px 10px 10px;animation:up .7s 52.9s both}
+#s8 .qr img{width:150px;height:150px;display:block}
+#s8 .qr span{font-size:26px;font-weight:800;color:#0b1d36}
+#s8 .thanks{font-size:34px;font-weight:800;color:#fff;margin-top:6px;animation:up .7s 53.4s both}
 #s8 .disc{position:absolute;bottom:38px;left:40px;right:40px;text-align:center;font-size:19px;color:#97a5bf;animation:up .7s 53.6s both}
 </style></head>
 <body><div id="stage">
@@ -256,13 +259,27 @@ html,body{width:720px;height:1280px;overflow:hidden;font-family:Cairo,sans-serif
 <section class="scene" id="s8">
   <img class="photo" src="../../app/src/main/res/drawable-nodpi/nj_profile.png">
   <div class="name">نورس جسري</div>
-  <div class="box glass"><div class="a">NJ Video – للعائلة</div><div class="v">الإصدار <span class="ver">2.4.0</span></div><div class="b">github.com/NawrasJessri/NJ-Video</div></div>
+  <div class="box glass"><div class="a">NJ Video – للعائلة</div><div class="v">الإصدار <span class="ver">2.4.0</span></div><div class="b">nawrasjessri.github.io/NJ-Video</div></div>
+  <div class="qr"><img src="../../docs/assets/qr.png"><span>امسح الرمز للتنزيل</span></div>
   <div class="thanks">شكرًا لمتابعتكم</div>
   <div class="disc">للاستخدام الشخصي فقط · يُرجى احترام حقوق المؤلف</div>
 </section>
 </div>
 <script>
-const v=new URLSearchParams(location.search).get('v'); if(v) document.querySelectorAll('.ver').forEach(e=>e.textContent=v);
+const qp=new URLSearchParams(location.search), v=qp.get('v');
+/* Deutsche Fassung: ?lang=de – Texte ersetzen, Layout spiegeln, deutsche Screenshots.
+   Bei neuer Version auch die Texte der Szene „Neu in dieser Version“ hier ergänzen. */
+const DE={"حلّك البسيط لتنزيل الفيديو":"Videos einfach herunterladen","الطريقة ١: نسخ الرابط":"Weg 1: Link kopieren","في يوتيوب أو فيسبوك:":"In YouTube oder Facebook:","«مشاركة» ثم «نسخ الرابط»":"»Teilen« → »Link kopieren«","افتح NJ Video":"NJ Video öffnen","يظهر الرابط المنسوخ تلقائيًا – اضغط عليه":"Der kopierte Link erscheint automatisch – antippen","الطريقة ٢: زر المشاركة":"Weg 2: Teilen","اضغط «مشاركة»":"Auf »Teilen« tippen","واختر NJ Video":"und NJ Video wählen","يظهر الرابط فورًا في التطبيق":"Der Link ist sofort in der App","درس ألماني A2 – الأفعال المنفصلة":"Deutsch A2 – Trennbare Verben","قناة تعليمية · 12:48":"Lernkanal · 12:48","مشاركة":"Teilen","حفظ":"Speichern","نسخ الرابط":"Link kopieren","رسائل":"Nachrichten","بريد":"E-Mail","المزيد":"Mehr","تم نسخ الرابط":"Link kopiert","تم اكتشاف رابط منسوخ – اضغط للصقه":"Kopierter Link erkannt – zum Einfügen tippen","مشاركة عبر":"Teilen über","تم استلام الرابط عبر المشاركة ✓":"Link über Teilen empfangen ✓","ثم":"Dann","اضغط «فيديو» أو «صوت»":"»Video« oder »Audio« tippen","واختر الجودة: 360 أو 720 أو 1080":"Qualität wählen: 360, 720 oder 1080","وأخيرًا":"Zum Schluss","تابع التنزيل بسهولة":"Download bequem verfolgen","أوقفه مؤقتًا وأكمله متى شئت":"Pausieren und jederzeit fortsetzen","جديد في الإصدار":"Neu in Version","أسرع وأقرب إليك 🚀":"Schneller und näher bei dir 🚀","اسمع بالعربي":"In deiner Sprache","الهاتف يقرأ الترجمة":"Das Handy liest Untertitel vor","مشاركة بضغطة":"Teilen mit einem Tipp","فيديو · صوت · حالة":"Video · Audio · Status","فقاعة عائمة":"Schwebende Blase","انسخ واضغط – انتهى":"Kopieren, tippen – fertig","نزّلته من قبل!":"Schon geladen!","وفّر باقتك":"Spart Datenvolumen","🔔 إشعار ذكي":"🔔 Smarte Benachrichtigung","واتساب · قصّ للحالة · شغّل":"WhatsApp · Für Status kürzen · Abspielen","NJ Video – للعائلة":"NJ Video – für die Familie","الإصدار":"Version","امسح الرمز للتنزيل":"Code scannen und laden","شكرًا لمتابعتكم":"Danke fürs Zuschauen","للاستخدام الشخصي فقط · يُرجى احترام حقوق المؤلف":"Nur für den privaten Gebrauch · Bitte Urheberrechte beachten"};
+if(qp.get('lang')==='de'){
+  document.documentElement.lang='de'; document.documentElement.dir='ltr';
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); let n;
+  while(n=w.nextNode()){const k=n.nodeValue.trim(); if(DE[k]) n.nodeValue=n.nodeValue.replace(k,DE[k]);}
+  document.querySelectorAll('.vapp').forEach(e=>e.style.direction='ltr');
+  document.querySelectorAll('img').forEach(i=>{const a=i.getAttribute('src'); if(a&&a.startsWith('shots/ar_')) i.setAttribute('src',a.replace('shots/ar_','shots/de_'));});
+  document.querySelectorAll('.phone .finger').forEach(f=>{f.style.left=(440-parseFloat(f.style.left))+'px';});
+  document.querySelectorAll('.phone .ring').forEach(r=>{r.style.left=(440-parseFloat(r.style.left)-parseFloat(r.style.width))+'px';});
+  document.querySelectorAll('.name').forEach(e=>e.style.direction='rtl');
+} if(v) document.querySelectorAll('.ver').forEach(e=>e.textContent=v);
 document.getAnimations().forEach(a=>a.pause());
 window.seek=(ms)=>{document.getAnimations().forEach(a=>{a.currentTime=ms});};
 window.TOTAL_MS=60000;

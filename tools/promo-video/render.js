@@ -1,5 +1,5 @@
 // Erzeugt das Erklärvideo als MP4 (720x1280, 25 fps) aus video.html.
-// Aufruf:  node tools/promo-video/render.js [ausgabe.mp4] [--preview]
+// Aufruf:  node tools/promo-video/render.js [ausgabe.mp4] [--preview] [--audio=musik.wav] [--lang=de]
 // Benötigt: Playwright (Chromium) und ffmpeg. Die Versionsnummer wird aus buildSrc gelesen.
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
@@ -17,6 +17,7 @@ const opt = (k, d) => (args.find((a) => a.startsWith(`--${k}=`)) || `=${d}`).spl
 const htmlFile = opt('html', 'video.html');
 const scale = parseFloat(opt('scale', '1'));
 const audio = opt('audio', '');
+const lang = opt('lang', ''); // z. B. --lang=de für die deutsche Fassung
 const vw = parseInt(opt('w', '720'), 10);
 const vh = parseInt(opt('h', '1280'), 10);
 const out = path.resolve(args.find((a) => !a.startsWith('--')) || `NJ-Video-${version}-Erklaervideo.mp4`);
@@ -25,7 +26,7 @@ const out = path.resolve(args.find((a) => !a.startsWith('--')) || `NJ-Video-${ve
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'njvid-'));
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: vw, height: vh }, deviceScaleFactor: scale });
-  await page.goto('file://' + path.join(__dirname, htmlFile) + '?v=' + version);
+  await page.goto('file://' + path.join(__dirname, htmlFile) + '?v=' + version + (lang ? '&lang=' + lang : ''));
   await page.evaluate(() => document.fonts.ready);
   const total = await page.evaluate(() => window.TOTAL_MS);
   if (preview) {

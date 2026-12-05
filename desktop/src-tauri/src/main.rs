@@ -500,6 +500,43 @@ async fn nj_probe(app: AppHandle, url: String) -> Result<serde_json::Value, Stri
     .map_err(|e| e.to_string())?
 }
 
+/// Liefert den Text der Untertitel (VTT/SRT) in der gewünschten Sprache – zuerst neben dem Video,
+/// sonst per yt-dlp vom Link (ohne Video). Fehler „nosubs“, wenn es keine gibt.
+#[tauri::command]
+async fn nj_subs(app: AppHandle, path: String, url: String, lang: String) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        if !lang.chars().all(|c| c.is_ascii_alphabetic()) || lang.is_empty() || lang.len() > 3 {
+            return Err("lang".into());
+        }
+        if let Some(f) = extra::find_sidecar_subs(Path::new(&path), &lang) {
+            return std::fs::read_to_string(f).map_err(|e| e.to_string());
+        }
+        if !url.starts_with("http") {
+            return Err("nosubs".into());
+        }
+        let dir = std::env::temp_dir().join("nj_dub");
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+        let ytdlp = ytdlp_path(&app)?;
+        let langs = format!("{lang},{lang}-orig,{lang}-.*");
+        let tpl = dir.join("s.%(ext)s").to_string_lossy().to_string();
+        let _ = tool_command(&app, &ytdlp)
+            .args(["--skip-download", "--write-subs", "--write-auto-subs", "--no-playlist", "--no-warnings",
+                   "--sub-langs", &langs, "--sub-format", "vtt/srt/best", "-o", &tpl, "--", &url])
+            .output()
+            .map_err(|e| e.to_string())?;
+        let mut files: Vec<PathBuf> = std::fs::read_dir(&dir).map_err(|e| e.to_string())?.flatten().map(|e| e.path())
+            .filter(|p| matches!(p.extension().and_then(|e| e.to_str()), Some("vtt") | Some("srt"))).collect();
+        files.sort_by_key(|p| p.to_string_lossy().contains("-orig"));
+        match files.first() {
+            Some(f) => std::fs::read_to_string(f).map_err(|e| e.to_string()),
+            None => Err("nosubs".into()),
+        }
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 #[tauri::command]
 async fn nj_update_ytdlp(app: AppHandle) -> Result<String, String> {
     tauri::async_runtime::spawn_blocking(move || {
@@ -1162,7 +1199,7 @@ fn main() {
             nj_open, nj_reveal, nj_open_log, nj_settings, nj_tray_labels, nj_compress,
             nj_tool, nj_images, nj_vault_state, nj_vault_setpw, nj_vault_list, nj_vault_add, nj_vault_restore,
             nj_vault_delete, nj_clean_scan, nj_clean_delete, nj_install_update,
-            nj_toast_url, nj_toast_action
+            nj_toast_url, nj_toast_action, nj_subs
         ])
         .run(tauri::generate_context!())
         .expect("NJ Video konnte nicht gestartet werden");

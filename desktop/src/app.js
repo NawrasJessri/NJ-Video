@@ -912,6 +912,236 @@
     if (api.real) checkUpdate(false);
   })();
 
+  // ---------- 1.6: Fehler erklären ----------
+  const ERR_RULES = [
+    ['network', /unable to download webpage|timed out|getaddrinfo|connection (reset|refused|aborted)|network is unreachable|temporary failure|ssl|errno 1100[14]/i, false],
+    ['bot', /not a bot|429|too many requests|rate.?limit/i, true],
+    ['private', /private video|this video is private|login required|log in|sign in to|cookies/i, false],
+    ['age', /age[- ]restrict|confirm your age|inappropriate for some users/i, false],
+    ['removed', /video unavailable|has been removed|no longer available|does not exist|404/i, false],
+    ['geo', /not available in your country|geo.?restrict|blocked it in your country/i, false],
+    ['unsupported', /unsupported url|no video formats found|no suitable formats/i, true],
+    ['storage', /no space left|disk full|errno 28/i, false],
+    ['permission', /permission denied|access is denied|errno 13/i, false],
+    ['outdated', /please update|signature extraction|nsig|unable to extract|player response|requested format is not available/i, true],
+  ];
+  function errInfo(text) {
+    const r = ERR_RULES.find(([, re]) => re.test(text || ''));
+    const k = r ? r[0] : 'unknown';
+    return { reason: t('err_' + k), fix: t('err_' + k + '_fix'), upd: r ? r[2] : true };
+  }
+  const _renderDownloads = renderDownloads;
+  renderDownloads = function () {
+    _renderDownloads();
+    downloads.filter((d) => d.state === 'error').forEach((d) => {
+      const el = document.querySelector(`#dlList .item[data-id="${d.id}"] .grow`);
+      if (!el) return;
+      const e = errInfo(d.error);
+      el.insertAdjacentHTML('beforeend', `<div class="errhint"><b>💡 ${esc(e.reason)}</b><small>${esc(e.fix)}</small>${e.upd ? `<span class="link" data-a="updretry">${t('err_update_retry')}</span>` : ''}</div>`);
+    });
+  };
+  $('#dlList').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-a="updretry"]');
+    if (!b) return;
+    const d = downloads.find((x) => x.id === b.closest('.item').dataset.id);
+    toast(t('err_updating'), 30000);
+    try { info.ytdlp = await api.updateYtdlp(); renderSettings(); toast(t('ytdlp_ok')); } catch { toast(t('ytdlp_fail')); }
+    if (d) { d.state = 'waiting'; pump(); renderDownloads(); }
+  });
+
+  // ---------- 1.6: Schon geladen? ----------
+  function normUrl(u) {
+    try {
+      const x = new URL(u.trim());
+      const host = x.hostname.replace(/^(www|m|mobile)\./, '');
+      if (host === 'youtu.be') return 'yt:' + x.pathname.slice(1);
+      if (host.endsWith('youtube.com')) {
+        const v = x.searchParams.get('v') || (x.pathname.match(/\/(shorts|live|embed)\/([^/?#]+)/) || [])[2];
+        if (v) return 'yt:' + v;
+      }
+      return host + x.pathname.replace(/\/+$/, '') + (x.search && !/facebook|instagram|tiktok/.test(host) ? x.search : '');
+    } catch { return (u || '').trim(); }
+  }
+  async function findDuplicate(url) {
+    const n = normUrl(url);
+    for (const h of history) {
+      if (!h.path || !h.url || normUrl(h.url) !== n) continue;
+      const f = await api.fileInfo(h.path).catch(() => null);
+      if (f && f.exists) return h;
+    }
+    return null;
+  }
+  // Startknopf im Qualitätsblatt: zuerst prüfen, ob der Link schon geladen wurde
+  const qStartBtn = $('#qStart');
+  qStartBtn.addEventListener('click', async (e) => {
+    if (qStartBtn.dataset.force) { delete qStartBtn.dataset.force; return; }
+    if (sheetUrls.length !== 1) return;
+    e.stopImmediatePropagation();
+    const h = await findDuplicate(sheetUrls[0]);
+    if (!h) { qStartBtn.dataset.force = '1'; qStartBtn.click(); return; }
+    dialog(`<h2>🧠 ${t('dup_title')}</h2><p class="muted" dir="auto" style="margin-top:6px">${esc(h.title || '')}</p><p style="margin-top:6px">${t('dup_desc')}</p>`,
+      [[t('dup_open'), () => { closeSheet(); openPlayer(h.path, h.title); }],
+       [t('dup_again'), () => { qStartBtn.dataset.force = '1'; qStartBtn.click(); }],
+       [t('cancel'), null]]);
+  }, true);
+
+  // ---------- 1.6: In deiner Sprache hören (Untertitel vorlesen) ----------
+  const dub = { on: false, lang: store.get('dubLang', lang), cues: [], idx: -1, state: 'off' };
+  function parseSubs(text) {
+    const clean = (s) => s.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\{[^}]*\}/g, '').trim();
+    const ts = (s) => { const m = s.trim().replace(',', '.').match(/(?:(\d+):)?(\d+):(\d+)\.(\d+)/); return m ? ((+m[1] || 0) * 3600 + +m[2] * 60 + +m[3] + +('0.' + m[4])) : 0; };
+    const raw = [];
+    (text || '').replace(/\r/g, '').split(/\n\n+/).forEach((blk) => {
+      const lines = blk.split('\n');
+      const i = lines.findIndex((l) => l.includes('-->'));
+      if (i < 0) return;
+      const [a, b] = lines[i].split('-->');
+      const body = lines.slice(i + 1).map(clean).filter(Boolean);
+      if (body.length) raw.push({ start: ts(a), end: ts(b), lines: body });
+    });
+    // rollende Auto-Untertitel: bereits gesprochene Zeilen entfernen
+    const cues = [];
+    let last = '';
+    raw.forEach((c) => {
+      const fresh = c.lines.filter((l) => l !== last && !last.endsWith(l));
+      if (!fresh.length) return;
+      last = c.lines[c.lines.length - 1];
+      cues.push({ start: c.start, end: c.end, text: fresh.join(' ') });
+    });
+    // zu Sätzen zusammenfassen
+    const out = [];
+    let cur = null;
+    cues.forEach((c) => {
+      if (cur && c.start - cur.end < 1.2 && cur.end - cur.start < 6.5 && !/[.!?؟。]$/.test(cur.text)) { cur.text += ' ' + c.text; cur.end = c.end; }
+      else { if (cur) out.push(cur); cur = { ...c }; }
+    });
+    if (cur) out.push(cur);
+    return out;
+  }
+  const voiceFor = (l) => speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith(l));
+  function dubRender() {
+    $('#dubSw').checked = dub.on;
+    $$('#dubLangs button').forEach((b) => b.classList.toggle('on', b.dataset.l === dub.lang));
+    $('#dubState').textContent = t('dub_' + dub.state);
+    $('#dubVoice').hidden = dub.state !== 'novoice';
+  }
+  function dubStop(keepOn) {
+    try { speechSynthesis.cancel(); } catch {}
+    video.volume = 1;
+    dub.cues = []; dub.idx = -1;
+    if (!keepOn) { dub.on = false; dub.state = 'off'; }
+    dubRender();
+  }
+  async function dubStart() {
+    dubStop(true);
+    dub.on = true;
+    if (!('speechSynthesis' in window)) { dub.state = 'novoice'; return dubRender(); }
+    if (!voiceFor(dub.lang)) { await new Promise((r) => setTimeout(r, 400)); }
+    if (!voiceFor(dub.lang)) { dub.state = 'novoice'; return dubRender(); }
+    dub.state = 'loading'; dubRender();
+    const path = playerPath;
+    const h = history.find((x) => x.path === path);
+    try {
+      const txt = await api.subs(path, (h && h.url) || '', dub.lang);
+      if (path !== playerPath || !dub.on) return;
+      dub.cues = parseSubs(txt);
+      dub.state = dub.cues.length ? 'ready' : 'nosubs';
+    } catch { dub.state = 'nosubs'; }
+    if (dub.state === 'ready') video.volume = 0.22;
+    dubRender();
+  }
+  video.addEventListener('timeupdate', () => {
+    if (!dub.on || dub.state !== 'ready' || video.paused) return;
+    const now = video.currentTime;
+    const i = dub.cues.findIndex((c) => now >= c.start && now < c.end);
+    if (i < 0 || i === dub.idx) return;
+    dub.idx = i;
+    const c = dub.cues[i];
+    const u = new SpeechSynthesisUtterance(c.text);
+    u.voice = voiceFor(dub.lang);
+    u.lang = u.voice ? u.voice.lang : dub.lang;
+    const dur = Math.max(0.5, c.end - c.start);
+    u.rate = Math.min(1.75, Math.max(0.95, (c.text.length * 1000 / dur / 1000) / 14)) * (video.playbackRate || 1);
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  });
+  video.addEventListener('pause', () => { if (dub.on) speechSynthesis.cancel(); });
+  video.addEventListener('seeked', () => { dub.idx = -1; if (dub.on) speechSynthesis.cancel(); });
+  $('#dubSw').addEventListener('change', (e) => (e.target.checked ? dubStart() : dubStop()));
+  $$('#dubLangs button').forEach((b) => b.addEventListener('click', () => {
+    dub.lang = b.dataset.l; store.set('dubLang', dub.lang);
+    if (dub.on) dubStart(); else dubRender();
+  }));
+  $('#dubVoice').addEventListener('click', () => api.openUrl('ms-settings:speech').catch(() => toast(t('dub_voice_hint'), 9000)));
+  const _stopPlayer = stopPlayer;
+  stopPlayer = function () { dubStop(); _stopPlayer(); };
+  try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } catch {}
+
+  // ---------- 1.6: Akku-Schutz ----------
+  let batteryPaused = [];
+  if (navigator.getBattery) navigator.getBattery().then((bat) => {
+    const check = () => {
+      if (!store.get('batteryGuard', true)) return;
+      if (!bat.charging && bat.level <= 0.15) {
+        const run = downloads.filter((d) => d.state === 'running' || d.state === 'waiting');
+        if (!run.length) return;
+        run.forEach((d) => { if (d.state === 'waiting') d.state = 'paused'; else { d.pausing = true; api.cancel(d.id); } });
+        batteryPaused = run.map((d) => d.id);
+        api.notify('NJ Video', t('battery_paused'));
+        renderDownloads();
+      } else if ((bat.charging || bat.level >= 0.2) && batteryPaused.length) {
+        downloads.filter((d) => batteryPaused.includes(d.id) && d.state === 'paused').forEach((d) => (d.state = 'waiting'));
+        batteryPaused = [];
+        api.notify('NJ Video', t('battery_resumed'));
+        pump(); renderDownloads();
+      }
+    };
+    bat.addEventListener('levelchange', check);
+    bat.addEventListener('chargingchange', check);
+  }).catch(() => {});
+  $('#batteryGuard').checked = store.get('batteryGuard', true);
+  $('#batteryGuard').addEventListener('change', (e) => store.set('batteryGuard', e.target.checked));
+
+  // ---------- 1.6: NJ Video teilen + anonyme Zählung (nur mit Zustimmung) ----------
+  const SITE = 'https://nawrasjessri.github.io/NJ-Video/';
+  function shareApp() {
+    dialog(`<div style="text-align:center"><h2>${t('share_app')}</h2><p class="muted" style="margin:4px 0 12px">${t('share_app_desc')}</p>
+      <img src="assets/qr.png" alt="QR" style="width:220px;height:220px;border-radius:16px;background:#fff;padding:8px">
+      <div dir="ltr" style="margin-top:10px;font-weight:700">${SITE.replace('https://', '')}</div></div>`,
+      [[t('copy_link'), async () => { try { await navigator.clipboard.writeText(t('share_msg') + '\n' + SITE); toast(t('copied')); } catch {} return 'keep'; }],
+       [t('open_site'), () => api.openUrl(SITE)], [t('close'), null]]);
+  }
+  $('#shareApp').addEventListener('click', shareApp);
+  const STATS_NS = 'https://abacus.jasoncameron.dev/hit/njvideo-nawras/';
+  async function statsPing() {
+    if (store.get('stats', null) !== true) return;
+    const pad = (n) => String(n).padStart(2, '0');
+    const d = new Date();
+    const ym = d.getUTCFullYear() + pad(d.getUTCMonth() + 1);
+    const keys = ['w-install', 'w-d-' + ym + pad(d.getUTCDate()), 'w-m-' + ym, 'w-v-' + info.version, 'w-l-' + lang + '-' + ym];
+    const sent = store.get('statsSent', []);
+    for (const k of keys.filter((k) => !sent.includes(k))) {
+      try { const r = await fetch(STATS_NS + k, { cache: 'no-store', credentials: 'omit' }); if (r.ok) sent.push(k); } catch {}
+    }
+    store.set('statsSent', [...new Set(['w-install', ...sent.slice(-40)])].filter((k) => k !== 'w-install' || sent.includes('w-install')));
+  }
+  function statsAsk() {
+    dialog(`<h2>📊 ${t('stats_title')}</h2><p style="margin-top:8px">${t('stats_desc')}</p>`,
+      [[t('stats_yes'), () => { store.set('stats', true); renderSettings(); statsPing(); }],
+       [t('stats_no'), () => { store.set('stats', false); renderSettings(); }]], true);
+  }
+  $('#statsSw').addEventListener('change', (e) => { store.set('stats', e.target.checked); if (e.target.checked) statsPing(); });
+  const _renderSettings = renderSettings;
+  renderSettings = function () { _renderSettings(); $('#statsSw').checked = store.get('stats', null) === true; };
+  const _startupDialogs = startupDialogs;
+  startupDialogs = function () {
+    const hadDialog = !store.get('consent2', false) || store.get('seenVersion', '') !== info.version;
+    _startupDialogs();
+    if (!hadDialog && store.get('stats', null) === null) statsAsk();
+  };
+  setTimeout(statsPing, 4000);
+  setInterval(statsPing, 6 * 3600 * 1000);
+
   // Für die Vorschau
   // ---------- 1.5: Für Status teilen, Tempo, Bild für Bild ----------
   $$('#tSeg button, #tSpd button').forEach((b) => b.addEventListener('click', () => { b.parentElement.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); }));
@@ -948,7 +1178,7 @@
   $('#smartGo').addEventListener('click', () => (smartNow === 'audio' ? $('#btnAudio') : $('#btnVideo')).click());
 
   const _applyLang = applyLang;
-  applyLang = function () { _applyLang(); updateSmart(); };
+  applyLang = function () { _applyLang(); updateSmart(); dubRender(); };
 
-  window.NJ_DEMO = { show, enqueue, setLang: (l) => { lang = l; applyLang(); }, history: (h) => { history = h; renderHistory(); renderFavorites(); }, favs: (ids) => { favs = new Set(ids); renderHistory(); renderFavorites(); }, closeDialog: () => ($('#dlg').hidden = true), openSheet, openPlayer, openTools, consentDialog, toolEvent: onToolEvent, runTool };
+  window.NJ_DEMO = { show, enqueue, fail: (msg) => { const d = downloads[0]; if (d) { if (d.state === 'running') api.cancel(d.id); setTimeout(() => onEvent({ id: d.id, kind: 'done', ok: false, error: msg }), 50); } }, parseSubs, errInfo, normUrl, shareApp, statsAsk, setLang: (l) => { lang = l; applyLang(); }, history: (h) => { history = h; renderHistory(); renderFavorites(); }, favs: (ids) => { favs = new Set(ids); renderHistory(); renderFavorites(); }, closeDialog: () => ($('#dlg').hidden = true), openSheet, openPlayer, openTools, consentDialog, toolEvent: onToolEvent, runTool };
 })();

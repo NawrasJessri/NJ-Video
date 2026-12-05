@@ -1,0 +1,74 @@
+<!doctype html>
+<!-- NJ Video – Titelbild (Thumbnail) für YouTube/Facebook (?fmt=wide, 1280×720) oder Reels/Shorts (?fmt=tall, 720×1280).
+     Name nur einmal arabisch – die Foto-Medaille zeigt bereits „Nawras Jessri“. ?lang=de für Deutsch. -->
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Cairo;src:url(../../app/src/main/res/font/cairo.ttf);font-weight:100 900}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Cairo,sans-serif;overflow:hidden;background:#0b1d36}
+#c{position:relative;overflow:hidden;background:linear-gradient(155deg,#0b1d36 0%,#1c1340 55%,#06343a 100%);display:flex;align-items:center}
+.blob{position:absolute;border-radius:50%;filter:blur(80px)}
+.b1{width:560px;height:560px;background:#d9a441;opacity:.38;top:-200px;right:-120px}
+.b2{width:600px;height:600px;background:#2bb3a9;opacity:.35;bottom:-240px;left:-160px}
+.txt{position:relative;z-index:2;display:flex;flex-direction:column}
+.photo{border-radius:50%;border:7px solid #d9a441;box-shadow:0 0 0 12px rgba(217,164,65,.2),0 24px 60px rgba(0,0,0,.5)}
+.who{display:flex;align-items:center;gap:20px}
+.name{font-weight:800;color:#fff}
+.badge{align-self:flex-start;font-weight:800;color:#0b1d36;background:linear-gradient(135deg,#48d6c5,#128a86);border-radius:16px;padding:2px 18px}
+.head{font-weight:900;color:#fff;line-height:1.15}
+.head em{font-style:normal;background:linear-gradient(90deg,#f6cf72,#ffe7a8);-webkit-background-clip:text;color:transparent}
+.logo{font-weight:800;direction:ltr;background:linear-gradient(90deg,#f6cf72,#fff 50%,#48d6c5);-webkit-background-clip:text;color:transparent;line-height:1}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips span{background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.28);border-radius:18px;color:#fff;font-weight:700;padding:4px 16px}
+.phone{position:relative;z-index:2;border-radius:46px;overflow:hidden;box-shadow:0 0 0 10px #0e1118,0 40px 90px rgba(0,0,0,.6);flex:none}
+.phone img{width:100%;height:100%;display:block}
+/* 16:9 */
+.wide #c{width:1280px;height:720px;padding:0 70px;gap:60px}
+.wide .txt{flex:1;gap:16px}
+.wide .photo{width:130px;height:130px}
+.wide .name{font-size:52px}
+.wide .badge{font-size:24px}
+.wide .head{font-size:68px}
+.wide .logo{font-size:84px}
+.wide .chips span{font-size:22px}
+.wide .phone{width:300px;height:645px;transform:rotate(-4deg)}
+/* 9:16 */
+.tall #c{width:720px;height:1280px;flex-direction:column;justify-content:center;padding:50px 50px;gap:30px;text-align:center}
+.tall .txt{gap:12px;align-items:center}
+.tall .who{flex-direction:column;gap:6px}
+.tall .photo{width:170px;height:170px}
+.tall .name{font-size:56px}
+.tall .badge{align-self:center;font-size:26px}
+.tall .head{font-size:66px}
+.tall .logo{font-size:82px}
+.tall .chips{justify-content:center}
+.tall .chips span{font-size:24px}
+.tall .phone{width:230px;height:494px;transform:rotate(-4deg)}
+</style></head>
+<body><div id="c">
+  <div class="blob b1"></div><div class="blob b2"></div>
+  <div class="txt">
+    <div class="who"><img class="photo" src="../../app/src/main/res/drawable-nodpi/nj_profile.png"><div class="name">نورس جسري</div></div>
+    <div class="head" data-de="Jedes Video<br><em>mit einem Tipp</em>">نزّل أي فيديو<br><em>بضغطة واحدة</em></div>
+    <div class="logo">NJ Video</div>
+    <span class="badge"><span data-de="Neu ·">جديد ·</span> <span class="ver"></span></span>
+    <div class="chips">
+      <span data-de="🗣️ In deiner Sprache">🗣️ اسمع بالعربي</span>
+      <span data-de="📤 Teilen &amp; laden">📤 مشاركة بضغطة</span>
+      <span data-de="🫧 Schwebende Blase">🫧 فقاعة عائمة</span>
+    </div>
+  </div>
+  <div class="phone"><img src="shots/ar_home_light.png"></div>
+</div>
+<script>
+const q=new URLSearchParams(location.search);
+document.body.className=q.get('fmt')==='tall'?'tall':'wide';
+document.querySelectorAll('.ver').forEach(e=>e.textContent=q.get('v')||'');
+if(q.get('lang')==='de'){
+  document.documentElement.lang='de';document.documentElement.dir='ltr';
+  document.querySelectorAll('[data-de]').forEach(e=>e.innerHTML=e.dataset.de);
+  document.querySelector('.phone img').src='shots/de_home_light.png';
+  document.querySelector('.name').style.direction='rtl';
+}
+</script>
+</body></html>

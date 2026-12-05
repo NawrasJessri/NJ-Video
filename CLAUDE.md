@@ -84,5 +84,11 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 - Kachel `NjTileService` und Widgets gab es schon vorher – nicht erneut als neu vorschlagen.
 - Android erlaubt kein Erkennen des Kopierens im Hintergrund (ab Android 10) – deshalb Blase/Kachel/Teilen.
 
+## Seit Windows 1.6.0
+- Fehler erklären (`errInfo`), „Schon geladen“ (`findDuplicate`), „In deiner Sprache hören“ (Rust `nj_subs` + `extra::find_sidecar_subs`,
+  Web Speech API), Akku-Schutz (`navigator.getBattery`), Teilen + QR (`assets/qr.png`), anonyme Zählung mit Schlüsseln `w-*` (stats.html).
+- Erklärvideo: `render.js … --lang=de` erzeugt die deutsche Fassung (Texte in `DE` in video.html, bei neuer Version Szene 6 ergänzen);
+  Titelbilder: `node tools/promo-video/cover.js <datei>.png wide|tall ar|de`.
+
 ## Neue App-Ideen
 - Ausgewählte Ideen für eigene, neue Apps: `tools/ideen/neue-apps.md` – erst nach Einzelbesprechung beginnen.

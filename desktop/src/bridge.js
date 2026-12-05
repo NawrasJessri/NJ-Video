@@ -38,6 +38,7 @@
       cleanScan: (dirs, history) => invoke('nj_clean_scan', { dirs, history }),
       cleanDelete: (paths, recycle) => invoke('nj_clean_delete', { paths, recycle }),
       installUpdate: (url) => invoke('nj_install_update', { url }),
+      subs: (path, url, lang) => invoke('nj_subs', { path, url, lang }),
       fileSrc: (p) => T.core.convertFileSrc(p),
       notify: async (title, body) => {
         try {
@@ -55,7 +56,7 @@
   const noop = async () => {};
   window.NJ_API = {
     real: false,
-    init: async () => ({ videoDir: 'C:\\Users\\Nawras\\Downloads\\NJ Video\\Video', audioDir: 'C:\\Users\\Nawras\\Downloads\\NJ Video\\Audio', ytdlp: '2026.11.20', version: '1.4.0', portable: false, deno: true }),
+    init: async () => ({ videoDir: 'C:\\Users\\Nawras\\Downloads\\NJ Video\\Video', audioDir: 'C:\\Users\\Nawras\\Downloads\\NJ Video\\Audio', ytdlp: '2026.11.20', version: '1.6.0', portable: false, deno: true }),
     start: async (job) => {
       let p = 0;
       setTimeout(() => handler({ id: job.id, kind: 'title', title: 'Deutsch A2 – Trennbare Verben' }), 600);
@@ -90,6 +91,7 @@
     cleanScan: async () => { await new Promise((r) => setTimeout(r, 700)); return { duplicates: [{ path: 'C:\\v\\درس A2.mp4', size: 86e6, keep: true }, { path: 'C:\\v\\درس A2 (2).mp4', size: 86e6, keep: false }, { path: 'C:\\v\\أنشودة (HD).mp3', size: 4e6, keep: false }], temp: [{ path: 'C:\\v\\x.mp4.part', size: 380e6, keep: false }], large: [{ path: 'C:\\v\\Film.mkv', size: 1.4e9, keep: false }], old: [{ path: 'C:\\v\\alt.mp4', size: 220e6, keep: false }], missing: ['C:\\gone.mp4', 'C:\\gone2.mp3'] }; },
     cleanDelete: async (p) => ({ freed: 470e6, count: p.length }),
     installUpdate: noop,
+    subs: async () => 'WEBVTT\n\n00:00:00.500 --> 00:00:03.000\nمرحبًا بكم في درس اليوم.\n\n00:00:03.500 --> 00:00:07.000\nسنتعلم الأفعال المنفصلة.\n',
     fileSrc: (p) => p,
     notify: noop,
   };

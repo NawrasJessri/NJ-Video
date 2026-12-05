@@ -297,3 +297,9 @@ main{padding-bottom:110px}
 .tsub .seg{margin-inline-start:0}
 .tsub .primary{flex:0 0 auto;padding:10px 22px;font-size:15px}
 .tframe{gap:8px;margin-top:6px}
+
+/* 1.6 */
+.errhint{margin-top:6px;padding:8px 10px;border-radius:12px;background:rgba(240,170,60,.14);border:1px solid rgba(240,170,60,.35);display:flex;flex-direction:column;gap:2px}
+.errhint b{font-size:13px}.errhint small{font-size:12px;opacity:.85}.errhint .link{align-self:flex-start;margin-top:2px;color:var(--teal);text-decoration:underline;cursor:pointer}
+.dubcard{margin-top:14px}.dube{font-size:26px;width:36px;text-align:center}
+#dubLangs{flex:1}

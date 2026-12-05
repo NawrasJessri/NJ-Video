@@ -4,6 +4,13 @@
 - Installer: https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Setup.exe
 - Portable (ohne Installation, ZIP entpacken und „NJ Video.exe“ starten): https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Portable.zip
 
+### Neu in 1.6
+- **In deiner Sprache hören** (Player): Windows liest arabische, deutsche oder englische Untertitel synchron vor, der Originalton wird leiser (22 %). Untertitel neben dem Video oder per Link; benötigt eine installierte Windows-Stimme
+- **Schon geladen!** – Hinweis vor dem erneuten Laden eines vorhandenen Videos (Öffnen oder erneut laden)
+- **Verständliche Fehler**: Ursache und Lösung unter jedem fehlgeschlagenen Download, „Bibliothek aktualisieren und erneut versuchen“
+- **Akku-Schutz** für Laptops (Pause bei 15 %, Fortsetzen beim Laden)
+- **NJ Video teilen** mit QR-Code; freiwillige **anonyme Zählung** (nur nach Zustimmung, ohne Kennung)
+
 ### 1.5.1
 - Status-Studio (Vorlagen) und Text-Sticker nach Rückmeldung entfernt – Für Status teilen, Tempo, Bild für Bild und smarter Link bleiben
 

@@ -190,6 +190,11 @@
           <div class="speeds" dir="ltr"><button id="abA">A</button><button id="abB">B</button><button id="abX">✕</button></div>
         </div>
       </div>
+      <div class="glass group dubcard">
+        <div class="row"><span class="dube">🗣️</span><div class="grow"><b data-t="dub_title"></b><small id="dubState"></small></div><label class="sw"><input type="checkbox" id="dubSw"><i></i></label></div>
+        <div class="row"><div class="speeds" id="dubLangs"><button data-l="ar">العربية</button><button data-l="de">Deutsch</button><button data-l="en">English</button></div>
+          <button class="pill" id="dubVoice" data-t="dub_install" hidden></button></div>
+      </div>
     </section>
 
     <!-- Einstellungen -->
@@ -215,6 +220,8 @@
           <div class="glass group">
             <div class="row"><span class="gi g-teal sm"><svg><use href="#i-paste"/></svg></span><div class="grow"><b data-t="watch_clip"></b><small data-t="watch_clip_desc"></small></div><label class="sw"><input type="checkbox" id="watchClip"><i></i></label></div>
             <div class="row"><span class="gi g-navy sm"><svg><use href="#i-tray"/></svg></span><div class="grow"><b data-t="close_tray"></b><small data-t="close_tray_desc"></small></div><label class="sw"><input type="checkbox" id="closeTray"><i></i></label></div>
+            <div class="row"><span class="gi g-gold sm"><svg><use href="#i-update"/></svg></span><div class="grow"><b data-t="battery_guard"></b><small data-t="battery_guard_desc"></small></div><label class="sw"><input type="checkbox" id="batteryGuard"><i></i></label></div>
+            <div class="row"><span class="gi g-violet sm"><svg><use href="#i-shield"/></svg></span><div class="grow"><b data-t="stats_setting"></b><small data-t="stats_setting_desc"></small></div><label class="sw"><input type="checkbox" id="statsSw"><i></i></label></div>
             <button class="row btn" id="openLog"><span class="gi g-slate sm"><svg><use href="#i-doc"/></svg></span><b class="grow" data-t="open_log"></b></button>
           </div>
           <h3 data-t="s_updates"></h3>
@@ -232,6 +239,7 @@
             <div class="ver" dir="ltr">NJ Video · v<span class="appv"></span></div>
             <div class="muted" id="portableTag" data-t="portable" hidden></div>
             <p class="muted" data-t="about_text"></p>
+            <button class="pill" id="shareApp" style="margin-top:8px" data-t="share_app"></button>
           </div>
           <div class="glass disc"><b data-t="disclaimer_title"></b><p data-t="disclaimer"></p><small id="consentDate"></small></div>
           <div class="glass disc"><b data-t="privacy_title"></b><p data-t="privacy"></p></div>
