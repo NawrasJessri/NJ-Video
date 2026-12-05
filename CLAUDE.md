@@ -99,6 +99,8 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
   Glas-Widget mit Foto (3.3.0) und 2×2-Farbkacheln gefielen nicht – nicht erneut vorschlagen. Vorschau: Test `NjWidgetShotTest`.
 - Facebook-Stories (`NjFbStories.kt`): WebView-Browser, Erkennung per JS + `shouldInterceptRequest` (fbcdn, efg-Tag → DASH Bild/Ton, mit FFmpeg zusammengefügt);
   Zugang: Seite Status, Story-Link auf der Startseite (`NjSmartLink.FbStory`). yt-dlp kann keine Stories.
+  3.3.2: Anmeldung über `NjFbLogin` (Chrome-UA ohne `wv`, Login-Seite wenn kein `c_user`-Cookie, fb://-/intent://-Links abgefangen).
+  Facebook ist in der Sandbox nicht erreichbar – Änderungen nur auf dem Gerät des Nutzers prüfbar.
 
 ## Neue App-Ideen
 - Ausgewählte Ideen für eigene, neue Apps: `tools/ideen/neue-apps.md` – erst nach Einzelbesprechung beginnen.

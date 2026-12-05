@@ -614,7 +614,8 @@
     <string name="nj_backup_restored">Restored (%1$d new entries)</string>
     <string name="nj_backup_failed">Backup file could not be processed</string>
     <string name="nj_whats_new_title">What\'s new in version %1$s</string>
-    <string name="nj_whats_new_body">• New widgets in the modern “Liquid Glass” design – clear with a glowing edge, in the app or device language
+    <string name="nj_whats_new_body">• Facebook stories fixed: the sign-in page now appears directly with a “Sign in” button, the keyboard and download button no longer cover the fields, and “Open the Facebook app” links are ignored
+• New widgets in the modern “Liquid Glass” design – clear with a glowing edge, in the app or device language
 • Large widget: “Video | Audio” switch and a big “Download” button; while downloading, a progress ring with “View” and “Cancel”
 • Small single widgets (1×1): Video, Audio, Status – add only what you need
 • Facebook stories: open a story inside NJ Video and save it (from the Status page or by pasting a story link)
@@ -994,4 +995,6 @@
     <string name="nj_wg_cancel">✕ Cancel</string>
     <string name="nj_widget_spaste_title">NJ Video – Status</string>
     <string name="nj_widget_spaste_desc">Downloads the copied link and cuts it for status</string>
+    <string name="nj_fb_login_needed">Sign in to Facebook first – it stays on your phone only</string>
+    <string name="nj_fb_login">Sign in</string>
 </resources>

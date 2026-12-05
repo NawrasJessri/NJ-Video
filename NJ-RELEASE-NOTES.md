@@ -1,4 +1,11 @@
-## NJ Video 3.3.1
+## NJ Video 3.3.2
+
+**Behoben**
+- **Facebook-Stories – Anmeldung**: Nutzer konnte sich nicht anmelden. Jetzt: ohne Cookie `c_user` direkt `m.facebook.com/login/?next=…`, Hinweis + Knopf „Anmelden“ statt Download-Knopf (`NjFbLogin`);
+  User-Agent wie Chrome für Android (ohne `wv`, sonst zeigt Facebook nur „App öffnen“); `fb://`/`intent://`/`market://` werden abgefangen (`browser_fallback_url` wird geladen);
+  Download-Knopf überdeckt die Seite nicht mehr (unter dem Browser statt darüber), Tastatur schiebt die Seite hoch (`adjustResize`, `imePadding`); Cookies werden nach jedem Laden gespeichert.
+
+**Aus 3.3.1**
 
 **Geändert** (Wunsch des Nutzers – Glas-Widget mit Foto aus 3.3.0 gefiel nicht; Entwürfe vorab gezeigt, Stil „Liquid Glass“ gewählt)
 - **Haupt-Widget 2×2 „Liquid Glass“** (`nj_widget.xml`, `nj_wg_glass.xml`, `NjWidgetState` in `NjWidget.kt`): klares Glas mit Lichtrand, Umschalter Video|Audio (Broadcast `WIDGET_MODE`, gespeichert in `nj_wg_mode`), Knopf „Einfügen & laden“; beim Download Fortschrittsring + Prozent, „Anzeigen“ (Downloads-Tab) und „Abbrechen“ (`WIDGET_CANCEL` → `DownloaderV2.cancel`)

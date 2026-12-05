@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -119,6 +120,16 @@ object NjFbMedia {
     }
 }
 
+/** Anmeldung bei Facebook: Cookie „c_user“ ist nur nach dem Einloggen gesetzt (bleibt auf dem Gerät). */
+object NjFbLogin {
+    const val LOGIN_URL = "https://m.facebook.com/login/"
+    /** Normales Chrome für Android – mit WebView-Kennung („wv“) zeigt Facebook oft nur „App öffnen“ statt der Anmeldung. */
+    const val UA = "Mozilla/5.0 (Linux; Android 14; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+
+    fun loggedIn(): Boolean =
+        runCatching { CookieManager.getInstance().getCookie("https://m.facebook.com")?.contains("c_user=") == true }.getOrDefault(false)
+}
+
 class NjFbStoriesActivity : ComponentActivity() {
     companion object {
         const val EXTRA_URL = "nj_fb_url"
@@ -132,7 +143,10 @@ class NjFbStoriesActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val start = intent.getStringExtra(EXTRA_URL)?.takeIf { it.contains("facebook.com") } ?: "https://m.facebook.com/"
+        val wanted = intent.getStringExtra(EXTRA_URL)?.takeIf { it.contains("facebook.com") } ?: "https://m.facebook.com/"
+        // Nicht angemeldet → direkt die Anmeldeseite, danach zurück zur gewünschten Seite
+        val start = if (NjFbLogin.loggedIn()) wanted
+            else NjFbLogin.LOGIN_URL + "?next=" + android.net.Uri.encode(wanted)
         setContent { NjFbStoriesScreen(start) { finish() } }
     }
 }
@@ -152,12 +166,13 @@ private fun NjFbStoriesScreen(startUrl: String, onClose: () -> Unit) {
     var message by remember { mutableStateOf<String?>(null) }
     val seen = remember { java.util.Collections.synchronizedList(mutableListOf<NjFbMedia.Media>()) }
     var lastPage by remember { mutableStateOf("") }
+    var loggedIn by remember { mutableStateOf(NjFbLogin.loggedIn()) }
     val navy = Color(0xFF0B1D36)
 
     BackHandler { if (web?.canGoBack() == true) web?.goBack() else onClose() }
 
     Box(Modifier.fillMaxSize().background(navy)) {
-        Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -177,7 +192,11 @@ private fun NjFbStoriesScreen(startUrl: String, onClose: () -> Unit) {
                     WebView(ctx).apply {
                         settings.javaScriptEnabled = true
                         settings.domStorageEnabled = true
+                        settings.databaseEnabled = true
                         settings.mediaPlaybackRequiresUserGesture = false
+                        settings.userAgentString = NjFbLogin.UA
+                        settings.javaScriptCanOpenWindowsAutomatically = true
+                        settings.setSupportMultipleWindows(false)
                         CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
                         webViewClient =
                             object : WebViewClient() {
@@ -201,47 +220,72 @@ private fun NjFbStoriesScreen(startUrl: String, onClose: () -> Unit) {
                                 }
 
                                 override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) { message = null }
+
+                                override fun onPageFinished(view: WebView, url: String) {
+                                    CookieManager.getInstance().flush()
+                                    loggedIn = NjFbLogin.loggedIn()
+                                }
+
+                                // fb://, intent://, market:// kann der Browser nicht öffnen → im Browser bleiben
+                                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                                    val u = request.url
+                                    if (u.scheme == "http" || u.scheme == "https") return false
+                                    if (u.scheme == "intent") {
+                                        runCatching { Intent.parseUri(u.toString(), Intent.URI_INTENT_SCHEME).getStringExtra("browser_fallback_url") }
+                                            .getOrNull()?.takeIf { it.startsWith("http") }?.let { view.loadUrl(it) }
+                                    }
+                                    return true
+                                }
                             }
                         loadUrl(startUrl)
                         web = this
                     }
                 },
             )
-        }
-        // Großer Knopf unten
-        Column(
-            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(16.dp).fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            message?.let {
-                Text(it, color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center,
-                    modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(Color(0xE6141A26)).padding(horizontal = 14.dp, vertical = 8.dp))
-            }
-            Row(
-                Modifier.clip(RoundedCornerShape(26.dp))
-                    .background(Brush.linearGradient(listOf(Color(0xFFF6CF72), Color(0xFFD48A1C))))
-                    .clickable(enabled = !busy) {
-                        val w = web ?: return@clickable
-                        busy = true
-                        w.evaluateJavascript(PAGE_JS) { res ->
-                            val arr = runCatching { JSONArray(JSONObject("{\"a\":$res}").getString("a")) }.getOrNull()
-                            val media = NjFbMedia.pick(arr?.optString(0), arr?.optString(1), synchronized(seen) { seen.toList() })
-                            scope.launch {
-                                message = if (media.isEmpty()) w.context.getString(R.string.nj_fb_none)
-                                else NjFbSaver.save(w.context, media, w.url.orEmpty()).let { ok ->
-                                    w.context.getString(if (ok) R.string.nj_fb_saved else R.string.nj_fb_failed)
+            Column(
+                Modifier.padding(horizontal = 16.dp, vertical = 10.dp).fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (!loggedIn) {
+                    Text(stringResource(R.string.nj_fb_login_needed), color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center)
+                    Text(
+                        stringResource(R.string.nj_fb_login),
+                        color = navy, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp,
+                        modifier = Modifier.clip(RoundedCornerShape(22.dp)).background(Color.White)
+                            .clickable { web?.loadUrl(NjFbLogin.LOGIN_URL) }.padding(horizontal = 24.dp, vertical = 10.dp),
+                    )
+                    return@Column
+                }
+                message?.let {
+                    Text(it, color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center,
+                        modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(Color(0xE6141A26)).padding(horizontal = 14.dp, vertical = 8.dp))
+                }
+                Row(
+                    Modifier.clip(RoundedCornerShape(26.dp))
+                        .background(Brush.linearGradient(listOf(Color(0xFFF6CF72), Color(0xFFD48A1C))))
+                        .clickable(enabled = !busy) {
+                            val w = web ?: return@clickable
+                            busy = true
+                            w.evaluateJavascript(PAGE_JS) { res ->
+                                val arr = runCatching { JSONArray(JSONObject("{\"a\":$res}").getString("a")) }.getOrNull()
+                                val media = NjFbMedia.pick(arr?.optString(0), arr?.optString(1), synchronized(seen) { seen.toList() })
+                                scope.launch {
+                                    message = if (media.isEmpty()) w.context.getString(R.string.nj_fb_none)
+                                    else NjFbSaver.save(w.context, media, w.url.orEmpty()).let { ok ->
+                                        w.context.getString(if (ok) R.string.nj_fb_saved else R.string.nj_fb_failed)
+                                    }
+                                    busy = false
                                 }
-                                busy = false
                             }
                         }
-                    }
-                    .padding(horizontal = 26.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                if (busy) CircularProgressIndicator(Modifier.size(20.dp), color = navy, strokeWidth = 2.dp)
-                Text(stringResource(R.string.nj_fb_download), color = navy, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+                        .padding(horizontal = 26.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    if (busy) CircularProgressIndicator(Modifier.size(20.dp), color = navy, strokeWidth = 2.dp)
+                    Text(stringResource(R.string.nj_fb_download), color = navy, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+                }
             }
         }
     }
@@ -250,7 +294,7 @@ private fun NjFbStoriesScreen(startUrl: String, onClose: () -> Unit) {
 /** Speichert die erkannte Story (Video ggf. aus Bild + Ton zusammengefügt, sonst Bild). */
 object NjFbSaver {
     private val client by lazy { OkHttpClient.Builder().readTimeout(60, TimeUnit.SECONDS).build() }
-    private const val UA = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36"
+    private const val UA = NjFbLogin.UA
 
     private fun fetch(url: String, page: String, to: File): Boolean =
         runCatching {

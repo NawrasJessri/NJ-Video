@@ -604,7 +604,8 @@
     <string name="nj_backup_restored">Wiederhergestellt (%1$d neue Einträge)</string>
     <string name="nj_backup_failed">Sicherungsdatei konnte nicht verarbeitet werden</string>
     <string name="nj_whats_new_title">Neu in Version %1$s</string>
-    <string name="nj_whats_new_body">• Neue Widgets im modernen „Liquid Glass“-Design – klar, mit leuchtendem Rand, in App- oder Gerätesprache
+    <string name="nj_whats_new_body">• Facebook-Stories repariert: Die Anmeldeseite erscheint jetzt direkt mit Knopf „Anmelden“, Tastatur und Download-Knopf verdecken keine Felder mehr, Links „Facebook-App öffnen“ werden ignoriert
+• Neue Widgets im modernen „Liquid Glass“-Design – klar, mit leuchtendem Rand, in App- oder Gerätesprache
 • Großes Widget: Umschalter „Video | Audio“ und Knopf „Link laden“; beim Download Fortschrittsring mit „Anzeigen“ und „Abbrechen“
 • Kleine Einzel-Widgets (1×1): Video, Audio, Status – füge nur hinzu, was du brauchst
 • Facebook-Stories: Story in NJ Video öffnen und speichern (über die Seite Status oder einen Story-Link)
@@ -984,4 +985,6 @@
     <string name="nj_wg_cancel">✕ Abbrechen</string>
     <string name="nj_widget_spaste_title">NJ Video – Status</string>
     <string name="nj_widget_spaste_desc">Lädt den kopierten Link und schneidet ihn für den Status</string>
+    <string name="nj_fb_login_needed">Melde dich zuerst bei Facebook an – die Anmeldung bleibt nur auf deinem Handy</string>
+    <string name="nj_fb_login">Anmelden</string>
 </resources>

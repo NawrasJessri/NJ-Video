@@ -1,0 +1,2 @@
+• Fixed sign-in for Facebook stories
+• “Liquid Glass” widgets: large and single (Video, Audio, Status)
