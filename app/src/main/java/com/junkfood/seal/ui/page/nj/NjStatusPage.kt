@@ -150,6 +150,32 @@ object NjStatuses {
             NjStatusItem(it.name, Uri.fromFile(it), it.extension.lowercase() in setOf("mp4", "3gp"), it.lastModified())
         }.sortedByDescending { it.modified }
 
+    /** 3.4.1: gespeicherte Facebook-/Instagram-Storys (Videos im Ordner, Fotos in Pictures/NJ Video). */
+    fun stories(context: Context, site: String): List<NjStatusItem> {
+        val vids = File(App.videoDownloadDir, site).listFiles().orEmpty().filter { it.isFile && it.extension.lowercase() in media }.map {
+            NjStatusItem(it.name, Uri.fromFile(it), it.extension.lowercase() in setOf("mp4", "3gp"), it.lastModified())
+        }
+        val pics = runCatching {
+            val out = mutableListOf<NjStatusItem>()
+            val col = android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+            context.contentResolver.query(
+                col,
+                arrayOf(android.provider.MediaStore.Images.Media._ID, android.provider.MediaStore.Images.Media.DISPLAY_NAME, android.provider.MediaStore.Images.Media.DATE_MODIFIED),
+                "${android.provider.MediaStore.Images.Media.DISPLAY_NAME} LIKE ?", arrayOf("$site Story %"), null,
+            )?.use { cur ->
+                while (cur.moveToNext()) {
+                    out += NjStatusItem(cur.getString(1), android.content.ContentUris.withAppendedId(col, cur.getLong(0)), false, cur.getLong(2) * 1000)
+                }
+            }
+            out
+        }.getOrDefault(emptyList())
+        return (vids + pics).sortedByDescending { it.modified }
+    }
+
+    /** Alles Gespeicherte: WhatsApp-Status + Facebook-/Instagram-Storys. */
+    fun allSaved(context: Context): List<NjStatusItem> =
+        (saved() + stories(context, "Facebook") + stories(context, "Instagram")).sortedByDescending { it.modified }
+
     fun isSaved(item: NjStatusItem) = File(savedDir(), item.name).exists()
 
     fun save(context: Context, item: NjStatusItem): File? =
@@ -187,12 +213,18 @@ fun NjStatusPage(bottomPadding: androidx.compose.ui.unit.Dp) {
     val context = LocalContext.current
     val c = LocalGlassColors.current
     val scope = rememberCoroutineScope()
-    var tab by remember { mutableIntStateOf(0) } // 0 = WhatsApp, 1 = Business, 2 = gespeichert
+    // 3.4.1: 0 = WhatsApp (inkl. Business), 1 = Facebook, 2 = Instagram, 3 = gespeichert
+    var tab by remember { mutableIntStateOf(0) }
     var refresh by remember { mutableIntStateOf(0) }
     var savedTick by remember { mutableIntStateOf(0) }
     var preview by remember { mutableStateOf<NjStatusItem?>(null) }
-    val source = if (tab < 2) NjStatusSource.entries[tab] else null
-    var tree by remember(tab, refresh) { mutableStateOf(source?.let { NjStatuses.treeUri(context, it) }) }
+    // WhatsApp und WhatsApp Business zusammen in einer Liste (keine eigene Business-Mappe mehr)
+    val installedSources = remember { NjStatusSource.entries.filter { NjStatuses.installed(context, it) } }
+    val trees = remember(tab, refresh) { installedSources.associateWith { NjStatuses.treeUri(context, it) } }
+    val needAccess = if (tab == 0) installedSources.firstOrNull { trees[it] == null } else null
+    val tree = if (tab == 0) trees.values.firstOrNull { it != null } else null
+    val source = if (tab == 0) needAccess ?: installedSources.firstOrNull() else null
+    var pickFor by remember { mutableStateOf<NjStatusSource?>(null) }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         refresh++
@@ -201,23 +233,30 @@ fun NjStatusPage(bottomPadding: androidx.compose.ui.unit.Dp) {
 
     val picker =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-            if (uri != null && source != null) {
-                NjStatuses.grant(context, source, uri)
+            val s = pickFor
+            if (uri != null && s != null) {
+                NjStatuses.grant(context, s, uri)
                 if (!Uri.decode(uri.toString()).contains("Statuses")) ToastUtil.makeToast(R.string.nj_status_wrong_folder)
-                tree = uri
                 refresh++
             }
         }
 
     val items by
         produceState(emptyList<NjStatusItem>(), tab, tree, refresh, savedTick) {
-            value = withContext(Dispatchers.IO) { if (tab == 2) NjStatuses.saved() else tree?.let { NjStatuses.list(context, it) } ?: emptyList() }
+            value = withContext(Dispatchers.IO) {
+                when (tab) {
+                    0 -> trees.values.filterNotNull().flatMap { NjStatuses.list(context, it) }.distinctBy { it.name }.sortedByDescending { it.modified }
+                    1 -> NjStatuses.stories(context, "Facebook")
+                    2 -> NjStatuses.stories(context, "Instagram")
+                    else -> NjStatuses.allSaved(context)
+                }
+            }
         }
     var kind by remember { mutableIntStateOf(0) } // 0 = alle, 1 = Fotos, 2 = Videos
     val photos = items.count { !it.isVideo }
     val videos = items.size - photos
     val shown = when (kind) { 1 -> items.filter { !it.isVideo }; 2 -> items.filter { it.isVideo }; else -> items }
-    val unsaved = if (tab == 2) 0 else shown.count { !NjStatuses.isSaved(it) }.also { savedTick.let { } }
+    val unsaved = if (tab != 0) 0 else shown.count { !NjStatuses.isSaved(it) }.also { savedTick.let { } }
 
     Box(Modifier.fillMaxSize()) {
         LazyVerticalGrid(
@@ -231,10 +270,10 @@ fun NjStatusPage(bottomPadding: androidx.compose.ui.unit.Dp) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     GlassIcon(Icons.Outlined.ChatBubbleOutline, GlassTint.Green)
                     Column(Modifier.weight(1f)) {
-                        GlassPageTitle(stringResource(R.string.nj_status_title))
+                        GlassPageTitle(stringResource(R.string.nj_status_page))
                         if (items.isNotEmpty())
                             Text(
-                                if (tab == 2) stringResource(R.string.nj_status_saved_count, items.size)
+                                if (tab != 0) stringResource(R.string.nj_status_saved_count, items.size)
                                 else stringResource(R.string.nj_status_count, items.size),
                                 color = c.inkSoft, fontSize = 12.sp,
                             )
@@ -242,58 +281,10 @@ fun NjStatusPage(bottomPadding: androidx.compose.ui.unit.Dp) {
                     IconButton(onClick = { refresh++ }) { Icon(Icons.Outlined.Refresh, stringResource(R.string.nj_refresh), tint = c.inkSoft) }
                 }
             }
-            item(span = { GridItemSpan(3) }) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(R.string.nj_status_wa, R.string.nj_status_w4b, R.string.nj_status_saved).forEachIndexed { i, label ->
-                        val sel = tab == i
-                        Text(
-                            stringResource(label),
-                            color = if (sel) (if (c.isDark) GlassPalette.Navy else Color.White) else c.ink,
-                            fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, textAlign = TextAlign.Center, maxLines = 1,
-                            modifier = Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
-                                .background(if (sel) (if (c.isDark) Color(0xFFF1F4FA) else GlassPalette.Navy) else c.chip)
-                                .clickable { tab = i }.padding(vertical = 9.dp),
-                        )
-                    }
-                }
-            }
-            item(span = { GridItemSpan(3) }) {
-                // 3.3.0: Facebook-Stories
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-                        .background(Brush.linearGradient(listOf(Color(0xFF1877F2).copy(alpha = .22f), GlassPalette.Gold.copy(alpha = .14f))))
-                        .clickable { NjFbStoriesActivity.open(context) }
-                        .padding(horizontal = 14.dp, vertical = 11.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Text("📖", fontSize = 24.sp)
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.nj_fb_title), color = c.ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
-                        Text(stringResource(R.string.nj_fb_card_sub), color = c.inkSoft, fontSize = 11.5.sp)
-                    }
-                    Text("›", color = c.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                }
-            }
-            item(span = { GridItemSpan(3) }) {
-                // 3.4.0: Instagram-Stories (gleicher Browser)
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-                        .background(Brush.linearGradient(listOf(Color(0xFFE1306C).copy(alpha = .22f), GlassPalette.Gold.copy(alpha = .14f))))
-                        .clickable { NjFbStoriesActivity.open(context, instagram = true) }
-                        .padding(horizontal = 14.dp, vertical = 11.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Text("📸", fontSize = 24.sp)
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.nj_ig_title), color = c.ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
-                        Text(stringResource(R.string.nj_ig_card_sub), color = c.inkSoft, fontSize = 11.5.sp)
-                    }
-                    Text("›", color = c.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                }
-            }
-            if (tab < 2 && tree != null)
+            item(span = { GridItemSpan(3) }) { NjStatusTabs(tab) { tab = it; kind = 0 } }
+            if (tab == 1 || tab == 2)
+                item(span = { GridItemSpan(3) }) { NjStorySitePanel(instagram = tab == 2, hasItems = items.isNotEmpty()) }
+            if (tab == 0 && tree != null)
                 item(span = { GridItemSpan(3) }) {
                     var auto by remember { mutableStateOf(NjStatusAuto.enabled()) }
                     Row(
@@ -357,23 +348,33 @@ fun NjStatusPage(bottomPadding: androidx.compose.ui.unit.Dp) {
                         }
                     }
                 }
-            if (source != null && !NjStatuses.installed(context, source))
+            if (tab == 0 && installedSources.isEmpty())
                 item(span = { GridItemSpan(3) }) { InfoCard(stringResource(R.string.nj_status_not_installed), null, null) }
-            else if (source != null && tree == null)
+            else if (tab == 0 && tree == null && needAccess != null)
                 item(span = { GridItemSpan(3) }) {
                     InfoCard(stringResource(R.string.nj_status_access_desc), stringResource(R.string.nj_status_access_btn)) {
-                        picker.launch(NjStatuses.initialUri(source))
+                        pickFor = needAccess; picker.launch(NjStatuses.initialUri(needAccess))
                     }
                 }
-            else if (items.isEmpty())
+            else if (tab == 0 && needAccess != null)
+                // WhatsApp Business zusätzlich installiert → dezenter Hinweis statt eigener Mappe
+                item(span = { GridItemSpan(3) }) {
+                    Text(
+                        "➕ " + stringResource(R.string.nj_status_add_w4b),
+                        color = GlassTint.Green.c2, fontSize = 12.5.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.chip)
+                            .clickable { pickFor = needAccess; picker.launch(NjStatuses.initialUri(needAccess)) }.padding(vertical = 8.dp),
+                    )
+                }
+            if (items.isEmpty() && (tab == 3 || (tab == 0 && tree != null)))
                 item(span = { GridItemSpan(3) }) {
                     InfoCard(
-                        stringResource(if (tab == 2) R.string.nj_status_saved_empty else R.string.nj_status_empty),
-                        if (tab == 2) null else stringResource(R.string.nj_status_change_folder),
-                    ) { source?.let { picker.launch(NjStatuses.initialUri(it)) } }
+                        stringResource(if (tab == 3) R.string.nj_status_saved_empty else R.string.nj_status_empty),
+                        if (tab == 3) null else stringResource(R.string.nj_status_change_folder),
+                    ) { source?.let { pickFor = it; picker.launch(NjStatuses.initialUri(it)) } }
                 }
             items(shown, key = { it.uri.toString() }) { item ->
-                StatusTile(item, saved = tab == 2 || NjStatuses.isSaved(item), savedTick = savedTick, onOpen = { preview = item }) {
+                StatusTile(item, saved = tab != 0 || NjStatuses.isSaved(item), savedTick = savedTick, onOpen = { preview = item }) {
                     scope.launch {
                         withContext(Dispatchers.IO) { NjStatuses.save(context, item) }
                         savedTick++

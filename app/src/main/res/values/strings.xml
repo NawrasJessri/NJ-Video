@@ -614,14 +614,12 @@
     <string name="nj_backup_restored">Restored (%1$d new entries)</string>
     <string name="nj_backup_failed">Backup file could not be processed</string>
     <string name="nj_whats_new_title">What\'s new in version %1$s</string>
-    <string name="nj_whats_new_body">• NJ Video keeps itself working: the download tool updates itself daily on Wi-Fi – and if a download fails because of an old version, it updates and retries automatically
-• Download later: “⏰ Later” saves a link and starts it automatically on Wi-Fi or tonight from 11 pm
-• New: Instagram stories – sign in once, pick a story, tap “Download”
-• A beautiful glass progress notification with speed, time left and size
-• Personal greeting by time of day (optionally with your name) and festive themes for Ramadan, Eid and New Year (can be turned off in the settings)
-• NJ Video learns your habits per website (video or audio) and suggests it next time; on mobile data it hints at the data-saving quality
-• Ambassador badge 🏅 after sharing NJ Video 3 times
-• Fixed: button labels no longer split into single letters with large fonts</string>
+    <string name="nj_whats_new_body">• New Statuses page: four glass tabs with a sliding glow – WhatsApp · Facebook · Instagram · Saved
+• WhatsApp Business statuses now appear together with WhatsApp (no separate tab)
+• Facebook and Instagram each have their own tab with 3 simple steps and your latest saved stories
+• “Saved” collects everything you saved from WhatsApp, Facebook and Instagram
+• Sharp vector icons on every screen
+• From 3.4.0: self-updating download tool, download later, Instagram stories, glass notification, greeting and festive themes</string>
     <string name="nj_whats_new_greeting">Best regards from the developer</string>
     <string name="nj_whats_new_ok">Let\'s go</string>
     <string name="nj_about_dev">Idea &amp; development</string>
@@ -1051,4 +1049,12 @@
     <string name="nj_ig_login_needed">Sign in to Instagram first – it stays on your phone only</string>
     <string name="nj_ig_saved">Saved ✔ – videos: NJ Video/Video/Instagram · photos: Pictures/NJ Video</string>
     <string name="nj_smart_igstory">Instagram story</string>
+    <string name="nj_status_page">Statuses</string>
+    <string name="nj_tab_facebook">Facebook</string>
+    <string name="nj_tab_instagram">Instagram</string>
+    <string name="nj_fb_open_btn">Open Facebook stories</string>
+    <string name="nj_ig_open_btn">Open Instagram stories</string>
+    <string name="nj_status_recent">Recently saved</string>
+    <string name="nj_status_recent_none">Stories you save will appear here</string>
+    <string name="nj_status_add_w4b">Also show WhatsApp Business statuses</string>
 </resources>

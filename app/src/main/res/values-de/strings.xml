@@ -604,14 +604,12 @@
     <string name="nj_backup_restored">Wiederhergestellt (%1$d neue Einträge)</string>
     <string name="nj_backup_failed">Sicherungsdatei konnte nicht verarbeitet werden</string>
     <string name="nj_whats_new_title">Neu in Version %1$s</string>
-    <string name="nj_whats_new_body">• NJ Video bleibt von selbst funktionsfähig: das Download-Werkzeug aktualisiert sich täglich im WLAN – scheitert ein Download an einer alten Version, wird es aktualisiert und der Download neu gestartet
-• Später laden: „⏰ Später“ merkt sich einen Link und startet ihn automatisch im WLAN oder heute Nacht ab 23 Uhr
-• Neu: Instagram-Storys – einmal anmelden, Story wählen, „Herunterladen“ tippen
-• Schöne Glas-Benachrichtigung beim Laden mit Tempo, Restzeit und Größe
-• Persönliche Begrüßung je nach Tageszeit (auf Wunsch mit deinem Namen) und festliche Designs zu Ramadan, Eid und Neujahr (in den Einstellungen abschaltbar)
-• NJ Video lernt deine Gewohnheiten pro Webseite (Video oder Audio) und schlägt sie beim nächsten Mal vor; bei mobilen Daten Hinweis auf die sparsame Qualität
-• Botschafter-Abzeichen 🏅 nach 3× „NJ Video teilen“
-• Behoben: Beschriftungen der Knöpfe zerfallen bei großer Schrift nicht mehr in einzelne Buchstaben</string>
+    <string name="nj_whats_new_body">• Neue Status-Seite: vier Glas-Mappen mit gleitendem Leuchten – WhatsApp · Facebook · Instagram · Gespeichert
+• Status aus WhatsApp Business erscheinen jetzt zusammen mit WhatsApp (keine eigene Mappe mehr)
+• Facebook und Instagram haben je eine eigene Mappe mit 3 einfachen Schritten und den zuletzt gespeicherten Storys
+• „Gespeichert“ zeigt alles aus WhatsApp, Facebook und Instagram
+• Gestochen scharfe Vektor-Symbole auf jedem Bildschirm
+• Aus 3.4.0: Download-Werkzeug aktualisiert sich selbst, später laden, Instagram-Storys, Glas-Benachrichtigung, Begrüßung und festliche Designs</string>
     <string name="nj_whats_new_greeting">Mit herzlichen Grüßen vom Entwickler</string>
     <string name="nj_whats_new_ok">Los geht\'s</string>
     <string name="nj_about_dev">Idee &amp; Entwicklung</string>
@@ -1041,4 +1039,12 @@
     <string name="nj_ig_login_needed">Melde dich zuerst bei Instagram an – nur auf deinem Handy</string>
     <string name="nj_ig_saved">Gespeichert ✔ – Videos: NJ Video/Video/Instagram · Fotos: Pictures/NJ Video</string>
     <string name="nj_smart_igstory">Instagram-Story</string>
+    <string name="nj_status_page">Status</string>
+    <string name="nj_tab_facebook">Facebook</string>
+    <string name="nj_tab_instagram">Instagram</string>
+    <string name="nj_fb_open_btn">Facebook-Storys öffnen</string>
+    <string name="nj_ig_open_btn">Instagram-Storys öffnen</string>
+    <string name="nj_status_recent">Zuletzt gespeichert</string>
+    <string name="nj_status_recent_none">Gespeicherte Storys erscheinen hier</string>
+    <string name="nj_status_add_w4b">Auch Status aus WhatsApp Business anzeigen</string>
 </resources>

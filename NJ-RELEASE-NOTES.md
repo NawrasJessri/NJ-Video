@@ -1,3 +1,12 @@
+## NJ Video 3.4.1
+
+**Geändert** (Wunsch des Nutzers – Entwurf „ج“ aus 3 Vorschlägen gewählt)
+- **Status-Seite mit vier Mappen** (`NjStatusTabs.kt`): Glasleiste WhatsApp · Facebook · Instagram · Gespeichert mit gleitendem, leuchtendem Anzeiger in der Plattformfarbe (Feder-Animation), Plattform-Zeichen als Vektoren (Canvas)
+- **WhatsApp Business** ohne eigene Mappe: Status beider Apps erscheinen zusammen; ist Business zusätzlich installiert, dezenter Hinweis „Auch Business-Status anzeigen“
+- **Facebook/Instagram**: eigene Mappe mit Logo, 3 Schritten, Knopf in Plattformfarbe und den zuletzt gespeicherten Storys (`NjStatuses.stories`: Videos aus `Video/Facebook|Instagram`, Fotos über MediaStore „… Story …“); die großen Karten oben entfallen
+- **Gespeichert** zeigt alles: WhatsApp-Status + Facebook- und Instagram-Storys (`NjStatuses.allSaved`)
+- Vorschau: Test `NjStatusTabsShotTest`
+
 ## NJ Video 3.4.0
 
 **Neu** (vom Nutzer aus drei Ideenlisten gewählt)

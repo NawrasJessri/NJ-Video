@@ -127,5 +127,8 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 - Windows: Browser-Erweiterung `desktop/browser-extension/` (MV3, ar/de/en) → `njvideo://download?type=video|audio&url=…`;
   `main.rs` trägt das Protokoll unter HKCU ein, Link über Startargumente/Single-Instance → Ereignis `nj-quick`. CI packt `NJ-Video-Browser-Extension.zip` ins Release `windows`.
 
+- 3.4.1: Status-Seite mit vier Mappen (`NjStatusTabs.kt`, Entwurf „ج“ vom Nutzer gewählt): WhatsApp (inkl. Business, keine eigene Mappe – Wunsch des Nutzers) · Facebook · Instagram · Gespeichert.
+  Gleitender Glas-Anzeiger in Plattformfarbe, Zeichen als Vektoren. Nutzer wünscht „8K-Qualität“: in der App nur Vektoren/Compose (auflösungsunabhängig), keine großen Bitmaps.
+
 ## Neue App-Ideen
 - Ausgewählte Ideen für eigene, neue Apps: `tools/ideen/neue-apps.md` – erst nach Einzelbesprechung beginnen.
