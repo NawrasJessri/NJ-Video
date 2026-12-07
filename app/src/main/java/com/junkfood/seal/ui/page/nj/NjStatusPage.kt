@@ -39,6 +39,7 @@ import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -500,9 +501,9 @@ private fun StatusPreview(item: NjStatusItem, onDismiss: () -> Unit, onSave: () 
                 Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(16.dp).fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                GlassPrimaryButton(stringResource(R.string.nj_save), Modifier.weight(1f), tint = GlassTint.Green, icon = Icons.Outlined.Download, onClick = onSave)
-                GlassPrimaryButton(stringResource(R.string.share), Modifier.weight(1f), tint = GlassTint.Violet, icon = Icons.Outlined.Share) { onShare(false) }
-                GlassPrimaryButton(stringResource(R.string.nj_status_repost), Modifier.weight(1f), tint = GlassTint.Teal) { onShare(true) }
+                GlassPrimaryButton(stringResource(R.string.nj_save), Modifier.weight(1f), tint = GlassTint.Green, icon = Icons.Outlined.Download, stacked = true, onClick = onSave)
+                GlassPrimaryButton(stringResource(R.string.share), Modifier.weight(1f), tint = GlassTint.Violet, icon = Icons.Outlined.Share, stacked = true) { onShare(false) }
+                GlassPrimaryButton(stringResource(R.string.nj_status_repost), Modifier.weight(1f), tint = GlassTint.Teal, icon = androidx.compose.material.icons.Icons.Outlined.Repeat, stacked = true) { onShare(true) }
             }
 
         }

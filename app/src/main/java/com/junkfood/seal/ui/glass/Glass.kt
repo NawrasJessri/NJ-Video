@@ -335,36 +335,59 @@ fun GlassPrimaryButton(
     modifier: Modifier = Modifier,
     tint: GlassTint = GlassTint.Navy,
     icon: ImageVector? = null,
+    /** Symbol über dem Text – für mehrere schmale Knöpfe nebeneinander (3.3.5). */
+    stacked: Boolean = false,
     onClick: () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(if (pressed) .96f else 1f, label = "btnScale")
     val shape = RoundedCornerShape(20.dp)
+    val label: @Composable (Modifier) -> Unit = { m ->
+        // Immer einzeilig – bei wenig Platz/großer Systemschrift wird die Schrift kleiner statt Wörter zu zerreißen (3.3.5)
+        androidx.compose.foundation.text.BasicText(
+            text,
+            modifier = m,
+            style = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = if (stacked) 16.sp else 18.sp, fontWeight = FontWeight.ExtraBold),
+            maxLines = 1,
+            autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = if (stacked) 16.sp else 18.sp, stepSize = 0.5.sp),
+        )
+    }
     val view = LocalView.current
     val brush =
         if (tint == GlassTint.Navy) Brush.linearGradient(listOf(Color(0xFF2F6FE0), Color(0xFF0F2A4A)))
         else Brush.linearGradient(listOf(tint.c1, tint.c2))
-    Row(
-        modifier =
-            modifier
-                .scale(scale)
-                .shadow(10.dp, shape)
-                .clip(shape)
-                .background(brush)
-                .clickable(interactionSource = interaction, indication = null) {
-                    view.slightHapticFeedback()
-                    onClick()
-                }
-                .padding(vertical = 15.dp, horizontal = 18.dp),
+    val base =
+        modifier
+            .scale(scale)
+            .shadow(10.dp, shape)
+            .clip(shape)
+            .background(brush)
+            .clickable(interactionSource = interaction, indication = null) {
+                view.slightHapticFeedback()
+                onClick()
+            }
+    if (stacked) {
+        androidx.compose.foundation.layout.Column(
+            modifier = base.padding(vertical = 12.dp, horizontal = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            if (icon != null) {
+                Icon(icon, null, tint = Color.White, modifier = Modifier.size(24.dp))
+                Spacer(Modifier.height(4.dp))
+            }
+            label(Modifier)
+        }
+    } else Row(
+        modifier = base.padding(vertical = 15.dp, horizontal = 12.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
             Icon(icon, null, tint = Color.White, modifier = Modifier.size(22.dp))
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(6.dp))
         }
-        Text(text, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+        label(Modifier.weight(1f, fill = false))
     }
 }
 
