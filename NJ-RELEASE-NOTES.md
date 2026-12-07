@@ -1,3 +1,17 @@
+## NJ Video 3.4.0
+
+**Neu** (vom Nutzer aus drei Ideenlisten gewählt)
+- **yt-dlp aktualisiert sich selbst** (`NjAuto.kt`, `NjAutoUpdate`): täglich im WLAN per WorkManager; scheitert ein Download (Outdated/Bot/Unknown/Unsupported), wird yt-dlp aktualisiert (höchstens 1× pro Stunde) und der Download einmal neu gestartet (`DownloaderV2`)
+- **Später laden** (`NjLater`): „⏰ Später“ auf der Download-Karte → im WLAN oder ab 23 Uhr; Warteliste auf der Downloads-Seite (sofort laden / entfernen)
+- **Instagram-Storys**: gleicher Browser wie Facebook (`NjFbStoriesActivity` mit `EXTRA_IG`, Anmeldung über Cookie `sessionid`), Karte auf der Status-Seite, Story-Links auf der Startseite (`NjSmartLink.IgStory`), Speicherort `Video/Instagram`
+- **Glas-Benachrichtigung** beim Laden (`nj_notif_progress.xml`, `NjNotif`): Titel, Prozent, ⚡ Tempo · ⏱ Restzeit · 📦 Größe, Verlaufsbalken Gold→Türkis
+- **Begrüßung** nach Tageszeit, optional mit Vornamen (`NjGreetingBar`), **Anlass-Designs** Ramadan, Eid al-Fitr, Eid al-Adha (Umm al-Qura) und Neujahr – abschaltbar
+- **Gewohnheiten pro Webseite** (`NjHabits`): nach ≥ 3 Downloads mit ≥ 70 % Audio bzw. Video wird das vorgeschlagen; Hinweis auf sparsame Qualität bei mobilen Daten (`NjDataSaver`)
+- **Dankeskarte** im „Was ist neu“-Dialog bei großen Versionen (x.y.0), **Botschafter-Abzeichen 🏅** nach 3× „NJ Video teilen“
+
+**Behoben**
+- Status-Viewer: Knöpfe „حفظ/مشاركة/نشر“ zerfielen bei großer Schrift in Einzelbuchstaben → `GlassPrimaryButton(stacked = true)` mit automatisch kleinerer Schrift (Test `NjButtonTextTest`)
+
 ## NJ Video 3.3.4
 
 **Verbessert** (Wunsch des Nutzers: „besser und einfacher“ – aus Entwürfen „Start + Story-Liste“ gewählt)

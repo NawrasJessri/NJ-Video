@@ -112,6 +112,7 @@ object NjDownloads {
                 if (clip != null) copy(videoClips = listOf(clip)) else this
             }
         urls.forEach { downloader.enqueue(Task(url = it, preferences = prefs)) }
+        NjHabits.record(urls, audio = false)
     }
 
     /**
@@ -150,6 +151,7 @@ object NjDownloads {
     fun enqueueAudio(downloader: DownloaderV2, urls: List<String>) {
         val prefs = audioPreferences()
         urls.forEach { downloader.enqueue(Task(url = it, preferences = prefs)) }
+        NjHabits.record(urls, audio = true)
     }
 }
 

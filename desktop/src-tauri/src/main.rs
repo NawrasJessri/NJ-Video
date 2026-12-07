@@ -33,7 +33,72 @@ struct Flags {
     watch_clipboard: AtomicBool,
     close_to_tray: AtomicBool,
     pending_toast: Mutex<String>,
+    /// 1.7.0: Link aus der Browser-Erweiterung beim ersten Start (Oberfläche noch nicht bereit)
+    pending_link: Mutex<Option<serde_json::Value>>,
 }
+
+// ---------------------------------------------------------------- 1.7.0: Browser-Erweiterung (njvideo://)
+
+/// Prozent-Kodierung auflösen (UTF-8, „+“ = Leerzeichen).
+fn percent_decode(s: &str) -> String {
+    let b = s.as_bytes();
+    let mut out = Vec::with_capacity(b.len());
+    let mut i = 0;
+    while i < b.len() {
+        match b[i] {
+            b'%' if i + 2 < b.len() => {
+                match std::str::from_utf8(&b[i + 1..i + 3]).ok().and_then(|h| u8::from_str_radix(h, 16).ok()) {
+                    Some(v) => { out.push(v); i += 3; continue; }
+                    None => out.push(b'%'),
+                }
+            }
+            b'+' => out.push(b' '),
+            c => out.push(c),
+        }
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+/// „njvideo://download?type=audio&url=…“ → (Link, nur Audio)
+fn parse_nj_link(arg: &str) -> Option<(String, bool)> {
+    let a = arg.trim().trim_matches('"');
+    if !a.to_ascii_lowercase().starts_with("njvideo:") { return None; }
+    let query = a.split_once('?').map(|x| x.1).unwrap_or("");
+    let mut url = None;
+    let mut audio = false;
+    for part in query.split('&') {
+        let (k, v) = part.split_once('=').unwrap_or((part, ""));
+        match k {
+            "url" => url = Some(percent_decode(v)),
+            "type" => audio = v == "audio",
+            _ => {}
+        }
+    }
+    let url = url?;
+    if url.starts_with("http://") || url.starts_with("https://") { Some((url, audio)) } else { None }
+}
+
+fn link_from_args(args: &[String]) -> Option<serde_json::Value> {
+    args.iter().find_map(|a| parse_nj_link(a)).map(|(url, audio)| serde_json::json!({ "url": url, "audio": audio, "fromBrowser": true }))
+}
+
+/// Protokoll „njvideo://“ für den aktuellen Benutzer eintragen (ohne Adminrechte, bei jedem Start aktualisiert).
+#[cfg(windows)]
+fn register_protocol() {
+    let Ok(exe) = std::env::current_exe() else { return };
+    let cmd = format!("\"{}\" \"%1\"", exe.to_string_lossy());
+    let key = "HKCU\\Software\\Classes\\njvideo";
+    let run = |args: &[&str]| {
+        let _ = Command::new("reg").args(args).creation_flags(CREATE_NO_WINDOW).output();
+    };
+    run(&["add", key, "/ve", "/d", "URL:NJ Video", "/f"]);
+    run(&["add", key, "/v", "URL Protocol", "/d", "", "/f"]);
+    run(&["add", &format!("{key}\\shell\\open\\command"), "/ve", "/d", &cmd, "/f"]);
+}
+
+#[cfg(not(windows))]
+fn register_protocol() {}
 
 struct TrayItems {
     open: MenuItem<Wry>,
@@ -303,7 +368,7 @@ fn log_line(app: &AppHandle, text: &str) {
 // ---------------------------------------------------------------- Befehle
 
 #[tauri::command]
-fn nj_init(app: AppHandle) -> Result<serde_json::Value, String> {
+fn nj_init(app: AppHandle, flags: State<Flags>) -> Result<serde_json::Value, String> {
     let (video, audio) = default_dirs(&app);
     let _ = std::fs::create_dir_all(&video);
     let _ = std::fs::create_dir_all(&audio);
@@ -315,6 +380,7 @@ fn nj_init(app: AppHandle) -> Result<serde_json::Value, String> {
         "version": app.package_info().version.to_string(),
         "portable": is_portable(),
         "deno": tools.join(bin_name("deno")).exists(),
+        "pendingLink": flags.pending_link.lock().ok().and_then(|mut p| p.take()),
     }))
 }
 
@@ -1157,7 +1223,10 @@ fn build_tray(app: &tauri::App) -> tauri::Result<TrayItems> {
 
 fn main() {
     tauri::Builder::default()
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| show_main(app)))
+        .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
+            show_main(app);
+            if let Some(q) = link_from_args(&args) { let _ = app.emit("nj-quick", q); }
+        }))
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_dialog::init())
@@ -1167,6 +1236,7 @@ fn main() {
             watch_clipboard: AtomicBool::new(true),
             close_to_tray: AtomicBool::new(true),
             pending_toast: Mutex::new(String::new()),
+            pending_link: Mutex::new(link_from_args(&std::env::args().collect::<Vec<_>>())),
         })
         .setup(|app| {
             // Hauptfenster (Ziehen & Ablegen von Links im Fenster erlaubt)
@@ -1183,6 +1253,7 @@ fn main() {
             let items = build_tray(app)?;
             app.manage(items);
             start_clipboard_watch(app.handle().clone());
+            std::thread::spawn(register_protocol);
             Ok(())
         })
         .on_window_event(|window, event| {
@@ -1210,6 +1281,19 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn browser_links() {
+        let (u, a) = parse_nj_link("njvideo://download?type=audio&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3DjNQ%26t%3D5").unwrap();
+        assert_eq!(u, "https://www.youtube.com/watch?v=jNQ&t=5");
+        assert!(a);
+        let (u, a) = parse_nj_link("\"njvideo://download?url=https%3A%2F%2Fx.com%2Fa%C3%A4&type=video\"").unwrap();
+        assert_eq!(u, "https://x.com/aä");
+        assert!(!a);
+        assert!(parse_nj_link("njvideo://download?url=file%3A%2F%2Fc%3A%2Fx").is_none());
+        assert!(parse_nj_link("https://youtube.com").is_none());
+        assert_eq!(percent_decode("%E2%9C%93%"), "✓%");
+    }
 
     fn job(audio: bool, format: &str, quality: &str) -> Job {
         Job { id: "t".into(), url: std::env::var("NJ_TEST_URL").unwrap_or("https://example.com/v.mp4".into()),

@@ -119,5 +119,13 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
   3.3.3: WebView klassisch im LinearLayout (nicht Compose-AndroidView – grauer Bildschirm), X-Requested-With aus (androidx.webkit), Schalter Computer-Version.
   3.3.4: Startbildschirm `FbIntro` (3 Schritte + Anmelde-Knopf, nur ohne Anmeldung), danach automatisch Story-Liste (`NjFbLogin.storiesUrl`), Knopf „📚 القصص“.
 
+## Seit 3.4.0 / Windows 1.7.0
+- `NjAuto.kt`: `NjAutoUpdate` (yt-dlp täglich im WLAN + Selbstheilung nach Fehler in `DownloaderV2`), `NjLater` (Warteliste WLAN/ab 23 Uhr, WorkManager), `NjHabits` (Video/Audio pro Webseite).
+- `NjExtras.kt`: `NjGreeting`/`NjGreetingBar` (Startseite), `NjOccasion` (Ramadan/Eid/Neujahr, abschaltbar), `NjBadge` (3× teilen), `NjNotif` (Glas-Benachrichtigung `nj_notif_progress.xml`).
+- Instagram-Storys im selben Browser: `NjFbStoriesActivity.open(context, instagram = true)`, Cookie `sessionid`. Nur auf dem Gerät prüfbar.
+- `GlassPrimaryButton(stacked = true)`: Symbol über Text, Schrift passt sich an (gegen zerfallene Buchstaben bei großer Schrift).
+- Windows: Browser-Erweiterung `desktop/browser-extension/` (MV3, ar/de/en) → `njvideo://download?type=video|audio&url=…`;
+  `main.rs` trägt das Protokoll unter HKCU ein, Link über Startargumente/Single-Instance → Ereignis `nj-quick`. CI packt `NJ-Video-Browser-Extension.zip` ins Release `windows`.
+
 ## Neue App-Ideen
 - Ausgewählte Ideen für eigene, neue Apps: `tools/ideen/neue-apps.md` – erst nach Einzelbesprechung beginnen.

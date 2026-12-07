@@ -122,6 +122,8 @@ object NjShareApp {
             putExtra(Intent.EXTRA_TEXT, context.getString(R.string.nj_share_app_text, SITE))
         }
         context.startActivity(Intent.createChooser(send, context.getString(R.string.nj_share_app)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        // 3.4.0: Abzeichen „Botschafter“
+        if (NjBadge.onShared()) ToastUtil.makeToast(context.getString(R.string.nj_badge_earned))
     }
 }
 

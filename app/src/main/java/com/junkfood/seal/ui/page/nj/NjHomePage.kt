@@ -215,6 +215,9 @@ fun NjHomePage(
             }
         }
 
+        // 3.4.0: Begrüßung + Anlass
+        NjGreetingBar()
+
         // Hinweis auf neue Version
         AnimatedVisibility(
             visible = release != null,
@@ -385,7 +388,7 @@ fun NjHomePage(
 
         // Ein klarer Download-Weg (3.1.0): Mit Link → ein Vorschlag + eine Taste, sonst Video/Audio
         val smart = NjSmartLink.of(urls)
-        if (smart == NjSmartLink.FbStory) {
+        if (smart == NjSmartLink.FbStory || smart == NjSmartLink.IgStory) {
             // 3.3.0: Facebook-Stories → eingebauter Browser
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
@@ -400,12 +403,16 @@ fun NjHomePage(
                         Text(stringResource(smart.sub), color = c.inkSoft, fontSize = 11.5.sp)
                     }
                 }
-                GlassPrimaryButton("📖  " + stringResource(R.string.nj_fb_open), Modifier.fillMaxWidth(), tint = GlassTint.Gold) {
+                GlassPrimaryButton(smart.emoji + "  " + stringResource(R.string.nj_fb_open), Modifier.fillMaxWidth(), tint = GlassTint.Gold) {
                     NjFbStoriesActivity.open(context, urls.first())
                 }
             }
         } else if (smart != null) {
-            var audioPick by remember(smart) { mutableStateOf(smart == NjSmartLink.Audio) }
+            // 3.4.0: Gewohnheit pro Webseite (meist Audio/Video) als Vorschlag
+            val habit = remember(urls) { if (smart == NjSmartLink.Playlist) null else runCatching { urls.firstOrNull()?.let { NjHabits.prefersAudio(it) } }.getOrNull() }
+            var audioPick by remember(smart, habit) { mutableStateOf(habit ?: (smart == NjSmartLink.Audio)) }
+            var showLater by remember { mutableStateOf(false) }
+            val metered = remember(urls) { runCatching { NjDataSaver.active(context) }.getOrDefault(false) }
             // runCatching: Vorschau/Tests ohne MMKV
             val q = remember(urls) { runCatching { NjDataSaver.quality(context) }.getOrDefault(NjQuality.Q720) }
             val subs = remember(urls) { runCatching { NJ_SUBTITLES.getBoolean() }.getOrDefault(false) }
@@ -446,6 +453,10 @@ fun NjHomePage(
                             )
                         }
                     }
+                if (habit != null && habit == audioPick)
+                    Text("🧠 " + stringResource(if (habit) R.string.nj_habit_audio else R.string.nj_habit_video), color = c.inkSoft, fontSize = 12.sp)
+                if (metered && !audioPick && smart != NjSmartLink.Playlist)
+                    Text("📶 " + stringResource(R.string.nj_net_mobile_hint, q.label), color = c.inkSoft, fontSize = 12.sp)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("✔ $summary", color = c.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                     Text(
@@ -461,6 +472,22 @@ fun NjHomePage(
                         }.padding(horizontal = 8.dp, vertical = 6.dp),
                     )
                 }
+                if (smart != NjSmartLink.Playlist)
+                    Text(
+                        "⏰ " + stringResource(R.string.nj_later_btn),
+                        color = GlassPalette.Teal,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp,
+                        modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { if (requireUrls() != null) showLater = true }.padding(horizontal = 8.dp, vertical = 4.dp),
+                    )
+                if (showLater)
+                    NjLaterDialog(onDismiss = { showLater = false }) { mode ->
+                        showLater = false
+                        val list = requireUrls() ?: return@NjLaterDialog
+                        NjLater.add(context, list, audioPick, NjQuality.last(), mode)
+                        ToastUtil.makeToast(context.getString(if (mode == NjLater.MODE_WIFI) R.string.nj_later_added_wifi else R.string.nj_later_added_night))
+                        text = ""
+                    }
                 GlassPrimaryButton(
                     "⬇  " + stringResource(R.string.nj_dl_now),
                     Modifier.fillMaxWidth(),
@@ -835,6 +862,7 @@ enum class NjSmartLink(val emoji: String, val title: Int, val sub: Int) {
     Short("📱", R.string.nj_smart_short, R.string.nj_smart_short_sub),
     Post("🖼️", R.string.nj_smart_post, R.string.nj_smart_post_sub),
     FbStory("📖", R.string.nj_smart_fbstory, R.string.nj_smart_fbstory_sub),
+    IgStory("📸", R.string.nj_smart_igstory, R.string.nj_smart_fbstory_sub),
     Video("🎬", R.string.nj_smart_video, R.string.nj_smart_video_sub);
 
     companion object {
@@ -846,6 +874,7 @@ enum class NjSmartLink(val emoji: String, val title: Int, val sub: Int) {
             return when {
                 urls.any(::isPlaylistUrl) -> Playlist
                 u.contains("facebook.com/stories", ignoreCase = true) || u.contains("facebook.com/story.php", ignoreCase = true) -> FbStory
+                u.contains("instagram.com/stories/", ignoreCase = true) -> IgStory
                 audioHosts.any { u.contains(it, ignoreCase = true) } -> Audio
                 shortHints.any { u.contains(it, ignoreCase = true) } -> Short
                 NjImages.looksLikeImagePost(u) -> Post
@@ -853,4 +882,23 @@ enum class NjSmartLink(val emoji: String, val title: Int, val sub: Int) {
             }
         }
     }
+}
+
+
+/** 3.4.0: Auswahl „Später laden“ – im WLAN oder heute Nacht. */
+@Composable
+fun NjLaterDialog(onDismiss: () -> Unit, onPick: (String) -> Unit) {
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("⏰ " + stringResource(R.string.nj_later_title), fontWeight = FontWeight.ExtraBold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(stringResource(R.string.nj_later_desc), fontSize = 13.sp)
+                GlassPrimaryButton("📶  " + stringResource(R.string.nj_later_wifi), Modifier.fillMaxWidth(), tint = GlassTint.Teal) { onPick(NjLater.MODE_WIFI) }
+                GlassPrimaryButton("🌙  " + stringResource(R.string.nj_later_night), Modifier.fillMaxWidth(), tint = GlassTint.Violet) { onPick(NjLater.MODE_NIGHT) }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }

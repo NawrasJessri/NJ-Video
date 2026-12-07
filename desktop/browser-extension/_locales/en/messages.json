@@ -1,0 +1,26 @@
+{
+  "name": {
+    "message": "NJ Video – one-click download"
+  },
+  "desc": {
+    "message": "Send the open video to NJ Video for Windows – as video or audio only"
+  },
+  "menu_video": {
+    "message": "🎬 Download video with NJ Video"
+  },
+  "menu_audio": {
+    "message": "🎵 Download audio only with NJ Video"
+  },
+  "btn_video": {
+    "message": "Download video"
+  },
+  "btn_audio": {
+    "message": "Audio only (MP3)"
+  },
+  "note": {
+    "message": "Opens NJ Video and starts the download. The first time choose “Open” and “Always allow”."
+  },
+  "no_link": {
+    "message": "Open a video page first (YouTube, Facebook …)."
+  }
+}

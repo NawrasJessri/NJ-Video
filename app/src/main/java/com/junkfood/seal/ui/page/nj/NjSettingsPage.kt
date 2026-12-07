@@ -1,5 +1,6 @@
 package com.junkfood.seal.ui.page.nj
 
+import androidx.compose.material.icons.outlined.Celebration
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
@@ -344,6 +345,7 @@ fun NjSettingsPage(
                 ) {
                     ytdlpAuto = !ytdlpAuto
                     YT_DLP_AUTO_UPDATE.updateBoolean(ytdlpAuto)
+                    runCatching { NjAutoUpdate.schedule(context) }
                 }
                 GlassRow(
                     icon = Icons.Outlined.Sync,
@@ -492,9 +494,20 @@ fun NjSettingsPage(
                 GlassRow(
                     icon = Icons.Outlined.Share,
                     tint = GlassTint.Violet,
-                    title = stringResource(R.string.nj_share_app),
-                    subtitle = stringResource(R.string.nj_share_app_desc),
+                    title = stringResource(R.string.nj_share_app) + if (NjBadge.earned()) "  🏅" else "",
+                    subtitle =
+                        if (NjBadge.earned()) stringResource(R.string.nj_badge_have)
+                        else stringResource(R.string.nj_share_app_desc) + " · " + stringResource(R.string.nj_badge_progress, NjBadge.count(), NjBadge.GOAL),
                     onClick = { showShareApp = true },
+                )
+                var occOn by remember { mutableStateOf(NjOccasion.enabled()) }
+                GlassRow(
+                    icon = Icons.Outlined.Celebration,
+                    tint = GlassTint.Gold,
+                    title = stringResource(R.string.nj_occ_setting),
+                    subtitle = stringResource(R.string.nj_occ_setting_desc),
+                    checked = occOn,
+                    onClick = { occOn = !occOn; NjOccasion.setEnabled(occOn) },
                 )
                 GlassRow(
                     icon = Icons.Outlined.QueryStats,

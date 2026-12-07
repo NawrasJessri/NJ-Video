@@ -1,5 +1,7 @@
 package com.junkfood.seal.ui.page.nj
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import android.content.Intent
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.LinearEasing
@@ -91,6 +93,8 @@ fun NjDownloadsPage(
     val context = LocalContext.current
     val taskMap = downloader.getTaskStateMap()
     val tasks = taskMap.toList().sortedByDescending { it.first.timeCreated }
+    val later by NjLater.items.collectAsState()
+    LaunchedEffect(Unit) { runCatching { NjLater.refresh() } }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().statusBarsPadding(),
@@ -159,6 +163,30 @@ fun NjDownloadsPage(
                 }
             }
         }
+        // 3.4.0: „Später laden“ – wartende Links
+        if (later.isNotEmpty())
+            item {
+                GlassCard(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("⏰ " + stringResource(R.string.nj_later_list, later.size), color = c.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        later.forEach { it0 ->
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(if (it0.mode == NjLater.MODE_WIFI) "📶" else "🌙", fontSize = 16.sp)
+                                Text(
+                                    (if (it0.audio) "🎵 " else "🎬 ") + it0.url,
+                                    color = c.inkSoft, fontSize = 12.sp, maxLines = 1,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                Text("⬇", color = GlassPalette.Teal, fontSize = 18.sp, fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp)).clickable { NjLater.startNow(it0); NjLater.schedule(context) }.padding(6.dp))
+                                Text("✕", color = c.inkSoft, fontSize = 16.sp,
+                                    modifier = Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp)).clickable { NjLater.remove(it0); NjLater.schedule(context) }.padding(6.dp))
+                            }
+                        }
+                    }
+                }
+            }
         if (tasks.isEmpty()) {
             item {
                 GlassCard(Modifier.fillMaxWidth()) {

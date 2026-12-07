@@ -231,7 +231,7 @@
   $('#btnAudio').addEventListener('click', () => openSheet(true));
 
   // Schnell-Download aus Tray oder Hinweisfenster (Standardeinstellungen)
-  api.onQuick((q) => {
+  function quick(q) {
     const urls = findUrls(q.url);
     if (!urls.length) { api.notify('NJ Video', t('no_clip_link')); return; }
     urls.forEach((url) => enqueue({
@@ -242,7 +242,8 @@
     }));
     if (!document.hasFocus()) api.notify('NJ Video', t('notif_added'));
     else { toast(t('added')); show('downloads'); }
-  });
+  }
+  api.onQuick(quick);
   api.onHidden(() => {
     if (!store.get('bgHint', false)) { store.set('bgHint', true); api.notify('NJ Video', t('notif_bg')); }
   });
@@ -909,6 +910,8 @@
     syncBehavior();
     startupDialogs();
     checkClipboard();
+    // 1.7.0: Link aus der Browser-Erweiterung, mit dem die App gestartet wurde
+    if (info.pendingLink) quick(info.pendingLink);
     if (api.real) checkUpdate(false);
   })();
 
@@ -1112,6 +1115,17 @@
        [t('open_site'), () => api.openUrl(SITE)], [t('close'), null]]);
   }
   $('#shareApp').addEventListener('click', shareApp);
+
+  // ---------- 1.7: Browser-Erweiterung für Chrome/Edge ----------
+  const EXT_URL = 'https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Browser-Extension.zip';
+  function browserExt() {
+    const steps = [1, 2, 3, 4].map((i) => `<li style="margin:6px 0">${t('ext_step' + i)}</li>`).join('');
+    dialog(`<h2>🧩 ${t('ext_title')}</h2><p class="muted" style="margin:4px 0 10px">${t('ext_desc')}</p><ol style="padding-inline-start:20px;margin:0">${steps}</ol>`,
+      [[t('ext_download'), () => api.openUrl(EXT_URL)],
+       [t('ext_copy'), async () => { try { await navigator.clipboard.writeText('chrome://extensions'); toast(t('copied')); } catch {} return 'keep'; }],
+       [t('close'), null]]);
+  }
+  $('#browserExt').addEventListener('click', browserExt);
   const STATS_NS = 'https://abacus.jasoncameron.dev/hit/njvideo-nawras/';
   async function statsPing() {
     if (store.get('stats', null) !== true) return;

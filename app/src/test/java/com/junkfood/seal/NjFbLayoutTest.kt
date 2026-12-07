@@ -43,4 +43,18 @@ class NjFbLayoutTest {
             }
         }
     }
+
+    @Test
+    fun instagramIntro() {
+        val i = android.content.Intent(androidx.test.core.app.ApplicationProvider.getApplicationContext(), NjFbStoriesActivity::class.java)
+            .putExtra(NjFbStoriesActivity.EXTRA_IG, true)
+        ActivityScenario.launch<NjFbStoriesActivity>(i).use { sc ->
+            sc.onActivity { a ->
+                val root = a.window.decorView
+                val bmp = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
+                root.draw(Canvas(bmp))
+                File("build/nj-shots").apply { mkdirs() }.resolve("ig_intro.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            }
+        }
+    }
 }

@@ -1,0 +1,26 @@
+{
+  "name": {
+    "message": "NJ Video – Laden mit einem Klick"
+  },
+  "desc": {
+    "message": "Schickt das geöffnete Video an NJ Video für Windows – als Video oder nur Audio"
+  },
+  "menu_video": {
+    "message": "🎬 Video mit NJ Video laden"
+  },
+  "menu_audio": {
+    "message": "🎵 Nur Audio mit NJ Video laden"
+  },
+  "btn_video": {
+    "message": "Video laden"
+  },
+  "btn_audio": {
+    "message": "Nur Audio (MP3)"
+  },
+  "note": {
+    "message": "Öffnet NJ Video und startet den Download. Beim ersten Mal „Öffnen“ und „Immer erlauben“ wählen."
+  },
+  "no_link": {
+    "message": "Öffne zuerst eine Videoseite (YouTube, Facebook …)."
+  }
+}

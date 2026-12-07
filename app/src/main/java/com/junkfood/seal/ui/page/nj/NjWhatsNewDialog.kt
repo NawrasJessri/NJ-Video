@@ -87,6 +87,20 @@ fun NjWhatsNewDialog(version: String, onTry: (() -> Unit)? = null, onDismiss: ()
                 }
             }
 
+            // 3.4.0: Dank bei großen Versionen (x.y.0)
+            if (version.substringBefore('-').split('.').getOrNull(2) == "0")
+                Column(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))
+                        .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(GlassPalette.Gold.copy(alpha = .28f), GlassPalette.Teal.copy(alpha = .18f))))
+                        .padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text("💛", fontSize = 30.sp)
+                    Text(stringResource(R.string.nj_thanks_title), color = c.ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, textAlign = TextAlign.Center)
+                    Text(stringResource(R.string.nj_thanks_body), color = c.ink, fontSize = 14.sp, lineHeight = 22.sp, textAlign = TextAlign.Center)
+                }
+
             // Gruß des Entwicklers
             Column(
                 Modifier.fillMaxWidth().padding(top = 4.dp),

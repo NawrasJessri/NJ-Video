@@ -267,6 +267,7 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
                             return@onFailure
                         }
                         task.downloadState = Error(throwable = throwable, action = FetchInfo)
+                        com.junkfood.seal.ui.page.nj.NjAutoUpdate.heal(id, throwable) { task.restartImpl() }
                         NotificationUtil.notifyError(
                             title = viewState.title,
                             textId = R.string.download_error_msg,
@@ -348,6 +349,7 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
                             return@onFailure
                         }
                         downloadState = Error(throwable = throwable, action = Download)
+                        com.junkfood.seal.ui.page.nj.NjAutoUpdate.heal(id, throwable) { restartImpl() }
                         NotificationUtil.notifyError(
                             title = viewState.title,
                             textId = R.string.fetch_info_error_msg,
@@ -439,6 +441,7 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
                             return@onFailure
                         }
                         downloadState = Error(throwable = throwable, action = Download)
+                        com.junkfood.seal.ui.page.nj.NjAutoUpdate.heal(id, throwable) { restartImpl() }
                         NotificationUtil.notifyError(
                             title = viewState.title,
                             textId = R.string.fetch_info_error_msg,

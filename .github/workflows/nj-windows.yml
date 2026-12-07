@@ -79,6 +79,8 @@ jobs:
           cp src-tauri/bin/*.exe "portable/NJ Video/bin/"
           echo "NJ Video – portable Version. Daten liegen im Ordner data." > "portable/NJ Video/portable.txt"
           cd portable && 7z a -tzip ../out/NJ-Video-Portable.zip "NJ Video" > /dev/null && cd ..
+          # 1.7.0: Browser-Erweiterung für Chrome/Edge
+          cd browser-extension && 7z a -tzip ../out/NJ-Video-Browser-Extension.zip . > /dev/null && cd ..
           ls -la out
 
       - name: Release „windows“ aktualisieren

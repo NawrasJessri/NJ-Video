@@ -614,13 +614,14 @@
     <string name="nj_backup_restored">Restored (%1$d new entries)</string>
     <string name="nj_backup_failed">Backup file could not be processed</string>
     <string name="nj_whats_new_title">What\'s new in version %1$s</string>
-    <string name="nj_whats_new_body">• Facebook stories made easy: a clear start screen with 3 steps and one sign-in button; after signing in, the stories list opens automatically, plus a “📚 Stories” button to return to it
-• Facebook stories: grey screen fixed – the Facebook page, its dialogs (e.g. cookie consent) and sign-in now show correctly, with a loading bar, a clear error message and a “Desktop version” fallback
-• New widgets in the modern “Liquid Glass” design – clear with a glowing edge, in the app or device language
-• Large widget: “Video | Audio” switch and a big “Download” button; while downloading, a progress ring with “View” and “Cancel”
-• Small single widgets (1×1): Video, Audio, Status – add only what you need
-• Facebook stories: open a story inside NJ Video and save it (from the Status page or by pasting a story link)
-• The download page now shows only the latest version</string>
+    <string name="nj_whats_new_body">• NJ Video keeps itself working: the download tool updates itself daily on Wi-Fi – and if a download fails because of an old version, it updates and retries automatically
+• Download later: “⏰ Later” saves a link and starts it automatically on Wi-Fi or tonight from 11 pm
+• New: Instagram stories – sign in once, pick a story, tap “Download”
+• A beautiful glass progress notification with speed, time left and size
+• Personal greeting by time of day (optionally with your name) and festive themes for Ramadan, Eid and New Year (can be turned off in the settings)
+• NJ Video learns your habits per website (video or audio) and suggests it next time; on mobile data it hints at the data-saving quality
+• Ambassador badge 🏅 after sharing NJ Video 3 times
+• Fixed: button labels no longer split into single letters with large fonts</string>
     <string name="nj_whats_new_greeting">Best regards from the developer</string>
     <string name="nj_whats_new_ok">Let\'s go</string>
     <string name="nj_about_dev">Idea &amp; development</string>
@@ -1010,4 +1011,44 @@
     <string name="nj_fb_intro_desktop">Problems signing in? Use the 💻 desktop version</string>
     <string name="nj_fb_stories_btn">📚 Stories</string>
     <string name="nj_fb_hint">Pick a story, then tap Download</string>
+    <string name="nj_later_btn">Later</string>
+    <string name="nj_later_title">Download later</string>
+    <string name="nj_later_desc">The link waits and starts by itself – saves your mobile data.</string>
+    <string name="nj_later_wifi">When on Wi-Fi</string>
+    <string name="nj_later_night">Tonight (from 11 pm)</string>
+    <string name="nj_later_added_wifi">Saved – starts automatically on Wi-Fi</string>
+    <string name="nj_later_added_night">Saved – starts automatically tonight</string>
+    <string name="nj_later_list">Waiting (%1$d)</string>
+    <string name="nj_later_started">%1$d scheduled downloads started</string>
+    <string name="nj_habit_audio">You usually take audio from this site</string>
+    <string name="nj_habit_video">You usually take video from this site</string>
+    <string name="nj_net_mobile_hint">Mobile data → %1$s to save data (Wi-Fi uses your quality)</string>
+    <string name="nj_greet_morning">Good morning</string>
+    <string name="nj_greet_day">Hello</string>
+    <string name="nj_greet_evening">Good evening</string>
+    <string name="nj_greet_night">Good night</string>
+    <string name="nj_greet_name">, %1$s</string>
+    <string name="nj_greet_add_name">Your name</string>
+    <string name="nj_greet_name_title">What should we call you?</string>
+    <string name="nj_greet_name_desc">Only for the greeting – stays on your phone.</string>
+    <string name="nj_occ_ramadan">Ramadan Kareem</string>
+    <string name="nj_occ_eid_fitr">Eid Mubarak</string>
+    <string name="nj_occ_eid_adha">Eid al-Adha Mubarak</string>
+    <string name="nj_occ_new_year">Happy New Year</string>
+    <string name="nj_occ_setting">Festive look for occasions</string>
+    <string name="nj_occ_setting_desc">Ramadan, Eid and New Year – changes automatically</string>
+    <string name="nj_badge_earned">🏅 Thank you! You are now an NJ Video ambassador</string>
+    <string name="nj_badge_have">🏅 NJ Video ambassador – thank you for sharing</string>
+    <string name="nj_badge_progress">Badge %1$d/%2$d</string>
+    <string name="nj_thanks_title">Thank you for being here</string>
+    <string name="nj_thanks_body">Every new version is built from your ideas and feedback. I hope NJ Video makes your day a little easier.</string>
+    <string name="nj_n_preparing">Preparing…</string>
+    <string name="nj_ig_title">Instagram stories</string>
+    <string name="nj_ig_card_sub">Open a story and save it – your login stays on this phone</string>
+    <string name="nj_ig_intro_title">Save Instagram stories</string>
+    <string name="nj_ig_intro_login">Sign in to Instagram</string>
+    <string name="nj_ig_hint">Tap a story at the top, then tap Download</string>
+    <string name="nj_ig_login_needed">Sign in to Instagram first – it stays on your phone only</string>
+    <string name="nj_ig_saved">Saved ✔ – videos: NJ Video/Video/Instagram · photos: Pictures/NJ Video</string>
+    <string name="nj_smart_igstory">Instagram story</string>
 </resources>

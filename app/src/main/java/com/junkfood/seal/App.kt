@@ -87,6 +87,8 @@ class App : Application() {
         clipboard = getSystemService()!!
         connectivityManager = getSystemService()!!
         runCatching { com.junkfood.seal.ui.page.nj.NjBatteryGuard.register(this) }
+        runCatching { com.junkfood.seal.ui.page.nj.NjAutoUpdate.schedule(this) }
+        runCatching { com.junkfood.seal.ui.page.nj.NjLater.schedule(this) }
 
         applicationScope.launch((Dispatchers.IO)) {
             try {

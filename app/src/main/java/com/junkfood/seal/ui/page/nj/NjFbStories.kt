@@ -145,6 +145,16 @@ object NjFbLogin {
         runCatching { CookieManager.getInstance().let { cm -> listOf("https://m.facebook.com", "https://www.facebook.com").any { cm.getCookie(it)?.contains("c_user=") == true } } }.getOrDefault(false)
 }
 
+/** 3.4.0: Anmeldung bei Instagram: Cookie „sessionid“ (bleibt auf dem Gerät). */
+object NjIgLogin {
+    const val LOGIN_URL = "https://www.instagram.com/accounts/login/"
+    /** Startseite mit der Story-Leiste oben. */
+    const val STORIES_URL = "https://www.instagram.com/"
+
+    fun loggedIn(): Boolean =
+        runCatching { CookieManager.getInstance().getCookie("https://www.instagram.com")?.contains("sessionid=") == true }.getOrDefault(false)
+}
+
 /**
  * 3.3.3: Klassischer Browser (WebView direkt in einem LinearLayout statt in Compose eingebettet) –
  * in Compose hatte die Seite beim Laden die Höhe 0, Facebooks Cookie-/Anmelde-Dialog lag dann außerhalb (grauer Bildschirm).
@@ -153,10 +163,12 @@ object NjFbLogin {
 class NjFbStoriesActivity : ComponentActivity() {
     companion object {
         const val EXTRA_URL = "nj_fb_url"
+        const val EXTRA_IG = "nj_ig"
 
-        fun open(context: Context, url: String? = null) {
+        fun open(context: Context, url: String? = null, instagram: Boolean = url?.contains("instagram.com", true) == true) {
             context.startActivity(
-                Intent(context, NjFbStoriesActivity::class.java).putExtra(EXTRA_URL, url).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                Intent(context, NjFbStoriesActivity::class.java).putExtra(EXTRA_URL, url).putExtra(EXTRA_IG, instagram)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             )
         }
     }
@@ -172,13 +184,24 @@ class NjFbStoriesActivity : ComponentActivity() {
     private var lastPage = ""
     private var wanted: String? = null
     private var introView: android.view.View? = null
+    /** 3.4.0: gleicher Browser für Instagram-Stories */
+    private var ig = false
+
+    private fun siteLoggedIn() = if (ig) NjIgLogin.loggedIn() else NjFbLogin.loggedIn()
+
+    private fun siteStories(): String = if (ig) NjIgLogin.STORIES_URL else NjFbLogin.storiesUrl(desktop.value)
+
+    private fun siteLogin(): String = if (ig) NjIgLogin.LOGIN_URL else NjFbLogin.loginUrl(desktop.value)
+
+    private fun str(fb: Int, insta: Int) = if (ig) insta else fb
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        wanted = intent.getStringExtra(EXTRA_URL)?.takeIf { it.contains("facebook.com") }
+        ig = intent.getBooleanExtra(EXTRA_IG, false)
+        wanted = intent.getStringExtra(EXTRA_URL)?.takeIf { it.contains(if (ig) "instagram.com" else "facebook.com") }
         desktop.value = NjFbLogin.desktop()
-        loggedIn.value = NjFbLogin.loggedIn()
+        loggedIn.value = siteLoggedIn()
 
         CookieManager.getInstance().setAcceptCookie(true)
         web = WebView(this)
@@ -226,7 +249,7 @@ class NjFbStoriesActivity : ComponentActivity() {
             override fun onPageFinished(view: WebView, url: String) {
                 CookieManager.getInstance().flush()
                 val was = loggedIn.value
-                loggedIn.value = NjFbLogin.loggedIn()
+                loggedIn.value = siteLoggedIn()
                 // Gerade angemeldet → direkt zur Liste der Stories (bzw. zum geteilten Story-Link)
                 if (!was && loggedIn.value) view.post { view.loadUrl(afterLoginUrl()) }
             }
@@ -273,14 +296,14 @@ class NjFbStoriesActivity : ComponentActivity() {
 
     /** Nach der Anmeldung: geteilter Story-Link oder die Liste der Stories. */
     private fun afterLoginUrl(): String {
-        val u = wanted ?: NjFbLogin.storiesUrl(desktop.value)
-        return if (desktop.value) u.replace("://m.facebook.com", "://www.facebook.com") else u
+        val u = wanted ?: siteStories()
+        return if (desktop.value && !ig) u.replace("://m.facebook.com", "://www.facebook.com") else u
     }
 
     private fun startLogin() {
         introView?.let { (it.parent as? android.view.ViewGroup)?.removeView(it) }
         introView = null
-        web.loadUrl(NjFbLogin.loginUrl(desktop.value))
+        web.loadUrl(siteLogin())
     }
 
     @Composable
@@ -295,10 +318,17 @@ class NjFbStoriesActivity : ComponentActivity() {
             }
             androidx.compose.foundation.layout.Spacer(Modifier.weight(0.6f))
             Box(
-                Modifier.size(86.dp).clip(RoundedCornerShape(26.dp)).background(Color(0xFF1877F2)),
+                Modifier.size(86.dp).clip(RoundedCornerShape(26.dp)).background(
+                    if (ig) Brush.linearGradient(listOf(Color(0xFF833AB4), Color(0xFFE1306C), Color(0xFFF77737), Color(0xFFFCAF45)))
+                    else Brush.linearGradient(listOf(Color(0xFF1877F2), Color(0xFF1877F2)))
+                ),
                 contentAlignment = Alignment.Center,
-            ) { Text("f", color = Color.White, fontSize = 58.sp, fontWeight = FontWeight.Black) }
-            Text(stringResource(R.string.nj_fb_intro_title), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black,
+            ) {
+                if (ig) Box(Modifier.size(52.dp).clip(RoundedCornerShape(16.dp)).background(Color.White).padding(5.dp).clip(RoundedCornerShape(12.dp))
+                    .background(Color(0xFFE1306C)).padding(9.dp).clip(CircleShape).background(Color.White).padding(4.dp).clip(CircleShape).background(Color(0xFFE1306C)))
+                else Text("f", color = Color.White, fontSize = 58.sp, fontWeight = FontWeight.Black)
+            }
+            Text(stringResource(str(R.string.nj_fb_intro_title, R.string.nj_ig_intro_title)), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black,
                 textAlign = TextAlign.Center, modifier = Modifier.padding(top = 16.dp))
             Text(stringResource(R.string.nj_fb_intro_sub), color = Color(0xCCFFFFFF), fontSize = 15.sp, textAlign = TextAlign.Center)
             Column(Modifier.fillMaxWidth().padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -317,7 +347,7 @@ class NjFbStoriesActivity : ComponentActivity() {
                 }
             }
             Text(
-                stringResource(R.string.nj_fb_intro_login),
+                stringResource(str(R.string.nj_fb_intro_login, R.string.nj_ig_intro_login)),
                 color = navy, fontWeight = FontWeight.Black, fontSize = 18.sp, textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 24.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.White)
                     .clickable { startLogin() }.padding(vertical = 16.dp),
@@ -360,13 +390,13 @@ class NjFbStoriesActivity : ComponentActivity() {
             ) {
                 Text("✕", color = Color.White, fontSize = 20.sp, modifier = Modifier.clip(CircleShape).clickable { finish() }.padding(8.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.nj_fb_title), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
-                    Text(stringResource(R.string.nj_fb_hint), color = Color(0xFFC7D2E6), fontSize = 11.sp, maxLines = 2)
+                    Text(stringResource(str(R.string.nj_fb_title, R.string.nj_ig_title)), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                    Text(stringResource(str(R.string.nj_fb_hint, R.string.nj_ig_hint)), color = Color(0xFFC7D2E6), fontSize = 11.sp, maxLines = 2)
                 }
                 if (loggedIn.value) Text(
                     stringResource(R.string.nj_fb_stories_btn), color = navy, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold,
                     modifier = Modifier.clip(RoundedCornerShape(16.dp)).background(Color(0xFFF6CF72))
-                        .clickable { web.loadUrl(NjFbLogin.storiesUrl(desktop.value)) }.padding(horizontal = 10.dp, vertical = 6.dp),
+                        .clickable { web.loadUrl(siteStories()) }.padding(horizontal = 10.dp, vertical = 6.dp),
                 )
                 Text("⟳", color = Color.White, fontSize = 20.sp, modifier = Modifier.clip(CircleShape).clickable { web.reload() }.padding(8.dp))
             }
@@ -384,7 +414,7 @@ class NjFbStoriesActivity : ComponentActivity() {
         desktop.value = !desktop.value
         NjFbLogin.setDesktop(desktop.value)
         web.settings.userAgentString = NjFbLogin.ua(desktop.value)
-        web.loadUrl(if (NjFbLogin.loggedIn()) afterLoginUrl() else NjFbLogin.loginUrl(desktop.value))
+        web.loadUrl(if (siteLoggedIn()) afterLoginUrl() else siteLogin())
     }
 
     @Composable
@@ -396,13 +426,13 @@ class NjFbStoriesActivity : ComponentActivity() {
         ) {
             val desk = stringResource(if (desktop.value) R.string.nj_fb_mobile_mode else R.string.nj_fb_desktop_mode)
             if (!loggedIn.value) {
-                Text(stringResource(R.string.nj_fb_login_needed), color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center)
+                Text(stringResource(str(R.string.nj_fb_login_needed, R.string.nj_ig_login_needed)), color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center)
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         stringResource(R.string.nj_fb_login),
                         color = navy, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp,
                         modifier = Modifier.clip(RoundedCornerShape(22.dp)).background(Color.White)
-                            .clickable { web.loadUrl(NjFbLogin.loginUrl(desktop.value)) }.padding(horizontal = 20.dp, vertical = 10.dp),
+                            .clickable { web.loadUrl(siteLogin()) }.padding(horizontal = 20.dp, vertical = 10.dp),
                     )
                     Text(
                         desk, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp,
@@ -439,7 +469,7 @@ class NjFbStoriesActivity : ComponentActivity() {
             lifecycleScope.launch {
                 message.value = if (media.isEmpty()) getString(R.string.nj_fb_none)
                 else NjFbSaver.save(this@NjFbStoriesActivity, media, web.url.orEmpty()).let { ok ->
-                    getString(if (ok) R.string.nj_fb_saved else R.string.nj_fb_failed)
+                    getString(if (ok) str(R.string.nj_fb_saved, R.string.nj_ig_saved) else R.string.nj_fb_failed)
                 }
                 busy.value = false
             }
@@ -452,7 +482,7 @@ private val navy = Color(0xFF0B1D36)
 private const val PAGE_JS =
     """(function(){function vis(e){var r=e.getBoundingClientRect();return r.width>80&&r.height>80&&r.bottom>0&&r.right>0&&r.top<innerHeight&&r.left<innerWidth?r.width*r.height:0}
 var v='',bv=0;document.querySelectorAll('video').forEach(function(e){var a=vis(e),s=e.currentSrc||e.src||'';if(a>bv){bv=a;v=s}});
-var i='',bi=0;document.querySelectorAll('img').forEach(function(e){var a=vis(e),s=e.currentSrc||e.src||'';if(s.indexOf('fbcdn')>0&&a>bi&&e.naturalWidth>300){bi=a;i=s}});
+var i='',bi=0;document.querySelectorAll('img').forEach(function(e){var a=vis(e),s=e.currentSrc||e.src||'';if((s.indexOf('fbcdn')>0||s.indexOf('cdninstagram')>0)&&a>bi&&e.naturalWidth>300){bi=a;i=s}});
 return JSON.stringify([v,i]);})()"""
 
 /** Speichert die erkannte Story (Video ggf. aus Bild + Ton zusammengefügt, sonst Bild). */
@@ -462,7 +492,7 @@ object NjFbSaver {
 
     private fun fetch(url: String, page: String, to: File): Boolean =
         runCatching {
-                val req = Request.Builder().url(url).header("User-Agent", UA).header("Referer", "https://m.facebook.com/")
+                val req = Request.Builder().url(url).header("User-Agent", UA).header("Referer", if (page.contains("instagram.com")) "https://www.instagram.com/" else "https://m.facebook.com/")
                 CookieManager.getInstance().getCookie(url)?.let { req.header("Cookie", it) }
                 client.newCall(req.build()).execute().use { r ->
                     if (!r.isSuccessful) return false
@@ -475,7 +505,8 @@ object NjFbSaver {
     suspend fun save(context: Context, media: List<NjFbMedia.Media>, page: String): Boolean =
         withContext(Dispatchers.IO) {
             val stamp = java.text.SimpleDateFormat("yyyy-MM-dd HH.mm.ss", java.util.Locale.US).format(java.util.Date())
-            val name = "Facebook Story $stamp"
+            val site = if (page.contains("instagram.com")) "Instagram" else "Facebook"
+            val name = "$site Story $stamp"
             val first = media.first()
             if (first.kind == NjFbMedia.Kind.Image) {
                 val tmp = File(context.cacheDir, "nj_fb.img")
@@ -484,7 +515,7 @@ object NjFbSaver {
                 val ext = if (String(bytes, 8, 4) == "WEBP") "webp" else if (bytes[0] == 0x89.toByte()) "png" else "jpg"
                 return@withContext NjImages.saveImage(context, bytes, name, ext) != null
             }
-            val dir = File(App.videoDownloadDir, "Facebook").apply { mkdirs() }
+            val dir = File(App.videoDownloadDir, site).apply { mkdirs() }
             val out = File(dir, "$name.mp4")
             val ok =
                 if (media.size >= 2) {
@@ -500,7 +531,7 @@ object NjFbSaver {
             android.media.MediaScannerConnection.scanFile(context, arrayOf(out.absolutePath), null, null)
             runCatching {
                 DatabaseUtil.insertInfo(
-                    DownloadedVideoInfo(id = 0, videoTitle = name, videoAuthor = "Facebook", videoUrl = page, thumbnailUrl = "", videoPath = out.absolutePath, extractor = "Facebook")
+                    DownloadedVideoInfo(id = 0, videoTitle = name, videoAuthor = site, videoUrl = page, thumbnailUrl = "", videoPath = out.absolutePath, extractor = site)
                 )
             }
             true

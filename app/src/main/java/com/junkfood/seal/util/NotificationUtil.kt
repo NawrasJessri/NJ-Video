@@ -96,7 +96,16 @@ object NotificationUtil {
             .setProgress(PROGRESS_MAX, progress, progress <= 0)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .run {
+                // 3.4.0: Glas-Ansicht mit Prozent, Tempo und Restzeit (Rückfall: Text)
+                runCatching {
+                    val v = com.junkfood.seal.ui.page.nj.NjNotif.views(context, title, progress, text)
+                    setStyle(NotificationCompat.DecoratedCustomViewStyle())
+                    setCustomContentView(v)
+                    setCustomBigContentView(v)
+                }.onFailure { setStyle(NotificationCompat.BigTextStyle().bigText(text)) }
+                this
+            }
             .run {
                 pendingIntent?.let {
                     addAction(R.drawable.outline_cancel_24, context.getString(R.string.cancel), it)

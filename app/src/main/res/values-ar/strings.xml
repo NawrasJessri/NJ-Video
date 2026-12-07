@@ -615,13 +615,14 @@
     <string name="nj_backup_restored">تمت الاستعادة (%1$d إدخال جديد)</string>
     <string name="nj_backup_failed">تعذّرت معالجة ملف النسخة الاحتياطية</string>
     <string name="nj_whats_new_title">الجديد في الإصدار %1$s</string>
-    <string name="nj_whats_new_body">• قصص فيسبوك أسهل: شاشة بداية واضحة بثلاث خطوات وزر واحد لتسجيل الدخول، وبعد الدخول تُفتح قائمة القصص تلقائيًا، مع زر «📚 القصص» للعودة إليها
-• قصص فيسبوك: إصلاح الشاشة الرمادية – تظهر الآن صفحة فيسبوك ونوافذه (مثل الموافقة على ملفات تعريف الارتباط) وتسجيل الدخول بشكل صحيح، مع شريط تحميل، ورسالة واضحة عند الخطأ، وزر «نسخة الكمبيوتر» كبديل
-• ويدجتات جديدة بتصميم «زجاج سائل» الحديث – شفافة بحواف لامعة، وتتبع لغة التطبيق أو الهاتف
-• الويدجت الكامل: مفتاح «فيديو | صوت» وزر كبير «الصق ونزّل»، وأثناء التنزيل حلقة تقدّم مع «عرض» و«إلغاء»
-• ويدجتات منفردة صغيرة (1×1): فيديو، صوت، حالة – أضف ما تحتاجه فقط
-• قصص فيسبوك: افتح القصة داخل NJ Video واحفظها (من صفحة الحالات أو بلصق رابط القصة)
-• صفحة التنزيل تعرض الإصدار الأحدث فقط</string>
+    <string name="nj_whats_new_body">• NJ Video يحافظ على نفسه: أداة التنزيل تتحدّث يوميًا عبر الواي فاي – وإن فشل تنزيل بسبب نسخة قديمة تتحدّث تلقائيًا ويُعاد التنزيل
+• التنزيل لاحقًا: زر «⏰ لاحقًا» يحفظ الرابط ويبدأ تلقائيًا عند الاتصال بالواي فاي أو الليلة من الساعة 11
+• جديد: قصص إنستغرام – سجّل الدخول مرة واحدة، اختر القصة، واضغط «نزّل»
+• إشعار تنزيل زجاجي جميل يعرض السرعة والوقت المتبقي والحجم
+• تحية شخصية حسب وقت اليوم (باسمك إن أردت) وتصاميم احتفالية لرمضان والعيد ورأس السنة (يمكن إيقافها من الإعدادات)
+• NJ Video يتعلّم عادتك لكل موقع (فيديو أو صوت) ويقترحها في المرة القادمة، ومع بيانات الجوال ينبّهك للجودة الموفّرة
+• وسام السفير 🏅 بعد مشاركة NJ Video ثلاث مرات
+• إصلاح: أزرار العارض لم تعد تُظهر الحروف منفصلة مع الخط الكبير</string>
     <string name="nj_whats_new_greeting">مع تحيات المطوّر</string>
     <string name="nj_whats_new_ok">لنبدأ</string>
     <string name="nj_about_dev">فكرة وتطوير</string>
@@ -1011,4 +1012,44 @@
     <string name="nj_fb_intro_desktop">مشكلة في الدخول؟ استخدم 💻 نسخة الكمبيوتر</string>
     <string name="nj_fb_stories_btn">📚 القصص</string>
     <string name="nj_fb_hint">اختر قصة ثم اضغط زر التنزيل</string>
+    <string name="nj_later_btn">لاحقاً</string>
+    <string name="nj_later_title">التنزيل لاحقاً</string>
+    <string name="nj_later_desc">ينتظر الرابط ويبدأ وحده – وهذا يوفّر باقتك.</string>
+    <string name="nj_later_wifi">عند الاتصال بالواي فاي</string>
+    <string name="nj_later_night">الليلة (بعد الساعة 11)</string>
+    <string name="nj_later_added_wifi">تم الحفظ – يبدأ تلقائياً عند الواي فاي</string>
+    <string name="nj_later_added_night">تم الحفظ – يبدأ تلقائياً الليلة</string>
+    <string name="nj_later_list">في الانتظار (%1$d)</string>
+    <string name="nj_later_started">بدأ تنزيل %1$d من الروابط المؤجّلة</string>
+    <string name="nj_habit_audio">من هذا الموقع تنزّل عادةً الصوت</string>
+    <string name="nj_habit_video">من هذا الموقع تنزّل عادةً الفيديو</string>
+    <string name="nj_net_mobile_hint">باقة الهاتف ← %1$s لتوفير الباقة (وعلى الواي فاي جودتك المعتادة)</string>
+    <string name="nj_greet_morning">صباح الخير</string>
+    <string name="nj_greet_day">أهلاً بك</string>
+    <string name="nj_greet_evening">مساء الخير</string>
+    <string name="nj_greet_night">ليلة سعيدة</string>
+    <string name="nj_greet_name">\u0020يا %1$s</string>
+    <string name="nj_greet_add_name">اسمك</string>
+    <string name="nj_greet_name_title">بماذا نناديك؟</string>
+    <string name="nj_greet_name_desc">للترحيب فقط – يبقى على هاتفك.</string>
+    <string name="nj_occ_ramadan">رمضان كريم</string>
+    <string name="nj_occ_eid_fitr">عيد فطر مبارك</string>
+    <string name="nj_occ_eid_adha">عيد أضحى مبارك</string>
+    <string name="nj_occ_new_year">سنة سعيدة</string>
+    <string name="nj_occ_setting">شكل خاص للمناسبات</string>
+    <string name="nj_occ_setting_desc">رمضان والعيد ورأس السنة – يتغيّر تلقائياً</string>
+    <string name="nj_badge_earned">🏅 شكراً لك! أصبحت سفير NJ Video</string>
+    <string name="nj_badge_have">🏅 سفير NJ Video – شكراً لمشاركتك</string>
+    <string name="nj_badge_progress">الشارة %1$d/%2$d</string>
+    <string name="nj_thanks_title">شكراً لأنك معنا</string>
+    <string name="nj_thanks_body">كل إصدار جديد يولد من أفكاركم وملاحظاتكم. أتمنى أن يجعل NJ Video يومك أسهل قليلاً.</string>
+    <string name="nj_n_preparing">جارٍ التحضير…</string>
+    <string name="nj_ig_title">قصص إنستغرام</string>
+    <string name="nj_ig_card_sub">افتح القصة واحفظها – تسجيل الدخول يبقى في هاتفك فقط</string>
+    <string name="nj_ig_intro_title">احفظ قصص إنستغرام</string>
+    <string name="nj_ig_intro_login">تسجيل الدخول إلى إنستغرام</string>
+    <string name="nj_ig_hint">اضغط قصة في الأعلى ثم اضغط زر التنزيل</string>
+    <string name="nj_ig_login_needed">سجّل دخولك إلى إنستغرام أولاً – يبقى الدخول على هاتفك فقط</string>
+    <string name="nj_ig_saved">تم الحفظ ✔ – الفيديو في NJ Video/Video/Instagram والصور في Pictures/NJ Video</string>
+    <string name="nj_smart_igstory">قصة إنستغرام</string>
 </resources>
