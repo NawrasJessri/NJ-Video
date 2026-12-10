@@ -614,7 +614,7 @@
     <string name="nj_backup_restored">Restored (%1$d new entries)</string>
     <string name="nj_backup_failed">Backup file could not be processed</string>
     <string name="nj_whats_new_title">What\'s new in version %1$s</string>
-    <string name="nj_whats_new_body">• 🎬 New video player: full screen, picture-in-picture (also automatically when you leave the app), double-tap ±10 s, swipe for volume and brightness, pinch to zoom, subtitle size and style\n• 🎓 Lessons: courses grouped by channel with “You are at lesson 5 of 12” and “Continue”\n• ✨ Your year with NJ Video – your numbers, calculated only on your phone\n• 🔎 Search in settings, and all advanced pages in the glass design\n• 👋 Short 3-page introduction for new users\n• 💾 Backup now includes music lists and listening statistics\n• 🐞 “Report a problem”: prepares a message with your phone model and the last error – you send it yourself\n• 🔒 New privacy page – what each permission is for\n• 🛠️ Ready for Android 16, back button fixed in the stories browser, many small fixes</string>
+    <string name="nj_whats_new_body">• 🎧 NEW: Listen with the screen off – in the video player tap “Listen with the screen off”: the video keeps playing as audio from the same spot, with controls on the lock screen\n• Ideal for lectures, lessons and podcasts – saves battery\n• Small improvements and fixes</string>
     <string name="nj_whats_new_greeting">Best regards from the developer</string>
     <string name="nj_whats_new_ok">Let\'s go</string>
     <string name="nj_about_dev">Idea &amp; development</string>
@@ -1230,4 +1230,6 @@
     <string name="nj_recap_month_label">your busiest month</string>
     <string name="nj_privacy">Privacy</string>
     <string name="nj_privacy_desc">No ads, no tracking – what each permission is for</string>
+    <string name="nj_listen_bg">Listen with the screen off</string>
+    <string name="nj_listen_bg_toast">Now playing as audio – you can turn off the screen</string>
 </resources>

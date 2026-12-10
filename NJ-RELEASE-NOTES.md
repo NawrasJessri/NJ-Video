@@ -1,3 +1,9 @@
+## NJ Video 4.1.0
+
+**Neu: Mit ausgeschaltetem Bildschirm hören** (vom Nutzer aus der Ideenliste gewählt)
+- Video-Player: Knopf „Mit ausgeschaltetem Bildschirm hören“ übergibt das Video an `NjMusicService` (ab aktueller Stelle), der Video-Player wird freigegeben und der Musik-Player öffnet sich (Sperrbildschirm-/Benachrichtigungs-Steuerung, Schlaf-Timer, Tempo)
+- Kein Umwandeln in MP3 nötig
+
 ## NJ Video 4.0.0
 
 **Großes Update – „fehlerfrei, poliert, startklar“** (Wunsch des Nutzers: alles umsetzen, was für 4.0 vorgeschlagen wurde)

@@ -22,6 +22,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Forward10
+import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.outlined.Loop
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.Pause
@@ -86,6 +87,12 @@ fun isAudioFile(path: String): Boolean =
 fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
     // 3.6.0: Audio läuft im neuen Musik-Player (Hintergrund, Liedtext, Karaoke, Listen)
     if (isAudioFile(path)) {
+        NjMusicPlayerPage(path, title, onBack)
+        return
+    }
+    // 4.1.0: Video als Ton im Hintergrund weiterhören (Bildschirm aus) – übergibt an NjMusicService
+    var listenOnly by androidx.compose.runtime.saveable.rememberSaveable(path) { mutableStateOf(false) }
+    if (listenOnly) {
         NjMusicPlayerPage(path, title, onBack)
         return
     }
@@ -236,6 +243,14 @@ fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
                     NjVideoChip(Icons.Outlined.PictureInPictureAlt, stringResource(R.string.nj_pip), Modifier.weight(1f)) {
                         NjPip.enter(activity, player)
                     }
+            }
+        if (!audio)
+            NjVideoChip(Icons.Outlined.Headphones, stringResource(R.string.nj_listen_bg), Modifier.fillMaxWidth()) {
+                val pos = player.currentPosition
+                player.pause()
+                NjMusic.play(context, listOf(NjTrack(path, title)), 0, startMs = pos)
+                com.junkfood.seal.util.ToastUtil.makeToast(R.string.nj_listen_bg_toast)
+                listenOnly = true
             }
         if (!audio)
             Text("💡 " + stringResource(R.string.nj_gesture_hint), color = c.inkSoft, fontSize = 12.sp, lineHeight = 18.sp)

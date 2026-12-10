@@ -604,7 +604,7 @@
     <string name="nj_backup_restored">Wiederhergestellt (%1$d neue Einträge)</string>
     <string name="nj_backup_failed">Sicherungsdatei konnte nicht verarbeitet werden</string>
     <string name="nj_whats_new_title">Neu in Version %1$s</string>
-    <string name="nj_whats_new_body">• 🎬 Neuer Video-Player: Vollbild, Bild-im-Bild (auch automatisch beim Verlassen der App), Doppeltipp ±10 s, Wischen für Lautstärke und Helligkeit, Zoom mit zwei Fingern, Untertitel in Größe und Stil\n• 🎓 Lernen: Kurse nach Kanal mit „Du bist bei Lektion 5 von 12“ und „Weiterlernen“\n• ✨ Dein Jahr mit NJ Video – deine Zahlen, nur auf dem Handy berechnet\n• 🔎 Suche in den Einstellungen, alle erweiterten Seiten im Glas-Design\n• 👋 Kurze Einführung mit 3 Seiten für neue Nutzer\n• 💾 Sicherung jetzt mit Musiklisten und Hör-Statistik\n• 🐞 „Problem melden“: bereitet eine Nachricht mit Gerätemodell und letztem Fehler vor – du sendest sie selbst\n• 🔒 Neue Datenschutzseite – wozu jede Berechtigung dient\n• 🛠️ Bereit für Android 16, Zurück-Taste im Story-Browser repariert, viele kleine Korrekturen</string>
+    <string name="nj_whats_new_body">• 🎧 NEU: Mit ausgeschaltetem Bildschirm hören – im Video-Player „Mit ausgeschaltetem Bildschirm hören“ tippen: das Video läuft an derselben Stelle als Ton weiter, mit Steuerung auf dem Sperrbildschirm\n• Ideal für Vorträge, Lektionen und Podcasts – spart Akku\n• Kleine Verbesserungen und Fehlerbehebungen</string>
     <string name="nj_whats_new_greeting">Mit herzlichen Grüßen vom Entwickler</string>
     <string name="nj_whats_new_ok">Los geht\'s</string>
     <string name="nj_about_dev">Idee &amp; Entwicklung</string>
@@ -1225,4 +1225,6 @@
     <string name="nj_recap_month_label">dein aktivster Monat</string>
     <string name="nj_privacy">Datenschutz</string>
     <string name="nj_privacy_desc">Keine Werbung, kein Tracking – wozu jede Berechtigung dient</string>
+    <string name="nj_listen_bg">Mit ausgeschaltetem Bildschirm hören</string>
+    <string name="nj_listen_bg_toast">Läuft jetzt als Ton – du kannst den Bildschirm ausschalten</string>
 </resources>
