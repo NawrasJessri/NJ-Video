@@ -60,6 +60,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -117,8 +118,11 @@ object NjMatch {
     private const val UA =
         "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36"
 
-    private fun get(url: String): Pair<String, String>? {
-        val req = Request.Builder().url(url).header("User-Agent", UA).header("Accept-Language", "ar,en;q=0.8,de;q=0.6").build()
+    /** Vorschau-Abrufer bekommen bei vielen Musikdiensten fertige Seiten-Angaben (og:, JSON-LD) statt einer leeren App-Seite. */
+    private const val PREVIEW_UA = "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)"
+
+    private fun get(url: String, ua: String = UA): Pair<String, String>? {
+        val req = Request.Builder().url(url).header("User-Agent", ua).header("Accept-Language", "ar,en;q=0.8,de;q=0.6").build()
         client.newCall(req).execute().use { r ->
             if (!r.isSuccessful) return null
             return r.request.url.toString() to r.body.string()
@@ -201,29 +205,63 @@ object NjMatch {
 
     // ---------- Anghami, Apple Music, TIDAL … (schema.org JSON-LD bzw. og:-Angaben) ----------
     private fun generic(url: String, service: String): Source? {
-        val (_, html) = get(url) ?: return null
+        for (ua in listOf(UA, PREVIEW_UA)) {
+            val page = runCatching { get(url, ua) }.getOrNull() ?: continue
+            genericFrom(page.second, service, trackId(url))?.let { return it }
+        }
+        return null
+    }
+
+    /** Apple Music: einzelnes Lied innerhalb eines Albums (…/album/…?i=123). */
+    fun trackId(url: String): String? = Regex("""[?&]i=(\d+)""").find(url)?.groupValues?.get(1)
+
+    private val serviceTail =
+        Regex("""(?:\s*[|–—-]\s*|\s+(?:on|auf|على|في)\s+)(?:Anghami|أنغامي|انغامي|Apple\s*Music|TIDAL|Amazon\s*Music|Shazam|Spotify|Deezer)(?![\p{L}\p{N}]).*$""", RegexOption.IGNORE_CASE)
+
+    /** „Lied by Künstler on Apple Music“, „استمع إلى … من …“ → Titel und Künstler. */
+    fun splitTitle(raw: String): Pair<String, String> {
+        val clean = raw.replace(serviceTail, "")
+            .replace(Regex("""^(?:Listen to|استمع إلى|استمع الى|اسمع|Hör dir)\s+""", RegexOption.IGNORE_CASE), "")
+            .trim()
+        val single = Regex("""\s*[-–]\s*(?:Single|EP)$""", RegexOption.IGNORE_CASE)
+        Regex("""^(.+?)\s+(?:by|von|من|لـ|للفنان|غناء)\s+(.+)$""", RegexOption.IGNORE_CASE).find(clean)?.let {
+            return it.groupValues[1].replace(single, "").trim() to it.groupValues[2].trim()
+        }
+        return clean.replace(single, "").trim() to ""
+    }
+
+    fun genericFrom(html: String, service: String, pickId: String? = null): Source? {
         val blocks =
             Regex("""<script[^>]+type=["']application/ld\+json["'][^>]*>(.*?)</script>""", RegexOption.DOT_MATCHES_ALL)
                 .findAll(html)
                 .mapNotNull { runCatching { json.parseToJsonElement(it.groupValues[1].trim()) }.getOrNull() }
                 .toList()
-        parseLd(blocks, service)?.let { return it }
-        val title = meta(html, "og:title") ?: meta(html, "twitter:title") ?: return null
+        parseLd(blocks, service, pickId)?.let { return it }
+        val title = meta(html, "og:title") ?: meta(html, "twitter:title") ?: meta(html, "apple:title")
+            ?: Regex("""<title[^>]*>([^<]+)</title>""", RegexOption.IGNORE_CASE).find(html)?.groupValues?.get(1)?.let { unescape(it).trim() }
+            ?: return null
+        if (title.isBlank() || Regex("""^(Anghami|أنغامي|Apple Music|Spotify|Deezer|TIDAL)$""", RegexOption.IGNORE_CASE).matches(title.trim())) return null
         val cover = meta(html, "og:image")
         val musician = meta(html, "music:musician_description") ?: meta(html, "twitter:audio:artist_name")
-        val clean = title.replace(Regex("""\s*[|–-]\s*(Anghami|أنغامي|Apple Music|TIDAL|Amazon Music|Shazam).*$""", RegexOption.IGNORE_CASE), "").trim()
-        val by = Regex("""^(.+?)\s+(?:by|von|من|لـ)\s+(.+)$""").find(clean)
-        val (t, a) = when {
-            musician != null -> clean to musician
-            by != null -> by.groupValues[1] to by.groupValues[2]
-            else -> clean to ""
-        }
-        return Source(service, t, a, cover, listOf(Song(t, a, 0, cover)), false)
+        val dur = meta(html, "music:duration")?.toLongOrNull()?.times(1000) ?: 0
+        val (t0, a0) = splitTitle(title)
+        val (t, a) = if (musician != null) title.replace(serviceTail, "").trim() to musician else t0 to a0
+        return Source(service, t, a, cover, listOf(Song(t, a, dur, cover)), false)
     }
 
     /** Wertet schema.org-Daten aus (MusicRecording, MusicAlbum, MusicPlaylist). */
-    fun parseLd(blocks: List<JsonElement>, service: String): Source? {
+    fun parseLd(blocks: List<JsonElement>, service: String, pickId: String? = null): Source? {
         val objs = blocks.flatMap { all(it) }
+        // Apple Music: Link auf ein Lied im Album → nur dieses Lied
+        if (pickId != null) {
+            objs.firstOrNull { o -> o.s("url")?.let { u -> Regex("""[?&]i=$pickId(?!\d)""").containsMatchIn(u) } == true && o.s("name") != null }?.let { o ->
+                val album = objs.firstOrNull { it.type().any { t -> t == "MusicAlbum" } }
+                val n = o.s("name")!!
+                val a = artistOf(o).ifEmpty { album?.let { artistOf(it) }.orEmpty() }
+                val cover = imageOf(o) ?: album?.let { imageOf(it) }
+                return Source(service, n, a, cover, listOf(Song(n, a, iso(o.s("duration")), cover)), false)
+            }
+        }
         val list = objs.firstOrNull { o -> o.type().any { it == "MusicPlaylist" || it == "MusicAlbum" } && (o["track"] != null || o["tracks"] != null) }
         if (list != null) {
             val listArtist = artistOf(list)
@@ -363,12 +401,30 @@ object NjMatch {
     fun query(song: Song) = listOf(song.artist.split(',').first().trim(), song.title.replace(Regex(NjSmartDl.TITLE_NOISE), "").trim()).filter { it.isNotEmpty() }.joinToString(" - ")
 
     /** Sucht Kandidaten auf YouTube (blockierend – auf IO aufrufen), beste zuerst. */
-    fun candidates(song: Song, count: Int = 6): List<Candidate> =
-        NjSearch.search(query(song), count).map { Candidate(it, score(song, it)) }.sortedByDescending { it.score }
+    fun candidates(song: Song, count: Int = 6): List<Candidate> {
+        val first = runCatching { NjSearch.search(query(song), count) }.getOrDefault(emptyList())
+        var all = first.map { Candidate(it, score(song, it)) }
+        // 3.6.3: unsicher → zweiter Anlauf („Titel Künstler audio“), Ergebnisse zusammenführen
+        if ((all.maxOfOrNull { it.score } ?: 0) < 70) {
+            val q2 = listOf(song.title.replace(Regex(NjSmartDl.TITLE_NOISE), "").trim(), song.artist.split(',').first().trim(), "audio")
+                .filter { it.isNotEmpty() }.joinToString(" ")
+            val more = runCatching { NjSearch.search(q2, count) }.getOrDefault(emptyList())
+            all = (all + more.map { Candidate(it, score(song, it)) }).distinctBy { it.hit.url }
+        }
+        return all.sortedByDescending { it.score }.take(count + 2)
+    }
+
+    /** Freitext („فيروز كيفك انت“) als Lied für den Abgleich. */
+    fun songFromText(text: String): Song {
+        val t = text.trim()
+        val parts = t.split(Regex("""\s+[-–]\s+"""), limit = 2)
+        return if (parts.size == 2) Song(parts[1], parts[0]) else Song(t, "")
+    }
 
     /** Lädt als MP3 mit Titel/Künstler aus dem Musikdienst (Cover und Liedtext kommen automatisch). */
     fun enqueue(downloader: DownloaderV2, song: Song, hitUrl: String, folder: String? = null, number: Int? = null) {
         val title = NjSmartDl.safe(song.title).ifEmpty { "Audio" }
+        NjSmartDl.matched += title
         if (song.artist.isNotBlank()) NjSmartDl.matchArtist[title] = song.artist.split(',').joinToString(", ") { it.trim() }
         val dir = folder?.let { NjSmartDl.safe(it) }?.takeIf { it.isNotEmpty() }?.let { "$it/" }.orEmpty()
         val prefix = number?.let { "%02d - ".format(java.util.Locale.US, it) }.orEmpty()
@@ -385,12 +441,14 @@ fun NjMatchCard(url: String, downloader: DownloaderV2, onDone: () -> Unit) {
     val context = LocalContext.current
     var loading by remember(url) { mutableStateOf(true) }
     var source by remember(url) { mutableStateOf<NjMatch.Source?>(null) }
-    LaunchedEffect(url) {
+    var attempt by remember(url) { mutableIntStateOf(0) }
+    var manual by remember(url) { mutableStateOf<NjMatch.Source?>(null) }
+    val service = NjMatch.service(url) ?: ""
+    LaunchedEffect(url, attempt) {
         loading = true
         source = withContext(Dispatchers.IO) { NjMatch.resolve(url) }
         loading = false
     }
-    val service = NjMatch.service(url) ?: ""
     Column(
         Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(24.dp))
@@ -401,14 +459,18 @@ fun NjMatchCard(url: String, downloader: DownloaderV2, onDone: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text("🎯 " + stringResource(R.string.nj_match_title), color = c.ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
-        val s = source
+        val s = manual ?: source
         when {
-            loading ->
+            manual == null && loading ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = GlassPalette.Gold)
                     Text(stringResource(R.string.nj_match_reading, service), color = c.inkSoft, fontSize = 13.sp)
                 }
-            s == null || s.songs.isEmpty() -> Text(stringResource(R.string.nj_match_failed, service), color = c.inkSoft, fontSize = 13.sp)
+            s == null || s.songs.isEmpty() ->
+                MatchManual(service, onRetry = { attempt++ }) { text ->
+                    val song = NjMatch.songFromText(text)
+                    manual = NjMatch.Source(service, song.title, song.artist, null, listOf(song), false)
+                }
             s.isList -> MatchList(s, downloader, onDone)
             else -> MatchSingle(s, downloader, onDone)
         }
@@ -446,6 +508,7 @@ private fun ScoreBar(score: Int) {
 @Composable
 private fun MatchSingle(s: NjMatch.Source, downloader: DownloaderV2, onDone: () -> Unit) {
     val c = LocalGlassColors.current
+    val context = LocalContext.current
     val song = s.songs.first()
     var cands by remember(s) { mutableStateOf<List<NjMatch.Candidate>?>(null) }
     var pick by remember(s) { mutableIntStateOf(0) }
@@ -475,11 +538,22 @@ private fun MatchSingle(s: NjMatch.Source, downloader: DownloaderV2, onDone: () 
         return
     }
     val best = list[pick.coerceIn(0, list.size - 1)]
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    LaunchedEffect(list) { if (list.first().score < 60 && list.size > 1) others = true }
     CandidateRow(best, highlight = true) {}
+    if (best.score < 60)
+        Text("⚠️ " + stringResource(R.string.nj_match_unsure), color = GlassTint.Gold.c1, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
     GlassPrimaryButton("🎵  " + stringResource(R.string.nj_match_download), Modifier.fillMaxWidth(), tint = GlassTint.Gold) {
-        NjMatch.enqueue(downloader, song, best.hit.url)
-        com.junkfood.seal.util.ToastUtil.makeToast(R.string.nj_added_to_queue)
-        onDone()
+        scope.launch {
+            val dup = runCatching { NjQuick.alreadyDownloaded(listOf(best.hit.url)) }.getOrDefault(emptyList())
+            if (dup.isNotEmpty()) {
+                com.junkfood.seal.util.ToastUtil.makeToast(context.getString(R.string.nj_dup_quick, dup.first().videoTitle))
+                return@launch
+            }
+            NjMatch.enqueue(downloader, song, best.hit.url)
+            com.junkfood.seal.util.ToastUtil.makeToast(R.string.nj_added_to_queue)
+            onDone()
+        }
     }
     Text(
         "🔄 " + stringResource(R.string.nj_match_other),
@@ -527,6 +601,9 @@ private fun MatchList(s: NjMatch.Source, downloader: DownloaderV2, onDone: () ->
     val context = LocalContext.current
     val songs = remember(s) { s.songs.take(100) }
     val results = remember(s) { mutableStateListOf<NjMatch.Candidate?>().apply { repeat(songs.size) { add(null) } } }
+    val options = remember(s) { mutableStateListOf<List<NjMatch.Candidate>>().apply { repeat(songs.size) { add(emptyList()) } } }
+    var open by remember(s) { mutableIntStateOf(-1) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val done = remember(s) { mutableStateListOf<Boolean>().apply { repeat(songs.size) { add(false) } } }
     LaunchedEffect(s) {
         val gate = Semaphore(2)
@@ -534,9 +611,10 @@ private fun MatchList(s: NjMatch.Source, downloader: DownloaderV2, onDone: () ->
             songs.indices.map { i ->
                 async(Dispatchers.IO) {
                     gate.withPermit {
-                        val best = runCatching { NjMatch.candidates(songs[i], 4).firstOrNull() }.getOrNull()
+                        val all = runCatching { NjMatch.candidates(songs[i], 4) }.getOrDefault(emptyList())
                         withContext(Dispatchers.Main) {
-                            results[i] = best
+                            options[i] = all
+                            results[i] = all.firstOrNull()
                             done[i] = true
                         }
                     }
@@ -559,7 +637,13 @@ private fun MatchList(s: NjMatch.Source, downloader: DownloaderV2, onDone: () ->
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.glass).padding(horizontal = 10.dp, vertical = 4.dp)) {
         songs.forEachIndexed { i, song ->
             val r = results[i]
-            Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable(enabled = options[i].isNotEmpty()) { open = if (open == i) -1 else i }
+                    .padding(vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text("%02d".format(java.util.Locale.US, i + 1), color = c.inkSoft, fontSize = 12.sp, modifier = Modifier.width(26.dp))
                 Column(Modifier.weight(1f)) {
                     Text(song.title, color = c.ink, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -580,23 +664,74 @@ private fun MatchList(s: NjMatch.Source, downloader: DownloaderV2, onDone: () ->
                     fontSize = 13.sp,
                 )
             }
+            if (open == i)
+                Column(Modifier.padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    options[i].forEach { cand ->
+                        CandidateRow(cand, highlight = cand.hit.url == r?.hit?.url) {
+                            // von Hand gewählt = sicher (mind. 50 %)
+                            results[i] = if (cand.score >= 50) cand else cand.copy(score = 50)
+                            open = -1
+                        }
+                    }
+                }
         }
     }
+    Text("👆 " + stringResource(R.string.nj_match_tap_row), color = c.inkSoft, fontSize = 11.5.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     GlassPrimaryButton(
         "⬇  " + stringResource(R.string.nj_match_all, matched),
         Modifier.fillMaxWidth(),
         tint = GlassTint.Gold,
     ) {
         if (matched == 0) return@GlassPrimaryButton
-        var n = 0
-        songs.forEachIndexed { i, song ->
-            val r = results[i] ?: return@forEachIndexed
-            if (r.score < 50) return@forEachIndexed
-            n++
-            NjMatch.enqueue(downloader, song, r.hit.url, folder = s.name, number = i + 1)
+        scope.launch {
+            val picks = songs.indices.mapNotNull { i -> results[i]?.takeIf { it.score >= 50 }?.let { i to it } }
+            val have = runCatching { NjQuick.alreadyDownloaded(picks.map { it.second.hit.url }) }.getOrDefault(emptyList())
+            var n = 0
+            var skipped = 0
+            picks.forEach { (i, r) ->
+                if (have.any { NjQuick.sameUrl(it.videoUrl, r.hit.url) }) { skipped++; return@forEach }
+                n++
+                NjMatch.enqueue(downloader, songs[i], r.hit.url, folder = s.name, number = i + 1)
+            }
+            com.junkfood.seal.util.ToastUtil.makeToast(context.getString(R.string.nj_match_queued, n))
+            if (skipped > 0) com.junkfood.seal.util.ToastUtil.makeToast(context.getString(R.string.nj_match_skipped, skipped))
+            onDone()
         }
-        com.junkfood.seal.util.ToastUtil.makeToast(context.getString(R.string.nj_match_queued, n))
-        onDone()
     }
     Spacer(Modifier.height(2.dp))
+}
+
+/** Lesen fehlgeschlagen: noch einmal versuchen oder den Namen selbst eingeben (3.6.3). */
+@Composable
+internal fun MatchManual(service: String, onRetry: () -> Unit, onSearch: (String) -> Unit) {
+    val c = LocalGlassColors.current
+    var text by remember { mutableStateOf("") }
+    Text(stringResource(R.string.nj_match_failed2, service), color = c.inkSoft, fontSize = 13.sp)
+    androidx.compose.material3.OutlinedTextField(
+        value = text,
+        onValueChange = { text = it },
+        singleLine = true,
+        placeholder = { Text(stringResource(R.string.nj_match_manual_hint), color = c.inkSoft, fontSize = 13.sp) },
+        shape = RoundedCornerShape(16.dp),
+        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
+        keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { if (text.isNotBlank()) onSearch(text) }),
+        colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+            focusedTextColor = c.ink, unfocusedTextColor = c.ink, focusedBorderColor = GlassPalette.Gold,
+            unfocusedBorderColor = c.stroke, cursorColor = GlassPalette.Gold,
+        ),
+        modifier = Modifier.fillMaxWidth(),
+    )
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        GlassPrimaryButton("🔎  " + stringResource(R.string.nj_match_manual_go), Modifier.weight(1f), tint = GlassTint.Gold) {
+            if (text.isNotBlank()) onSearch(text)
+        }
+        Text(
+            "↻ " + stringResource(R.string.nj_match_retry),
+            color = c.ink,
+            fontWeight = FontWeight.Bold,
+            fontSize = 14.sp,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(c.chip).clickable(onClick = onRetry).padding(14.dp),
+        )
+    }
 }

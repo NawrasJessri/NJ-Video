@@ -41,6 +41,12 @@ object NjSmartDl {
     /** 3.6.0 „Abgleichen & laden“: Künstler je neuem Titel (aus Spotify/Anghami …). */
     val matchArtist = java.util.concurrent.ConcurrentHashMap<String, String>()
 
+    /** 3.6.3: Titel aus „Abgleichen & laden“ – immer mit quadratischem Cover und Metadaten. */
+    val matched: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+
+    /** YouTube-Vorschaubild (16:9) mittig quadratisch zuschneiden – wie ein Album-Cover. */
+    const val SQUARE_COVER = "ThumbnailsConvertor+FFmpeg_o:-c:v mjpeg -vf crop=\"'if(gt(ih,iw),iw,ih)':'if(gt(iw,ih),ih,iw)'\""
+
     /** Für yt-dlp-Vorlagen unkritische Zeichen (auch für Dateinamen). */
     fun safe(s: String) = s.replace(Regex("""[/\\:*?"<>|%()\[\]{}]"""), " ").replace(Regex("""\s+"""), " ").trim()
 
@@ -50,7 +56,9 @@ object NjSmartDl {
         req.addOption("--fragment-retries", "10")
         req.addOption("--retry-sleep", "exp=1:20")
         req.addOption("--continue")
-        if (audio && cleanAudio()) {
+        val isMatch = audio && newTitle.isNotEmpty() && newTitle in matched
+        if (audio && (cleanAudio() || isMatch)) {
+            if (isMatch) req.addOption("--ppa", SQUARE_COVER)
             req.addOption("--embed-thumbnail")
             req.addOption("--convert-thumbnails", "jpg")
             req.addOption("--embed-metadata")

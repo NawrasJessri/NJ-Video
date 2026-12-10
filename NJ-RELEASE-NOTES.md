@@ -1,3 +1,14 @@
+## NJ Video 3.6.3
+
+**Verbessert – „Abgleichen & laden“** (Wunsch des Nutzers)
+- **Besser lesen**: zweiter Versuch mit Vorschau-Abrufer-Kennung (`facebookexternalhit`) für Seiten, die sonst nur eine leere App liefern; `<title>`-Rückfall; Titel-Muster „… by … on Apple Music“, „استمع إلى … من … على أنغامي“, „- Single/EP“; `music:duration`
+- **Apple Music**: Link auf ein Lied im Album (`?i=`) lädt nur dieses Lied statt des ganzen Albums
+- **Genauer suchen**: unter 70 % zweite Suche („Titel Künstler audio“), Ergebnisse zusammengeführt
+- **Quadratisches Album-Cover**: YouTube-Vorschaubild mittig zugeschnitten (`NjSmartDl.SQUARE_COVER`, lokal mit yt-dlp + FFmpeg geprüft); Cover/Metadaten bei Abgleich immer, auch wenn „Sauberes MP3“ aus ist
+- **Unsicherer Treffer** (< 60 %): Hinweis und andere Versionen gleich geöffnet
+- **Listen**: Lied antippen → andere Version wählen; schon Geladenes wird übersprungen (auch beim Einzellied)
+- **Lesen fehlgeschlagen**: „Erneut versuchen“ oder Liednamen eingeben („Künstler - Titel“) → normaler Abgleich
+
 ## NJ Video 3.6.2
 
 **Behoben**

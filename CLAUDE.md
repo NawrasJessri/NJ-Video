@@ -144,6 +144,7 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 - `NjMatch.kt` (Spotify-Embed `__NEXT_DATA__`, Deezer-API, JSON-LD/og; Treffer-Bewertung; Künstler per `NjSmartDl.matchArtist`), `NjIgHighlights.kt` (Instagram-Web-API mit Cookies aus dem Story-Browser).
 - 3.6.1: `NjSnapshotWake` (DownloaderV2.kt) – ohne Compose-UI meldet niemand Snapshot-Änderungen → Download blieb beim Widget-Kaltstart nach „Infos lesen“ stehen. Nicht entfernen.
 - 3.6.2: Kein `(?U)` in Regex – Android/ICU stürzt ab (Robolectric merkt es nicht); stattdessen `(?<![\p{L}\p{N}])`.
+- 3.6.3: Abgleich – `PREVIEW_UA`-Zweitversuch, `splitTitle`, Apple `?i=` (`trackId`), Zweitsuche < 70 %, `SQUARE_COVER` (nur für `NjSmartDl.matched`), `MatchManual` (Eingabe von Hand).
 - Vorschau: `NjMusicShotTest`; Tests `NjMatchTest`, `NjIgTest`. Netzfunktionen (LRCLIB, Spotify, Instagram, Android Auto) nur auf dem Gerät prüfbar.
 
 ## Neue App-Ideen

@@ -73,4 +73,53 @@ class NjMatchTest {
         val plain = NjSearch.Hit("https://y/2", "فيروز - كيفك إنت", "Fairuz", 240, null)
         assertTrue(NjMatch.score(song, plain) > NjMatch.score(song, live))
     }
+
+    // ---------- 3.6.3 ----------
+    @Test
+    fun titleSplitting() {
+        assertEquals("Kifak Inta" to "Fairuz", NjMatch.splitTitle("Kifak Inta by Fairuz on Apple Music"))
+        assertEquals("كيفك إنت" to "فيروز", NjMatch.splitTitle("استمع إلى كيفك إنت من فيروز على أنغامي"))
+        assertEquals("Ya Lili" to "Balti", NjMatch.splitTitle("Ya Lili - Single by Balti | Apple Music"))
+        assertEquals("Tamally Maak" to "", NjMatch.splitTitle("Tamally Maak | Anghami"))
+        assertEquals(NjMatch.Song("كيفك إنت", "فيروز"), NjMatch.songFromText("فيروز - كيفك إنت"))
+        assertEquals(NjMatch.Song("فيروز كيفك انت", ""), NjMatch.songFromText(" فيروز كيفك انت "))
+    }
+
+    @Test
+    fun appleTrackInsideAlbum() {
+        val url = "https://music.apple.com/de/album/x/123?i=456"
+        assertEquals("456", NjMatch.trackId(url))
+        val ld = Json.parseToJsonElement("""{"@type":"MusicAlbum","name":"Album","byArtist":{"name":"Amr Diab"},"image":"https://c/a.jpg",
+          "tracks":[{"@type":"MusicRecording","name":"Eih","url":"https://music.apple.com/de/album/x/123?i=455","duration":"PT3M"},
+                    {"@type":"MusicRecording","name":"Tamally Maak","url":"https://music.apple.com/de/album/x/123?i=456","duration":"PT4M2S"}]}""")
+        val src = NjMatch.parseLd(listOf(ld), "Apple Music", "456")!!
+        assertEquals(false, src.isList)
+        assertEquals("Tamally Maak", src.songs.single().title)
+        assertEquals("Amr Diab", src.songs.single().artist)
+        assertEquals(242_000L, src.songs.single().durationMs)
+        assertEquals("https://c/a.jpg", src.cover)
+    }
+
+    @Test
+    fun ogFallback() {
+        val html = """<html><head><meta property="og:title" content="Tamally Maak - Single by Amr Diab on Apple Music">
+            <meta property="og:image" content="https://c/x.jpg"><meta property="music:duration" content="242"></head></html>"""
+        val s = NjMatch.genericFrom(html, "Apple Music")!!
+        assertEquals("Tamally Maak", s.songs.single().title)
+        assertEquals("Amr Diab", s.songs.single().artist)
+        assertEquals(242_000L, s.songs.single().durationMs)
+        // nur der Dienstname (leere App-Seite) → nicht verwertbar
+        assertEquals(null, NjMatch.genericFrom("<title>Anghami</title>", "Anghami"))
+        val t = NjMatch.genericFrom("<html><title>Ya Rayah by Dahmane El Harrachi | Anghami</title></html>", "Anghami")!!
+        assertEquals("Ya Rayah" to "Dahmane El Harrachi", t.songs.single().title to t.songs.single().artist)
+    }
+
+    @Test
+    fun squareCoverArgument() {
+        // genau so lokal mit yt-dlp + FFmpeg geprüft (1280×720 → 720×720)
+        assertEquals(
+            "ThumbnailsConvertor+FFmpeg_o:-c:v mjpeg -vf crop=\"'if(gt(ih,iw),iw,ih)':'if(gt(iw,ih),ih,iw)'\"",
+            com.junkfood.seal.ui.page.nj.NjSmartDl.SQUARE_COVER,
+        )
+    }
 }

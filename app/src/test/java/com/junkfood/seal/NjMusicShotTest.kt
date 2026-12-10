@@ -12,6 +12,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -180,5 +181,14 @@ class NjMusicShotTest {
         bmp.eraseColor(android.graphics.Color.TRANSPARENT)
         v.draw(Canvas(bmp))
         File("build/nj-shots").apply { mkdirs() }.resolve("widget_player.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @Test
+    fun matchManual() = shoot("match_manual") {
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF14213D), Color(0xFF0B1020)))).padding(16.dp)) {
+            Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)) {
+                com.junkfood.seal.ui.page.nj.MatchManual("Anghami", onRetry = {}) {}
+            }
+        }
     }
 }
