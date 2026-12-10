@@ -604,7 +604,7 @@
     <string name="nj_backup_restored">Wiederhergestellt (%1$d neue Einträge)</string>
     <string name="nj_backup_failed">Sicherungsdatei konnte nicht verarbeitet werden</string>
     <string name="nj_whats_new_title">Neu in Version %1$s</string>
-    <string name="nj_whats_new_body">• ❤️ Lieblingslieder mit einem Tipp auf das Herz im Player\n• ✨ Intelligente Listen, die sich selbst aktualisieren: Meistgehört · Neu hinzugefügt · Länger nicht gehört (auch in Android Auto)\n• 🌙 Schlaf-Timer: 15–60 Minuten oder am Liedende – die Musik wird sanft leiser\n• 🎶 Sanfter Übergang zwischen Liedern (3, 6 oder 10 Sekunden)\n• ✂️ Nur einen Abschnitt speichern: neuer Bereichsregler mit Videolänge und ±5-s-Tasten – jetzt auch für Audio (MP3)\n• 🎯 „Abgleichen &amp; laden“ aus 3.6.3: liest Anghami/Apple Music besser, quadratisches Cover, Liedname eingeben, wenn ein Link nicht lesbar ist</string>
+    <string name="nj_whats_new_body">• 🎬 Neuer Video-Player: Vollbild, Bild-im-Bild (auch automatisch beim Verlassen der App), Doppeltipp ±10 s, Wischen für Lautstärke und Helligkeit, Zoom mit zwei Fingern, Untertitel in Größe und Stil\n• 🎓 Lernen: Kurse nach Kanal mit „Du bist bei Lektion 5 von 12“ und „Weiterlernen“\n• ✨ Dein Jahr mit NJ Video – deine Zahlen, nur auf dem Handy berechnet\n• 🔎 Suche in den Einstellungen, alle erweiterten Seiten im Glas-Design\n• 👋 Kurze Einführung mit 3 Seiten für neue Nutzer\n• 💾 Sicherung jetzt mit Musiklisten und Hör-Statistik\n• 🐞 „Problem melden“: bereitet eine Nachricht mit Gerätemodell und letztem Fehler vor – du sendest sie selbst\n• 🔒 Neue Datenschutzseite – wozu jede Berechtigung dient\n• 🛠️ Bereit für Android 16, Zurück-Taste im Story-Browser repariert, viele kleine Korrekturen</string>
     <string name="nj_whats_new_greeting">Mit herzlichen Grüßen vom Entwickler</string>
     <string name="nj_whats_new_ok">Los geht\'s</string>
     <string name="nj_about_dev">Idee &amp; Entwicklung</string>
@@ -1223,4 +1223,6 @@
     <string name="nj_recap_song_label">dein Lied des Jahres – %1$s× gehört</string>
     <string name="nj_recap_plays_label">Mal Musik gehört</string>
     <string name="nj_recap_month_label">dein aktivster Monat</string>
+    <string name="nj_privacy">Datenschutz</string>
+    <string name="nj_privacy_desc">Keine Werbung, kein Tracking – wozu jede Berechtigung dient</string>
 </resources>

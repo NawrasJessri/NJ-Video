@@ -153,5 +153,12 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 - `NjClipPicker.kt`: Abschnitt wählen im Qualitätsblatt (Video + Audio, nur bei einem Link).
 - Offen: Lied erkennen (Shazam-Idee) – braucht Dienst mit API-Schlüssel, Nutzer entscheidet.
 
+## Seit 4.0.0 / Windows 1.9.0
+- `targetSdk`/`compileSdk` 36 (`android.suppressUnsupportedCompileSdk=36` in gradle.properties, AGP 8.7.2); MainActivity: `supportsPictureInPicture`, `configChanges` inkl. screenSize.
+- `NjReport.kt` („Problem melden“, auch im Absturzbildschirm), `NjOnboarding.kt` (3 Seiten, nur Erstinstallation), `NjSealSkin` (Glass.kt) für alle Seal-Seiten (`glassComposable` in AppEntry), Einstellungssuche `njSettingsIndex`.
+- `NjVideoPlus.kt` (Vollbild, Bild-im-Bild, Gesten, `NjSubStyle`), `NjLessons.kt` (Filter „Lernen“, Kurse, `nj_done_*`), `NjRecap.kt` (Jahresrückblick, nur lokal), Sicherung v2 mit Musiklisten/Statistik.
+- Datenschutz: `docs/privacy.html` (sync_root kopiert sie), Tester-Liste `tools/stores/testers-ar.md`. Screenshot-Test `NjPolishShotTest` (Seal-Seiten selbst brauchen MMKV → im Test nachgebaut).
+- Windows 1.9: `nj_match`/`nj_lyrics` (extra.rs, Test `song_parsing`), Liedtext-Karte im Player, Musik-Links auf der Smart-Karte.
+
 ## Neue App-Ideen
 - Ausgewählte Ideen für eigene, neue Apps: `tools/ideen/neue-apps.md` – erst nach Einzelbesprechung beginnen.

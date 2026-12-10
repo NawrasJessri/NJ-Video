@@ -804,3 +804,20 @@ Object.assign(window.NJ_I18N.en, {
   lyr_title: 'Lyrics', lyr_loading: 'Looking for lyrics…', lyr_synced: 'Synced with the song – click a line to jump there', lyr_plain: 'Lyrics (not synced)', lyr_none: 'No lyrics found for this song',
   match_loading: 'Reading the song name…', match_d: 'From {s} – will be downloaded as MP3 from YouTube', match_go: 'Match & download', match_fail: 'Couldn’t read the song', match_fail_d: 'Copy the link of the song itself (not the playlist) or search by name',
 });
+
+// 1.9.0 – Was ist neu
+Object.assign(window.NJ_I18N.ar, {
+  wn_sub: 'الإصدار 1.9.0:',
+  whats_new_body: '• 🎤 كلمات الأغاني في المشغّل: متزامنة وتتلوّن مع الأغنية، واضغط سطراً للانتقال إليه\n• 🎯 «طابق ونزّل»: الصق رابط أغنية من سبوتيفاي أو ديزر أو أنغامي أو آبل ميوزك، فيجدها البرنامج وينزّلها MP3\n• ملف ‎.lrc بجانب الأغنية يُستخدم تلقائياً',
+  whats_new_hl: '🎤|الكلمات|متزامنة مع الأغنية\n🎯|طابق ونزّل|سبوتيفاي · أنغامي · ديزر\n🔒|خصوصية|كل شيء على جهازك',
+});
+Object.assign(window.NJ_I18N.de, {
+  wn_sub: 'Version 1.9.0:',
+  whats_new_body: '• 🎤 Liedtext im Player: synchron, die aktuelle Zeile leuchtet – Zeile anklicken, um dorthin zu springen\n• 🎯 „Abgleichen & laden“: Link eines Liedes von Spotify, Deezer, Anghami oder Apple Music einfügen – das Programm findet es und lädt es als MP3\n• Eine .lrc-Datei neben dem Lied wird automatisch verwendet',
+  whats_new_hl: '🎤|Liedtext|Synchron zum Lied\n🎯|Abgleichen & laden|Spotify · Anghami · Deezer\n🔒|Datenschutz|Alles bleibt auf deinem PC',
+});
+Object.assign(window.NJ_I18N.en, {
+  wn_sub: 'Version 1.9.0:',
+  whats_new_body: '• 🎤 Lyrics in the player: synced, the current line lights up – click a line to jump there\n• 🎯 “Match & download”: paste a song link from Spotify, Deezer, Anghami or Apple Music – the program finds it and downloads it as MP3\n• A .lrc file next to the song is used automatically',
+  whats_new_hl: '🎤|Lyrics|Synced with the song\n🎯|Match & download|Spotify · Anghami · Deezer\n🔒|Privacy|Everything stays on your PC',
+});

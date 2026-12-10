@@ -5,6 +5,10 @@
 - Portable (ohne Installation, ZIP entpacken und „NJ Video.exe“ starten): https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Portable.zip
 - Browser-Erweiterung für Chrome/Edge: https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Browser-Extension.zip
 
+### Neu in 1.9
+- **Liedtext im Player**: synchron (LRCLIB oder .lrc neben der Datei), aktuelle Zeile golden, Zeile anklicken springt dorthin (`nj_lyrics`)
+- **Abgleichen & laden**: Spotify-/Deezer-/Anghami-/Apple-Music-Link → Titel und Künstler lesen (`nj_match`, Deezer-API bzw. Seiten-Vorschau) → als MP3 von YouTube laden (`ytsearch1:`)
+
 ### Neu in 1.8
 - **Tastenkürzel überall in Windows**: Strg+Umschalt+D lädt den kopierten Link als Video, Strg+Umschalt+M als Audio (Plugin `tauri-plugin-global-shortcut`)
 

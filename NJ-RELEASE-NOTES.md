@@ -1,3 +1,26 @@
+## NJ Video 4.0.0
+
+**Großes Update – „fehlerfrei, poliert, startklar“** (Wunsch des Nutzers: alles umsetzen, was für 4.0 vorgeschlagen wurde)
+
+**Phase 1 – Prüfen & reparieren**
+- Code-Prüfung von `ui/page/nj`: 10 Fehler behoben (Abschnitt-Regler, Listen laden im Player, abgelaufener Schlaf-Timer, Liedende bei Wiederholung, Statistik bei Wiederholung, smarte Listen aktualisieren sich, Restzeit tickt, Lieblingslieder-Name je Sprache, Abschnitt auch bei mehreren Links, Statistik räumt gelöschte Dateien auf)
+- Zurück-Taste im Story-Browser (`OnBackPressedCallback` statt `onBackPressed`, nötig mit `enableOnBackInvokedCallback`)
+- `compileSdk`/`targetSdk` 36 (Android 16); alle 15 Berechtigungen geprüft und auf der Datenschutzseite erklärt
+- **„Problem melden“** (`NjReport.kt`): Über-Seite und Absturzbildschirm – Gerät, Version, letzte 3 Fehler; der Nutzer sendet selbst
+
+**Phase 2 – Feinschliff**
+- Seal-Seiten (erweiterte Einstellungen, Formate, Netzwerk, Verlauf klassisch) im Glas-Design (`NjSealSkin`)
+- **Suche in den Einstellungen** (`njSettingsIndex`, springt zum Abschnitt oder öffnet die Seal-Seite)
+- **Einführung** mit 3 Seiten bei der Erstinstallation (`NjOnboarding.kt`, statt „Was ist neu“)
+- Letzte 5 unübersetzte Seal-Texte übersetzt; Prüfung großer Schrift und Hell/Dunkel per Screenshot-Test `NjPolishShotTest`
+
+**Neue Funktionen**
+- **Video-Player** (`NjVideoPlus.kt`): Vollbild (Querformat bei breiten Videos), Bild-im-Bild (Knopf + automatisch ab Android 12), Doppeltipp ±10 s, Wischen rechts Lautstärke / links Helligkeit, Zoom mit zwei Fingern, Untertitel ein/aus, Größe, Umriss oder dunkler Kasten
+- **Lernmodus** (`NjLessons.kt`): Filter „Lernen“ im Verlauf, Kurse je Kanal mit Fortschritt und „Weiterlernen“ (gesehen = über 90 %)
+- **Dein Jahr mit NJ Video** (`NjRecap.kt`): nur lokal; Karte unter „قوائمي“ im Dezember/Januar, Eintrag in den Einstellungen; Teilen als Text
+- **Sicherung** enthält jetzt Musiklisten, Hör-Statistik und weitere Einstellungen (Version 2, abwärtskompatibel)
+- Datenschutzseite `docs/privacy.html` (ar/de/en) + Eintrag in der App
+
 ## NJ Video 3.7.0
 
 **Neu** (Wunsch des Nutzers – Ideen 1, 2, 3, 4 und 7 aus der Ideenliste; Gestaltung im bestehenden Glas-Design)

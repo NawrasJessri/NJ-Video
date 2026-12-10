@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NJ Video – الخصوصية</title>
+<meta name="description" content="سياسة الخصوصية لتطبيق NJ Video – بلا إعلانات ولا تتبّع، وكل شيء يبقى على جهازك.">
+<meta name="theme-color" content="#0F2A4A">
+<link rel="icon" href="docs/assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap">
+<style>
+:root{
+  --bg1:#dbe9ff;--bg2:#f7e7d2;--bg3:#cfeee9;
+  --glass:rgba(255,255,255,.62);--stroke:rgba(255,255,255,.85);
+  --ink:#12223b;--soft:#4f5d75;--chip:rgba(15,42,74,.07);--shadow:0 14px 36px rgba(15,42,74,.12);
+  --gold:#d9a441;--teal:#2bb3a9;--navy:#0F2A4A;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{
+  --bg1:#0b1d36;--bg2:#1c1340;--bg3:#06343a;
+  --glass:rgba(255,255,255,.08);--stroke:rgba(255,255,255,.16);
+  --ink:#f1f4fa;--soft:#a9b6cc;--chip:rgba(255,255,255,.08);--shadow:0 14px 36px rgba(0,0,0,.45);color-scheme:dark}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:linear-gradient(155deg,var(--bg1),var(--bg2) 55%,var(--bg3));min-height:100%}
+body{font-family:Cairo,"Segoe UI",Tahoma,sans-serif;color:var(--ink);font-size:16.5px;line-height:1.75;min-height:100vh}
+.wrap{max-width:880px;margin:0 auto;padding:18px 16px 40px}
+.glass{background:var(--glass);border:1px solid var(--stroke);border-radius:24px;box-shadow:var(--shadow);
+  backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%)}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 14px;margin-bottom:22px}
+.bar a.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;font-weight:900;font-size:18px}
+.bar img{width:34px;height:34px;border-radius:9px}
+.lang{display:flex;background:var(--chip);border-radius:12px;padding:3px;margin-inline-start:auto}
+.lang button{font:inherit;font-weight:800;font-size:13px;border:0;background:none;color:var(--ink);padding:4px 10px;border-radius:9px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--navy);color:#fff}
+h1{font-size:clamp(26px,5vw,36px);font-weight:900;line-height:1.3}
+.sub{color:var(--soft);margin:6px 0 20px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:26px}
+.sum div{padding:16px}.sum b{display:block;font-size:17px}.sum span{font-size:26px}
+h2{font-size:21px;font-weight:900;margin:26px 0 10px}
+.card{padding:18px 20px}
+.card p+p{margin-top:8px}
+ul.data{list-style:none;display:grid;gap:10px}
+ul.data li{padding:12px 16px}
+ul.data b{display:block}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:10px 12px;vertical-align:top;border-top:1px solid var(--chip)}
+tr:first-child td{border-top:0}
+td:first-child{font-weight:800;width:34%}
+code{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--soft);display:block;font-weight:400;direction:ltr;text-align:start}
+.muted{color:var(--soft);font-size:14px}
+footer{margin-top:30px;text-align:center;color:var(--soft);font-size:14px}
+footer a{color:inherit}
+@media (max-width:560px){td:first-child{width:auto}tr{display:block;padding:8px 0}td{display:block;border:0;padding:2px 4px}tr+tr{border-top:1px solid var(--chip)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="glass bar">
+    <a class="brand" href="./"><img src="docs/assets/icon.png" alt="">NJ Video</a>
+    <div class="lang" role="group" aria-label="Language">
+      <button data-l="ar">ع</button><button data-l="de">DE</button><button data-l="en">EN</button>
+    </div>
+  </div>
+
+  <h1 data-t="title"></h1>
+  <p class="sub" data-t="updated"></p>
+
+  <div class="sum">
+    <div class="glass"><span>🚫</span><b data-t="s1"></b><small class="muted" data-t="s1d"></small></div>
+    <div class="glass"><span>📱</span><b data-t="s2"></b><small class="muted" data-t="s2d"></small></div>
+    <div class="glass"><span>👤</span><b data-t="s3"></b><small class="muted" data-t="s3d"></small></div>
+  </div>
+
+  <h2 data-t="h_net"></h2>
+  <ul class="data" id="net"></ul>
+
+  <h2 data-t="h_perm"></h2>
+  <div class="glass card"><table id="perm"></table></div>
+
+  <h2 data-t="h_win"></h2>
+  <div class="glass card"><p data-t="win"></p></div>
+
+  <h2 data-t="h_rights"></h2>
+  <div class="glass card"><p data-t="rights"></p><p data-t="contact"></p></div>
+
+  <footer><span data-t="foot"></span> · <a href="./" data-t="home"></a></footer>
+</div>
+<script>
+const P = [
+  ['INTERNET · ACCESS_NETWORK_STATE', 'p_net'],
+  ['POST_NOTIFICATIONS', 'p_notif'],
+  ['FOREGROUND_SERVICE · SPECIAL_USE · MEDIA_PLAYBACK · WAKE_LOCK', 'p_fgs'],
+  ['WRITE_EXTERNAL_STORAGE (Android ≤ 10)', 'p_write'],
+  ['MANAGE_EXTERNAL_STORAGE', 'p_manage'],
+  ['REQUEST_IGNORE_BATTERY_OPTIMIZATIONS', 'p_battery'],
+  ['REQUEST_INSTALL_PACKAGES', 'p_install'],
+  ['SYSTEM_ALERT_WINDOW', 'p_overlay'],
+  ['WRITE_SETTINGS', 'p_settings'],
+  ['READ_CONTACTS · WRITE_CONTACTS', 'p_contacts'],
+  ['USE_BIOMETRIC', 'p_bio'],
+];
+const NET = ['n_sites', 'n_ytdlp', 'n_update', 'n_lyrics', 'n_match', 'n_fb', 'n_stats'];
+const T = {
+  ar: {
+    dir: 'rtl', title: 'الخصوصية في NJ Video', updated: 'آخر تحديث: ديسمبر 2026 · ينطبق على تطبيق الأندرويد (4.0) وبرنامج ويندوز',
+    s1: 'بلا إعلانات ولا تتبّع', s1d: 'لا توجد مكتبات إعلانات أو تحليلات أو تقارير أعطال تلقائية.',
+    s2: 'كل شيء على جهازك', s2d: 'الملفات والسجل والقوائم والخزنة تبقى عندك فقط.',
+    s3: 'بلا حساب', s3d: 'لا تسجيل ولا بريد إلكتروني ولا رقم هاتف.',
+    h_net: 'متى يتصل التطبيق بالإنترنت؟',
+    n_sites: 'الموقع الذي تنزّل منه|يُرسل الرابط الذي تختاره أنت مباشرة إلى ذلك الموقع (مثل يوتيوب) لتنزيل الملف – كما يفعل المتصفح.',
+    n_ytdlp: 'تحديث مكتبة التنزيل (yt-dlp)|من GitHub، يومياً عبر الواي فاي إن فعّلت ذلك.',
+    n_update: 'البحث عن إصدار جديد من NJ Video|من GitHub – دون إرسال أي معلومات عنك.',
+    n_lyrics: 'كلمات الأغاني|يُرسل اسم الأغنية والفنان فقط إلى LRCLIB (lrclib.net) عند فتح الأغنية.',
+    n_match: '«طابق ونزّل»|تُقرأ الصفحة العامة لرابط سبوتيفاي/ديزر/أنغامي/آبل لمعرفة اسم الأغنية، ثم يُبحث عنها في يوتيوب.',
+    n_fb: 'قصص فيسبوك وإنستغرام|تسجّل الدخول في متصفح داخل التطبيق مباشرة لدى فيسبوك/إنستغرام. لا نرى كلمة المرور ولا نحفظها؛ الجلسة تبقى على جهازك.',
+    n_stats: 'العدّ المجهول (اختياري)|فقط إذا وافقت: يُرسل رقم عدّاد بلا اسم ولا معرّف إلى خدمة Abacus لمعرفة عدد الأجهزة. يمكن إيقافه في الإعدادات.',
+    h_perm: 'لماذا يطلب التطبيق كل إذن؟',
+    p_net: 'لتنزيل الفيديوهات والصوت، ومعرفة إن كنت على الواي فاي (للتنزيل لاحقاً وتوفير البيانات).',
+    p_notif: 'لعرض تقدّم التنزيل وإشعار «انتهى التنزيل».',
+    p_fgs: 'ليستمر التنزيل والموسيقى عند إغلاق الشاشة، وللفقاعة العائمة.',
+    p_write: 'لحفظ الملفات في مجلد التنزيلات على الأجهزة القديمة فقط.',
+    p_manage: 'اختياري: لاختيار مجلد حفظ خاص أو حفظ حالات واتساب. التطبيق يعمل بدونه.',
+    p_battery: 'اختياري: حتى لا يوقف نظام توفير الطاقة التنزيلات الطويلة.',
+    p_install: 'لتثبيت تحديثات NJ Video التي تختار تنزيلها بنفسك.',
+    p_overlay: 'اختياري: للفقاعة العائمة التي تنزّل الرابط المنسوخ بلمسة.',
+    p_settings: 'اختياري: لجعل مقطع صوتي نغمة رنين (ورشة النغمات).',
+    p_contacts: 'اختياري: لتعيين نغمة لجهة اتصال معيّنة فقط. لا تُقرأ جهات الاتصال ولا تُرسل إلى أي مكان.',
+    p_bio: 'اختياري: لفتح القفل أو الخزنة بالبصمة. البصمة لا تغادر نظام أندرويد.',
+    h_win: 'برنامج ويندوز',
+    win: 'يعمل بنفس المبادئ: لا حساب ولا إعلانات. الإعدادات والسجل محفوظة في البرنامج على جهازك. اختصار المتصفح والإضافة يرسلان الرابط إلى البرنامج على جهازك فقط.',
+    h_rights: 'حقوقك والتواصل',
+    rights: 'بما أننا لا نجمع بيانات شخصية، لا يوجد ما نحذفه أو نصدّره عنك. لحذف كل شيء: احذف التطبيق أو امسح بياناته من إعدادات أندرويد. النسخ الاحتياطي يُحفظ فقط في الملف الذي تختاره أنت.',
+    contact: 'للأسئلة أو الملاحظات: صفحة المشروع على GitHub (Issues) أو زر «أبلغ عن مشكلة» داخل التطبيق – أنت من يرسل الرسالة ويقرّر محتواها.',
+    foot: 'NJ Video – فكرة وتطوير: نورس جسري', home: 'الصفحة الرئيسية',
+  },
+  de: {
+    dir: 'ltr', title: 'Datenschutz bei NJ Video', updated: 'Stand: Dezember 2026 · gilt für die Android-App (4.0) und das Windows-Programm',
+    s1: 'Keine Werbung, kein Tracking', s1d: 'Keine Werbe-, Analyse- oder automatischen Absturzbericht-Bibliotheken.',
+    s2: 'Alles bleibt auf deinem Gerät', s2d: 'Dateien, Verlauf, Listen und Tresor bleiben ausschließlich bei dir.',
+    s3: 'Kein Konto', s3d: 'Keine Registrierung, keine E-Mail, keine Telefonnummer.',
+    h_net: 'Wann verbindet sich die App mit dem Internet?',
+    n_sites: 'Die Seite, von der du lädst|Der von dir gewählte Link geht direkt an diese Seite (z. B. YouTube), um die Datei zu laden – wie im Browser.',
+    n_ytdlp: 'Aktualisierung der Download-Bibliothek (yt-dlp)|Von GitHub, täglich im WLAN, wenn aktiviert.',
+    n_update: 'Suche nach einer neuen NJ-Video-Version|Von GitHub – ohne Angaben über dich.',
+    n_lyrics: 'Liedtexte|Nur Liedtitel und Künstler gehen beim Öffnen des Liedes an LRCLIB (lrclib.net).',
+    n_match: '„Abgleichen & laden“|Die öffentliche Seite des Spotify-/Deezer-/Anghami-/Apple-Links wird gelesen, um den Liednamen zu erfahren; danach wird auf YouTube gesucht.',
+    n_fb: 'Facebook- und Instagram-Storys|Du meldest dich in einem Browser in der App direkt bei Facebook/Instagram an. Wir sehen und speichern dein Passwort nicht; die Sitzung bleibt auf deinem Gerät.',
+    n_stats: 'Anonyme Zählung (freiwillig)|Nur mit deiner Zustimmung: ein Zählerwert ohne Namen oder Kennung geht an den Dienst Abacus, um die Zahl der Geräte zu kennen. In den Einstellungen abschaltbar.',
+    h_perm: 'Wozu dient jede Berechtigung?',
+    p_net: 'Videos und Audio laden und erkennen, ob WLAN verfügbar ist (für „Später laden“ und Datensparen).',
+    p_notif: 'Fortschritt und „Download fertig“ anzeigen.',
+    p_fgs: 'Damit Downloads und Musik bei ausgeschaltetem Bildschirm weiterlaufen, und für die schwebende Blase.',
+    p_write: 'Speichern im Download-Ordner – nur auf alten Geräten.',
+    p_manage: 'Freiwillig: eigener Speicherordner oder WhatsApp-Status sichern. Die App funktioniert auch ohne.',
+    p_battery: 'Freiwillig: damit der Energiesparmodus lange Downloads nicht stoppt.',
+    p_install: 'Um NJ-Video-Updates zu installieren, die du selbst lädst.',
+    p_overlay: 'Freiwillig: für die schwebende Blase, die den kopierten Link mit einem Tipp lädt.',
+    p_settings: 'Freiwillig: einen Audio-Ausschnitt als Klingelton setzen (Klingelton-Werkstatt).',
+    p_contacts: 'Freiwillig: nur um einem Kontakt einen Klingelton zuzuweisen. Kontakte werden weder ausgelesen noch gesendet.',
+    p_bio: 'Freiwillig: Sperre oder Tresor per Fingerabdruck öffnen. Der Fingerabdruck verlässt Android nicht.',
+    h_win: 'Windows-Programm',
+    win: 'Gleiche Grundsätze: kein Konto, keine Werbung. Einstellungen und Verlauf liegen im Programm auf deinem PC. Tastenkürzel und Browser-Erweiterung senden den Link nur an das Programm auf deinem PC.',
+    h_rights: 'Deine Rechte und Kontakt',
+    rights: 'Da wir keine personenbezogenen Daten erheben, gibt es nichts, was wir über dich löschen oder herausgeben könnten. Alles löschen: App deinstallieren oder ihre Daten in den Android-Einstellungen löschen. Sicherungen landen nur in der Datei, die du selbst wählst.',
+    contact: 'Fragen oder Hinweise: Projektseite auf GitHub (Issues) oder „Problem melden“ in der App – du sendest die Nachricht selbst und bestimmst ihren Inhalt.',
+    foot: 'NJ Video – Idee und Entwicklung: Nawras Jessri', home: 'Startseite',
+  },
+  en: {
+    dir: 'ltr', title: 'Privacy in NJ Video', updated: 'Last updated: December 2026 · applies to the Android app (4.0) and the Windows program',
+    s1: 'No ads, no tracking', s1d: 'No advertising, analytics or automatic crash-reporting libraries.',
+    s2: 'Everything stays on your device', s2d: 'Files, history, lists and the vault stay with you only.',
+    s3: 'No account', s3d: 'No sign-up, no e-mail, no phone number.',
+    h_net: 'When does the app connect to the internet?',
+    n_sites: 'The site you download from|The link you choose goes directly to that site (e.g. YouTube) to fetch the file – just like a browser.',
+    n_ytdlp: 'Updating the download library (yt-dlp)|From GitHub, daily on Wi-Fi if enabled.',
+    n_update: 'Checking for a new NJ Video version|From GitHub – without sending anything about you.',
+    n_lyrics: 'Lyrics|Only the song title and artist are sent to LRCLIB (lrclib.net) when you open the song.',
+    n_match: '“Match & download”|The public page of the Spotify/Deezer/Anghami/Apple link is read to learn the song name; then it is searched on YouTube.',
+    n_fb: 'Facebook and Instagram stories|You sign in directly with Facebook/Instagram in a browser inside the app. We never see or store your password; the session stays on your device.',
+    n_stats: 'Anonymous counting (optional)|Only if you agree: a counter value without name or identifier is sent to the Abacus service to know the number of devices. Can be turned off in settings.',
+    h_perm: 'Why does the app ask for each permission?',
+    p_net: 'To download video and audio, and to know whether you are on Wi-Fi (for “download later” and data saving).',
+    p_notif: 'To show progress and “download finished”.',
+    p_fgs: 'So downloads and music keep running with the screen off, and for the floating bubble.',
+    p_write: 'To save files in the Downloads folder – old devices only.',
+    p_manage: 'Optional: a custom save folder or saving WhatsApp status. The app works without it.',
+    p_battery: 'Optional: so battery saving does not stop long downloads.',
+    p_install: 'To install NJ Video updates that you choose to download.',
+    p_overlay: 'Optional: for the floating bubble that downloads the copied link with one tap.',
+    p_settings: 'Optional: to set an audio clip as ringtone (ringtone workshop).',
+    p_contacts: 'Optional: only to assign a ringtone to one contact. Contacts are never read out or sent anywhere.',
+    p_bio: 'Optional: unlock the lock or vault with your fingerprint. The fingerprint never leaves Android.',
+    h_win: 'Windows program',
+    win: 'Same principles: no account, no ads. Settings and history are stored in the program on your PC. The keyboard shortcut and browser extension send the link only to the program on your PC.',
+    h_rights: 'Your rights and contact',
+    rights: 'Since we collect no personal data, there is nothing about you for us to delete or export. To delete everything: uninstall the app or clear its data in Android settings. Backups are saved only to the file you choose.',
+    contact: 'Questions or feedback: the project page on GitHub (Issues) or “Report a problem” in the app – you send the message yourself and decide what it contains.',
+    foot: 'NJ Video – idea and development: Nawras Jessri', home: 'Home page',
+  },
+};
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+function apply(l) {
+  const t = T[l];
+  document.documentElement.lang = l;
+  document.documentElement.dir = t.dir;
+  document.querySelectorAll('[data-t]').forEach((e) => (e.textContent = t[e.dataset.t] || ''));
+  document.getElementById('net').innerHTML = NET.map((k) => { const [a, b] = t[k].split('|'); return `<li class="glass"><b>${esc(a)}</b><span class="muted">${esc(b)}</span></li>`; }).join('');
+  document.getElementById('perm').innerHTML = P.map(([code, k]) => `<tr><td><code>${esc(code)}</code></td><td>${esc(t[k])}</td></tr>`).join('');
+  document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.l === l));
+  document.title = 'NJ Video – ' + t.title;
+  try { localStorage.setItem('nj_site_lang', l); } catch (e) {}
+}
+document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('click', () => apply(b.dataset.l)));
+let start = new URLSearchParams(location.search).get('lang');
+try { start = start || localStorage.getItem('nj_site_lang'); } catch (e) {}
+if (!T[start]) start = (navigator.language || 'ar').slice(0, 2);
+apply(T[start] ? start : 'ar');
+</script>
+</body>
+</html>

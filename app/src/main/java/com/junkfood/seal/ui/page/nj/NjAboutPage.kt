@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.Computer
+import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.material.icons.outlined.Gavel
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material3.Icon
@@ -132,6 +133,20 @@ fun NjAboutPage(onBack: () -> Unit, onCheckUpdate: () -> Unit, onOpenLicenses: (
                     subtitle = stringResource(R.string.nj_report_desc),
                 ) {
                     NjReport.share(ctx)
+                }
+                GlassRow(
+                    icon = Icons.Outlined.PrivacyTip,
+                    tint = GlassTint.Teal,
+                    title = stringResource(R.string.nj_privacy),
+                    subtitle = stringResource(R.string.nj_privacy_desc),
+                ) {
+                    val lang = NjAppLanguage.tag().ifEmpty { java.util.Locale.getDefault().language }
+                    runCatching {
+                        ctx.startActivity(
+                            android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://nawrasjessri.github.io/NJ-Video/privacy.html?lang=$lang"))
+                                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                        )
+                    }
                 }
                 GlassRow(
                     icon = Icons.Outlined.Gavel,

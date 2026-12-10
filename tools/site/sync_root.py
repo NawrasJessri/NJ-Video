@@ -11,3 +11,9 @@ print('index.html aktualisiert')
 # Statistik-Seite (3.1.0) ebenfalls in den Hauptordner
 (root / 'stats.html').write_text((root / 'docs/stats.html').read_text(encoding='utf-8'), encoding='utf-8')
 print('stats.html aktualisiert')
+
+# Datenschutz-Seite (4.0) – Bilder liegen im Hauptordner unter docs/assets
+p = (root / 'docs/privacy.html').read_text(encoding='utf-8')
+p = re.sub(r'(src|href)="assets/', r'\1="docs/assets/', p)
+(root / 'privacy.html').write_text(p, encoding='utf-8')
+print('privacy.html aktualisiert')
