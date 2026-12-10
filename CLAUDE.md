@@ -160,11 +160,5 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 - Datenschutz: `docs/privacy.html` (sync_root kopiert sie), Tester-Liste `tools/stores/testers-ar.md`. Screenshot-Test `NjPolishShotTest` (Seal-Seiten selbst brauchen MMKV → im Test nachgebaut).
 - Windows 1.9: `nj_match`/`nj_lyrics` (extra.rs, Test `song_parsing`), Liedtext-Karte im Player, Musik-Links auf der Smart-Karte.
 
-## Seit 4.1.0
-- `NjSongId.kt` („Welches Lied ist das?“, AudD): Aufnahme/Ausschnitt → `api.audd.io` → `NjMatchSingle` (NjMatch.kt, intern) zum Laden.
-  Route `NJ_SONGID`, `NjBus.openSongId`, Verknüpfung `nj_song_id` (Extra `nj_open_songid`), Player-Chip über `NjSongId.pending`.
-  Schlüssel nur als GitHub-Secret `AUDD_API_TOKEN` (nj-release.yml → `BuildConfig.AUDD_TOKEN`) oder eigener Schlüssel des Nutzers (SharedPreferences `nj_songid`).
-  `api.audd.io` ist in der Sandbox gesperrt – Erkennung nur auf dem Gerät prüfbar. Windows hat die Funktion noch nicht.
-
 ## Neue App-Ideen
 - Ausgewählte Ideen für eigene, neue Apps: `tools/ideen/neue-apps.md` – erst nach Einzelbesprechung beginnen.

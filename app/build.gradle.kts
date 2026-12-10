@@ -47,13 +47,10 @@ android {
         applicationId = "com.nawrasjessri.njvideo"
         minSdk = 24
         targetSdk = 36
-        versionCode = 401_000_400
+        versionCode = 400_000_400
         check(versionCode == currentVersionCode)
 
         versionName = baseVersionName
-        // 4.1.0 Lied erkennen: Schlüssel nur aus GitHub-Secret / Umgebung, nie im Repository
-        val auddToken = (System.getenv("AUDD_API_TOKEN") ?: project.findProperty("auddToken")?.toString() ?: "").replace("\"", "")
-        buildConfigField("String", "AUDD_TOKEN", "\"$auddToken\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
 

@@ -23,8 +23,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.GraphicEq
-import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.Whatshot
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -119,19 +117,6 @@ fun NjLibraryPage(bottomPadding: Dp, onOpenPlayer: (String, String) -> Unit, onO
             }
         }
         if (NjRecap.season()) item { NjRecapCard(onOpenRecap) }
-        // 4.1.0 Lied erkennen
-        item {
-            GlassCard(Modifier.fillMaxWidth(), onClick = { NjBus.openSongId.value = true }) {
-                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    ListTile(GlassTint.Teal, Icons.Outlined.GraphicEq, 52)
-                    Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                        Text(stringResource(R.string.nj_sid_title), color = c.ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                        Text(stringResource(R.string.nj_sid_card_desc), color = c.inkSoft, fontSize = 13.sp)
-                    }
-                    Icon(Icons.Outlined.Mic, null, tint = GlassPalette.Gold, modifier = Modifier.size(26.dp))
-                }
-            }
-        }
         // Alle Audios
         item {
             GlassCard(Modifier.fillMaxWidth(), strong = true, onClick = { open = ALL_ID }) {

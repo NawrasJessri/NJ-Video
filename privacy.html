@@ -97,12 +97,11 @@ const P = [
   ['WRITE_SETTINGS', 'p_settings'],
   ['READ_CONTACTS · WRITE_CONTACTS', 'p_contacts'],
   ['USE_BIOMETRIC', 'p_bio'],
-  ['RECORD_AUDIO', 'p_mic'],
 ];
-const NET = ['n_sites', 'n_ytdlp', 'n_update', 'n_lyrics', 'n_match', 'n_songid', 'n_fb', 'n_stats'];
+const NET = ['n_sites', 'n_ytdlp', 'n_update', 'n_lyrics', 'n_match', 'n_fb', 'n_stats'];
 const T = {
   ar: {
-    dir: 'rtl', title: 'الخصوصية في NJ Video', updated: 'آخر تحديث: ديسمبر 2026 · ينطبق على تطبيق الأندرويد (4.1) وبرنامج ويندوز',
+    dir: 'rtl', title: 'الخصوصية في NJ Video', updated: 'آخر تحديث: ديسمبر 2026 · ينطبق على تطبيق الأندرويد (4.0) وبرنامج ويندوز',
     s1: 'بلا إعلانات ولا تتبّع', s1d: 'لا توجد مكتبات إعلانات أو تحليلات أو تقارير أعطال تلقائية.',
     s2: 'كل شيء على جهازك', s2d: 'الملفات والسجل والقوائم والخزنة تبقى عندك فقط.',
     s3: 'بلا حساب', s3d: 'لا تسجيل ولا بريد إلكتروني ولا رقم هاتف.',
@@ -112,7 +111,6 @@ const T = {
     n_update: 'البحث عن إصدار جديد من NJ Video|من GitHub – دون إرسال أي معلومات عنك.',
     n_lyrics: 'كلمات الأغاني|يُرسل اسم الأغنية والفنان فقط إلى LRCLIB (lrclib.net) عند فتح الأغنية.',
     n_match: '«طابق ونزّل»|تُقرأ الصفحة العامة لرابط سبوتيفاي/ديزر/أنغامي/آبل لمعرفة اسم الأغنية، ثم يُبحث عنها في يوتيوب.',
-    n_songid: '«ما هذه الأغنية؟»|فقط عندما تضغط: يُرسل مقطع صوتي من 10 إلى 20 ثانية إلى خدمة AudD (audd.io) للتعرّف على الأغنية، ويعود الاسم والمغنّي. لا يُحفظ التسجيل في التطبيق، وقائمة «تعرّفت عليها مؤخرًا» تبقى على هاتفك.',
     n_fb: 'قصص فيسبوك وإنستغرام|تسجّل الدخول في متصفح داخل التطبيق مباشرة لدى فيسبوك/إنستغرام. لا نرى كلمة المرور ولا نحفظها؛ الجلسة تبقى على جهازك.',
     n_stats: 'العدّ المجهول (اختياري)|فقط إذا وافقت: يُرسل رقم عدّاد بلا اسم ولا معرّف إلى خدمة Abacus لمعرفة عدد الأجهزة. يمكن إيقافه في الإعدادات.',
     h_perm: 'لماذا يطلب التطبيق كل إذن؟',
@@ -127,7 +125,6 @@ const T = {
     p_settings: 'اختياري: لجعل مقطع صوتي نغمة رنين (ورشة النغمات).',
     p_contacts: 'اختياري: لتعيين نغمة لجهة اتصال معيّنة فقط. لا تُقرأ جهات الاتصال ولا تُرسل إلى أي مكان.',
     p_bio: 'اختياري: لفتح القفل أو الخزنة بالبصمة. البصمة لا تغادر نظام أندرويد.',
-    p_mic: 'اختياري: للاستماع 10 ثوانٍ فقط عند الضغط على «ما هذه الأغنية؟». لا يستمع التطبيق في الخلفية أبدًا.',
     h_win: 'برنامج ويندوز',
     win: 'يعمل بنفس المبادئ: لا حساب ولا إعلانات. الإعدادات والسجل محفوظة في البرنامج على جهازك. اختصار المتصفح والإضافة يرسلان الرابط إلى البرنامج على جهازك فقط.',
     h_rights: 'حقوقك والتواصل',
@@ -136,7 +133,7 @@ const T = {
     foot: 'NJ Video – فكرة وتطوير: نورس جسري', home: 'الصفحة الرئيسية',
   },
   de: {
-    dir: 'ltr', title: 'Datenschutz bei NJ Video', updated: 'Stand: Dezember 2026 · gilt für die Android-App (4.1) und das Windows-Programm',
+    dir: 'ltr', title: 'Datenschutz bei NJ Video', updated: 'Stand: Dezember 2026 · gilt für die Android-App (4.0) und das Windows-Programm',
     s1: 'Keine Werbung, kein Tracking', s1d: 'Keine Werbe-, Analyse- oder automatischen Absturzbericht-Bibliotheken.',
     s2: 'Alles bleibt auf deinem Gerät', s2d: 'Dateien, Verlauf, Listen und Tresor bleiben ausschließlich bei dir.',
     s3: 'Kein Konto', s3d: 'Keine Registrierung, keine E-Mail, keine Telefonnummer.',
@@ -146,7 +143,6 @@ const T = {
     n_update: 'Suche nach einer neuen NJ-Video-Version|Von GitHub – ohne Angaben über dich.',
     n_lyrics: 'Liedtexte|Nur Liedtitel und Künstler gehen beim Öffnen des Liedes an LRCLIB (lrclib.net).',
     n_match: '„Abgleichen & laden“|Die öffentliche Seite des Spotify-/Deezer-/Anghami-/Apple-Links wird gelesen, um den Liednamen zu erfahren; danach wird auf YouTube gesucht.',
-    n_songid: '„Welches Lied ist das?“|Nur wenn du tippst: Ein Ausschnitt von 10–20 Sekunden wird an AudD (audd.io) gesendet, um das Lied zu erkennen; zurück kommen Titel und Künstler. Die Aufnahme wird nicht in der App gespeichert, die Liste „Zuletzt erkannt“ bleibt auf deinem Handy.',
     n_fb: 'Facebook- und Instagram-Storys|Du meldest dich in einem Browser in der App direkt bei Facebook/Instagram an. Wir sehen und speichern dein Passwort nicht; die Sitzung bleibt auf deinem Gerät.',
     n_stats: 'Anonyme Zählung (freiwillig)|Nur mit deiner Zustimmung: ein Zählerwert ohne Namen oder Kennung geht an den Dienst Abacus, um die Zahl der Geräte zu kennen. In den Einstellungen abschaltbar.',
     h_perm: 'Wozu dient jede Berechtigung?',
@@ -161,7 +157,6 @@ const T = {
     p_settings: 'Freiwillig: einen Audio-Ausschnitt als Klingelton setzen (Klingelton-Werkstatt).',
     p_contacts: 'Freiwillig: nur um einem Kontakt einen Klingelton zuzuweisen. Kontakte werden weder ausgelesen noch gesendet.',
     p_bio: 'Freiwillig: Sperre oder Tresor per Fingerabdruck öffnen. Der Fingerabdruck verlässt Android nicht.',
-    p_mic: 'Freiwillig: nur 10 Sekunden zuhören, wenn du auf „Welches Lied ist das?“ tippst. Die App hört nie im Hintergrund mit.',
     h_win: 'Windows-Programm',
     win: 'Gleiche Grundsätze: kein Konto, keine Werbung. Einstellungen und Verlauf liegen im Programm auf deinem PC. Tastenkürzel und Browser-Erweiterung senden den Link nur an das Programm auf deinem PC.',
     h_rights: 'Deine Rechte und Kontakt',
@@ -170,7 +165,7 @@ const T = {
     foot: 'NJ Video – Idee und Entwicklung: Nawras Jessri', home: 'Startseite',
   },
   en: {
-    dir: 'ltr', title: 'Privacy in NJ Video', updated: 'Last updated: December 2026 · applies to the Android app (4.1) and the Windows program',
+    dir: 'ltr', title: 'Privacy in NJ Video', updated: 'Last updated: December 2026 · applies to the Android app (4.0) and the Windows program',
     s1: 'No ads, no tracking', s1d: 'No advertising, analytics or automatic crash-reporting libraries.',
     s2: 'Everything stays on your device', s2d: 'Files, history, lists and the vault stay with you only.',
     s3: 'No account', s3d: 'No sign-up, no e-mail, no phone number.',
@@ -180,7 +175,6 @@ const T = {
     n_update: 'Checking for a new NJ Video version|From GitHub – without sending anything about you.',
     n_lyrics: 'Lyrics|Only the song title and artist are sent to LRCLIB (lrclib.net) when you open the song.',
     n_match: '“Match & download”|The public page of the Spotify/Deezer/Anghami/Apple link is read to learn the song name; then it is searched on YouTube.',
-    n_songid: '“What song is this?”|Only when you tap: a 10–20 second clip is sent to AudD (audd.io) to recognise the song; title and artist come back. The recording is not kept in the app, and the “Recently recognised” list stays on your phone.',
     n_fb: 'Facebook and Instagram stories|You sign in directly with Facebook/Instagram in a browser inside the app. We never see or store your password; the session stays on your device.',
     n_stats: 'Anonymous counting (optional)|Only if you agree: a counter value without name or identifier is sent to the Abacus service to know the number of devices. Can be turned off in settings.',
     h_perm: 'Why does the app ask for each permission?',
@@ -195,7 +189,6 @@ const T = {
     p_settings: 'Optional: to set an audio clip as ringtone (ringtone workshop).',
     p_contacts: 'Optional: only to assign a ringtone to one contact. Contacts are never read out or sent anywhere.',
     p_bio: 'Optional: unlock the lock or vault with your fingerprint. The fingerprint never leaves Android.',
-    p_mic: 'Optional: listens for 10 seconds only when you tap “What song is this?”. The app never listens in the background.',
     h_win: 'Windows program',
     win: 'Same principles: no account, no ads. Settings and history are stored in the program on your PC. The keyboard shortcut and browser extension send the link only to the program on your PC.',
     h_rights: 'Your rights and contact',

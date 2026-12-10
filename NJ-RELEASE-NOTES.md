@@ -1,14 +1,3 @@
-## NJ Video 4.1.0
-
-**Neu: „Welches Lied ist das?“** (Wunsch des Nutzers: Lied erkennen mit AudD)
-- `NjSongId.kt`: 10 s Mikrofon-Aufnahme (MediaRecorder, AAC/m4a) oder 20-s-Ausschnitt aus Video/Audio (FFmpeg) → AudD (`api.audd.io`, `return=spotify,apple_music,deezer`)
-- Treffer läuft durch den bestehenden Abgleich (`NjMatchSingle`): beste YouTube-Fassung mit Trefferquote → MP3 mit Titel, Künstler, Cover und Liedtext
-- Zugang: Karte unter „قوائمي“, Chip im Player („Welches Lied läuft hier?“ – ab aktueller Stelle), App-Verknüpfung, Einstellungssuche
-- Verlauf „Zuletzt erkannt“ (filesDir/nj_heard.json, nur lokal); verständliche Fehler (Schlüssel, Tageslimit, Netz, Mikrofon)
-- Schlüssel: GitHub-Secret `AUDD_API_TOKEN` → `BuildConfig.AUDD_TOKEN` (nie im Repository); optional eigener Schlüssel des Nutzers (🔑)
-- Neue Berechtigung `RECORD_AUDIO` (nur beim Tippen); Datenschutzseite ergänzt
-- Tests `NjSongIdTest`, Vorschau `NjSongIdShotTest`
-
 ## NJ Video 4.0.0
 
 **Großes Update – „fehlerfrei, poliert, startklar“** (Wunsch des Nutzers: alles umsetzen, was für 4.0 vorgeschlagen wurde)

@@ -229,14 +229,6 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
         }
     }
 
-    val openSongId by NjBus.openSongId.collectAsStateWithLifecycle()
-    LaunchedEffect(openSongId) {
-        if (openSongId) {
-            NjBus.openSongId.value = false
-            navController.navigate(Route.NJ_SONGID) { launchSingleTop = true }
-        }
-    }
-
     GlassBackground {
         NavHost(
             modifier = Modifier.align(Alignment.Center),
@@ -267,7 +259,6 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
             animatedComposable(Route.NJ_VAULT) { com.junkfood.seal.ui.page.nj.NjVaultPage(onBack = onNavigateBack) }
             animatedComposable(Route.NJ_CLEAN) { com.junkfood.seal.ui.page.nj.NjCleanPage(onBack = onNavigateBack) }
             animatedComposable(Route.NJ_RECAP) { com.junkfood.seal.ui.page.nj.NjRecapPage(onBack = onNavigateBack) }
-            animatedComposable(Route.NJ_SONGID) { com.junkfood.seal.ui.page.nj.NjSongIdPage(onBack = onNavigateBack) }
             animatedComposable(Route.NJ_FAVORITES) {
                 NjFavoritesPage(
                     bottomPadding = 24.dp,

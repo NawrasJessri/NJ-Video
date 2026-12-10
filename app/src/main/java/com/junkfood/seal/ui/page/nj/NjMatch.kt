@@ -472,7 +472,7 @@ fun NjMatchCard(url: String, downloader: DownloaderV2, onDone: () -> Unit) {
                     manual = NjMatch.Source(service, song.title, song.artist, null, listOf(song), false)
                 }
             s.isList -> MatchList(s, downloader, onDone)
-            else -> NjMatchSingle(s, downloader, onDone = onDone)
+            else -> MatchSingle(s, downloader, onDone)
         }
         Text(stringResource(R.string.nj_match_note), color = c.inkSoft, fontSize = 11.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     }
@@ -506,14 +506,14 @@ private fun ScoreBar(score: Int) {
 }
 
 @Composable
-internal fun NjMatchSingle(s: NjMatch.Source, downloader: DownloaderV2, preset: List<NjMatch.Candidate>? = null, onDone: () -> Unit) {
+private fun MatchSingle(s: NjMatch.Source, downloader: DownloaderV2, onDone: () -> Unit) {
     val c = LocalGlassColors.current
     val context = LocalContext.current
     val song = s.songs.first()
-    var cands by remember(s) { mutableStateOf(preset) }
+    var cands by remember(s) { mutableStateOf<List<NjMatch.Candidate>?>(null) }
     var pick by remember(s) { mutableIntStateOf(0) }
     var others by remember(s) { mutableStateOf(false) }
-    LaunchedEffect(s) { if (preset == null) cands = withContext(Dispatchers.IO) { runCatching { NjMatch.candidates(song) }.getOrDefault(emptyList()) } }
+    LaunchedEffect(s) { cands = withContext(Dispatchers.IO) { runCatching { NjMatch.candidates(song) }.getOrDefault(emptyList()) } }
 
     // Original aus dem Musikdienst
     Row(verticalAlignment = Alignment.CenterVertically) {

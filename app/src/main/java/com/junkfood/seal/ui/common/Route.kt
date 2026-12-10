@@ -10,7 +10,6 @@ object Route {
     const val NJ_VAULT = "nj_vault"
     const val NJ_CLEAN = "nj_clean"
     const val NJ_RECAP = "nj_recap"
-    const val NJ_SONGID = "nj_songid"
     const val NJ_SETTINGS = "nj_settings"
     const val CLASSIC_HOME = "classic_home"
     const val NJ_HISTORY = "nj_history"
