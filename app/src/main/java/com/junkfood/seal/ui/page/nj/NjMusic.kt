@@ -134,6 +134,21 @@ object NjPlaylists {
 
     fun get(id: String) = load().firstOrNull { it.id == id }
 
+    /** 4.0: Listen aus einer Sicherung zusammenführen (gleiche ID → fehlende Titel ergänzen). */
+    fun merge(incoming: List<NjPlaylist>): Int {
+        val cur = load().associateBy { it.id }.toMutableMap()
+        var added = 0
+        incoming.forEach { p ->
+            val old = cur[p.id]
+            if (old == null) {
+                cur[p.id] = p
+                added++
+            } else cur[p.id] = old.copy(paths = (old.paths + p.paths).distinct())
+        }
+        save(cur.values.toList())
+        return added
+    }
+
     fun create(name: String, paths: List<String> = emptyList()): NjPlaylist {
         val p = NjPlaylist("p" + System.currentTimeMillis().toString(36), name.trim().ifEmpty { "♪" }, paths.distinct())
         save(load() + p)

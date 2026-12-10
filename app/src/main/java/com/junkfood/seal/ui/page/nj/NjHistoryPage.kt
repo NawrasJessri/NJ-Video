@@ -77,6 +77,7 @@ enum class NjMediaFilter {
     All,
     Video,
     Audio,
+    Lessons,
 }
 
 fun DownloadedVideoInfo.isAudio() = isAudioFile(videoPath)
@@ -116,6 +117,7 @@ fun NjHistoryPage(
                         NjMediaFilter.All -> true
                         NjMediaFilter.Video -> !info.isAudio()
                         NjMediaFilter.Audio -> info.isAudio()
+                        NjMediaFilter.Lessons -> NjLessons.isLesson(info)
                     }
             }
         }
@@ -181,17 +183,27 @@ fun NjHistoryPage(
                                     NjMediaFilter.All -> R.string.nj_all
                                     NjMediaFilter.Video -> R.string.nj_video
                                     NjMediaFilter.Audio -> R.string.nj_audio
+                                    NjMediaFilter.Lessons -> R.string.nj_lessons
                                 }
                             ),
                             color = if (sel) Color.White else c.ink,
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = 14.sp,
+                            maxLines = 1,
                         )
                     }
                 }
             }
         }
-        if (list.isEmpty())
+        if (filter == NjMediaFilter.Lessons) {
+            val courses = NjLessons.courses(all)
+            items(courses, key = { "course_" + it.name }) { NjCourseCard(it, onPlay) }
+            if (list.isEmpty())
+                item {
+                    Text(stringResource(R.string.nj_lessons_hint), color = c.inkSoft, fontSize = 14.sp, modifier = Modifier.fillMaxWidth().padding(20.dp))
+                }
+        }
+        if (list.isEmpty() && filter != NjMediaFilter.Lessons)
             item {
                 Text(
                     stringResource(if (all.isEmpty()) R.string.nj_downloads_empty else R.string.nj_no_results),

@@ -141,6 +141,7 @@ fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
             val b = pointB
             if (a != null && b != null && b > a && position >= b) player.seekTo(a)
             if (++tick % 40 == 0) NjResume.save(path, position, player.duration)
+            if (tick % 40 == 0 && duration > 60_000 && position > duration * 9 / 10) NjLessons.markDone(path)
             if (tick == 24) resumedHint = false
             delay(if (a != null && b != null) 80 else 125)
         }

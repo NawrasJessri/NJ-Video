@@ -10,6 +10,8 @@ import com.junkfood.seal.util.NOTIFICATION
 import com.junkfood.seal.util.PreferenceUtil
 import com.junkfood.seal.util.PreferenceUtil.getBoolean
 import com.junkfood.seal.util.PreferenceUtil.getInt
+import com.junkfood.seal.util.PreferenceUtil.getString
+import com.junkfood.seal.util.PreferenceUtil.updateString
 import com.junkfood.seal.util.PreferenceUtil.updateBoolean
 import com.junkfood.seal.util.PreferenceUtil.updateInt
 import kotlinx.coroutines.flow.first
@@ -29,14 +31,23 @@ object NjBackup {
         val favorites: Map<String, List<FavItem>> = emptyMap(),
         val bools: Map<String, Boolean> = emptyMap(),
         val ints: Map<String, Int> = emptyMap(),
+        // 4.0: Musik-Listen, Hör-Statistik, Liedtexte-Einstellungen
+        val playlists: List<NjPlaylist> = emptyList(),
+        val plays: Map<String, NjPlay> = emptyMap(),
+        val strings: Map<String, String> = emptyMap(),
     )
 
     private val json = Json {
         ignoreUnknownKeys = true
         prettyPrint = true
     }
-    private val boolKeys = listOf(NJ_SUBTITLES, NJ_AUTO_FOLDERS, CELLULAR_DOWNLOAD, NOTIFICATION, NJ_LOCK_BIOMETRIC)
-    private val intKeys = listOf(NJ_LAST_QUALITY, DARK_THEME_VALUE)
+    private val boolKeys =
+        listOf(
+            NJ_SUBTITLES, NJ_AUTO_FOLDERS, CELLULAR_DOWNLOAD, NOTIFICATION, NJ_LOCK_BIOMETRIC,
+            NJ_CLEAN_AUDIO, NJ_NUMBERING, NJ_AUTO_RESUME, "nj_sub_box", "nj_sub_on",
+        )
+    private val intKeys = listOf(NJ_LAST_QUALITY, DARK_THEME_VALUE, "nj_music_fade", "nj_sub_size")
+    private val stringKeys = listOf("nj_app_lang")
 
     suspend fun export(context: Context, uri: Uri): Int {
         val history = DatabaseUtil.getDownloadHistoryFlow().first()
@@ -51,6 +62,10 @@ object NjBackup {
                 favorites = favs,
                 bools = boolKeys.associateWith { it.getBoolean() },
                 ints = intKeys.associateWith { it.getInt() } + ("kids_timer" to NjKids.timerMinutes),
+                playlists = NjPlaylists.load(),
+                plays = NjPlays.all(),
+                strings = stringKeys.associateWith { it.getString() },
+                version = 2,
             )
         context.contentResolver.openOutputStream(uri, "wt")!!.use {
             it.write(json.encodeToString(data).toByteArray())
@@ -86,6 +101,9 @@ object NjBackup {
                 in intKeys -> k.updateInt(v)
             }
         }
+        if (data.playlists.isNotEmpty()) NjPlaylists.merge(data.playlists)
+        if (data.plays.isNotEmpty()) NjPlays.merge(data.plays)
+        data.strings.forEach { (k, v) -> if (k in stringKeys && k != "nj_app_lang") k.updateString(v) }
         return fresh.size
     }
 }

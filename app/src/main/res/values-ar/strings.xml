@@ -608,7 +608,7 @@
     <string name="nj_kids_exit">الخروج من وضع الأطفال</string>
     <string name="nj_section_backup">النسخ الاحتياطي</string>
     <string name="nj_backup_export">إنشاء نسخة احتياطية</string>
-    <string name="nj_backup_export_desc">السجل والمفضلة والإعدادات في ملف</string>
+    <string name="nj_backup_export_desc">السجل والمفضّلة وقوائم الأغاني والإعدادات في ملف واحد</string>
     <string name="nj_backup_import">استعادة نسخة احتياطية</string>
     <string name="nj_backup_import_desc">مثلًا على هاتف جديد (انسخ ملفات الفيديو أيضًا)</string>
     <string name="nj_backup_saved">تم حفظ النسخة الاحتياطية (%1$d إدخال)</string>
@@ -1217,4 +1217,10 @@
     <string name="nj_sub_large">كبير</string>
     <string name="nj_sub_outline">بإطار</string>
     <string name="nj_sub_box">خلفية داكنة</string>
+    <string name="nj_lessons">دروس</string>
+    <string name="nj_course_progress">وصلت إلى الدرس %1$d من %2$d</string>
+    <string name="nj_course_finished">شاهدت جميع الدروس (%1$d) 🎉</string>
+    <string name="nj_course_next">التالي: %1$s</string>
+    <string name="nj_course_continue">تابع</string>
+    <string name="nj_lessons_hint">الدروس والدورات التي تنزّلها (مثل «الدرس 1» أو «شرح» أو «Lektion») تظهر هنا مجمّعة حسب القناة، مع التقدّم وزر «تابع».</string>
 </resources>

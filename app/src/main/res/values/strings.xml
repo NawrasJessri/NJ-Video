@@ -607,7 +607,7 @@
     <string name="nj_kids_exit">Exit kids mode</string>
     <string name="nj_section_backup">Backup</string>
     <string name="nj_backup_export">Create backup</string>
-    <string name="nj_backup_export_desc">History, favorites and settings as a file</string>
+    <string name="nj_backup_export_desc">History, favorites, music lists and settings in one file</string>
     <string name="nj_backup_import">Restore backup</string>
     <string name="nj_backup_import_desc">e.g. on a new phone (copy the video files too)</string>
     <string name="nj_backup_saved">Backup saved (%1$d entries)</string>
@@ -1207,4 +1207,10 @@
     <string name="nj_sub_large">Large</string>
     <string name="nj_sub_outline">Outline</string>
     <string name="nj_sub_box">Dark box</string>
+    <string name="nj_lessons">Lessons</string>
+    <string name="nj_course_progress">You are at lesson %1$d of %2$d</string>
+    <string name="nj_course_finished">All %1$d lessons watched 🎉</string>
+    <string name="nj_course_next">Next: %1$s</string>
+    <string name="nj_course_continue">Continue</string>
+    <string name="nj_lessons_hint">Lessons and courses you download (e.g. “Lesson 1”, “درس”, “Lektion”) are grouped here by channel – with progress and “Continue”.</string>
 </resources>

@@ -115,6 +115,21 @@ object NjPlays {
         runCatching { file().writeText(json.encodeToString<Map<String, NjPlay>>(m.toMap())) }
     }
 
+    /** 4.0: Statistik aus einer Sicherung übernehmen (jeweils der größere Wert). */
+    @Synchronized
+    fun merge(incoming: Map<String, NjPlay>) {
+        val m = all().toMutableMap()
+        incoming.forEach { (k, v) ->
+            val o = m[k]
+            m[k] =
+                if (o == null) v
+                else NjPlay(maxOf(o.count, v.count), maxOf(o.last, v.last), listOf(o.first, v.first).filter { it > 0 }.minOrNull() ?: 0)
+        }
+        map = m
+        version.value++
+        runCatching { file().writeText(json.encodeToString<Map<String, NjPlay>>(m.toMap())) }
+    }
+
     internal fun setForTest(m: Map<String, NjPlay>) {
         map = m
         version.value++
