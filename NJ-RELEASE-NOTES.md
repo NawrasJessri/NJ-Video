@@ -1,3 +1,8 @@
+## NJ Video 3.6.1
+
+**Behoben**
+- **Widget lädt sofort, auch bei geschlossener App**: Beim Kaltstart über Widget/Teilen/Kachel gab es keine Compose-Oberfläche, die Snapshot-Änderungen meldet – der Download-Planer (`snapshotFlow` in `DownloaderV2`) bekam nach dem Lesen der Video-Infos nichts mehr mit und der Download blieb stehen, bis die App geöffnet wurde. Neu: `NjSnapshotWake` meldet Änderungen selbst (Test `NjSnapshotWakeTest`)
+
 ## NJ Video 3.6.0
 
 **Neu** (Phase 2 + 3 der 17 Ideen – Entwürfe vom Nutzer an Claude delegiert)

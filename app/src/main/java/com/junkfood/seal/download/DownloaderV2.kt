@@ -99,6 +99,9 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
     private val snapshotFlow = snapshotFlow { taskStateMap.toMap() }
 
     init {
+        // 3.6.1: Ohne Compose-Oberfläche (Start über Widget/Teilen) Snapshot-Änderungen selbst melden,
+        // sonst bleibt der Download nach dem Lesen der Infos stehen.
+        NjSnapshotWake.start()
         scope.launch(Dispatchers.Default) {
             snapshotFlow
                 .onEach { doYourWork() }
@@ -463,5 +466,27 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
                     }
             }
             .also { downloadState = Running(job = it, taskId = id) }
+    }
+}
+
+/**
+ * Wie Composes GlobalSnapshotManager, aber unabhängig von einer Oberfläche: meldet Schreibvorgänge im
+ * globalen Snapshot, damit `snapshotFlow`-Beobachter (Download-Planer) auch ohne offene App reagieren.
+ */
+object NjSnapshotWake {
+    private val started = java.util.concurrent.atomic.AtomicBoolean(false)
+    private val pending = java.util.concurrent.atomic.AtomicBoolean(false)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    fun start() {
+        if (!started.compareAndSet(false, true)) return
+        androidx.compose.runtime.snapshots.Snapshot.registerGlobalWriteObserver {
+            if (pending.compareAndSet(false, true)) {
+                scope.launch {
+                    pending.set(false)
+                    androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
+                }
+            }
+        }
     }
 }
