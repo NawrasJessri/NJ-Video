@@ -1193,4 +1193,13 @@
     <string name="nj_onb3_p1">Player mit Liedtext, Listen und Favoriten</string>
     <string name="nj_onb3_p2">WhatsApp-Status, Facebook- und Instagram-Storys sichern</string>
     <string name="nj_onb3_p3">Tresor, Aufräumen und mehr in den Einstellungen</string>
+    <string name="nj_fullscreen">Vollbild</string>
+    <string name="nj_pip">Bild-im-Bild</string>
+    <string name="nj_gesture_hint">Doppeltipp links/rechts: ±10 s · rechts wischen: Lautstärke · links: Helligkeit · zwei Finger: Zoom</string>
+    <string name="nj_sub_style">Untertitel</string>
+    <string name="nj_sub_small">Klein</string>
+    <string name="nj_sub_medium">Mittel</string>
+    <string name="nj_sub_large">Groß</string>
+    <string name="nj_sub_outline">Umriss</string>
+    <string name="nj_sub_box">Dunkler Kasten</string>
 </resources>

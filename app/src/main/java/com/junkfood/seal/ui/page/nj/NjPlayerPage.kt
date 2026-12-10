@@ -62,6 +62,10 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
+import androidx.compose.material.icons.outlined.Fullscreen
+import androidx.compose.material.icons.outlined.PictureInPictureAlt
+import androidx.compose.material.icons.outlined.ClosedCaption
+import androidx.compose.runtime.mutableIntStateOf
 import com.junkfood.seal.R
 import com.junkfood.seal.ui.glass.GlassCard
 import com.junkfood.seal.ui.glass.GlassIcon
@@ -142,6 +146,39 @@ fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
         }
     }
 
+    // 4.0: Bild-im-Bild, Vollbild, Gesten, Untertitel-Stil
+    val activity = context.njActivity()
+    val inPip = rememberInPip()
+    var full by remember { mutableStateOf(false) }
+    var subSize by remember { mutableIntStateOf(NjSubStyle.size) }
+    var subBox by remember { mutableStateOf(NjSubStyle.box) }
+    var subOn by remember { mutableStateOf(NjSubStyle.on) }
+    var hasSubs by remember { mutableStateOf(false) }
+    DisposableEffect(player) {
+        NjSubStyle.select(player, subOn)
+        val l =
+            object : Player.Listener {
+                override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
+                    hasSubs = NjSubStyle.hasText(player)
+                }
+            }
+        player.addListener(l)
+        onDispose {
+            player.removeListener(l)
+            NjPip.autoEnter(activity, player, false)
+        }
+    }
+    LaunchedEffect(playing) { NjPip.autoEnter(activity, player, playing && !audio) }
+    if (inPip) {
+        NjVideoSurface(player, Modifier.fillMaxSize(), gestures = false, subSize = subSize, subBox = subBox)
+        return
+    }
+    if (full) {
+        androidx.activity.compose.BackHandler { full = false }
+        NjVideoFullscreen(player, title) { full = false }
+        return
+    }
+
     Column(
         Modifier.fillMaxSize()
             .statusBarsPadding()
@@ -187,24 +224,20 @@ fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
                     Icon(Icons.Outlined.MusicNote, null, tint = Color.White, modifier = Modifier.size(80.dp))
                 }
             } else {
-                AndroidView(
-                    factory = {
-                        PlayerView(it).apply {
-                            useController = false
-                            this.player = player
-                            layoutParams =
-                                ViewGroup.LayoutParams(
-                                    ViewGroup.LayoutParams.MATCH_PARENT,
-                                    ViewGroup.LayoutParams.MATCH_PARENT,
-                                )
-                        }
-                    },
-                    modifier = Modifier.fillMaxSize().clickable {
-                        if (player.isPlaying) player.pause() else player.play()
-                    },
-                )
+                NjVideoSurface(player, Modifier.fillMaxSize(), subSize = subSize, subBox = subBox)
             }
         }
+
+        if (!audio)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                NjVideoChip(Icons.Outlined.Fullscreen, stringResource(R.string.nj_fullscreen), Modifier.weight(1f)) { full = true }
+                if (NjPip.supported)
+                    NjVideoChip(Icons.Outlined.PictureInPictureAlt, stringResource(R.string.nj_pip), Modifier.weight(1f)) {
+                        NjPip.enter(activity, player)
+                    }
+            }
+        if (!audio)
+            Text("💡 " + stringResource(R.string.nj_gesture_hint), color = c.inkSoft, fontSize = 12.sp, lineHeight = 18.sp)
 
         GlassCard(Modifier.fillMaxWidth(), strong = true) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -302,6 +335,26 @@ fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
 
         // „Hör das Video auf Arabisch“ (3.2.0) – nur bei Videos
         if (!audio) NjDubCard(player, path)
+
+        if (!audio && hasSubs)
+            NjSubCard(
+                on = subOn,
+                size = subSize,
+                box = subBox,
+                onOn = {
+                    subOn = it
+                    NjSubStyle.on = it
+                    NjSubStyle.select(player, it)
+                },
+                onSize = {
+                    subSize = it
+                    NjSubStyle.size = it
+                },
+                onBox = {
+                    subBox = it
+                    NjSubStyle.box = it
+                },
+            )
 
         // A–B-Wiederholung
         GlassCard(Modifier.fillMaxWidth()) {
@@ -423,5 +476,61 @@ object NjResume {
         val k = key(path)
         val keep = pos > 5_000 && (duration <= 0 || pos < duration - 5_000)
         runCatching { com.junkfood.seal.util.PreferenceUtil.run { k.updateLong(if (keep) pos else 0L) } }
+    }
+}
+
+@Composable
+private fun NjVideoChip(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, modifier: Modifier, onClick: () -> Unit) {
+    val c = LocalGlassColors.current
+    GlassCard(modifier, shape = RoundedCornerShape(16.dp), onClick = onClick) {
+        Row(
+            Modifier.padding(horizontal = 12.dp, vertical = 11.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(icon, null, tint = GlassPalette.Gold, modifier = Modifier.size(22.dp))
+            Text(label, color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+@Composable
+private fun NjSubCard(on: Boolean, size: Int, box: Boolean, onOn: (Boolean) -> Unit, onSize: (Int) -> Unit, onBox: (Boolean) -> Unit) {
+    val c = LocalGlassColors.current
+    GlassCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                GlassIcon(Icons.Outlined.ClosedCaption, if (on) GlassTint.Teal else GlassTint.Slate, size = 36.dp)
+                Text(stringResource(R.string.nj_sub_style), color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                androidx.compose.material3.Switch(checked = on, onCheckedChange = onOn)
+            }
+            if (on) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(R.string.nj_sub_small, R.string.nj_sub_medium, R.string.nj_sub_large).forEachIndexed { i, r ->
+                        SubChip(stringResource(r), size == i, Modifier.weight(1f)) { onSize(i) }
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    SubChip(stringResource(R.string.nj_sub_outline), !box, Modifier.weight(1f)) { onBox(false) }
+                    SubChip(stringResource(R.string.nj_sub_box), box, Modifier.weight(1f)) { onBox(true) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SubChip(label: String, sel: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val c = LocalGlassColors.current
+    Box(
+        modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(if (sel) GlassPalette.Gold.copy(alpha = .25f) else c.chip)
+            .border(1.5.dp, if (sel) GlassPalette.Gold else Color.Transparent, RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick)
+            .padding(vertical = 10.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, color = c.ink, fontSize = 13.5.sp, fontWeight = FontWeight.Bold, maxLines = 1)
     }
 }

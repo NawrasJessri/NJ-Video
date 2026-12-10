@@ -1208,4 +1208,13 @@
     <string name="nj_onb3_p1">مشغّل بالكلمات وقوائم ومفضّلة</string>
     <string name="nj_onb3_p2">احفظ حالات واتساب وقصص فيسبوك وإنستغرام</string>
     <string name="nj_onb3_p3">الخزنة والتنظيف والمزيد في الإعدادات</string>
+    <string name="nj_fullscreen">ملء الشاشة</string>
+    <string name="nj_pip">صورة داخل صورة</string>
+    <string name="nj_gesture_hint">نقرتان يميناً/يساراً: ±10 ث · اسحب في الجهة اليمنى: الصوت · اليسرى: السطوع · بإصبعين: تكبير</string>
+    <string name="nj_sub_style">الترجمة المصاحبة</string>
+    <string name="nj_sub_small">صغير</string>
+    <string name="nj_sub_medium">متوسط</string>
+    <string name="nj_sub_large">كبير</string>
+    <string name="nj_sub_outline">بإطار</string>
+    <string name="nj_sub_box">خلفية داكنة</string>
 </resources>

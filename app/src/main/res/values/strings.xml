@@ -1198,4 +1198,13 @@
     <string name="nj_onb3_p1">Player with lyrics, playlists and favorites</string>
     <string name="nj_onb3_p2">Save WhatsApp status, Facebook and Instagram stories</string>
     <string name="nj_onb3_p3">Vault, cleanup and much more in Settings</string>
+    <string name="nj_fullscreen">Full screen</string>
+    <string name="nj_pip">Picture-in-picture</string>
+    <string name="nj_gesture_hint">Double-tap left/right: ±10 s · swipe right side: volume · left side: brightness · two fingers: zoom</string>
+    <string name="nj_sub_style">Subtitles</string>
+    <string name="nj_sub_small">Small</string>
+    <string name="nj_sub_medium">Medium</string>
+    <string name="nj_sub_large">Large</string>
+    <string name="nj_sub_outline">Outline</string>
+    <string name="nj_sub_box">Dark box</string>
 </resources>
