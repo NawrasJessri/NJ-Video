@@ -46,6 +46,7 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 ## Entfernt (2.8.1 / Windows 1.3.1, auf Wunsch des Nutzers)
 - Handy ↔ PC-Verbindung und Hörbibliothek wurden wieder entfernt – nicht erneut vorschlagen.
 - Erhalten: Klingelton-Werkstatt (`NjRingtone.kt`).
+- 4.1.0 (nie veröffentlicht): „Lied erkennen“ mit AudD wieder entfernt – brauchte einen API-Schlüssel. **Regel des Nutzers: nur Funktionen, die sofort für alle ohne eigene Einrichtung (Schlüssel, Konto, Token) funktionieren.** Lied erkennen/Shazam nicht erneut vorschlagen.
 - 3.0.2 / Windows 1.5.1: Status-Studio (Vorlagen für Anlässe) und Text-Sticker entfernt – Nutzer: Design, Bedienung, Ergebnis und Idee gefallen nicht. Nicht erneut vorschlagen.
 
 ## Widget-Video („Schnellster Weg“)
@@ -151,7 +152,6 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 - `NjMusicPlus.kt`: `NjSleep`, `NjFade`, `NjPlays` (filesDir/nj_plays.json), `NjFavSongs` (Liste `fav` – Name `NjFavorites` ist schon für Video-Favoriten vergeben!), `NjSmart` (3 Listen, IDs `__smart_*__`, in Android Auto unter `nj_smart:`).
   Lautstärke/Timer/Statistik laufen im Ticker von `NjMusicService` (200 ms).
 - `NjClipPicker.kt`: Abschnitt wählen im Qualitätsblatt (Video + Audio, nur bei einem Link).
-- Offen: Lied erkennen (Shazam-Idee) – braucht Dienst mit API-Schlüssel, Nutzer entscheidet.
 
 ## Seit 4.0.0 / Windows 1.9.0
 - `targetSdk`/`compileSdk` 36 (`android.suppressUnsupportedCompileSdk=36` in gradle.properties, AGP 8.7.2); MainActivity: `supportsPictureInPicture`, `configChanges` inkl. screenSize.
