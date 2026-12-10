@@ -107,6 +107,7 @@ fun NjSettingsPage(
     onOpenVault: () -> Unit = {},
     onOpenClean: () -> Unit = {},
     onOpenRoute: (String) -> Unit = {},
+    onOpenRecap: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -532,6 +533,13 @@ fun NjSettingsPage(
                     onClick = onOpenClean,
                 )
                 GlassRow(
+                    icon = Icons.Outlined.Celebration,
+                    tint = GlassTint.Violet,
+                    title = stringResource(R.string.nj_recap_title, NjRecap.year().toString()),
+                    subtitle = stringResource(R.string.nj_recap_card),
+                    onClick = onOpenRecap,
+                )
+                GlassRow(
                     icon = Icons.Outlined.Storage,
                     tint = GlassTint.Blue,
                     title = stringResource(R.string.nj_storage),
@@ -715,6 +723,7 @@ internal val njSettingsIndex =
         NjSetEntry(R.string.nj_backup_import, R.string.nj_backup_import_desc, R.string.nj_section_backup),
         NjSetEntry(R.string.nj_vault, R.string.nj_vault_desc, R.string.nj_section_more),
         NjSetEntry(R.string.nj_clean, R.string.nj_clean_desc, R.string.nj_section_more),
+        NjSetEntry(R.string.nj_recap_card, 0, R.string.nj_section_more),
         NjSetEntry(R.string.nj_storage, R.string.nj_storage_desc, R.string.nj_section_more),
         NjSetEntry(R.string.nj_all_settings, R.string.nj_all_settings_desc, R.string.nj_section_more),
         NjSetEntry(R.string.nj_share_app, 0, R.string.nj_section_more),

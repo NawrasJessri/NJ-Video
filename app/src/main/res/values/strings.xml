@@ -1208,9 +1208,24 @@
     <string name="nj_sub_outline">Outline</string>
     <string name="nj_sub_box">Dark box</string>
     <string name="nj_lessons">Lessons</string>
-    <string name="nj_course_progress">You are at lesson %1$d of %2$d</string>
-    <string name="nj_course_finished">All %1$d lessons watched 🎉</string>
+    <string name="nj_course_progress">You are at lesson %1$s of %2$s</string>
+    <string name="nj_course_finished">All %1$s lessons watched 🎉</string>
     <string name="nj_course_next">Next: %1$s</string>
     <string name="nj_course_continue">Continue</string>
     <string name="nj_lessons_hint">Lessons and courses you download (e.g. “Lesson 1”, “درس”, “Lektion”) are grouped here by channel – with progress and “Continue”.</string>
+    <string name="nj_recap_title">Your %1$s with NJ Video</string>
+    <string name="nj_recap_card">Your year in numbers – calculated only on your phone</string>
+    <string name="nj_recap_open">Show</string>
+    <string name="nj_recap_private">Calculated only on this device – nothing is sent.</string>
+    <string name="nj_recap_empty">No downloads this year yet – let\'s start! 🙂</string>
+    <string name="nj_recap_videos">%1$s videos</string>
+    <string name="nj_recap_audios">%1$s songs and audios</string>
+    <string name="nj_recap_top_song">Favorite song: %1$s (%2$s×)</string>
+    <string name="nj_recap_videos_label">videos downloaded</string>
+    <string name="nj_recap_audios_label">songs and audios</string>
+    <string name="nj_recap_size_label">saved on your phone</string>
+    <string name="nj_recap_source_label">your favorite source</string>
+    <string name="nj_recap_song_label">your song of the year – played %1$s×</string>
+    <string name="nj_recap_plays_label">times you listened to music</string>
+    <string name="nj_recap_month_label">your busiest month</string>
 </resources>

@@ -1203,9 +1203,24 @@
     <string name="nj_sub_outline">Umriss</string>
     <string name="nj_sub_box">Dunkler Kasten</string>
     <string name="nj_lessons">Lernen</string>
-    <string name="nj_course_progress">Du bist bei Lektion %1$d von %2$d</string>
-    <string name="nj_course_finished">Alle %1$d Lektionen gesehen 🎉</string>
+    <string name="nj_course_progress">Du bist bei Lektion %1$s von %2$s</string>
+    <string name="nj_course_finished">Alle %1$s Lektionen gesehen 🎉</string>
     <string name="nj_course_next">Als Nächstes: %1$s</string>
     <string name="nj_course_continue">Weiterlernen</string>
     <string name="nj_lessons_hint">Lektionen und Kurse (z. B. „Lektion 1“, „Lesson“, „درس“) erscheinen hier nach Kanal sortiert – mit Fortschritt und „Weiterlernen“.</string>
+    <string name="nj_recap_title">Dein Jahr %1$s mit NJ Video</string>
+    <string name="nj_recap_card">Dein Jahr in Zahlen – nur auf deinem Handy berechnet</string>
+    <string name="nj_recap_open">Ansehen</string>
+    <string name="nj_recap_private">Nur auf diesem Gerät berechnet – nichts wird gesendet.</string>
+    <string name="nj_recap_empty">Dieses Jahr noch keine Downloads – leg los! 🙂</string>
+    <string name="nj_recap_videos">%1$s Videos</string>
+    <string name="nj_recap_audios">%1$s Lieder und Audios</string>
+    <string name="nj_recap_top_song">Lieblingslied: %1$s (%2$s×)</string>
+    <string name="nj_recap_videos_label">Videos geladen</string>
+    <string name="nj_recap_audios_label">Lieder und Audios</string>
+    <string name="nj_recap_size_label">auf deinem Handy gespeichert</string>
+    <string name="nj_recap_source_label">deine liebste Quelle</string>
+    <string name="nj_recap_song_label">dein Lied des Jahres – %1$s× gehört</string>
+    <string name="nj_recap_plays_label">Mal Musik gehört</string>
+    <string name="nj_recap_month_label">dein aktivster Monat</string>
 </resources>

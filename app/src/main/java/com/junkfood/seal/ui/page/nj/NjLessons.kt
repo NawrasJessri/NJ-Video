@@ -85,8 +85,8 @@ fun NjCourseCard(course: NjLessons.Course, onPlay: (DownloadedVideoInfo) -> Unit
                 Column(Modifier.weight(1f)) {
                     Text(course.name, color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
-                        if (course.done >= total) stringResource(R.string.nj_course_finished, total)
-                        else stringResource(R.string.nj_course_progress, (course.done + 1).coerceAtMost(total), total),
+                        if (course.done >= total) stringResource(R.string.nj_course_finished, total.toString())
+                        else stringResource(R.string.nj_course_progress, (course.done + 1).coerceAtMost(total).toString(), total.toString()),
                         color = c.inkSoft,
                         fontSize = 12.5.sp,
                     )

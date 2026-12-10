@@ -86,7 +86,7 @@ private const val ALL_ID = "__all__"
 
 /** 3.6.0 – Tab „قوائمي“: alle Audios, eigene Listen, Abspielen/Zufall, Android Auto. */
 @Composable
-fun NjLibraryPage(bottomPadding: Dp, onOpenPlayer: (String, String) -> Unit) {
+fun NjLibraryPage(bottomPadding: Dp, onOpenPlayer: (String, String) -> Unit, onOpenRecap: () -> Unit = {}) {
     val context = LocalContext.current
     val c = LocalGlassColors.current
     var all by remember { mutableStateOf(NjLibrary.cached()) }
@@ -116,6 +116,7 @@ fun NjLibraryPage(bottomPadding: Dp, onOpenPlayer: (String, String) -> Unit) {
                 Text(stringResource(R.string.nj_lists_sub), color = c.inkSoft, fontSize = 14.sp)
             }
         }
+        if (NjRecap.season()) item { NjRecapCard(onOpenRecap) }
         // Alle Audios
         item {
             GlassCard(Modifier.fillMaxWidth(), strong = true, onClick = { open = ALL_ID }) {

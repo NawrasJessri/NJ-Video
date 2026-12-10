@@ -1218,9 +1218,24 @@
     <string name="nj_sub_outline">بإطار</string>
     <string name="nj_sub_box">خلفية داكنة</string>
     <string name="nj_lessons">دروس</string>
-    <string name="nj_course_progress">وصلت إلى الدرس %1$d من %2$d</string>
-    <string name="nj_course_finished">شاهدت جميع الدروس (%1$d) 🎉</string>
+    <string name="nj_course_progress">وصلت إلى الدرس %1$s من %2$s</string>
+    <string name="nj_course_finished">شاهدت جميع الدروس (%1$s) 🎉</string>
     <string name="nj_course_next">التالي: %1$s</string>
     <string name="nj_course_continue">تابع</string>
     <string name="nj_lessons_hint">الدروس والدورات التي تنزّلها (مثل «الدرس 1» أو «شرح» أو «Lektion») تظهر هنا مجمّعة حسب القناة، مع التقدّم وزر «تابع».</string>
+    <string name="nj_recap_title">سنتك %1$s مع NJ Video</string>
+    <string name="nj_recap_card">سنتك بالأرقام – تُحسب على هاتفك فقط</string>
+    <string name="nj_recap_open">اعرض</string>
+    <string name="nj_recap_private">محسوبة على هذا الجهاز فقط – لا يُرسل أي شيء.</string>
+    <string name="nj_recap_empty">لا تنزيلات هذا العام بعد – لنبدأ! 🙂</string>
+    <string name="nj_recap_videos">%1$s فيديو</string>
+    <string name="nj_recap_audios">%1$s أغنية ومقطع صوتي</string>
+    <string name="nj_recap_top_song">أغنيتك المفضّلة: %1$s (%2$s مرة)</string>
+    <string name="nj_recap_videos_label">فيديو نزّلته</string>
+    <string name="nj_recap_audios_label">أغنية ومقطع صوتي</string>
+    <string name="nj_recap_size_label">حفظتها على هاتفك</string>
+    <string name="nj_recap_source_label">مصدرك المفضّل</string>
+    <string name="nj_recap_song_label">أغنية عامك – استمعت إليها %1$s مرة</string>
+    <string name="nj_recap_plays_label">مرة استمعت فيها للموسيقى</string>
+    <string name="nj_recap_month_label">أكثر شهر نشاطاً</string>
 </resources>

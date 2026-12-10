@@ -74,6 +74,8 @@ class NjPolishShotTest {
                 Triple(1, false, "search_light"),
                 Triple(2, false, "seal_settings_light"),
                 Triple(2, true, "seal_settings_dark"),
+                Triple(4, true, "recap"),
+                Triple(5, false, "course"),
                             )
         for ((p, dk, n) in list) {
             page.intValue = p
@@ -98,6 +100,15 @@ class NjPolishShotTest {
                     }
                 }
             2 -> NjSealSkin { SealLike() }
+            4 -> com.junkfood.seal.ui.page.nj.NjRecapPage(onBack = {}, preview = com.junkfood.seal.ui.page.nj.NjRecap.Data(2026, 148, 263, 9_400_000_000, "YouTube", "Fairuz – Kifak inta", 41, 1290, 11))
+            5 ->
+                GlassBackground {
+                    Column(Modifier.fillMaxSize().statusBarsPadding().padding(18.dp)) {
+                        fun v(id: Int, t: String) = com.junkfood.seal.database.objects.DownloadedVideoInfo(id, t, "Deutsch mit Rieke", "u", "", "/d/$id.mp4")
+                        val c = com.junkfood.seal.ui.page.nj.NjLessons.courses(List(12) { v(it, "Lektion ${it + 1} – A1") }) { it.removePrefix("/d/").removeSuffix(".mp4").toInt() < 4 }.first()
+                        com.junkfood.seal.ui.page.nj.NjCourseCard(c) {}
+                    }
+                }
             else -> NjSealSkin { SealLike() }
         }
     }
