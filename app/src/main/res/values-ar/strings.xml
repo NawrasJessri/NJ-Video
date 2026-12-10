@@ -615,7 +615,7 @@
     <string name="nj_backup_restored">تمت الاستعادة (%1$d إدخال جديد)</string>
     <string name="nj_backup_failed">تعذّرت معالجة ملف النسخة الاحتياطية</string>
     <string name="nj_whats_new_title">الجديد في الإصدار %1$s</string>
-    <string name="nj_whats_new_body">• 🎯 «طابِق ونزّل» أذكى: يقرأ روابط أنغامي و Apple Music بشكل أفضل، يبحث مرة ثانية عند الشك، غلاف ألبوم مربّع، في القوائم اضغط أي أغنية لتختار نسخة أخرى، ويتخطّى ما نزّلته من قبل – وإن تعذّرت قراءة الرابط اكتب اسم الأغنية فقط\n• 🔧 إصلاح: لم يعد التطبيق يتوقف عند نسخ رابط من أنغامي أو سبوتيفاي أو Apple Music\n• 🔧 إصلاح الويدجت: ضغطة واحدة تنزّل الرابط المنسوخ فوراً – حتى لو كان التطبيق مغلقاً تماماً\n• 🎤 مشغّل موسيقى جديد: الكلمات تتحرك مع الأغنية – اضغط أي سطر لتقفز إليه – مع وضع الكاريوكي\n• 🎧 يستمر التشغيل في الخلفية مع أزرار في الإشعار\n• 📚 تبويب جديد «قوائمي»: قوائم تشغيل خاصة بك، تشغيل الكل أو عشوائياً\n• 🚗 وضع القيادة بأزرار كبيرة، ودعم Android Auto\n• 🎚️ المعادل الصوتي: جهير، صوت أوضح، السيارة … (يمكن إيقافه)\n• 🧩 ويدجت مشغّل جديد مع سطر الكلمات الحالي\n• 🎯 طابِق ونزّل: شارك أغنية من سبوتيفاي أو أنغامي أو Apple Music أو Deezer – يجد NJ Video النسخة العامة المطابقة ويحفظها MP3 مع الغلاف\n• 📸 إنستغرام: القصص المميّزة و«حفظ الكل» لأي حساب\n• ➕ في التنزيلات: أضف الأغاني إلى قائمة مباشرة</string>
+    <string name="nj_whats_new_body">• ❤️ أغانيّ المفضّلة بضغطة على القلب في المشغّل\n• ✨ قوائم ذكية تتحدّث وحدها: الأكثر استماعاً · أُضيفت حديثاً · لم تسمعها منذ مدة (وفي Android Auto أيضاً)\n• 🌙 مؤقّت النوم: من 15 إلى 60 دقيقة أو عند نهاية الأغنية – تخفت الموسيقى بهدوء\n• 🎶 انتقال ناعم بين الأغاني (3 أو 6 أو 10 ثوانٍ)\n• ✂️ احفظ جزءاً فقط: شريط جديد بطول الفيديو وأزرار ±5 ثوانٍ – والآن للصوت MP3 أيضاً\n• 🎯 «طابِق ونزّل» من 3.6.3: قراءة أفضل لأنغامي و Apple Music، غلاف مربّع، واكتب اسم الأغنية إن تعذّرت قراءة الرابط</string>
     <string name="nj_whats_new_greeting">مع تحيات المطوّر</string>
     <string name="nj_whats_new_ok">لنبدأ</string>
     <string name="nj_about_dev">فكرة وتطوير</string>
@@ -1156,4 +1156,27 @@
     <string name="nj_match_manual_hint">الفنان - اسم الأغنية</string>
     <string name="nj_match_manual_go">ابحث</string>
     <string name="nj_match_retry">حاول مجدداً</string>
+    <string name="nj_favorites">أغانيّ المفضّلة</string>
+    <string name="nj_fav_added">أُضيفت إلى أغانيّ المفضّلة ❤️</string>
+    <string name="nj_fav_removed">أُزيلت من أغانيّ المفضّلة</string>
+    <string name="nj_sleep">مؤقّت النوم</string>
+    <string name="nj_sleep_desc">تخفت الموسيقى بهدوء ثم تتوقف</string>
+    <string name="nj_sleep_left">%1$d د</string>
+    <string name="nj_sleep_end">عند نهاية هذه الأغنية</string>
+    <string name="nj_sleep_active">تتوقف بعد %1$d دقيقة</string>
+    <string name="nj_sleep_end_active">تتوقف عند نهاية هذه الأغنية</string>
+    <string name="nj_sleep_off">إيقاف المؤقّت</string>
+    <string name="nj_sleep_hint">آخر 12 ثانية تخفت تدريجياً حتى لا تستيقظ.</string>
+    <string name="nj_minutes_short">%1$d د</string>
+    <string name="nj_seconds_short">%1$d ث</string>
+    <string name="nj_fade">انتقال ناعم</string>
+    <string name="nj_fade_desc">تخفيت نهاية الأغنية ورفع بداية التالية تدريجياً</string>
+    <string name="nj_smart_title">قوائم ذكية</string>
+    <string name="nj_smart_sub">تتحدّث تلقائياً</string>
+    <string name="nj_smart_most">الأكثر استماعاً</string>
+    <string name="nj_smart_new">أُضيفت حديثاً</string>
+    <string name="nj_smart_old">لم تسمعها منذ مدة</string>
+    <string name="nj_smart_empty">استمع لبعض الأغاني وستمتلئ هذه القائمة وحدها.</string>
+    <string name="nj_clip_loading">نقرأ مدة الفيديو…</string>
+    <string name="nj_clip_length">طول المقطع %1$s</string>
 </resources>

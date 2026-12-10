@@ -147,5 +147,11 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 - 3.6.3: Abgleich – `PREVIEW_UA`-Zweitversuch, `splitTitle`, Apple `?i=` (`trackId`), Zweitsuche < 70 %, `SQUARE_COVER` (nur für `NjSmartDl.matched`), `MatchManual` (Eingabe von Hand).
 - Vorschau: `NjMusicShotTest`; Tests `NjMatchTest`, `NjIgTest`. Netzfunktionen (LRCLIB, Spotify, Instagram, Android Auto) nur auf dem Gerät prüfbar.
 
+## Seit 3.7.0
+- `NjMusicPlus.kt`: `NjSleep`, `NjFade`, `NjPlays` (filesDir/nj_plays.json), `NjFavSongs` (Liste `fav` – Name `NjFavorites` ist schon für Video-Favoriten vergeben!), `NjSmart` (3 Listen, IDs `__smart_*__`, in Android Auto unter `nj_smart:`).
+  Lautstärke/Timer/Statistik laufen im Ticker von `NjMusicService` (200 ms).
+- `NjClipPicker.kt`: Abschnitt wählen im Qualitätsblatt (Video + Audio, nur bei einem Link).
+- Offen: Lied erkennen (Shazam-Idee) – braucht Dienst mit API-Schlüssel, Nutzer entscheidet.
+
 ## Neue App-Ideen
 - Ausgewählte Ideen für eigene, neue Apps: `tools/ideen/neue-apps.md` – erst nach Einzelbesprechung beginnen.

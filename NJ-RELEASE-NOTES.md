@@ -1,3 +1,13 @@
+## NJ Video 3.7.0
+
+**Neu** (Wunsch des Nutzers – Ideen 1, 2, 3, 4 und 7 aus der Ideenliste; Gestaltung im bestehenden Glas-Design)
+- **❤️ Lieblingslieder** (`NjFavSongs`, feste Liste `fav`): Herz im Player (Feder-Animation), Kachel in Rosé mit Herz unter „قوائمي“, auch in Android Auto
+- **✨ Intelligente Listen** (`NjSmart`): Meistgehört (ab 2× gehört), Neu hinzugefügt (50 neueste), Länger nicht gehört (> 30 Tage bzw. nie, ohne die 10 neuesten); Hör-Statistik `NjPlays` (filesDir/nj_plays.json, zählt ab 30 s Hören); drei Farbkacheln unter „قوائمي“ und Ordner in Android Auto
+- **🌙 Schlaf-Timer** (`NjSleep`): 15/30/45/60 Min. oder Liedende (`MEDIA_ITEM_TRANSITION_REASON_AUTO` → anhalten); letzte 12 s werden leise; Pille mit Restzeit im Player
+- **🎶 Sanfter Übergang** (`NjFade`): Aus/3/6/10 s, Ende aus- und Anfang einblenden (weiche Kurve, im Dienst-Ticker alle 200 ms) – kein echtes Überblenden zweier Lieder (bräuchte zwei Player)
+- **✂️ Abschnitt wählen** (`NjClipPicker.kt`): Vorschaubild, Bereichsregler über die Videolänge (yt-dlp-Infos), Länge des Abschnitts, ±5-s-Tasten, Eingabe von Hand; jetzt auch für Audio (`enqueueAudio(…, clip)`)
+- Idee 5 (Lied erkennen wie Shazam) noch offen: braucht einen Erkennungsdienst mit Schlüssel (ShazamKit/ACRCloud/AudD) – Entscheidung des Nutzers
+
 ## NJ Video 3.6.3
 
 **Verbessert – „Abgleichen & laden“** (Wunsch des Nutzers)

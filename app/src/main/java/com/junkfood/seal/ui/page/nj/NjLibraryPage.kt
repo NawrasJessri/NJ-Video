@@ -21,6 +21,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.NewReleases
+import androidx.compose.material.icons.outlined.Whatshot
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.PlaylistAdd
 import androidx.compose.material.icons.outlined.Add
@@ -135,6 +139,23 @@ fun NjLibraryPage(bottomPadding: Dp, onOpenPlayer: (String, String) -> Unit) {
         if (all.isEmpty())
             item { Text(stringResource(R.string.nj_music_empty), color = c.inkSoft, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 6.dp)) }
 
+        // 3.7.0 Intelligente Listen
+        if (all.isNotEmpty())
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(verticalAlignment = Alignment.Bottom) {
+                        GlassSectionTitle(stringResource(R.string.nj_smart_title), Modifier.weight(1f))
+                        Text("✨ " + stringResource(R.string.nj_smart_sub), color = c.inkSoft, fontSize = 12.sp)
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        NjSmart.Kind.entries.forEach { k ->
+                            val n = remember(all, k) { NjSmart.tracks(k, all).size }
+                            SmartCard(k, n, Modifier.weight(1f)) { open = k.id }
+                        }
+                    }
+                }
+            }
+
         item {
             Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 GlassSectionTitle(stringResource(R.string.nj_playlists), Modifier.weight(1f))
@@ -174,7 +195,7 @@ fun NjLibraryPage(bottomPadding: Dp, onOpenPlayer: (String, String) -> Unit) {
                                         .background(Brush.linearGradient(listOf(listTint(pl.id).c1, listTint(pl.id).c2))),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    Icon(Icons.Outlined.QueueMusic, null, tint = Color.White, modifier = Modifier.size(42.dp))
+                                    Icon(if (pl.id == NjFavSongs.ID) Icons.Filled.Favorite else Icons.Outlined.QueueMusic, null, tint = Color.White, modifier = Modifier.size(42.dp))
                                 }
                                 Text(pl.name, color = c.ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
                                 Text(context.resources.getQuantityString(R.plurals.nj_music_count, pl.paths.size, pl.paths.size), color = c.inkSoft, fontSize = 12.sp)
@@ -246,14 +267,27 @@ private fun NjListDetail(id: String, all: List<NjTrack>, bottomPadding: Dp, onBa
     val c = LocalGlassColors.current
     val lists by NjPlaylists.all.collectAsState()
     val pl = lists.firstOrNull { it.id == id }
-    val isAll = id == ALL_ID
+    val smart = NjSmart.kind(id)
+    val isAll = id == ALL_ID || smart != null
     if (!isAll && pl == null) {
         LaunchedEffect(Unit) { onBack() }
         return
     }
-    val tracks = if (isAll) all else NjPlaylists.tracks(pl!!)
-    val name = if (isAll) stringResource(R.string.nj_music_all) else pl!!.name
-    val tint = if (isAll) GlassTint.Gold else listTint(id)
+    val tracks = when {
+        smart != null -> remember(all, smart) { NjSmart.tracks(smart, all) }
+        isAll -> all
+        else -> NjPlaylists.tracks(pl!!)
+    }
+    val name = when {
+        smart != null -> stringResource(smartTitle(smart))
+        isAll -> stringResource(R.string.nj_music_all)
+        else -> pl!!.name
+    }
+    val tint = when {
+        smart != null -> smartTint(smart)
+        isAll -> GlassTint.Gold
+        else -> listTint(id)
+    }
     var rename by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     var picker by remember { mutableStateOf(false) }
@@ -283,7 +317,7 @@ private fun NjListDetail(id: String, all: List<NjTrack>, bottomPadding: Dp, onBa
         }
         item {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 6.dp)) {
-                ListTile(tint, if (isAll) Icons.Outlined.LibraryMusic else Icons.Outlined.QueueMusic, 92)
+                ListTile(tint, smart?.let { smartIcon(it) } ?: if (id == NjFavSongs.ID) Icons.Filled.Favorite else if (isAll) Icons.Outlined.LibraryMusic else Icons.Outlined.QueueMusic, 92)
                 Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
                     Text(name, color = c.ink, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(context.resources.getQuantityString(R.plurals.nj_music_count, tracks.size, tracks.size), color = c.inkSoft, fontSize = 13.sp)
@@ -299,7 +333,7 @@ private fun NjListDetail(id: String, all: List<NjTrack>, bottomPadding: Dp, onBa
         if (tracks.isEmpty())
             item {
                 Text(
-                    stringResource(if (isAll) R.string.nj_music_empty else R.string.nj_list_empty_hint),
+                    stringResource(if (smart != null) R.string.nj_smart_empty else if (isAll) R.string.nj_music_empty else R.string.nj_list_empty_hint),
                     color = c.inkSoft,
                     fontSize = 14.sp,
                     modifier = Modifier.padding(6.dp),
@@ -430,5 +464,40 @@ private fun BigAction(icon: ImageVector, text: String, tint: GlassTint, modifier
         Icon(icon, null, tint = Color.White)
         Spacer(Modifier.width(6.dp))
         Text(text, color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+    }
+}
+
+private fun smartTitle(k: NjSmart.Kind) = NjMusicService.smartName(k)
+
+private fun smartTint(k: NjSmart.Kind) = when (k) {
+    NjSmart.Kind.MOST -> GlassTint.Rose
+    NjSmart.Kind.NEW -> GlassTint.Teal
+    NjSmart.Kind.FORGOTTEN -> GlassTint.Violet
+}
+
+private fun smartIcon(k: NjSmart.Kind): ImageVector = when (k) {
+    NjSmart.Kind.MOST -> Icons.Outlined.Whatshot
+    NjSmart.Kind.NEW -> Icons.Outlined.NewReleases
+    NjSmart.Kind.FORGOTTEN -> Icons.Outlined.History
+}
+
+/** Kachel einer intelligenten Liste (Farbverlauf, Symbol, Anzahl). */
+@Composable
+private fun SmartCard(k: NjSmart.Kind, count: Int, modifier: Modifier, onClick: () -> Unit) {
+    val context = LocalContext.current
+    val t = smartTint(k)
+    Column(
+        modifier
+            .clip(RoundedCornerShape(20.dp))
+            .background(Brush.linearGradient(listOf(t.c1, t.c2)))
+            .clickable(onClick = onClick)
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Box(Modifier.size(36.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(.22f)), contentAlignment = Alignment.Center) {
+            Icon(smartIcon(k), null, tint = Color.White, modifier = Modifier.size(20.dp))
+        }
+        Text(stringResource(smartTitle(k)), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 13.5.sp, maxLines = 2, minLines = 2, lineHeight = 17.sp)
+        Text(context.resources.getQuantityString(R.plurals.nj_music_count, count, count), color = Color.White.copy(.85f), fontSize = 11.5.sp, maxLines = 1)
     }
 }

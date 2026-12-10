@@ -20,6 +20,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import com.junkfood.seal.ui.glass.GlassPalette
@@ -31,6 +33,7 @@ import com.junkfood.seal.ui.page.nj.NjMiniPlayer
 import com.junkfood.seal.ui.page.nj.NjMusic
 import com.junkfood.seal.ui.page.nj.NjMusicDebug
 import com.junkfood.seal.ui.page.nj.NjMusicPlayerPage
+import com.junkfood.seal.ui.page.nj.NjPlay
 import com.junkfood.seal.ui.page.nj.NjPlayerWidget
 import com.junkfood.seal.ui.page.nj.NjPlaylists
 import com.junkfood.seal.ui.page.nj.NjTrack
@@ -123,7 +126,14 @@ class NjMusicShotTest {
     @Test
     fun player() {
         NjMusicDebug.pos = 13_200
-        shoot("music_player") { NjMusicPlayerPage(path, "أغنية تجريبية") {} }
+        NjPlaylists.load()
+        if (!com.junkfood.seal.ui.page.nj.NjFavSongs.isFav(path)) com.junkfood.seal.ui.page.nj.NjFavSongs.toggle(path)
+        com.junkfood.seal.ui.page.nj.NjSleep.start(30)
+        try {
+            shoot("music_player") { NjMusicPlayerPage(path, "أغنية تجريبية") {} }
+        } finally {
+            com.junkfood.seal.ui.page.nj.NjSleep.cancel()
+        }
     }
 
     @Test
@@ -153,8 +163,9 @@ class NjMusicShotTest {
         NjLibrary.setForTest(
             listOf(NjTrack(path, "أغنية تجريبية", "فنان تجريبي"), NjTrack("/b.mp3", "درس ألماني A2", "قناة تعليمية"), NjTrack("/c.mp3", "بودكاست الصباح", ""))
         )
+        com.junkfood.seal.ui.page.nj.NjPlays.setForTest(mapOf(path to com.junkfood.seal.ui.page.nj.NjPlay(5, System.currentTimeMillis()), "/b.mp3" to com.junkfood.seal.ui.page.nj.NjPlay(2, System.currentTimeMillis())))
         NjPlaylists.load()
-        if (NjPlaylists.all.value.isEmpty()) {
+        if (NjPlaylists.all.value.none { it.id != com.junkfood.seal.ui.page.nj.NjFavSongs.ID }) {
             NjPlaylists.create("السيارة 🚗", listOf(path, "/b.mp3"))
             NjPlaylists.create("دروس", listOf("/b.mp3"))
             NjPlaylists.create("هدوء المساء", listOf(path, "/c.mp3", "/b.mp3"))
@@ -189,6 +200,47 @@ class NjMusicShotTest {
             Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)) {
                 com.junkfood.seal.ui.page.nj.MatchManual("Anghami", onRetry = {}) {}
             }
+        }
+    }
+
+    @Test
+    fun sleepFadeSmart() {
+        val S = com.junkfood.seal.ui.page.nj.NjSleep
+        S.start(1, now = 0)
+        assertEquals(1f, S.factor(now = 30_000))
+        assertEquals(.5f, S.factor(now = 54_000)!!, .01f)
+        assertEquals(null, S.factor(now = 60_001))
+        assertEquals(1, S.minutesLeft(now = 1))
+        S.startEndOfTrack()
+        assertEquals(0L, S.endAt.value)
+        assertTrue(S.endOfTrack.value)
+        S.cancel()
+        assertTrue(!S.active)
+
+        val F = com.junkfood.seal.ui.page.nj.NjFade
+        assertEquals(1f, F.factor(1000, 200_000, 0))
+        assertEquals(1f, F.factor(100_000, 200_000, 6))
+        assertTrue(F.factor(500, 200_000, 6) < .1f)
+        assertTrue(F.factor(199_500, 200_000, 6) < .1f)
+        assertEquals(1f, F.factor(1000, 10_000, 6)) // sehr kurze Stücke nicht ausblenden
+
+        val Sm = com.junkfood.seal.ui.page.nj.NjSmart
+        val now = 100L * 86_400_000
+        val lib = (1..20).map { NjTrack("/$it.mp3", "t$it") }
+        val plays = mapOf("/3.mp3" to NjPlay(4, now - 1000), "/5.mp3" to NjPlay(9, now - 2000), "/7.mp3" to NjPlay(1, now), "/15.mp3" to NjPlay(3, now - 40L * 86_400_000))
+        assertEquals(listOf("/5.mp3", "/3.mp3", "/15.mp3"), Sm.tracks(com.junkfood.seal.ui.page.nj.NjSmart.Kind.MOST, lib, plays, now).map { it.path })
+        assertEquals("/1.mp3", Sm.tracks(com.junkfood.seal.ui.page.nj.NjSmart.Kind.NEW, lib, plays, now).first().path)
+        val old = Sm.tracks(com.junkfood.seal.ui.page.nj.NjSmart.Kind.FORGOTTEN, lib, plays, now).map { it.path }
+        assertTrue("/15.mp3" in old)
+        assertTrue("/3.mp3" !in old && "/1.mp3" !in old)
+    }
+
+    @Test
+    fun clipPicker() = shoot("clip_picker") {
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF14213D), Color(0xFF0B1020)))).padding(16.dp)) {
+            var a by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("0:45") }
+            var b by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("2:10") }
+            com.junkfood.seal.ui.page.nj.NjClipPicker("https://youtu.be/x", a, b, { a = it }, { b = it }, preview = 245 to null)
         }
     }
 }

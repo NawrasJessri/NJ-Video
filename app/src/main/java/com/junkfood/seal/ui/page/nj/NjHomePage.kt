@@ -811,7 +811,7 @@ fun NjHomePage(
                 ) {
                     subtitles = !subtitles
                 }
-                if (!sheetAudio && !(hasPlaylist && wholePlaylist)) GlassRow(
+                if (!(hasPlaylist && wholePlaylist) && urls.size == 1) GlassRow(
                     icon = Icons.Outlined.ContentCut,
                     tint = GlassTint.Rose,
                     title = stringResource(R.string.nj_clip),
@@ -821,37 +821,19 @@ fun NjHomePage(
                 ) {
                     clipOn = !clipOn
                 }
-                AnimatedVisibility(visible = clipOn && !sheetAudio && !(hasPlaylist && wholePlaylist)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        listOf(
-                                Triple(R.string.nj_clip_from, clipFrom) { v: String -> clipFrom = v },
-                                Triple(R.string.nj_clip_to, clipTo) { v: String -> clipTo = v },
-                            )
-                            .forEach { (label, value, set) ->
-                                OutlinedTextField(
-                                    value = value,
-                                    onValueChange = { set(it.filter { ch -> ch.isDigit() || ch == ':' }.take(8)) },
-                                    label = { Text(stringResource(label)) },
-                                    placeholder = { Text("1:30") },
-                                    singleLine = true,
-                                    isError = clipOn && parseTime(value) == null && value.isNotEmpty(),
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                    textStyle = TextStyle(color = c.ink, fontSize = 18.sp, textDirection = TextDirection.Ltr),
-                                    modifier = Modifier.weight(1f),
-                                )
-                            }
-                    }
+                AnimatedVisibility(visible = clipOn && !(hasPlaylist && wholePlaylist) && urls.size == 1) {
+                    NjClipPicker(urls.first(), clipFrom, clipTo, onFrom = { clipFrom = it }, onTo = { clipTo = it })
                 }
                 GlassPrimaryButton(
                     text = stringResource(R.string.nj_start_download),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    if (!clipValid && !sheetAudio && !(hasPlaylist && wholePlaylist)) {
+                    if (!clipValid && !(hasPlaylist && wholePlaylist) && urls.size == 1) {
                         ToastUtil.makeToast(context.getString(R.string.nj_clip_invalid))
                         return@GlassPrimaryButton
                     }
                     val clip =
-                        if (clipOn && !sheetAudio && !(hasPlaylist && wholePlaylist))
+                        if (clipOn && !(hasPlaylist && wholePlaylist) && urls.size == 1)
                             com.junkfood.seal.util.VideoClip(clipStart!!, clipEnd!!)
                         else null
                     val audioMode = sheetAudio
@@ -860,7 +842,7 @@ fun NjHomePage(
                     val start = {
                         val singles = if (playlistMode) list.filterNot(::isPlaylistUrl) else list
                         if (singles.isNotEmpty()) {
-                            if (audioMode) NjDownloads.enqueueAudio(downloader, singles)
+                            if (audioMode) NjDownloads.enqueueAudio(downloader, singles, clip)
                             else NjDownloads.enqueueVideo(downloader, singles, quality, subtitles, clip, rememberQuality = !(dataSaver && quality == NjQuality.Q360))
                         }
                         if (playlistMode) {

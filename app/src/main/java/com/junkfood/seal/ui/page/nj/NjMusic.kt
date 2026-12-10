@@ -130,6 +130,14 @@ object NjPlaylists {
         return p
     }
 
+    /** Liste mit fester Kennung (Favoriten). */
+    fun createWithId(id: String, name: String): NjPlaylist {
+        get(id)?.let { return it }
+        val p = NjPlaylist(id, name)
+        save(listOf(p) + load())
+        return p
+    }
+
     fun rename(id: String, name: String) = save(load().map { if (it.id == id) it.copy(name = name.trim().ifEmpty { it.name }) else it })
 
     fun delete(id: String) = save(load().filterNot { it.id == id })
@@ -355,6 +363,9 @@ class NjMusicService : MediaLibraryService() {
     private var lyricsFor: String? = null
     private var lyrics: NjLyrics.Lyrics? = null
     private var lastLine = -2
+    private var heardPath: String? = null
+    private var heardMs = 0L
+    private var counted = false
 
     override fun onCreate() {
         super.onCreate()
@@ -391,6 +402,12 @@ class NjMusicService : MediaLibraryService() {
         player.addListener(
             object : Player.Listener {
                 override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                    // Schlaf-Timer „Ende des Liedes“: beim automatischen Wechsel anhalten
+                    if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO && NjSleep.endOfTrack.value) {
+                        player.pause()
+                        player.seekTo(0)
+                        NjSleep.cancel()
+                    }
                     persist()
                     refresh()
                 }
@@ -398,7 +415,10 @@ class NjMusicService : MediaLibraryService() {
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
                     persist()
                     refresh()
-                    if (isPlaying) startTicker() else ticker?.cancel()
+                    if (isPlaying) startTicker() else {
+                    ticker?.cancel()
+                    if (NjSleep.endAt.value == 0L) player.volume = 1f
+                }
                 }
 
                 override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) = refresh()
@@ -423,6 +443,31 @@ class NjMusicService : MediaLibraryService() {
             scope.launch {
                 var n = 0
                 while (isActive) {
+                    // Schlaf-Timer + sanfter Übergang (Lautstärke)
+                    val sleep = NjSleep.factor()
+                    if (sleep == null) {
+                        player.pause()
+                        player.volume = 1f
+                        NjSleep.cancel()
+                    } else {
+                        val fade = NjFade.factor(player.currentPosition, player.duration.takeIf { it > 0 } ?: 0L)
+                        val v = minOf(sleep, fade)
+                        if (kotlin.math.abs(player.volume - v) > .005f) player.volume = v
+                    }
+                    // Hör-Statistik: ab 30 s zählt das Lied als gehört
+                    val cur = player.currentMediaItem?.mediaId
+                    if (cur != heardPath) {
+                        heardPath = cur
+                        heardMs = 0
+                        counted = false
+                    } else if (!counted && cur != null) {
+                        heardMs += 200
+                        if (heardMs >= NjPlays.COUNT_AFTER_MS) {
+                            counted = true
+                            val p = cur
+                            launch(Dispatchers.IO) { NjPlays.record(p) }
+                        }
+                    }
                     val l = lyrics
                     if (l != null && l.synced) {
                         val line = l.indexAt(player.currentPosition)
@@ -431,8 +476,8 @@ class NjMusicService : MediaLibraryService() {
                             NjPlayerWidget.update(this@NjMusicService, snapshot())
                         }
                     }
-                    if (++n % 20 == 0) persist()
-                    delay(400)
+                    if (++n % 40 == 0) persist()
+                    delay(200)
                 }
             }
     }
@@ -534,10 +579,13 @@ class NjMusicService : MediaLibraryService() {
                     val all = runBlocking { NjLibrary.audio() }
                     listOf(
                         folder(ALL, ctx.getString(R.string.nj_music_all), ctx.resources.getQuantityString(R.plurals.nj_music_count, all.size, all.size))
-                    ) + NjPlaylists.load().map { folder(PL + it.id, it.name, ctx.resources.getQuantityString(R.plurals.nj_music_count, it.paths.size, it.paths.size)) }
+                    ) + NjSmart.Kind.entries.mapNotNull { k ->
+                        val n = NjSmart.tracks(k, all).size
+                        if (n == 0) null else folder(SMART + k.id, ctx.getString(smartName(k)), ctx.resources.getQuantityString(R.plurals.nj_music_count, n, n))
+                    } + NjPlaylists.load().map { folder(PL + it.id, it.name, ctx.resources.getQuantityString(R.plurals.nj_music_count, it.paths.size, it.paths.size)) }
                 }
                 parentId == ALL -> queueOf(ALL).map { it.toMediaItem().withParent(ALL) }
-                parentId.startsWith(PL) -> queueOf(parentId).map { it.toMediaItem().withParent(parentId) }
+                parentId.startsWith(PL) || parentId.startsWith(SMART) -> queueOf(parentId).map { it.toMediaItem().withParent(parentId) }
                 else -> emptyList()
             }
         }
@@ -628,6 +676,7 @@ class NjMusicService : MediaLibraryService() {
             when {
                 parent == ALL -> runBlocking { NjLibrary.audio() }
                 parent.startsWith(PL) -> NjPlaylists.get(parent.removePrefix(PL))?.let { NjPlaylists.tracks(it) }.orEmpty()
+                parent.startsWith(SMART) -> NjSmart.kind(parent.removePrefix(SMART))?.let { NjSmart.tracks(it, runBlocking { NjLibrary.audio() }) }.orEmpty()
                 else -> emptyList()
             }
 
@@ -642,6 +691,13 @@ class NjMusicService : MediaLibraryService() {
         private const val ROOT = "nj_root"
         private const val ALL = "nj_all"
         private const val PL = "nj_pl:"
+        private const val SMART = "nj_smart:"
+
+        fun smartName(k: NjSmart.Kind) = when (k) {
+            NjSmart.Kind.MOST -> R.string.nj_smart_most
+            NjSmart.Kind.NEW -> R.string.nj_smart_new
+            NjSmart.Kind.FORGOTTEN -> R.string.nj_smart_old
+        }
         private const val SEP = "\u0001"
     }
 }

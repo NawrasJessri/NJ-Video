@@ -604,7 +604,7 @@
     <string name="nj_backup_restored">Wiederhergestellt (%1$d neue Einträge)</string>
     <string name="nj_backup_failed">Sicherungsdatei konnte nicht verarbeitet werden</string>
     <string name="nj_whats_new_title">Neu in Version %1$s</string>
-    <string name="nj_whats_new_body">• 🎯 „Abgleichen &amp; laden“ verbessert: liest Anghami- und Apple-Music-Links besser, sucht bei Unsicherheit ein zweites Mal, quadratisches Album-Cover, in Listen ein Lied antippen und andere Version wählen, schon Geladenes wird übersprungen – und lässt sich ein Link nicht lesen, einfach den Liednamen eingeben\n• 🔧 Fix: Kein Absturz mehr beim Kopieren eines Links aus Anghami, Spotify oder Apple Music\n• 🔧 Widget-Fix: Ein Tipp auf das Widget lädt den kopierten Link jetzt sofort – auch wenn die App ganz geschlossen ist\n• 🎤 Neuer Musik-Player: Liedtext läuft mit – Zeile antippen springt dorthin – plus Karaoke-Modus\n• 🎧 Spielt im Hintergrund weiter, mit Knöpfen in der Benachrichtigung\n• 📚 Neuer Tab „Meine Listen“: eigene Wiedergabelisten, alles abspielen oder zufällig\n• 🚗 Fahrmodus mit großen Knöpfen und Android Auto\n• 🎚️ Equalizer: Bass, klare Stimme, Auto … (abschaltbar)\n• 🧩 Neues Player-Widget mit aktueller Liedzeile\n• 🎯 Abgleichen &amp; laden: Lied aus Spotify, Anghami, Apple Music oder Deezer teilen – NJ Video findet die passende öffentliche Version und speichert sie als MP3 mit Cover\n• 📸 Instagram: Highlights und „Alle speichern“ für ein Konto\n• ➕ In Downloads: Lieder direkt zu einer Liste hinzufügen</string>
+    <string name="nj_whats_new_body">• ❤️ Lieblingslieder mit einem Tipp auf das Herz im Player\n• ✨ Intelligente Listen, die sich selbst aktualisieren: Meistgehört · Neu hinzugefügt · Länger nicht gehört (auch in Android Auto)\n• 🌙 Schlaf-Timer: 15–60 Minuten oder am Liedende – die Musik wird sanft leiser\n• 🎶 Sanfter Übergang zwischen Liedern (3, 6 oder 10 Sekunden)\n• ✂️ Nur einen Abschnitt speichern: neuer Bereichsregler mit Videolänge und ±5-s-Tasten – jetzt auch für Audio (MP3)\n• 🎯 „Abgleichen &amp; laden“ aus 3.6.3: liest Anghami/Apple Music besser, quadratisches Cover, Liedname eingeben, wenn ein Link nicht lesbar ist</string>
     <string name="nj_whats_new_greeting">Mit herzlichen Grüßen vom Entwickler</string>
     <string name="nj_whats_new_ok">Los geht\'s</string>
     <string name="nj_about_dev">Idee &amp; Entwicklung</string>
@@ -1141,4 +1141,27 @@
     <string name="nj_match_manual_hint">Künstler - Liedname</string>
     <string name="nj_match_manual_go">Suchen</string>
     <string name="nj_match_retry">Erneut versuchen</string>
+    <string name="nj_favorites">Lieblingslieder</string>
+    <string name="nj_fav_added">Zu Lieblingsliedern hinzugefügt ❤️</string>
+    <string name="nj_fav_removed">Aus Lieblingsliedern entfernt</string>
+    <string name="nj_sleep">Schlaf-Timer</string>
+    <string name="nj_sleep_desc">Musik wird sanft leiser und stoppt</string>
+    <string name="nj_sleep_left">%1$d Min.</string>
+    <string name="nj_sleep_end">Am Ende dieses Liedes</string>
+    <string name="nj_sleep_active">Stoppt in %1$d Min.</string>
+    <string name="nj_sleep_end_active">Stoppt am Ende dieses Liedes</string>
+    <string name="nj_sleep_off">Timer ausschalten</string>
+    <string name="nj_sleep_hint">Die letzten 12 Sekunden werden leise ausgeblendet – damit du nicht aufwachst.</string>
+    <string name="nj_minutes_short">%1$d Min.</string>
+    <string name="nj_seconds_short">%1$d s</string>
+    <string name="nj_fade">Sanfter Übergang</string>
+    <string name="nj_fade_desc">Ende des Liedes ausblenden, nächstes sanft einblenden</string>
+    <string name="nj_smart_title">Intelligente Listen</string>
+    <string name="nj_smart_sub">Aktualisieren sich selbst</string>
+    <string name="nj_smart_most">Meistgehört</string>
+    <string name="nj_smart_new">Neu hinzugefügt</string>
+    <string name="nj_smart_old">Länger nicht gehört</string>
+    <string name="nj_smart_empty">Hör ein paar Lieder – diese Liste füllt sich von selbst.</string>
+    <string name="nj_clip_loading">Länge wird gelesen …</string>
+    <string name="nj_clip_length">Länge des Abschnitts %1$s</string>
 </resources>

@@ -40,7 +40,11 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.PlaylistAdd
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Bedtime
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.material.icons.outlined.Equalizer
@@ -113,6 +117,7 @@ import com.junkfood.seal.ui.glass.GlassPalette
 import com.junkfood.seal.ui.glass.GlassTint
 import com.junkfood.seal.ui.glass.LocalGlassColors
 import com.junkfood.seal.util.ToastUtil
+import androidx.compose.ui.graphics.graphicsLayer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -237,6 +242,7 @@ fun NjMusicPlayerPage(path: String, title: String, onBack: () -> Unit) {
     var eqSheet by remember { mutableStateOf(false) }
     var toolsSheet by remember { mutableStateOf(false) }
     var addSheet by remember { mutableStateOf(false) }
+    var sleepSheet by remember { mutableStateOf(false) }
     var dragging by remember { mutableStateOf<Float?>(null) }
     var speed by remember { mutableFloatStateOf(NjMusic.controller?.playbackParameters?.speed ?: 1f) }
     var pointA by remember { mutableStateOf<Long?>(null) }
@@ -292,6 +298,23 @@ fun NjMusicPlayerPage(path: String, title: String, onBack: () -> Unit) {
                     Text(ui?.title.orEmpty(), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(ui?.artist.orEmpty(), color = Color.White.copy(.75f), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
+                val lists by NjPlaylists.all.collectAsState()
+                val fav = ui != null && lists.firstOrNull { it.id == NjFavSongs.ID }?.paths?.contains(ui.path) == true
+                val heart by androidx.compose.animation.core.animateFloatAsState(if (fav) 1.15f else 1f, androidx.compose.animation.core.spring(dampingRatio = .35f), label = "heart")
+                IconButton(onClick = {
+                    ui?.let { u ->
+                        NjPlaylists.load()
+                        val now = NjFavSongs.toggle(u.path)
+                        ToastUtil.makeToast(context.getString(if (now) R.string.nj_fav_added else R.string.nj_fav_removed))
+                    }
+                }) {
+                    Icon(
+                        if (fav) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                        stringResource(R.string.nj_favorites),
+                        tint = if (fav) Color(0xFFFF5A7A) else Color.White,
+                        modifier = Modifier.size(26.dp).graphicsLayer { scaleX = heart; scaleY = heart },
+                    )
+                }
                 val synced = (lyrics as? LyricsUi.Found)?.lyrics?.synced == true
                 Row(
                     Modifier.clip(RoundedCornerShape(50))
@@ -336,6 +359,14 @@ fun NjMusicPlayerPage(path: String, title: String, onBack: () -> Unit) {
                 val eqOn by NjEq.enabled.collectAsState()
                 Pill(Icons.Outlined.Equalizer, stringResource(R.string.nj_eq), eqOn, Modifier.weight(1f)) { eqSheet = true }
                 Pill(Icons.AutoMirrored.Outlined.PlaylistAdd, stringResource(R.string.nj_add_to_playlist), false, Modifier.weight(1f)) { addSheet = true }
+                val sleepAt by NjSleep.endAt.collectAsState()
+                val sleepEnd by NjSleep.endOfTrack.collectAsState()
+                val sleepText = when {
+                    sleepEnd -> stringResource(R.string.nj_sleep_end_short)
+                    sleepAt > 0 -> stringResource(R.string.nj_sleep_left, remember(pos / 10_000, sleepAt) { NjSleep.minutesLeft().coerceAtLeast(1) })
+                    else -> stringResource(R.string.nj_sleep)
+                }
+                Pill(Icons.Outlined.Bedtime, sleepText, sleepAt > 0 || sleepEnd, Modifier.weight(1f)) { sleepSheet = true }
             }
         }
 
@@ -350,6 +381,7 @@ fun NjMusicPlayerPage(path: String, title: String, onBack: () -> Unit) {
     }
 
     if (eqSheet) NjEqSheet { eqSheet = false }
+    if (sleepSheet) NjSleepSheet { sleepSheet = false }
     if (addSheet) ui?.let { u -> NjAddToListSheet(listOf(u.path)) { addSheet = false } }
     if (toolsSheet)
         GlassSheet(onDismiss = { toolsSheet = false }) {
@@ -373,6 +405,15 @@ fun NjMusicPlayerPage(path: String, title: String, onBack: () -> Unit) {
                         ) {
                             Text((if (s % 1f == 0f) s.toInt().toString() else s.toString()) + "×", color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
                         }
+                    }
+                }
+            }
+            val fadeSec by NjFade.seconds.collectAsState()
+            SheetHeader(Icons.Outlined.GraphicEq, if (fadeSec > 0) GlassTint.Teal else GlassTint.Violet, stringResource(R.string.nj_fade), stringResource(R.string.nj_fade_desc))
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    NjFade.choices.forEach { sec ->
+                        ChoiceChip(if (sec == 0) stringResource(R.string.nj_off) else stringResource(R.string.nj_seconds_short, sec), sec == fadeSec, Modifier.weight(1f)) { NjFade.set(sec) }
                     }
                 }
             }
@@ -650,13 +691,13 @@ private fun Pill(icon: ImageVector, text: String, active: Boolean, modifier: Mod
             .background(if (active) GoldLight.copy(.2f) else Color.White.copy(.1f))
             .border(1.dp, if (active) GoldLight.copy(.6f) else Color.White.copy(.15f), RoundedCornerShape(16.dp))
             .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 11.dp),
+            .padding(horizontal = 8.dp, vertical = 11.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, null, tint = if (active) GoldLight else Color.White, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(6.dp))
-        Text(text, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -819,7 +860,7 @@ fun NjAddToListSheet(paths: List<String>, onDismiss: () -> Unit) {
 }
 
 fun listTint(id: String): GlassTint =
-    listOf(GlassTint.Violet, GlassTint.Rose, GlassTint.Teal, GlassTint.Blue, GlassTint.Gold, GlassTint.Green)[(id.hashCode() and 0x7fffffff) % 6]
+    if (id == NjFavSongs.ID) GlassTint.Rose else listOf(GlassTint.Violet, GlassTint.Rose, GlassTint.Teal, GlassTint.Blue, GlassTint.Gold, GlassTint.Green)[(id.hashCode() and 0x7fffffff) % 6]
 
 /** Mini-Player über der unteren Leiste – läuft weiter, während man in der App unterwegs ist. */
 @Composable
@@ -868,5 +909,59 @@ fun NjMiniPlayer(modifier: Modifier = Modifier, onOpen: (String, String) -> Unit
         Box(Modifier.fillMaxWidth().height(3.dp).background(c.chip)) {
             Box(Modifier.fillMaxWidth(progress).height(3.dp).background(GlassPalette.Gold))
         }
+    }
+}
+
+@Composable
+private fun ChoiceChip(text: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val c = LocalGlassColors.current
+    Box(
+        modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(if (selected) GlassPalette.Gold.copy(alpha = .25f) else c.chip)
+            .border(1.5.dp, if (selected) GlassPalette.Gold else Color.Transparent, RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick)
+            .padding(vertical = 11.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text, color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+    }
+}
+
+/** 3.7.0 Schlaf-Timer: Minuten oder Ende des Liedes; Musik wird sanft leiser. */
+@Composable
+fun NjSleepSheet(onDismiss: () -> Unit) {
+    val c = LocalGlassColors.current
+    val endAt by NjSleep.endAt.collectAsState()
+    val endTrack by NjSleep.endOfTrack.collectAsState()
+    GlassSheet(onDismiss = onDismiss) {
+        SheetHeader(Icons.Outlined.Bedtime, GlassTint.Violet, stringResource(R.string.nj_sleep), stringResource(R.string.nj_sleep_desc))
+        if (endAt > 0 || endTrack)
+            Text(
+                if (endTrack) "🌙 " + stringResource(R.string.nj_sleep_end_active) else "🌙 " + stringResource(R.string.nj_sleep_active, NjSleep.minutesLeft()),
+                color = GlassTint.Gold.c1,
+                fontWeight = FontWeight.Bold,
+                fontSize = 14.sp,
+            )
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(15, 30, 45, 60).forEach { m ->
+                    ChoiceChip(stringResource(R.string.nj_minutes_short, m), false, Modifier.weight(1f)) {
+                        NjSleep.start(m)
+                        onDismiss()
+                    }
+                }
+            }
+        }
+        ChoiceChip("🎵  " + stringResource(R.string.nj_sleep_end), endTrack, Modifier.fillMaxWidth()) {
+            NjSleep.startEndOfTrack()
+            onDismiss()
+        }
+        if (endAt > 0 || endTrack)
+            ChoiceChip("✕  " + stringResource(R.string.nj_sleep_off), false, Modifier.fillMaxWidth()) {
+                NjSleep.cancel()
+                onDismiss()
+            }
+        Text(stringResource(R.string.nj_sleep_hint), color = c.inkSoft, fontSize = 12.sp)
     }
 }
