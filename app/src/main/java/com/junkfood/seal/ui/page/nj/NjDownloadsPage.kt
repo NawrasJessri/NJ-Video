@@ -1,5 +1,8 @@
 package com.junkfood.seal.ui.page.nj
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.material.icons.automirrored.outlined.PlaylistAdd
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import android.content.Intent
@@ -349,6 +352,12 @@ private fun NjTaskItem(
                             }
                             TaskButton(Icons.Outlined.Share, R.string.share, GlassTint.Violet) {
                                 onShare(path)
+                            }
+                            // 3.6.0: Audio direkt in „قوائمي“ legen
+                            if (isAudioFile(path)) {
+                                var addList by remember { mutableStateOf(false) }
+                                TaskButton(Icons.AutoMirrored.Outlined.PlaylistAdd, R.string.nj_add_to_playlist, GlassTint.Teal) { addList = true }
+                                if (addList) NjAddToListSheet(listOf(path)) { addList = false }
                             }
                         }
                     }

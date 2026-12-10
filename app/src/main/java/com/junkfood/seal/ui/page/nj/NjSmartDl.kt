@@ -38,7 +38,13 @@ object NjSmartDl {
         """(?i)\s*[\(\[【]\s*(official|offizielles|music|lyrics?|lyric video|video|audio|hd|hq|4k|1080p|clip|visuali[sz]er|mv|m/v|كليب|فيديو كليب|حصري|حصرياً|اوديو|أوديو)[^\)\]】]*[\)\]】]"""
 
     /** Wird in DownloadUtil nach den Audio/Video-Optionen aufgerufen. */
-    fun addOptions(req: YoutubeDLRequest, taskId: String, audio: Boolean) {
+    /** 3.6.0 „Abgleichen & laden“: Künstler je neuem Titel (aus Spotify/Anghami …). */
+    val matchArtist = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    /** Für yt-dlp-Vorlagen unkritische Zeichen (auch für Dateinamen). */
+    fun safe(s: String) = s.replace(Regex("""[/\\:*?"<>|%()\[\]{}]"""), " ").replace(Regex("""\s+"""), " ").trim()
+
+    fun addOptions(req: YoutubeDLRequest, taskId: String, audio: Boolean, newTitle: String = "") {
         // stabileres Laden: Wiederholungen bei Aussetzern, unvollständige Teile weiterführen
         req.addOption("--retries", "10")
         req.addOption("--fragment-retries", "10")
@@ -52,6 +58,11 @@ object NjSmartDl {
             req.addCommands(listOf("--replace-in-metadata", "title", """\s*\|.*$""", ""))
             // „Künstler - Titel“ aufteilen (nur wenn der Titel so aufgebaut ist)
             req.addOption("--parse-metadata", "title:%(artist)s - %(title)s")
+        }
+        // Künstler aus dem Musikdienst übernehmen (Wert als Vorgabe einer leeren Vorlage)
+        matchArtist[newTitle]?.takeIf { audio && newTitle.isNotEmpty() && it.isNotBlank() }?.let { artist ->
+            req.addOption("--embed-metadata")
+            req.addOption("--parse-metadata", "%(nj_none|${safe(artist)})s:%(artist)s")
         }
         if (fallback.contains(taskId)) {
             // Ausweichlösung: einfachstes verfügbares Format

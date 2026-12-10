@@ -184,6 +184,8 @@ class NjFbStoriesActivity : ComponentActivity() {
     private var lastPage = ""
     private var wanted: String? = null
     private var introView: android.view.View? = null
+    private var frameView: android.widget.FrameLayout? = null
+    private var igSheet: android.view.View? = null
     /** 3.4.0: gleicher Browser für Instagram-Stories */
     private var ig = false
 
@@ -283,6 +285,7 @@ class NjFbStoriesActivity : ComponentActivity() {
         root.addView(web, android.widget.LinearLayout.LayoutParams(wrap, 0, 1f))
         root.addView(compose { FbFooter() }, android.widget.LinearLayout.LayoutParams(wrap, wrapC))
         frame.addView(root, android.widget.FrameLayout.LayoutParams(wrap, wrap))
+        frameView = frame
         // Startbildschirm mit 3 Schritten, solange nicht angemeldet (3.3.4)
         if (!loggedIn.value && savedInstanceState == null) {
             introView = compose { FbIntro() }
@@ -372,7 +375,27 @@ class NjFbStoriesActivity : ComponentActivity() {
     }
 
     @Deprecated("Deprecated in Java")
+    /** 3.6.0: Highlights + „Alle speichern“ für das Konto der aktuellen Seite (Entwurf 4أ). */
+    private fun openIgProfile() {
+        val frame = frameView ?: return
+        if (igSheet != null) return
+        val user = NjIg.usernameFrom(web.url)
+        igSheet = androidx.compose.ui.platform.ComposeView(this).apply {
+            setContent { NjIgProfileSheet(user) { closeIgProfile() } }
+        }
+        frame.addView(igSheet, android.widget.FrameLayout.LayoutParams(android.widget.FrameLayout.LayoutParams.MATCH_PARENT, android.widget.FrameLayout.LayoutParams.MATCH_PARENT))
+    }
+
+    private fun closeIgProfile() {
+        igSheet?.let { frameView?.removeView(it) }
+        igSheet = null
+    }
+
     override fun onBackPressed() {
+        if (igSheet != null) {
+            closeIgProfile()
+            return
+        }
         if (web.canGoBack()) web.goBack() else @Suppress("DEPRECATION") super.onBackPressed()
     }
 
@@ -457,6 +480,14 @@ class NjFbStoriesActivity : ComponentActivity() {
                 if (busy.value) CircularProgressIndicator(Modifier.size(20.dp), color = navy, strokeWidth = 2.dp)
                 Text(stringResource(R.string.nj_fb_download), color = navy, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
             }
+            if (ig)
+                Text(
+                    "⭐ " + stringResource(R.string.nj_ig_hl_btn),
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp,
+                    modifier = Modifier.clip(RoundedCornerShape(22.dp)).background(Color(0x33FFFFFF)).clickable { openIgProfile() }.padding(horizontal = 18.dp, vertical = 10.dp),
+                )
             Text(desk, color = Color(0xFFC7D2E6), fontSize = 12.sp, modifier = Modifier.clickable { switchDesktop() }.padding(4.dp))
         }
     }

@@ -614,13 +614,7 @@
     <string name="nj_backup_restored">Restored (%1$d new entries)</string>
     <string name="nj_backup_failed">Backup file could not be processed</string>
     <string name="nj_whats_new_title">What\'s new in version %1$s</string>
-    <string name="nj_whats_new_body">• Search and download without a link: type the name of the video or song in the same box, then tap “Video” or “Audio”
-• 📱 WhatsApp-ready: video that plays and sends on every phone
-• 🚗 For the car &amp; listening: light MP3 with cover in one folder
-• 🔎 All videos on a page: pick from any website and download them at once
-• Clean MP3: cover art, artist and title without “Official Video”
-• Playlists numbered automatically (01, 02 …)
-• Resumes by itself when the internet is back, and falls back to a simpler format if one fails</string>
+    <string name="nj_whats_new_body">• 🎤 New music player: lyrics that move with the song – tap a line to jump there – plus a karaoke mode\n• 🎧 Keeps playing in the background, with controls in the notification\n• 📚 New tab “My lists”: your own playlists, play all or shuffle\n• 🚗 Driving mode with big buttons, and Android Auto support\n• 🎚️ Equalizer: bass, clear voice, car … (can be switched off)\n• 🧩 New player widget with the current lyric line\n• 🎯 Match &amp; download: share a song from Spotify, Anghami, Apple Music or Deezer – NJ Video finds the matching public version and saves it as MP3 with cover\n• 📸 Instagram: highlights and “save all” for an account\n• ➕ In Downloads: add songs straight to a list</string>
     <string name="nj_whats_new_greeting">Best regards from the developer</string>
     <string name="nj_whats_new_ok">Let\'s go</string>
     <string name="nj_about_dev">Idea &amp; development</string>
@@ -1081,4 +1075,73 @@
     <string name="nj_page_all">Select all</string>
     <string name="nj_page_none_sel">Select none</string>
     <string name="nj_page_download">Download selected (%1$d)</string>
+    <string name="nj_tab_mylists">My lists</string>
+    <string name="nj_music_all">All audio</string>
+    <string name="nj_now_playing">Now playing</string>
+    <string name="nj_karaoke">Karaoke</string>
+    <string name="nj_lyrics_loading">Looking for the lyrics…</string>
+    <string name="nj_lyrics_none">No lyrics found for this song</string>
+    <string name="nj_lyrics_retry">Search again</string>
+    <string name="nj_view_cover">Cover</string>
+    <string name="nj_view_lyrics">Lyrics</string>
+    <string name="nj_drive_mode">Driving mode</string>
+    <string name="nj_eq">Equalizer</string>
+    <string name="nj_eq_desc">Shape the sound – e.g. clearer voice for lessons and podcasts</string>
+    <string name="nj_eq_normal">Normal</string>
+    <string name="nj_eq_bass">Bass</string>
+    <string name="nj_eq_voice">Clear voice</string>
+    <string name="nj_eq_treble">Treble</string>
+    <string name="nj_eq_car">Car</string>
+    <string name="nj_eq_custom">Custom</string>
+    <string name="nj_list_name">List name</string>
+    <string name="nj_added_to">Added to “%1$s”</string>
+    <string name="nj_play_all">Play</string>
+    <string name="nj_shuffle">Shuffle</string>
+    <string name="nj_add_songs">Add songs</string>
+    <string name="nj_delete_list_desc">Delete the list “%1$s”? The songs themselves stay on your phone.</string>
+    <string name="nj_remove_from_list">Remove from list</string>
+    <string name="nj_move_up">Move up</string>
+    <string name="nj_move_down">Move down</string>
+    <string name="nj_lists_sub">Your music – in the background, with lyrics and in the car</string>
+    <string name="nj_playlists">Playlists</string>
+    <string name="nj_lists_empty">Create your first list – e.g. “Car” or “Lessons” – and add your songs.</string>
+    <string name="nj_list_empty_hint">This list is empty – tap ＋ above to add songs.</string>
+    <string name="nj_music_empty">No audio yet – download something as audio (MP3) and it appears here.</string>
+    <string name="nj_auto_title">Android Auto &amp; driving mode</string>
+    <string name="nj_auto_desc">Your lists appear in the car. In the player: 🚗 for big buttons.</string>
+    <string name="nj_pw_title">NJ Player</string>
+    <string name="nj_pw_desc">Now playing – with the current lyric line</string>
+    <string name="nj_pw_empty">NJ Video</string>
+    <string name="nj_pw_empty_sub">Tap ▶ to keep listening</string>
+    <string name="nj_pw_prev">Previous</string>
+    <string name="nj_pw_next">Next</string>
+    <string name="nj_pw_play">Play / pause</string>
+    <plurals name="nj_music_count">
+        <item quantity="one">%d track</item>
+        <item quantity="other">%d tracks</item>
+    </plurals>
+    <string name="nj_add_to_playlist">Add to list</string>
+    <string name="nj_match_title">Match &amp; download</string>
+    <string name="nj_match_note">We don\'t break any protection – we look for a publicly available version.</string>
+    <string name="nj_match_reading">Reading the song from %1$s…</string>
+    <string name="nj_match_failed">Couldn\'t read this %1$s link. Type the song name in the search field instead.</string>
+    <string name="nj_match_from">From %1$s</string>
+    <string name="nj_match_list_from">List from %1$s</string>
+    <string name="nj_match_list_count">%1$d songs · %2$d matched</string>
+    <string name="nj_match_searching">Looking for the best match…</string>
+    <string name="nj_match_score">%1$d%% match</string>
+    <string name="nj_match_download">Download MP3 with cover &amp; lyrics</string>
+    <string name="nj_match_other">Choose another version</string>
+    <string name="nj_match_all">Download all (%1$d)</string>
+    <string name="nj_match_queued">%1$d songs added to downloads</string>
+    <string name="nj_ig_hl_btn">Highlights &amp; save all</string>
+    <string name="nj_ig_hl_title">Stories &amp; highlights</string>
+    <string name="nj_ig_hl_show">Show</string>
+    <string name="nj_ig_hl_hint">Open a profile or story in the browser – or type the account name above.</string>
+    <string name="nj_ig_hl_failed">Couldn\'t load this account. Check the name and that you\'re logged in – private accounts only work if you follow them.</string>
+    <string name="nj_ig_hl_counts">Today\'s stories: %1$d · Highlights: %2$d</string>
+    <string name="nj_ig_hl_today">Today</string>
+    <string name="nj_ig_hl_empty">Nothing here right now.</string>
+    <string name="nj_ig_hl_save_all">Save all (%1$d)</string>
+    <string name="nj_ig_saved_n">Saved %1$d of %2$d ✔ – videos in NJ Video/Video/Instagram, photos in the gallery</string>
 </resources>

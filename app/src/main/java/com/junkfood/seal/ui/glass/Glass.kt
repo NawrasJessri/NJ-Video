@@ -565,7 +565,7 @@ fun GlassBottomBar(
                                 )
                             else Modifier
                         )
-                        .padding(horizontal = 16.dp, vertical = 6.dp),
+                        .padding(horizontal = if (items.size > 4) 12.dp else 16.dp, vertical = 6.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -578,9 +578,11 @@ fun GlassBottomBar(
                 Text(
                     item.label,
                     color = if (selected) c.ink else c.inkSoft,
-                    fontSize = 11.5.sp,
+                    fontSize = if (items.size > 4) 10.5.sp else 11.5.sp,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
+                    softWrap = false,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 )
             }
         }

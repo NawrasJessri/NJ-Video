@@ -430,7 +430,13 @@ fun NjHomePage(
 
         // Ein klarer Download-Weg (3.1.0): Mit Link → ein Vorschlag + eine Taste, sonst Video/Audio
         val smart = NjSmartLink.of(urls)
-        if (smart == NjSmartLink.FbStory || smart == NjSmartLink.IgStory) {
+        if (smart == NjSmartLink.Match) {
+            // 3.6.0: Spotify/Anghami/Apple Music … → passende öffentliche Version finden
+            NjMatchCard(urls.first(), downloader) {
+                text = ""
+                onOpenDownloads()
+            }
+        } else if (smart == NjSmartLink.FbStory || smart == NjSmartLink.IgStory) {
             // 3.3.0: Facebook-Stories → eingebauter Browser
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
@@ -945,6 +951,7 @@ enum class NjSmartLink(val emoji: String, val title: Int, val sub: Int) {
     Post("🖼️", R.string.nj_smart_post, R.string.nj_smart_post_sub),
     FbStory("📖", R.string.nj_smart_fbstory, R.string.nj_smart_fbstory_sub),
     IgStory("📸", R.string.nj_smart_igstory, R.string.nj_smart_fbstory_sub),
+    Match("🎯", R.string.nj_match_title, R.string.nj_match_note),
     Video("🎬", R.string.nj_smart_video, R.string.nj_smart_video_sub);
 
     companion object {
@@ -954,6 +961,7 @@ enum class NjSmartLink(val emoji: String, val title: Int, val sub: Int) {
         fun of(urls: List<String>): NjSmartLink? {
             val u = urls.firstOrNull() ?: return null
             return when {
+                NjMatch.isMatchLink(u) -> Match
                 urls.any(::isPlaylistUrl) -> Playlist
                 u.contains("facebook.com/stories", ignoreCase = true) || u.contains("facebook.com/story.php", ignoreCase = true) -> FbStory
                 u.contains("instagram.com/stories/", ignoreCase = true) -> IgStory

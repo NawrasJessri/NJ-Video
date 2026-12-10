@@ -47,7 +47,7 @@ android {
         applicationId = "com.nawrasjessri.njvideo"
         minSdk = 24
         targetSdk = 35
-        versionCode = 305_000_400
+        versionCode = 306_000_400
         check(versionCode == currentVersionCode)
 
         versionName = baseVersionName
@@ -192,6 +192,7 @@ dependencies {
 
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.ui)
+    implementation(libs.androidx.media3.session)
     implementation(libs.androidx.work)
     implementation(libs.androidx.media3.transformer)
     implementation(libs.androidx.media3.effect)

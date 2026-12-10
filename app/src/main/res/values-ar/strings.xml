@@ -615,13 +615,7 @@
     <string name="nj_backup_restored">تمت الاستعادة (%1$d إدخال جديد)</string>
     <string name="nj_backup_failed">تعذّرت معالجة ملف النسخة الاحتياطية</string>
     <string name="nj_whats_new_title">الجديد في الإصدار %1$s</string>
-    <string name="nj_whats_new_body">• ابحث ونزّل بدون رابط: اكتب اسم الفيديو أو الأغنية في الخانة نفسها، ثم اضغط «فيديو» أو «صوت»
-• 📱 جاهز لواتساب: فيديو يعمل ويُرسل على كل الهواتف
-• 🚗 للسيارة والاستماع: MP3 خفيف مع الغلاف في مجلد واحد
-• 🔎 كل فيديوهات الصفحة: اختر ما تريد من أي موقع ونزّله دفعة واحدة
-• MP3 نظيف: صورة الغلاف واسم الفنان وعنوان بدون «Official Video»
-• ترقيم تلقائي لقوائم التشغيل (01، 02 …)
-• يكمل التنزيل وحده عند عودة الإنترنت، ويجرّب صيغة أبسط إذا فشلت صيغة</string>
+    <string name="nj_whats_new_body">• 🎤 مشغّل موسيقى جديد: الكلمات تتحرك مع الأغنية – اضغط أي سطر لتقفز إليه – مع وضع الكاريوكي\n• 🎧 يستمر التشغيل في الخلفية مع أزرار في الإشعار\n• 📚 تبويب جديد «قوائمي»: قوائم تشغيل خاصة بك، تشغيل الكل أو عشوائياً\n• 🚗 وضع القيادة بأزرار كبيرة، ودعم Android Auto\n• 🎚️ المعادل الصوتي: جهير، صوت أوضح، السيارة … (يمكن إيقافه)\n• 🧩 ويدجت مشغّل جديد مع سطر الكلمات الحالي\n• 🎯 طابِق ونزّل: شارك أغنية من سبوتيفاي أو أنغامي أو Apple Music أو Deezer – يجد NJ Video النسخة العامة المطابقة ويحفظها MP3 مع الغلاف\n• 📸 إنستغرام: القصص المميّزة و«حفظ الكل» لأي حساب\n• ➕ في التنزيلات: أضف الأغاني إلى قائمة مباشرة</string>
     <string name="nj_whats_new_greeting">مع تحيات المطوّر</string>
     <string name="nj_whats_new_ok">لنبدأ</string>
     <string name="nj_about_dev">فكرة وتطوير</string>
@@ -1082,4 +1076,77 @@
     <string name="nj_page_all">تحديد الكل</string>
     <string name="nj_page_none_sel">إلغاء التحديد</string>
     <string name="nj_page_download">نزّل المحدد (%1$d)</string>
+    <string name="nj_tab_mylists">قوائمي</string>
+    <string name="nj_music_all">كل الصوتيات</string>
+    <string name="nj_now_playing">يُشغَّل الآن</string>
+    <string name="nj_karaoke">كاريوكي</string>
+    <string name="nj_lyrics_loading">نبحث عن الكلمات…</string>
+    <string name="nj_lyrics_none">لم نجد كلمات لهذه الأغنية</string>
+    <string name="nj_lyrics_retry">ابحث مجدداً</string>
+    <string name="nj_view_cover">الغلاف</string>
+    <string name="nj_view_lyrics">الكلمات</string>
+    <string name="nj_drive_mode">وضع القيادة</string>
+    <string name="nj_eq">المعادل الصوتي</string>
+    <string name="nj_eq_desc">اضبط الصوت – مثلاً صوت أوضح للدروس والبودكاست</string>
+    <string name="nj_eq_normal">عادي</string>
+    <string name="nj_eq_bass">جهير</string>
+    <string name="nj_eq_voice">صوت أوضح</string>
+    <string name="nj_eq_treble">حدّة</string>
+    <string name="nj_eq_car">السيارة</string>
+    <string name="nj_eq_custom">مخصّص</string>
+    <string name="nj_list_name">اسم القائمة</string>
+    <string name="nj_added_to">أُضيفت إلى «%1$s»</string>
+    <string name="nj_play_all">تشغيل</string>
+    <string name="nj_shuffle">عشوائي</string>
+    <string name="nj_add_songs">أضف أغاني</string>
+    <string name="nj_delete_list_desc">حذف القائمة «%1$s»؟ الأغاني نفسها تبقى على هاتفك.</string>
+    <string name="nj_remove_from_list">إزالة من القائمة</string>
+    <string name="nj_move_up">تحريك للأعلى</string>
+    <string name="nj_move_down">تحريك للأسفل</string>
+    <string name="nj_lists_sub">موسيقاك – في الخلفية ومع الكلمات وفي السيارة</string>
+    <string name="nj_playlists">قوائم التشغيل</string>
+    <string name="nj_lists_empty">أنشئ قائمتك الأولى – مثل «السيارة» أو «دروس» – وأضف إليها أغانيك.</string>
+    <string name="nj_list_empty_hint">القائمة فارغة – اضغط ＋ في الأعلى لإضافة أغانٍ.</string>
+    <string name="nj_music_empty">لا توجد صوتيات بعد – نزّل أي شيء كصوت (MP3) وسيظهر هنا.</string>
+    <string name="nj_auto_title">Android Auto ووضع القيادة</string>
+    <string name="nj_auto_desc">قوائمك تظهر في السيارة. وفي المشغّل: 🚗 لأزرار كبيرة.</string>
+    <string name="nj_pw_title">مشغّل NJ</string>
+    <string name="nj_pw_desc">ما يُشغَّل الآن مع سطر الكلمات الحالي</string>
+    <string name="nj_pw_empty">NJ Video</string>
+    <string name="nj_pw_empty_sub">اضغط ▶ لمتابعة الاستماع</string>
+    <string name="nj_pw_prev">السابق</string>
+    <string name="nj_pw_next">التالي</string>
+    <string name="nj_pw_play">تشغيل / إيقاف مؤقت</string>
+    <plurals name="nj_music_count">
+        <item quantity="zero">لا أغاني</item>
+        <item quantity="one">أغنية واحدة</item>
+        <item quantity="two">أغنيتان</item>
+        <item quantity="few">%d أغانٍ</item>
+        <item quantity="many">%d أغنية</item>
+        <item quantity="other">%d أغنية</item>
+    </plurals>
+    <string name="nj_add_to_playlist">أضف إلى قائمة</string>
+    <string name="nj_match_title">طابِق ونزّل</string>
+    <string name="nj_match_note">لا نكسر أي حماية – نبحث عن نسخة متاحة للعامة</string>
+    <string name="nj_match_reading">نقرأ الأغنية من %1$s…</string>
+    <string name="nj_match_failed">تعذّرت قراءة رابط %1$s. اكتب اسم الأغنية في خانة البحث بدلاً من ذلك.</string>
+    <string name="nj_match_from">من %1$s</string>
+    <string name="nj_match_list_from">قائمة من %1$s</string>
+    <string name="nj_match_list_count">%1$d أغنية · تمت مطابقة %2$d</string>
+    <string name="nj_match_searching">نبحث عن أفضل تطابق…</string>
+    <string name="nj_match_score">%1$d%% تطابق</string>
+    <string name="nj_match_download">نزّل MP3 مع الغلاف والكلمات</string>
+    <string name="nj_match_other">اختر نسخة أخرى</string>
+    <string name="nj_match_all">نزّل الكل (%1$d)</string>
+    <string name="nj_match_queued">أُضيفت %1$d أغنية إلى التنزيلات</string>
+    <string name="nj_ig_hl_btn">القصص المميّزة وحفظ الكل</string>
+    <string name="nj_ig_hl_title">القصص والمميّزة</string>
+    <string name="nj_ig_hl_show">عرض</string>
+    <string name="nj_ig_hl_hint">افتح ملفاً شخصياً أو قصة في المتصفح – أو اكتب اسم الحساب في الأعلى.</string>
+    <string name="nj_ig_hl_failed">تعذّر تحميل هذا الحساب. تأكّد من الاسم ومن تسجيل الدخول – الحسابات الخاصة تعمل فقط إذا كنت تتابعها.</string>
+    <string name="nj_ig_hl_counts">قصص اليوم: %1$d · مميّزة: %2$d</string>
+    <string name="nj_ig_hl_today">اليوم</string>
+    <string name="nj_ig_hl_empty">لا يوجد شيء هنا حالياً.</string>
+    <string name="nj_ig_hl_save_all">حفظ الكل (%1$d)</string>
+    <string name="nj_ig_saved_n">تم حفظ %1$d من %2$d ✔ – الفيديو في NJ Video/Video/Instagram والصور في المعرض</string>
 </resources>

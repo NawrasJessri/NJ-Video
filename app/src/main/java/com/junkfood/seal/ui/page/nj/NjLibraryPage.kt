@@ -1,0 +1,434 @@
+package com.junkfood.seal.ui.page.nj
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.PlaylistAdd
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.ArrowDownward
+import androidx.compose.material.icons.outlined.ArrowUpward
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.DirectionsCar
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.LibraryMusic
+import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.QueueMusic
+import androidx.compose.material.icons.outlined.RemoveCircleOutline
+import androidx.compose.material.icons.outlined.Shuffle
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.junkfood.seal.R
+import com.junkfood.seal.ui.glass.GlassCard
+import com.junkfood.seal.ui.glass.GlassIcon
+import com.junkfood.seal.ui.glass.GlassPageTitle
+import com.junkfood.seal.ui.glass.GlassPalette
+import com.junkfood.seal.ui.glass.GlassSectionTitle
+import com.junkfood.seal.ui.glass.GlassTint
+import com.junkfood.seal.ui.glass.LocalGlassColors
+
+private const val ALL_ID = "__all__"
+
+/** 3.6.0 – Tab „قوائمي“: alle Audios, eigene Listen, Abspielen/Zufall, Android Auto. */
+@Composable
+fun NjLibraryPage(bottomPadding: Dp, onOpenPlayer: (String, String) -> Unit) {
+    val context = LocalContext.current
+    val c = LocalGlassColors.current
+    var all by remember { mutableStateOf(NjLibrary.cached()) }
+    LaunchedEffect(Unit) {
+        NjPlaylists.load()
+        all = if (NjMusicDebug.offline) NjLibrary.cached() else NjLibrary.audio()
+    }
+    val lists by NjPlaylists.all.collectAsState()
+    var open by remember { mutableStateOf<String?>(null) }
+    var newList by remember { mutableStateOf(false) }
+
+    val openId = open
+    if (openId != null) {
+        BackHandler { open = null }
+        NjListDetail(openId, all, bottomPadding, onBack = { open = null }, onOpenPlayer = onOpenPlayer)
+        return
+    }
+
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = bottomPadding + 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item {
+            Column(Modifier.statusBarsPadding().padding(top = 8.dp, start = 4.dp)) {
+                GlassPageTitle(stringResource(R.string.nj_tab_mylists))
+                Text(stringResource(R.string.nj_lists_sub), color = c.inkSoft, fontSize = 14.sp)
+            }
+        }
+        // Alle Audios
+        item {
+            GlassCard(Modifier.fillMaxWidth(), strong = true, onClick = { open = ALL_ID }) {
+                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    ListTile(GlassTint.Gold, Icons.Outlined.LibraryMusic, 60)
+                    Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                        Text(stringResource(R.string.nj_music_all), color = c.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(context.resources.getQuantityString(R.plurals.nj_music_count, all.size, all.size), color = c.inkSoft, fontSize = 13.sp)
+                    }
+                    if (all.isNotEmpty()) {
+                        RoundAction(Icons.Outlined.Shuffle, GlassTint.Violet) {
+                            NjMusic.play(context, all, 0, shuffle = true)
+                            NjMusic.requested?.let { p -> onOpenPlayer(p, "") }
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        RoundAction(Icons.Outlined.PlayArrow, GlassTint.Gold) {
+                            NjMusic.play(context, all, 0)
+                            onOpenPlayer(all.first().path, all.first().title)
+                        }
+                    }
+                }
+            }
+        }
+        if (all.isEmpty())
+            item { Text(stringResource(R.string.nj_music_empty), color = c.inkSoft, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 6.dp)) }
+
+        item {
+            Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                GlassSectionTitle(stringResource(R.string.nj_playlists), Modifier.weight(1f))
+                Row(
+                    Modifier.clip(RoundedCornerShape(50))
+                        .background(Brush.linearGradient(listOf(GlassTint.Gold.c1, GlassTint.Gold.c2)))
+                        .clickable { newList = true }
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.Outlined.Add, null, tint = Color.White, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text(stringResource(R.string.nj_new_list), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                }
+            }
+        }
+        if (lists.isEmpty())
+            item {
+                GlassCard(Modifier.fillMaxWidth()) {
+                    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        GlassIcon(Icons.Outlined.QueueMusic, GlassTint.Teal, size = 40.dp)
+                        Text(stringResource(R.string.nj_lists_empty), color = c.inkSoft, fontSize = 13.5.sp, modifier = Modifier.padding(start = 12.dp))
+                    }
+                }
+            }
+        // Listen als 2er-Raster
+        lists.chunked(2).forEach { row ->
+            item(key = row.first().id) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    row.forEach { pl ->
+                        GlassCard(Modifier.weight(1f), onClick = { open = pl.id }) {
+                            Column(Modifier.padding(12.dp)) {
+                                Box(
+                                    Modifier.fillMaxWidth()
+                                        .height(96.dp)
+                                        .clip(RoundedCornerShape(18.dp))
+                                        .background(Brush.linearGradient(listOf(listTint(pl.id).c1, listTint(pl.id).c2))),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(Icons.Outlined.QueueMusic, null, tint = Color.White, modifier = Modifier.size(42.dp))
+                                }
+                                Text(pl.name, color = c.ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
+                                Text(context.resources.getQuantityString(R.plurals.nj_music_count, pl.paths.size, pl.paths.size), color = c.inkSoft, fontSize = 12.sp)
+                            }
+                        }
+                    }
+                    if (row.size == 1) Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+        // Hinweis Auto
+        item {
+            GlassCard(Modifier.fillMaxWidth()) {
+                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    GlassIcon(Icons.Outlined.DirectionsCar, GlassTint.Blue, size = 40.dp)
+                    Column(Modifier.padding(start = 12.dp)) {
+                        Text(stringResource(R.string.nj_auto_title), color = c.ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Text(stringResource(R.string.nj_auto_desc), color = c.inkSoft, fontSize = 12.5.sp)
+                    }
+                }
+            }
+        }
+    }
+
+    if (newList)
+        NameDialog(stringResource(R.string.nj_new_list), "", onDismiss = { newList = false }) {
+            val pl = NjPlaylists.create(it)
+            newList = false
+            open = pl.id
+        }
+}
+
+@Composable
+private fun ListTile(tint: GlassTint, icon: ImageVector, size: Int) {
+    Box(
+        Modifier.size(size.dp).clip(RoundedCornerShape((size * .3f).dp)).background(Brush.linearGradient(listOf(tint.c1, tint.c2))),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, null, tint = Color.White, modifier = Modifier.size((size * .5f).dp))
+    }
+}
+
+@Composable
+private fun RoundAction(icon: ImageVector, tint: GlassTint, onClick: () -> Unit) {
+    Box(
+        Modifier.size(44.dp).clip(RoundedCornerShape(50)).background(Brush.linearGradient(listOf(tint.c1, tint.c2))).clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, null, tint = Color.White)
+    }
+}
+
+@Composable
+private fun NameDialog(title: String, initial: String, onDismiss: () -> Unit, onOk: (String) -> Unit) {
+    var name by remember { mutableStateOf(initial) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = { OutlinedTextField(name, { name = it }, singleLine = true, label = { Text(stringResource(R.string.nj_list_name)) }) },
+        confirmButton = { TextButton(onClick = { if (name.isNotBlank()) onOk(name) }, enabled = name.isNotBlank()) { Text(stringResource(R.string.confirm)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/** Inhalt einer Liste (oder „Alle Audios“) mit Abspielen, Zufall, Bearbeiten. */
+@Composable
+private fun NjListDetail(id: String, all: List<NjTrack>, bottomPadding: Dp, onBack: () -> Unit, onOpenPlayer: (String, String) -> Unit) {
+    val context = LocalContext.current
+    val c = LocalGlassColors.current
+    val lists by NjPlaylists.all.collectAsState()
+    val pl = lists.firstOrNull { it.id == id }
+    val isAll = id == ALL_ID
+    if (!isAll && pl == null) {
+        LaunchedEffect(Unit) { onBack() }
+        return
+    }
+    val tracks = if (isAll) all else NjPlaylists.tracks(pl!!)
+    val name = if (isAll) stringResource(R.string.nj_music_all) else pl!!.name
+    val tint = if (isAll) GlassTint.Gold else listTint(id)
+    var rename by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
+    var picker by remember { mutableStateOf(false) }
+    var addFor by remember { mutableStateOf<String?>(null) }
+
+    fun playAt(i: Int, shuffle: Boolean = false) {
+        if (tracks.isEmpty()) return
+        NjMusic.play(context, tracks, i, shuffle)
+        NjMusic.requested?.let { onOpenPlayer(it, "") }
+    }
+
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = bottomPadding + 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        item {
+            Row(Modifier.statusBarsPadding(), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), tint = c.ink) }
+                Spacer(Modifier.weight(1f))
+                if (!isAll) {
+                    IconButton(onClick = { picker = true }) { Icon(Icons.AutoMirrored.Outlined.PlaylistAdd, stringResource(R.string.nj_add_songs), tint = c.ink) }
+                    IconButton(onClick = { rename = true }) { Icon(Icons.Outlined.Edit, stringResource(R.string.rename), tint = c.ink) }
+                    IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Outlined.Delete, stringResource(R.string.nj_delete_list), tint = c.ink) }
+                }
+            }
+        }
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 6.dp)) {
+                ListTile(tint, if (isAll) Icons.Outlined.LibraryMusic else Icons.Outlined.QueueMusic, 92)
+                Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+                    Text(name, color = c.ink, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(context.resources.getQuantityString(R.plurals.nj_music_count, tracks.size, tracks.size), color = c.inkSoft, fontSize = 13.sp)
+                }
+            }
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                BigAction(Icons.Outlined.PlayArrow, stringResource(R.string.nj_play_all), GlassTint.Gold, Modifier.weight(1f), tracks.isNotEmpty()) { playAt(0) }
+                BigAction(Icons.Outlined.Shuffle, stringResource(R.string.nj_shuffle), GlassTint.Violet, Modifier.weight(1f), tracks.isNotEmpty()) { playAt(0, true) }
+            }
+        }
+        if (tracks.isEmpty())
+            item {
+                Text(
+                    stringResource(if (isAll) R.string.nj_music_empty else R.string.nj_list_empty_hint),
+                    color = c.inkSoft,
+                    fontSize = 14.sp,
+                    modifier = Modifier.padding(6.dp),
+                )
+            }
+        itemsIndexed(tracks, key = { i, t -> t.path + i }) { i, t ->
+            var menu by remember { mutableStateOf(false) }
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.glass).clickable { playAt(i) }.padding(start = 12.dp, top = 8.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("%02d".format(java.util.Locale.US, i + 1), color = c.inkSoft, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(28.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(t.title, color = c.ink, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (t.artist.isNotBlank()) Text(t.artist, color = c.inkSoft, fontSize = 12.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                Box {
+                    IconButton(onClick = { menu = true }) { Icon(Icons.Outlined.MoreVert, null, tint = c.inkSoft) }
+                    DropdownMenu(menu, { menu = false }) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.nj_add_to_playlist)) },
+                            leadingIcon = { Icon(Icons.AutoMirrored.Outlined.PlaylistAdd, null) },
+                            onClick = {
+                                menu = false
+                                addFor = t.path
+                            },
+                        )
+                        if (!isAll) {
+                            if (i > 0)
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.nj_move_up)) },
+                                    leadingIcon = { Icon(Icons.Outlined.ArrowUpward, null) },
+                                    onClick = {
+                                        menu = false
+                                        NjPlaylists.move(id, pl!!.paths.indexOf(t.path), pl.paths.indexOf(t.path) - 1)
+                                    },
+                                )
+                            if (i < tracks.size - 1)
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.nj_move_down)) },
+                                    leadingIcon = { Icon(Icons.Outlined.ArrowDownward, null) },
+                                    onClick = {
+                                        menu = false
+                                        NjPlaylists.move(id, pl!!.paths.indexOf(t.path), pl.paths.indexOf(t.path) + 1)
+                                    },
+                                )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.nj_remove_from_list)) },
+                                leadingIcon = { Icon(Icons.Outlined.RemoveCircleOutline, null) },
+                                onClick = {
+                                    menu = false
+                                    NjPlaylists.remove(id, t.path)
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (rename && pl != null)
+        NameDialog(stringResource(R.string.rename), pl.name, onDismiss = { rename = false }) {
+            NjPlaylists.rename(id, it)
+            rename = false
+        }
+    if (confirmDelete && pl != null)
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(stringResource(R.string.nj_delete_list)) },
+            text = { Text(stringResource(R.string.nj_delete_list_desc, pl.name)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDelete = false
+                    NjPlaylists.delete(id)
+                    onBack()
+                }) { Text(stringResource(R.string.delete)) }
+            },
+            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    addFor?.let { p -> NjAddToListSheet(listOf(p)) { addFor = null } }
+    if (picker && pl != null) {
+        val chosen = remember { mutableStateListOf<String>() }
+        val candidates = all.filter { it.path !in pl.paths }
+        AlertDialog(
+            onDismissRequest = { picker = false },
+            title = { Text(stringResource(R.string.nj_add_songs)) },
+            text = {
+                if (candidates.isEmpty()) Text(stringResource(R.string.nj_music_empty))
+                else
+                    LazyColumn(Modifier.height(380.dp)) {
+                        itemsIndexed(candidates) { _, t ->
+                            Row(
+                                Modifier.fillMaxWidth().clickable { if (t.path in chosen) chosen.remove(t.path) else chosen.add(t.path) },
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Checkbox(t.path in chosen, { if (it) chosen.add(t.path) else chosen.remove(t.path) }, colors = CheckboxDefaults.colors(checkedColor = GlassPalette.Gold))
+                                Column {
+                                    Text(t.title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold)
+                                    if (t.artist.isNotBlank()) Text(t.artist, fontSize = 12.sp, maxLines = 1)
+                                }
+                            }
+                        }
+                    }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    NjPlaylists.add(id, chosen.toList())
+                    picker = false
+                }, enabled = chosen.isNotEmpty()) { Text(stringResource(R.string.nj_add_songs) + if (chosen.isNotEmpty()) " (${chosen.size})" else "") }
+            },
+            dismissButton = { TextButton(onClick = { picker = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+}
+
+@Composable
+private fun BigAction(icon: ImageVector, text: String, tint: GlassTint, modifier: Modifier, enabled: Boolean, onClick: () -> Unit) {
+    Row(
+        modifier.clip(RoundedCornerShape(18.dp))
+            .background(Brush.linearGradient(listOf(tint.c1, tint.c2)))
+            .border(1.dp, Color.White.copy(.4f), RoundedCornerShape(18.dp))
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(vertical = 13.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, null, tint = Color.White)
+        Spacer(Modifier.width(6.dp))
+        Text(text, color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+    }
+}

@@ -604,13 +604,7 @@
     <string name="nj_backup_restored">Wiederhergestellt (%1$d neue Einträge)</string>
     <string name="nj_backup_failed">Sicherungsdatei konnte nicht verarbeitet werden</string>
     <string name="nj_whats_new_title">Neu in Version %1$s</string>
-    <string name="nj_whats_new_body">• Suchen und laden ohne Link: Namen des Videos oder Lieds ins selbe Feld schreiben, dann „Video“ oder „Audio“
-• 📱 Bereit für WhatsApp: Video, das auf jedem Handy läuft und sich versenden lässt
-• 🚗 Fürs Auto &amp; Hören: leichtes MP3 mit Cover in einem Ordner
-• 🔎 Alle Videos einer Seite: von jeder Webseite auswählen und auf einmal laden
-• Sauberes MP3: Cover, Künstler und Titel ohne „Official Video“
-• Playlists automatisch nummeriert (01, 02 …)
-• Lädt von selbst weiter, wenn das Internet zurück ist, und weicht bei Formatfehlern aus</string>
+    <string name="nj_whats_new_body">• 🎤 Neuer Musik-Player: Liedtext läuft mit – Zeile antippen springt dorthin – plus Karaoke-Modus\n• 🎧 Spielt im Hintergrund weiter, mit Knöpfen in der Benachrichtigung\n• 📚 Neuer Tab „Meine Listen“: eigene Wiedergabelisten, alles abspielen oder zufällig\n• 🚗 Fahrmodus mit großen Knöpfen und Android Auto\n• 🎚️ Equalizer: Bass, klare Stimme, Auto … (abschaltbar)\n• 🧩 Neues Player-Widget mit aktueller Liedzeile\n• 🎯 Abgleichen &amp; laden: Lied aus Spotify, Anghami, Apple Music oder Deezer teilen – NJ Video findet die passende öffentliche Version und speichert sie als MP3 mit Cover\n• 📸 Instagram: Highlights und „Alle speichern“ für ein Konto\n• ➕ In Downloads: Lieder direkt zu einer Liste hinzufügen</string>
     <string name="nj_whats_new_greeting">Mit herzlichen Grüßen vom Entwickler</string>
     <string name="nj_whats_new_ok">Los geht\'s</string>
     <string name="nj_about_dev">Idee &amp; Entwicklung</string>
@@ -1071,4 +1065,73 @@
     <string name="nj_page_all">Alle auswählen</string>
     <string name="nj_page_none_sel">Keine auswählen</string>
     <string name="nj_page_download">Auswahl laden (%1$d)</string>
+    <string name="nj_tab_mylists">Meine Listen</string>
+    <string name="nj_music_all">Alle Audios</string>
+    <string name="nj_now_playing">Läuft gerade</string>
+    <string name="nj_karaoke">Karaoke</string>
+    <string name="nj_lyrics_loading">Liedtext wird gesucht…</string>
+    <string name="nj_lyrics_none">Kein Liedtext für diesen Titel gefunden</string>
+    <string name="nj_lyrics_retry">Erneut suchen</string>
+    <string name="nj_view_cover">Cover</string>
+    <string name="nj_view_lyrics">Liedtext</string>
+    <string name="nj_drive_mode">Fahrmodus</string>
+    <string name="nj_eq">Equalizer</string>
+    <string name="nj_eq_desc">Klang anpassen – z. B. klarere Stimme für Kurse und Podcasts</string>
+    <string name="nj_eq_normal">Normal</string>
+    <string name="nj_eq_bass">Bass</string>
+    <string name="nj_eq_voice">Klare Stimme</string>
+    <string name="nj_eq_treble">Höhen</string>
+    <string name="nj_eq_car">Auto</string>
+    <string name="nj_eq_custom">Eigene</string>
+    <string name="nj_list_name">Name der Liste</string>
+    <string name="nj_added_to">Zu „%1$s“ hinzugefügt</string>
+    <string name="nj_play_all">Abspielen</string>
+    <string name="nj_shuffle">Zufällig</string>
+    <string name="nj_add_songs">Titel hinzufügen</string>
+    <string name="nj_delete_list_desc">Liste „%1$s“ löschen? Die Titel selbst bleiben auf dem Handy.</string>
+    <string name="nj_remove_from_list">Aus der Liste entfernen</string>
+    <string name="nj_move_up">Nach oben</string>
+    <string name="nj_move_down">Nach unten</string>
+    <string name="nj_lists_sub">Deine Musik – im Hintergrund, mit Liedtext und im Auto</string>
+    <string name="nj_playlists">Wiedergabelisten</string>
+    <string name="nj_lists_empty">Lege deine erste Liste an – z. B. „Auto“ oder „Kurse“ – und füge Titel hinzu.</string>
+    <string name="nj_list_empty_hint">Diese Liste ist leer – oben auf ＋ tippen, um Titel hinzuzufügen.</string>
+    <string name="nj_music_empty">Noch keine Audios – lade etwas als Audio (MP3), dann erscheint es hier.</string>
+    <string name="nj_auto_title">Android Auto &amp; Fahrmodus</string>
+    <string name="nj_auto_desc">Deine Listen erscheinen im Auto. Im Player: 🚗 für große Knöpfe.</string>
+    <string name="nj_pw_title">NJ Player</string>
+    <string name="nj_pw_desc">Läuft gerade – mit aktueller Liedzeile</string>
+    <string name="nj_pw_empty">NJ Video</string>
+    <string name="nj_pw_empty_sub">▶ tippen zum Weiterhören</string>
+    <string name="nj_pw_prev">Zurück</string>
+    <string name="nj_pw_next">Weiter</string>
+    <string name="nj_pw_play">Abspielen / Pause</string>
+    <plurals name="nj_music_count">
+        <item quantity="one">%d Titel</item>
+        <item quantity="other">%d Titel</item>
+    </plurals>
+    <string name="nj_add_to_playlist">Zur Liste</string>
+    <string name="nj_match_title">Abgleichen &amp; laden</string>
+    <string name="nj_match_note">Wir umgehen keinen Schutz – wir suchen eine öffentlich verfügbare Version.</string>
+    <string name="nj_match_reading">Titel wird von %1$s gelesen…</string>
+    <string name="nj_match_failed">Dieser %1$s-Link konnte nicht gelesen werden. Gib den Titel stattdessen ins Suchfeld ein.</string>
+    <string name="nj_match_from">Aus %1$s</string>
+    <string name="nj_match_list_from">Liste aus %1$s</string>
+    <string name="nj_match_list_count">%1$d Titel · %2$d gefunden</string>
+    <string name="nj_match_searching">Beste Übereinstimmung wird gesucht…</string>
+    <string name="nj_match_score">%1$d %% passend</string>
+    <string name="nj_match_download">MP3 mit Cover &amp; Liedtext laden</string>
+    <string name="nj_match_other">Andere Version wählen</string>
+    <string name="nj_match_all">Alle laden (%1$d)</string>
+    <string name="nj_match_queued">%1$d Titel zu den Downloads hinzugefügt</string>
+    <string name="nj_ig_hl_btn">Highlights &amp; alle speichern</string>
+    <string name="nj_ig_hl_title">Storys &amp; Highlights</string>
+    <string name="nj_ig_hl_show">Anzeigen</string>
+    <string name="nj_ig_hl_hint">Öffne ein Profil oder eine Story im Browser – oder gib oben den Kontonamen ein.</string>
+    <string name="nj_ig_hl_failed">Konto konnte nicht geladen werden. Prüfe den Namen und die Anmeldung – private Konten nur, wenn du ihnen folgst.</string>
+    <string name="nj_ig_hl_counts">Storys heute: %1$d · Highlights: %2$d</string>
+    <string name="nj_ig_hl_today">Heute</string>
+    <string name="nj_ig_hl_empty">Hier ist gerade nichts.</string>
+    <string name="nj_ig_hl_save_all">Alle speichern (%1$d)</string>
+    <string name="nj_ig_saved_n">%1$d von %2$d gespeichert ✔ – Videos in NJ Video/Video/Instagram, Fotos in der Galerie</string>
 </resources>

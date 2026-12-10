@@ -80,6 +80,11 @@ fun isAudioFile(path: String): Boolean =
 /** Interner Player mit Geschwindigkeit und Wiederholung. */
 @Composable
 fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
+    // 3.6.0: Audio läuft im neuen Musik-Player (Hintergrund, Liedtext, Karaoke, Listen)
+    if (isAudioFile(path)) {
+        NjMusicPlayerPage(path, title, onBack)
+        return
+    }
     val c = LocalGlassColors.current
     val context = LocalContext.current
     val audio = remember(path) { isAudioFile(path) }
@@ -417,6 +422,6 @@ object NjResume {
     fun save(path: String, pos: Long, duration: Long) {
         val k = key(path)
         val keep = pos > 5_000 && (duration <= 0 || pos < duration - 5_000)
-        com.junkfood.seal.util.PreferenceUtil.run { k.updateLong(if (keep) pos else 0L) }
+        runCatching { com.junkfood.seal.util.PreferenceUtil.run { k.updateLong(if (keep) pos else 0L) } }
     }
 }

@@ -81,6 +81,8 @@ class MainActivity : AppCompatActivity() {
     private fun njExtras(intent: Intent) {
         if (intent.getBooleanExtra("nj_open_downloads", false)) NjBus.openDownloads.value = true
         intent.getStringExtra("nj_split_path")?.let { NjBus.splitPath.value = it }
+        if (intent.getBooleanExtra(com.junkfood.seal.ui.page.nj.NjMusicService.EXTRA_OPEN_MUSIC, false)) NjBus.openMusic.value = true
+        intent.removeExtra(com.junkfood.seal.ui.page.nj.NjMusicService.EXTRA_OPEN_MUSIC)
         intent.getStringExtra("nj_play_path")?.let { NjBus.playerItem.value = it to java.io.File(it).nameWithoutExtension }
         intent.removeExtra("nj_open_downloads")
         intent.removeExtra("nj_split_path")

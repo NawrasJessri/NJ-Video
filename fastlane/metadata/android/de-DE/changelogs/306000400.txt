@@ -1,0 +1,6 @@
+• Musik-Player mit mitlaufendem Liedtext und Karaoke
+• Neuer Tab „Meine Listen“ für Wiedergabelisten
+• Hintergrundwiedergabe, Equalizer, Fahrmodus und Android Auto
+• Player-Widget
+• Abgleichen & laden aus Spotify, Anghami und Apple Music
+• Instagram-Highlights mit „Alle speichern“

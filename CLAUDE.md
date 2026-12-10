@@ -137,7 +137,12 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 - `NjSmartDl.kt` (Hook in `DownloadUtil` + `DownloaderV2.onFailure`): sauberes MP3, Nummerierung, Fortsetzen nach Netzabbruch, Ausweichformat.
 - `NjSearch.kt` (Suche im Startfeld), `NjPageVideos.kt`, `NjDownloads.enqueueWhatsApp/enqueueListen`.
 - Windows: `register_hotkeys` in main.rs (Strg+Umschalt+D/M).
-- Offen: Phase 2 (Player mit Liedtext/LRCLIB, „قوائمي“, Equalizer, Fahrmodus, Player-Widget, Android Auto), Phase 3 (Abgleichen & laden für Spotify/Anghami, Instagram-Highlights).
+
+## Seit 3.6.0 (Phase 2 + 3)
+- `NjMusic.kt`: `NjLibrary` (Audios aus der DB), `NjPlaylists` (filesDir/nj_playlists.json), `NjEq`, `NjMusicService` (media3 `MediaLibraryService`, Android Auto über `automotive_app_desc.xml`), Client `NjMusic`, Player-Widget `NjPlayerWidget(Provider)` (`nj_wg_player.xml`; in RemoteViews kein einfaches `View`).
+- `NjLyrics.kt` (LRCLIB + `.lrc`, Cache filesDir/lyrics), `NjMusicPlayer.kt` (Player 1أ, Karaoke, Fahrmodus, Mini-Player, Debug `NjMusicDebug` für Tests), `NjLibraryPage.kt` (Tab „قوائمي“ = `nj_tab_mylists`, Route `NJ_LIBRARY`).
+- `NjMatch.kt` (Spotify-Embed `__NEXT_DATA__`, Deezer-API, JSON-LD/og; Treffer-Bewertung; Künstler per `NjSmartDl.matchArtist`), `NjIgHighlights.kt` (Instagram-Web-API mit Cookies aus dem Story-Browser).
+- Vorschau: `NjMusicShotTest`; Tests `NjMatchTest`, `NjIgTest`. Netzfunktionen (LRCLIB, Spotify, Instagram, Android Auto) nur auf dem Gerät prüfbar.
 
 ## Neue App-Ideen
 - Ausgewählte Ideen für eigene, neue Apps: `tools/ideen/neue-apps.md` – erst nach Einzelbesprechung beginnen.

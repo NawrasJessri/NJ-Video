@@ -37,6 +37,9 @@ object NjBus {
     /** Datei für den internen Player: Pfad und Titel. */
     val playerItem = MutableStateFlow<Pair<String, String>?>(null)
 
+    /** Musik-Benachrichtigung/Widget → Player für den aktuellen Titel öffnen (3.6.0) */
+    val openMusic = MutableStateFlow(false)
+
     /** Widget „Status“ → Status-Tab öffnen */
     val openStatus = MutableStateFlow(false)
 

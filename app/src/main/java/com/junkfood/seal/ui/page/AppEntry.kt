@@ -40,6 +40,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.LibraryMusic
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.StarOutline
 import com.junkfood.seal.App
@@ -171,13 +173,20 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
             ),
 
             GlassNavItem(
+                Route.NJ_LIBRARY,
+                stringResource(R.string.nj_tab_mylists),
+                Icons.Outlined.LibraryMusic,
+            ),
+            GlassNavItem(
                 Route.NJ_SETTINGS,
                 stringResource(R.string.nj_tab_settings),
                 Icons.Outlined.Settings,
             ),
         )
     val showBar = currentRoute == null || navItems.any { it.route == currentRoute }
-    val barPadding = 100.dp
+    val musicNow by com.junkfood.seal.ui.page.nj.NjMusic.now.collectAsStateWithLifecycle()
+    val showMini = showBar && musicNow != null
+    val barPadding = if (showMini) 166.dp else 100.dp
 
     val navigateTab: (String) -> Unit = { route ->
         if (currentRoute != route) {
@@ -208,6 +217,17 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
         NjBus.playerItem.value = path to title
         navController.navigate(Route.NJ_PLAYER) { launchSingleTop = true }
     }
+    // 3.6.0 Musik: Verbindung zum Dienst (zeigt den Mini-Player beim Weiterhören)
+    LaunchedEffect(Unit) { com.junkfood.seal.ui.page.nj.NjMusic.with(context) }
+    val openMusic by NjBus.openMusic.collectAsStateWithLifecycle()
+    LaunchedEffect(openMusic) {
+        if (openMusic) {
+            NjBus.openMusic.value = false
+            com.junkfood.seal.ui.page.nj.NjMusic.with(context) { c ->
+                c.currentMediaItem?.let { openPlayer(it.mediaId, it.mediaMetadata.title?.toString().orEmpty()) }
+            }
+        }
+    }
 
     GlassBackground {
         NavHost(
@@ -232,6 +252,9 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
             }
             animatedComposable(Route.NJ_STATUS) {
                 com.junkfood.seal.ui.page.nj.NjStatusPage(bottomPadding = barPadding)
+            }
+            animatedComposable(Route.NJ_LIBRARY) {
+                com.junkfood.seal.ui.page.nj.NjLibraryPage(bottomPadding = barPadding, onOpenPlayer = openPlayer)
             }
             animatedComposable(Route.NJ_VAULT) { com.junkfood.seal.ui.page.nj.NjVaultPage(onBack = onNavigateBack) }
             animatedComposable(Route.NJ_CLEAN) { com.junkfood.seal.ui.page.nj.NjCleanPage(onBack = onNavigateBack) }
@@ -313,7 +336,10 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
             enter = slideInVertically { it } + fadeIn(),
             exit = slideOutVertically { it } + fadeOut(),
         ) {
-            GlassBottomBar(items = navItems, currentRoute = currentRoute, onSelect = navigateTab)
+            Column {
+                if (showMini) com.junkfood.seal.ui.page.nj.NjMiniPlayer(onOpen = openPlayer)
+                GlassBottomBar(items = navItems, currentRoute = currentRoute, onSelect = navigateTab)
+            }
         }
 
         AppUpdater()

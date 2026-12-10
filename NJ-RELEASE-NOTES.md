@@ -1,3 +1,16 @@
+## NJ Video 3.6.0
+
+**Neu** (Phase 2 + 3 der 17 Ideen – Entwürfe vom Nutzer an Claude delegiert)
+- **Musik-Player** (`NjMusicPlayer.kt`, Entwurf 1أ): Liedtext läuft synchron mit (LRCLIB bzw. `.lrc` neben der Datei, Zwischenspeicher), Zeile antippen springt dorthin; Umschalter Liedtext/Cover; Farbverlauf aus dem Cover; Tempo und A–B-Schleife
+- **Karaoke** (Entwurf ج): Wörter färben sich golden im Takt, nächste Zeile darunter
+- **Wiedergabe im Hintergrund** (`NjMusicService`, media3 `MediaLibraryService`): Steuerung in der Benachrichtigung, Mini-Player über der unteren Leiste, letzte Warteschlange wird wiederhergestellt
+- **Tab „Meine Listen“** (`NjLibraryPage.kt`, 5. Taste der unteren Leiste): alle Audiodateien, eigene Wiedergabelisten (anlegen, umbenennen, löschen, Lieder hinzufügen/verschieben); in Downloads „Zur Liste hinzufügen“
+- **Equalizer** (`NjEq`): Normal, Bass, klare Stimme, Höhen, Auto, Eigene – abschaltbar
+- **Fahrmodus** mit großen Knöpfen (Bildschirm bleibt an) und **Android Auto** (Bibliothek: alle Lieder + Listen)
+- **Player-Widget** 4×2 (`nj_wg_player.xml`, Entwurf 5أ): Cover, Titel, aktuelle Liedzeile, Zurück/Abspielen/Weiter
+- **Abgleichen & laden** (`NjMatch.kt`, Entwürfe 3أ + 3ج): Link aus Spotify, Anghami, Apple Music, Deezer, Tidal … → Titel/Künstler/Dauer lesen → passende öffentliche Version suchen (Bewertung Titel/Künstler/Dauer) → MP3 mit Cover und Metadaten; ganze Listen mit „Alle laden“ und Nummerierung
+- **Instagram-Highlights** (`NjIgHighlights.kt`, Entwurf 4أ): im Instagram-Browser „⭐ Highlights“ → Konto, Story-Blasen, Raster, einzeln oder „Alle speichern“
+
 ## NJ Video 3.5.0
 
 **Neu** (Phase 1 der 17 Ideen – Entwürfe vom Nutzer an Claude delegiert: „wähle das Edelste, Modernste, Praktischste“)

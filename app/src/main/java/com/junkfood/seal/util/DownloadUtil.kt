@@ -752,7 +752,7 @@ object DownloadUtil {
                         addOption("--sponsorblock-remove", sponsorBlockCategory)
                     }
                     // NJ 3.5.0: sauberes MP3, stabiles Laden, Ausweichformat
-                    com.junkfood.seal.ui.page.nj.NjSmartDl.addOptions(this, taskId, extractAudio)
+                    com.junkfood.seal.ui.page.nj.NjSmartDl.addOptions(this, taskId, extractAudio, newTitle)
 
                     if (createThumbnail) {
                         addOption("--write-thumbnail")
