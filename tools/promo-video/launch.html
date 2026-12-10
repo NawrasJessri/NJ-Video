@@ -7,16 +7,18 @@
 <style>
 @font-face{font-family:Cairo;src:url(../../app/src/main/res/font/cairo.ttf);font-weight:100 900}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:720px;height:1280px;overflow:hidden;font-family:Cairo,sans-serif;background:#070b1a;color:#fff}
+html,body{width:720px;height:1280px;overflow:clip;font-family:Cairo,sans-serif;background:#070b1a;color:#fff}
 #bg{position:absolute;inset:0;width:720px;height:1280px}
-#cam{position:absolute;inset:0;transform-origin:50% 50%}
+#cam{position:absolute;inset:0;transform-origin:50% 50%;overflow:hidden}
+.sc{overflow:hidden}
 .sc{position:absolute;inset:0;opacity:0;will-change:transform,opacity,filter}
 .abs{position:absolute}
 .ctr{left:0;right:0;text-align:center}
 .glass{background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1.5px solid rgba(255,255,255,.24);
   box-shadow:0 24px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.25);backdrop-filter:blur(14px)}
 .gold{background:linear-gradient(100deg,#f6cf72 0%,#fff3cf 30%,#f6cf72 45%,#48d6c5 70%,#f6cf72 100%);background-size:300% 100%;
-  -webkit-background-clip:text;background-clip:text;color:transparent}
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  padding:.14em .04em .34em;margin:-.14em -.04em -.34em}  /* Platz für Punkte unter/über den Buchstaben */
 .big{font-weight:900;line-height:1.15}
 .kick{font-size:22px;font-weight:800;letter-spacing:.5px;color:#0b1020;background:linear-gradient(135deg,#f6cf72,#d48a1c);
   border-radius:30px;padding:4px 22px;display:inline-block}
@@ -100,7 +102,7 @@ html,body{width:720px;height:1280px;overflow:hidden;font-family:Cairo,sans-serif
 <!-- 4 Funktionen -->
 <div class="sc" id="s4">
   <div class="abs ctr big" id="ft1" style="top:92px;font-size:60px"></div>
-  <div class="abs ctr big gold" id="ft2" style="top:168px;font-size:60px"></div>
+  <div class="abs ctr big" id="ft2" style="top:168px;font-size:60px"></div>
   <div class="persp" id="cards"></div>
 </div>
 
@@ -235,14 +237,15 @@ const BEAT = 0.5, START = 4.5, END = 50.5;
 const CUTS = [4.5, 10.5, 20.5, 28.5, 36.5, 44.5, 50.5];
 const MINOR = [12.5, 13.5, 16.5, 19, 32.5, 38.5, 40.5];
 const pulse = (t) => (t < START || t > END ? 0 : Math.exp(-(((t - START) % BEAT) / BEAT) * 7));
-function words(el, text) { el.innerHTML = text.split(' ').map((w) => `<span class="w">${w} </span>`).join(''); return [...el.children]; }
+function words(el, text, cls = '') { el.innerHTML = text.split(' ').map((w) => `<span class="w ${cls}">${w} </span>`).join(''); return [...el.children]; }
 function wordIn(ws, t, t0, gap = 0.09, dur = 0.5) {
   ws.forEach((w, i) => { const k = P(t, t0 + i * gap, t0 + i * gap + dur); const e = eo(k);
     st(w, { opacity: k, transform: `translateY(${(1 - e) * 40}px) scale(${0.85 + 0.15 * back(k)})`, filter: `blur(${(1 - e) * 10}px)` }); });
 }
 function reveal(el, t, t0, dur = 0.6) { // Maskierte Einblendung (für arabische Schrift – Buchstaben nicht trennen)
   const k = eo(P(t, t0, t0 + dur));
-  const side = LANG === 'ar' ? `inset(0 0 0 ${(1 - k) * 100}%)` : `inset(0 ${(1 - k) * 100}% 0 0)`;
+  // negative Ränder: Punkte unter/über den Buchstaben (z. B. ي) nicht abschneiden
+  const side = LANG === 'ar' ? `inset(-45% -6% -45% ${(1 - k) * 100}%)` : `inset(-45% ${(1 - k) * 100}% -45% -6%)`;
   st(el, { clipPath: side, opacity: k > 0 ? 1 : 0, transform: `translateY(${(1 - k) * 16}px)` });
 }
 function scene(id, t, a, b) {
@@ -269,7 +272,7 @@ const dotE = [...$('dots').children];
 $('doneT').textContent = T.done;
 $('confetti').innerHTML = Array.from({ length: 34 }, (_, i) => `<div class="conf" style="background:${['#f6cf72', '#48d6c5', '#ff7a9a', '#8fb5ff', '#fff'][i % 5]}"></div>`).join('');
 const confE = [...$('confetti').children];
-const ft1W = words($('ft1'), T.ft1), ft2W = words($('ft2'), T.ft2);
+const ft1W = words($('ft1'), T.ft1), ft2W = words($('ft2'), T.ft2, 'gold');
 $('cards').innerHTML = T.cards.map(([e, h, d]) => `<div class="card glass"><div class="e">${e}</div><div class="h">${h}</div><div class="d">${d}</div></div>`).join('');
 const cardE = [...$('cards').children];
 const mtW = words($('mt'), T.mt); $('md').textContent = T.md;
@@ -405,7 +408,7 @@ function s3(t) {
 function s4(t) {
   if (!scene('s4', t, 20.5, 28.5)) return;
   wordIn(ft1W, t, 20.6, 0.1, 0.5); wordIn(ft2W, t, 20.95, 0.1, 0.5);
-  $('ft2').style.backgroundPosition = `${lerp(100, -100, P(t, 21.4, 23.4))}% 0`;
+  ft2W.forEach((w) => (w.style.backgroundPosition = `${lerp(100, -100, P(t, 21.4, 23.4))}% 0`));
   const pu = pulse(t);
   cardE.forEach((c, i) => {
     const t0 = 21.0 + i * 0.5, k = P(t, t0, t0 + 0.55), b = back(k);
@@ -506,6 +509,7 @@ function cam(t) {
 window.TOTAL_MS = 60000;
 window.seek = (ms) => {
   const t = ms / 1000;
+  window.scrollTo(0, 0); document.documentElement.scrollLeft = 0; document.body.scrollLeft = 0;
   drawBg(t); s1(t); s2(t); s3(t); s4(t); s5(t); s6(t); s7(t); s8(t); cam(t);
 };
 seek(Number(Q.get('t') || 0) * 1000);
