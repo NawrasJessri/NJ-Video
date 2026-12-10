@@ -5,6 +5,9 @@
 - Portable (ohne Installation, ZIP entpacken und „NJ Video.exe“ starten): https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Portable.zip
 - Browser-Erweiterung für Chrome/Edge: https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Browser-Extension.zip
 
+### Neu in 1.7.1
+- **Neues Programmsymbol**: goldenes Glas-Design mit klarem Download-Knopf (wie die Android-App 3.4.2)
+
 ### Neu in 1.7
 - **Browser-Erweiterung für Chrome und Edge**: NJ-Video-Knopf im Browser (Video oder nur Audio) und Eintrag im Rechtsklick-Menü auf Seiten, Links und Videos – das Programm öffnet sich und lädt sofort (Protokoll `njvideo://`, wird beim Start für den aktuellen Benutzer eingetragen)
 - Einrichtung: ZIP entpacken → `chrome://extensions` bzw. `edge://extensions` → Entwicklermodus → „Entpackte Erweiterung laden“; Anleitung unter „Einstellungen → Browser“

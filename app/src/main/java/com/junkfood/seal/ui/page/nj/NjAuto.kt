@@ -186,7 +186,19 @@ object NjLater {
 class NjLaterWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val mode = inputData.getString("mode") ?: return Result.success()
-        kotlinx.coroutines.withContext(Dispatchers.Main) { NjLater.runMode(applicationContext, mode) }
+        val n = kotlinx.coroutines.withContext(Dispatchers.Main) { NjLater.runMode(applicationContext, mode) }
+        // 3.4.2: Prozess am Leben halten, solange geladen wird (höchstens ~9 Minuten Arbeitszeit)
+        if (n > 0) {
+            val downloader = org.koin.java.KoinJavaComponent.get<com.junkfood.seal.download.DownloaderV2>(com.junkfood.seal.download.DownloaderV2::class.java)
+            fun busy() = downloader.getTaskStateMap().values.any {
+                val st = it.downloadState
+                st is com.junkfood.seal.download.Task.DownloadState.Running || st is com.junkfood.seal.download.Task.DownloadState.FetchingInfo ||
+                    st == com.junkfood.seal.download.Task.DownloadState.Idle || st == com.junkfood.seal.download.Task.DownloadState.ReadyWithInfo
+            }
+            var t = 0
+            kotlinx.coroutines.delay(2000)
+            while (busy() && t < 530) { kotlinx.coroutines.delay(5000); t += 5 }
+        }
         return Result.success()
     }
 }

@@ -307,8 +307,15 @@ open class NjPasteActivity : Activity() {
                         Toast.makeText(ctx, if (mode == MODE_STATUS) R.string.nj_quick_status_queued else R.string.nj_added_to_queue, Toast.LENGTH_SHORT).show()
                     }
                     if (dupUrls.isNotEmpty() && fresh.isNotEmpty()) Toast.makeText(ctx, R.string.nj_dup_some_skipped, Toast.LENGTH_SHORT).show()
+                    // 3.4.2: Erst schließen, wenn der Download-Dienst läuft. Android 12+ verbietet das Starten des
+                    // Vordergrund-Dienstes aus dem Hintergrund – schloss sich das Fenster zu früh, startete nichts.
+                    if (fresh.isNotEmpty()) {
+                        App.startService()
+                        var waited = 0
+                        while (!App.isServiceRunning && waited < 3000) { kotlinx.coroutines.delay(100); waited += 100 }
+                    }
+                    close()
                 }
-                close()
             }
         }
     }

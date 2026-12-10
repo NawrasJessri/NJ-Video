@@ -614,12 +614,10 @@
     <string name="nj_backup_restored">Restored (%1$d new entries)</string>
     <string name="nj_backup_failed">Backup file could not be processed</string>
     <string name="nj_whats_new_title">What\'s new in version %1$s</string>
-    <string name="nj_whats_new_body">• New Statuses page: four glass tabs with a sliding glow – WhatsApp · Facebook · Instagram · Saved
-• WhatsApp Business statuses now appear together with WhatsApp (no separate tab)
-• Facebook and Instagram each have their own tab with 3 simple steps and your latest saved stories
-• “Saved” collects everything you saved from WhatsApp, Facebook and Instagram
-• Sharp vector icons on every screen
-• From 3.4.0: self-updating download tool, download later, Instagram stories, glass notification, greeting and festive themes</string>
+    <string name="nj_whats_new_body">• New NJ Video logo: golden glass design with the developer\'s photo and a clear download button – no flag
+• Fixed: tapping the widget starts the download right away again (before, it only said “Added to downloads” without downloading)
+• Fixed: “Download later” now reliably finishes in the background
+• From 3.4.1: Statuses page with four tabs – WhatsApp · Facebook · Instagram · Saved</string>
     <string name="nj_whats_new_greeting">Best regards from the developer</string>
     <string name="nj_whats_new_ok">Let\'s go</string>
     <string name="nj_about_dev">Idea &amp; development</string>

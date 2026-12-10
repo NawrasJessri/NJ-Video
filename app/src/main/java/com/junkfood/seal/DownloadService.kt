@@ -21,7 +21,10 @@ class DownloadService : Service() {
                 PendingIntent.getActivity(this, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE)
             }
         val notification = NotificationUtil.makeServiceNotification(pendingIntent)
-        startForeground(SERVICE_NOTIFICATION_ID, notification)
+        // 3.4.2: Aus dem Hintergrund (Widget, „Später laden“) darf Android den Vordergrund-Start verweigern –
+        // dann nicht abstürzen, sondern trotzdem weiterladen.
+        runCatching { startForeground(SERVICE_NOTIFICATION_ID, notification) }
+            .onFailure { Log.w(TAG, "startForeground not allowed", it) }
         return DownloadServiceBinder()
     }
 

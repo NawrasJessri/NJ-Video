@@ -1,7 +1,7 @@
 # NJ Video – Hinweise für Claude
 
 ## Feste Regeln
-- Signatur nie verändern; App-Icon nur auf ausdrücklichen Wunsch ändern (Foto bleibt immer enthalten, aktuell seit 2.7.2: runde Medaille mit Foto, „NJ“, Name und goldenem Download-Abzeichen oben rechts – Erzeugung: Medaille aus Nutzerfoto, siehe Commit 01dbd7b); bestehende Funktionen erhalten.
+- Signatur nie verändern; App-Icon nur auf ausdrücklichen Wunsch ändern (Foto bleibt immer enthalten, aktuell seit 3.4.2: goldenes Glas-Design mit Foto, Download-Knopf, „NJ“ und „Nawras Jessri“ – **keine Flagge** (wirkt wie Sprachlern-App), keine Berufsbezeichnung; Quelle `tools/promo-video/icon_source.png`, Erzeugung `icon_make.py` + `icon_apply.py`; frühere Medaille: Commit 01dbd7b); bestehende Funktionen erhalten.
 - Neue Version: `buildSrc/src/main/kotlin/Version.kt` **und** `versionCode` in `app/build.gradle.kts` erhöhen,
   `NJ-RELEASE-NOTES.md` aktualisieren. Ein Push auf `main` baut die APK und veröffentlicht das Release.
   Danach macht `nj-cleanup.yml` ältere Android-Releases zu Entwürfen (nur die neueste ist öffentlich sichtbar)
@@ -129,6 +129,8 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 
 - 3.4.1: Status-Seite mit vier Mappen (`NjStatusTabs.kt`, Entwurf „ج“ vom Nutzer gewählt): WhatsApp (inkl. Business, keine eigene Mappe – Wunsch des Nutzers) · Facebook · Instagram · Gespeichert.
   Gleitender Glas-Anzeiger in Plattformfarbe, Zeichen als Vektoren. Nutzer wünscht „8K-Qualität“: in der App nur Vektoren/Compose (auflösungsunabhängig), keine großen Bitmaps.
+
+- 3.4.2: Widget-Fix – `NjPasteActivity` schließt erst, wenn `App.isServiceRunning` (Android 12+ verbietet FGS-Start aus dem Hintergrund); `DownloadService.startForeground` in runCatching; `NjLaterWorker` wartet bis Downloads fertig.
 
 ## Neue App-Ideen
 - Ausgewählte Ideen für eigene, neue Apps: `tools/ideen/neue-apps.md` – erst nach Einzelbesprechung beginnen.

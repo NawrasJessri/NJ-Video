@@ -1,0 +1,3 @@
+• Neues Logo im goldenen Glas-Design
+• Behoben: Widget startet den Download wieder sofort
+• Behoben: „Später laden“ lädt im Hintergrund zuverlässig

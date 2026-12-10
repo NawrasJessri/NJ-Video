@@ -604,12 +604,10 @@
     <string name="nj_backup_restored">Wiederhergestellt (%1$d neue Einträge)</string>
     <string name="nj_backup_failed">Sicherungsdatei konnte nicht verarbeitet werden</string>
     <string name="nj_whats_new_title">Neu in Version %1$s</string>
-    <string name="nj_whats_new_body">• Neue Status-Seite: vier Glas-Mappen mit gleitendem Leuchten – WhatsApp · Facebook · Instagram · Gespeichert
-• Status aus WhatsApp Business erscheinen jetzt zusammen mit WhatsApp (keine eigene Mappe mehr)
-• Facebook und Instagram haben je eine eigene Mappe mit 3 einfachen Schritten und den zuletzt gespeicherten Storys
-• „Gespeichert“ zeigt alles aus WhatsApp, Facebook und Instagram
-• Gestochen scharfe Vektor-Symbole auf jedem Bildschirm
-• Aus 3.4.0: Download-Werkzeug aktualisiert sich selbst, später laden, Instagram-Storys, Glas-Benachrichtigung, Begrüßung und festliche Designs</string>
+    <string name="nj_whats_new_body">• Neues NJ-Video-Logo: goldenes Glas-Design mit dem Foto des Entwicklers und klarem Download-Knopf – ohne Flagge
+• Behoben: Ein Tipp aufs Widget startet den Download wieder sofort (vorher kam nur „Zu Downloads hinzugefügt“, ohne dass geladen wurde)
+• Behoben: „Später laden“ lädt im Hintergrund jetzt zuverlässig zu Ende
+• Aus 3.4.1: Status-Seite mit vier Mappen – WhatsApp · Facebook · Instagram · Gespeichert</string>
     <string name="nj_whats_new_greeting">Mit herzlichen Grüßen vom Entwickler</string>
     <string name="nj_whats_new_ok">Los geht\'s</string>
     <string name="nj_about_dev">Idee &amp; Entwicklung</string>

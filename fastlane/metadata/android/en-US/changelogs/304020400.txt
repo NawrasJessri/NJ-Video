@@ -1,0 +1,3 @@
+• New logo in a golden glass design
+• Fixed: the widget starts the download right away again
+• Fixed: “Download later” finishes reliably in the background

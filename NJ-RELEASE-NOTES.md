@@ -1,3 +1,13 @@
+## NJ Video 3.4.2
+
+**Neu** (Wunsch des Nutzers – aus ChatGPT-Entwürfen Nr. 6 → Variante ohne Flagge, „1“ gewählt)
+- **Neues App-Symbol**: goldenes Glas-Design mit Foto, Download-Knopf, „NJ“ und „Nawras Jessri“ – ohne Deutschlandflagge (wirkte wie eine Sprachlern-App), ohne Berufsbezeichnung.
+  Quelle `tools/promo-video/icon_source.png`, Erzeugung `icon_make.py` + `icon_apply.py` (Android adaptiv: Inhalt 68 dp mittig, Hintergrund `#0E2A55`; Windows/Website/Erweiterung mit Goldrahmen)
+
+**Behoben**
+- **Widget lud nicht mehr**: Das unsichtbare Fenster schloss sich vor dem Einreihen (seit der „Schon geladen?“-Prüfung asynchron) → der Vordergrund-Dienst startete im Hintergrund, was Android 12+ verbietet → Absturz ohne Meldung. Jetzt schließt es erst, wenn der Dienst läuft; `DownloadService.startForeground` stürzt nicht mehr ab
+- **Später laden**: Worker wartet, bis die Downloads fertig sind (Prozess bleibt aktiv)
+
 ## NJ Video 3.4.1
 
 **Geändert** (Wunsch des Nutzers – Entwurf „ج“ aus 3 Vorschlägen gewählt)
