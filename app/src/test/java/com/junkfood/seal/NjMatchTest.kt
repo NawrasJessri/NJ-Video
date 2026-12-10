@@ -55,4 +55,22 @@ class NjMatchTest {
         assertTrue("other low: $sx", sx < 40)
         assertEquals("فيروز - كيفك إنت", NjMatch.query(song))
     }
+
+    /** Android (ICU) kennt den Schalter (?U) nicht → Absturz beim Laden (3.6.1, Anghami-Link). */
+    @Test
+    fun noJavaOnlyRegexFlags() {
+        val bad = java.io.File("src/main/java").walkTopDown()
+            .filter { it.extension == "kt" }
+            .filter { it.readText().contains("(?U)") }
+            .map { it.name }.toList()
+        assertTrue("(?U) wird auf Android nicht unterstützt: $bad", bad.isEmpty())
+    }
+
+    @Test
+    fun variantPenaltyStillWorks() {
+        val song = NjMatch.Song("كيفك إنت", "فيروز", 240_000)
+        val live = NjSearch.Hit("https://y/1", "فيروز - كيفك إنت (حفلة مباشر)", "Fairuz", 240, null)
+        val plain = NjSearch.Hit("https://y/2", "فيروز - كيفك إنت", "Fairuz", 240, null)
+        assertTrue(NjMatch.score(song, plain) > NjMatch.score(song, live))
+    }
 }

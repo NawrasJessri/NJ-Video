@@ -1,3 +1,8 @@
+## NJ Video 3.6.2
+
+**Behoben**
+- **Absturz bei Anghami-/Spotify-Links** (Meldung des Nutzers, Android 17): Android (ICU-Regex) kennt den Schalter `(?U)` nicht → `PatternSyntaxException` beim Laden von `NjMatch` → Startseite stürzte ab, sobald ein Musik-Link erkannt wurde. Wortgrenzen jetzt mit `(?<![\p{L}\p{N}])…(?![\p{L}\p{N}])`; Test `noJavaOnlyRegexFlags` verhindert `(?U)` künftig
+
 ## NJ Video 3.6.1
 
 **Behoben**

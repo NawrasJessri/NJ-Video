@@ -334,11 +334,11 @@ object NjMatch {
     private fun tokens(s: String) = norm(s).split(' ').filter { it.length > 1 || it.any(Char::isDigit) }.toSet()
 
     private val variants = listOf(
-        Regex("""(?U)\b(live|concert|حفله|حفلة|مباشر)\b"""),
-        Regex("""(?U)\b(cover|كوفر)\b"""),
-        Regex("""(?U)\b(remix|ريمكس|mix)\b"""),
-        Regex("""(?U)\b(karaoke|كاريوكي|instrumental|موسيقي فقط|بدون موسيقي)\b"""),
-        Regex("""(?U)\b(slowed|reverb|sped|8d|nightcore|بطيء)\b"""),
+        Regex("""(?<![\p{L}\p{N}])(live|concert|حفله|حفلة|مباشر)(?![\p{L}\p{N}])"""),
+        Regex("""(?<![\p{L}\p{N}])(cover|كوفر)(?![\p{L}\p{N}])"""),
+        Regex("""(?<![\p{L}\p{N}])(remix|ريمكس|mix)(?![\p{L}\p{N}])"""),
+        Regex("""(?<![\p{L}\p{N}])(karaoke|كاريوكي|instrumental|موسيقي فقط|بدون موسيقي)(?![\p{L}\p{N}])"""),
+        Regex("""(?<![\p{L}\p{N}])(slowed|reverb|sped|8d|nightcore|بطيء)(?![\p{L}\p{N}])"""),
     )
 
     /** Trefferquote 0–100: Titel, Künstler, Dauer; Abzug für Live/Cover/Remix, wenn nicht gesucht. */
