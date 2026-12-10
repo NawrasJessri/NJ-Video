@@ -1,0 +1,513 @@
+<!doctype html>
+<!-- NJ Video – Launch-Video („wie das erste Video der App“), 9:16, 60 s, Motion-Design im Takt der Musik (120 BPM).
+     Rendern: node tools/promo-video/render.js out.mp4 --html=launch.html --audio=m.wav --scale=1.5 --fps=30 [--lang=de]
+     Musik:   python3 tools/promo-video/music_trailer.py m.wav 60 --cuts=4.5,10.5,20.5,28.5,36.5,44.5,50.5 --minor=12.5,13.5,16.5,19,32.5,38.5,40.5
+     Regeln: Foto + Name nur einmal (Arabisch) + Latein auf der Medaille, keine Berufsbezeichnung, kein „für die Familie“, keine Markenlogos. -->
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Cairo;src:url(../../app/src/main/res/font/cairo.ttf);font-weight:100 900}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:720px;height:1280px;overflow:hidden;font-family:Cairo,sans-serif;background:#070b1a;color:#fff}
+#bg{position:absolute;inset:0;width:720px;height:1280px}
+#cam{position:absolute;inset:0;transform-origin:50% 50%}
+.sc{position:absolute;inset:0;opacity:0;will-change:transform,opacity,filter}
+.abs{position:absolute}
+.ctr{left:0;right:0;text-align:center}
+.glass{background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1.5px solid rgba(255,255,255,.24);
+  box-shadow:0 24px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.25);backdrop-filter:blur(14px)}
+.gold{background:linear-gradient(100deg,#f6cf72 0%,#fff3cf 30%,#f6cf72 45%,#48d6c5 70%,#f6cf72 100%);background-size:300% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.big{font-weight:900;line-height:1.15}
+.kick{font-size:22px;font-weight:800;letter-spacing:.5px;color:#0b1020;background:linear-gradient(135deg,#f6cf72,#d48a1c);
+  border-radius:30px;padding:4px 22px;display:inline-block}
+.w{display:inline-block;white-space:pre}
+.phone{position:absolute;width:300px;height:645px;border-radius:46px;overflow:hidden;background:#000;
+  box-shadow:0 0 0 9px #0d1018,0 0 0 11px rgba(255,255,255,.18),0 50px 110px rgba(0,0,0,.65)}
+.phone img{width:100%;height:100%;display:block}
+.phone .glare{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.22) 45%,transparent 60%);
+  background-size:300% 100%}
+.persp{perspective:1400px;position:absolute;inset:0}
+.card{position:absolute;width:300px;height:150px;border-radius:30px;padding:18px 20px;display:flex;flex-direction:column;justify-content:center}
+.card .e{font-size:40px;line-height:1}
+.card .h{font-size:25px;font-weight:800;margin-top:8px;line-height:1.2}
+.card .d{font-size:17px;color:#c9d4ea;font-weight:600}
+.pill{border-radius:40px;padding:12px 26px;font-size:24px;font-weight:800;display:inline-flex;align-items:center;gap:10px;white-space:nowrap}
+.tile{position:absolute;width:300px;height:250px;border-radius:36px;text-align:center;padding-top:26px}
+.tile .n{font-size:96px;font-weight:900;line-height:1.1;direction:ltr}
+.tile .l{font-size:28px;font-weight:800;color:#dfe7f7}
+.conf{position:absolute;width:12px;height:22px;border-radius:3px}
+.bar{position:absolute;bottom:0;width:16px;border-radius:8px 8px 0 0;background:linear-gradient(#f6cf72,#48d6c5)}
+.lyr{font-size:46px;font-weight:900;white-space:nowrap;
+  background:linear-gradient(270deg,#f6cf72 0%,#f6cf72 50%,rgba(255,255,255,.38) 50%,rgba(255,255,255,.38) 100%);
+  background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#vign{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%);pointer-events:none}
+.ltr{direction:ltr}
+</style></head><body>
+<canvas id="bg" width="1080" height="1920"></canvas>
+<div id="cam">
+
+<!-- 1 Hook -->
+<div class="sc" id="s1">
+  <div class="abs ctr big" id="h1" style="top:470px;font-size:64px"></div>
+  <div class="abs ctr big" id="h2" style="top:580px;font-size:64px"></div>
+  <div class="abs ctr big" id="h3" style="top:690px;font-size:64px"></div>
+  <div class="abs" id="hline" style="left:110px;right:110px;top:640px;height:4px;border-radius:2px;background:linear-gradient(90deg,transparent,#f6cf72,#fff,#48d6c5,transparent);opacity:0"></div>
+</div>
+
+<!-- 2 Reveal -->
+<div class="sc" id="s2">
+  <svg class="abs" id="ring" width="420" height="420" style="left:150px;top:150px" viewBox="0 0 420 420">
+    <defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6cf72"/><stop offset=".5" stop-color="#fff3cf"/><stop offset="1" stop-color="#48d6c5"/></linearGradient></defs>
+    <circle id="ringA" cx="210" cy="210" r="182" fill="none" stroke="url(#gr)" stroke-width="7" stroke-linecap="round" stroke-dasharray="1144" stroke-dashoffset="1144" transform="rotate(-90 210 210)"/>
+    <circle id="ringB" cx="210" cy="210" r="200" fill="none" stroke="rgba(246,207,114,.45)" stroke-width="2" stroke-dasharray="6 14"/>
+  </svg>
+  <img class="abs" id="medal" src="photos/01_medaille.png" style="left:205px;top:205px;width:310px;height:310px;border-radius:50%;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 60px rgba(246,207,114,.35)">
+  <div class="abs ctr big" id="name" style="top:590px;font-size:62px"></div>
+  <div class="abs ctr ltr big" id="logo" style="top:690px;font-size:118px;letter-spacing:-2px"></div>
+  <div class="abs ctr" id="tag" style="top:850px;font-size:38px;font-weight:800;color:#e9eefc"></div>
+</div>
+
+<!-- 3 So einfach -->
+<div class="sc" id="s3">
+  <div class="abs ctr" style="top:64px"><span class="kick" id="k3"></span></div>
+  <div class="abs ctr big" id="st" style="top:108px;font-size:56px"></div>
+  <div class="abs ctr" id="sd" style="top:190px;font-size:26px;color:#c9d4ea;font-weight:700"></div>
+  <div class="abs" id="dots" style="left:0;right:0;top:250px;display:flex;justify-content:center;gap:14px"></div>
+  <div class="persp"><div class="phone" id="ph3" style="left:210px;top:330px"><img src="shots/launch/home.jpg"><div class="glare"></div></div></div>
+  <div class="abs" id="srcTile" style="left:500px;top:300px;width:120px;height:120px;border-radius:32px;background:linear-gradient(135deg,#ff5a4e,#c4161c);display:grid;place-items:center;box-shadow:0 20px 50px rgba(196,22,28,.45)">
+    <div style="width:0;height:0;border-style:solid;border-width:22px 0 22px 36px;border-color:transparent transparent transparent #fff;margin-left:8px"></div></div>
+  <div class="abs pill glass ltr" id="link" style="left:0;top:0;font-size:21px">🔗 youtube.com/watch?v=Kd8xYz</div>
+  <div class="abs" id="ripple" style="width:90px;height:90px;border-radius:50%;border:4px solid #f6cf72;left:315px;top:400px;opacity:0"></div>
+  <div class="abs glass" id="tog" style="left:150px;top:820px;width:420px;height:96px;border-radius:50px;padding:10px">
+    <div class="abs" id="togT" style="top:10px;width:200px;height:76px;border-radius:40px;background:linear-gradient(135deg,#48d6c5,#128a86)"></div>
+    <div class="abs" id="togV" style="right:10px;top:10px;width:200px;height:76px;display:grid;place-items:center;font-size:28px;font-weight:900"></div>
+    <div class="abs" id="togA" style="left:10px;top:10px;width:200px;height:76px;display:grid;place-items:center;font-size:28px;font-weight:900"></div>
+  </div>
+  <div class="abs" id="qual" style="left:0;right:0;top:950px;display:flex;justify-content:center;gap:16px"></div>
+  <div class="abs" id="prog" style="left:210px;top:330px;width:300px;height:645px;border-radius:46px;background:rgba(6,10,24,.72);opacity:0;display:grid;place-items:center">
+    <svg width="230" height="230" viewBox="0 0 230 230" style="position:absolute;left:35px;top:200px">
+      <circle cx="115" cy="115" r="96" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="14"/>
+      <circle id="progC" cx="115" cy="115" r="96" fill="none" stroke="url(#gr)" stroke-width="14" stroke-linecap="round" stroke-dasharray="603" stroke-dashoffset="603" transform="rotate(-90 115 115)"/>
+      <path id="check" d="M72 118 L103 149 L160 88" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="140" stroke-dashoffset="140"/>
+    </svg>
+    <div class="abs ctr ltr" id="pct" style="top:282px;font-size:56px;font-weight:900"></div>
+    <div class="abs ctr" id="doneT" style="top:470px;font-size:28px;font-weight:900;color:#f6cf72"></div>
+  </div>
+  <div id="confetti"></div>
+</div>
+
+<!-- 4 Funktionen -->
+<div class="sc" id="s4">
+  <div class="abs ctr big" id="ft1" style="top:92px;font-size:60px"></div>
+  <div class="abs ctr big gold" id="ft2" style="top:168px;font-size:60px"></div>
+  <div class="persp" id="cards"></div>
+</div>
+
+<!-- 5 Musik -->
+<div class="sc" id="s5">
+  <div class="abs ctr big" id="mt" style="top:70px;font-size:58px"></div>
+  <div class="abs ctr" id="md" style="top:150px;font-size:25px;color:#c9d4ea;font-weight:700"></div>
+  <div class="abs ctr" id="lyrBox" style="top:215px;height:80px"></div>
+  <div class="persp">
+    <div class="phone" id="ph5b" style="left:210px;top:330px"><img src="shots/launch/mylists.jpg"><div class="glare"></div></div>
+    <div class="phone" id="ph5" style="left:210px;top:330px"><img src="shots/launch/karaoke.jpg"><div class="glare"></div></div>
+  </div>
+  <div id="chips5"></div>
+  <div class="abs" id="eq" style="left:40px;right:40px;bottom:40px;height:150px"></div>
+</div>
+
+<!-- 6 Video-Player -->
+<div class="sc" id="s6">
+  <div class="abs ctr big" id="vt" style="top:70px;font-size:50px"></div>
+  <div class="abs ctr" id="vd" style="top:148px;font-size:25px;color:#c9d4ea;font-weight:700"></div>
+  <div class="persp"><div class="phone" id="ph6" style="left:210px;top:330px"><img src="shots/launch/home.jpg"><div class="glare"></div>
+    <div class="abs" id="off" style="inset:0;background:#000;opacity:0;display:grid;place-items:center">
+      <div style="text-align:center">
+        <div class="ltr" id="clock" style="font-size:64px;font-weight:300;color:#e8ecf5">21:30</div>
+        <div style="font-size:34px;margin-top:6px">🔒</div>
+        <div class="glass" id="bgPill" style="margin:30px 18px 0;border-radius:26px;padding:14px 12px;text-align:center">
+          <div style="font-size:18px;font-weight:800" id="bgPillT"></div>
+          <div id="wave" style="position:relative;height:46px;margin-top:8px"></div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+  <div class="abs" id="vid" style="left:60px;top:250px;width:600px;height:338px;border-radius:26px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 2px rgba(255,255,255,.25)">
+    <img id="vidImg" src="photos/07_berge_1.jpg" style="position:absolute;width:120%;height:120%;object-fit:cover;left:-10%;top:-10%">
+    <div class="abs" style="left:0;right:0;bottom:0;height:70px;background:linear-gradient(transparent,rgba(0,0,0,.7))"></div>
+    <div class="abs" style="left:24px;right:24px;bottom:22px;height:6px;border-radius:3px;background:rgba(255,255,255,.3)"><div id="vidBar" style="height:100%;border-radius:3px;background:#f6cf72;width:20%"></div></div>
+    <div class="abs" id="dtap" style="right:30px;top:110px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;font-size:30px;font-weight:900;opacity:0" class="ltr">+10</div>
+  </div>
+  <div class="abs" id="gest" style="left:0;right:0;top:620px;display:flex;justify-content:center;gap:14px"></div>
+</div>
+
+<!-- 7 Vertrauen -->
+<div class="sc" id="s7">
+  <div class="abs ctr big" id="tt" style="top:120px;font-size:58px"></div>
+  <div class="persp" id="tiles"></div>
+  <div class="abs ctr" id="langs" style="top:1010px;font-size:30px;font-weight:800;color:#e9eefc"></div>
+</div>
+
+<!-- 8 Finale -->
+<div class="sc" id="s8">
+  <div class="abs" id="rays" style="left:60px;top:100px;width:600px;height:600px;border-radius:50%;
+    background:repeating-conic-gradient(from 0deg,rgba(246,207,114,.22) 0deg 6deg,transparent 6deg 18deg);
+    -webkit-mask:radial-gradient(circle,#000 25%,transparent 70%);mask:radial-gradient(circle,#000 25%,transparent 70%)"></div>
+  <img class="abs" id="icon" src="icon_source.png" style="left:200px;top:240px;width:320px;height:320px;border-radius:72px;box-shadow:0 40px 100px rgba(0,0,0,.6),0 0 80px rgba(246,207,114,.4)">
+  <div class="abs ctr ltr big gold" id="flogo" style="top:600px;font-size:104px"></div>
+  <div class="abs ctr big" id="cta" style="top:735px;font-size:50px"></div>
+  <div class="abs ctr" id="ctaD" style="top:805px;font-size:26px;color:#c9d4ea;font-weight:700"></div>
+  <div class="abs glass" id="qr" style="left:150px;top:870px;width:420px;height:200px;border-radius:32px;display:flex;align-items:center;gap:22px;padding:20px">
+    <img src="qr_download.png" style="width:160px;height:160px;border-radius:18px;background:#fff;padding:8px">
+    <div><div style="font-size:30px;font-weight:900" id="scan"></div><div class="ltr" style="font-size:17px;color:#f6cf72;font-weight:700;margin-top:6px">nawrasjessri.github.io/NJ-Video</div></div>
+  </div>
+  <div class="abs ctr" id="legal" style="top:1200px;font-size:17px;color:rgba(255,255,255,.55);font-weight:600"></div>
+</div>
+
+</div>
+<div id="vign"></div>
+<div id="flash"></div>
+<script>
+const Q = new URLSearchParams(location.search);
+const LANG = Q.get('lang') === 'de' ? 'de' : 'ar';
+const T = {
+  ar: {
+    h: ['▶ فيديو أعجبك؟', '🎵 أغنية تحبّها؟', '🎓 درس تريد حفظه؟'],
+    name: 'نورس جسري', tag: 'حلّك البسيط لتنزيل الفيديو',
+    k3: 'بسيط جدًا', steps: [['انسخ الرابط', 'من يوتيوب أو فيسبوك أو إنستغرام'], ['اختر فيديو أو صوت', 'وبالجودة التي تناسبك'], ['نزّل بضغطة', 'ويُحفظ مباشرة على هاتفك']],
+    video: '🎬 فيديو', audio: '🎵 صوت', done: 'تمّ التنزيل ✓',
+    ft1: 'كل ما تحتاجه', ft2: 'في تطبيق واحد',
+    cards: [['🎬', 'فيديو حتى 1080p', 'اختر الجودة بنفسك'], ['🎵', 'MP3 بالغلاف والكلمات', 'لأغانيك ودروسك'],
+      ['💬', 'حالات واتساب', 'احفظها بضغطة'], ['📖', 'قصص فيسبوك وإنستغرام', 'شاهد ونزّل'],
+      ['🔎', 'ابحث بلا رابط', 'اكتب الاسم فقط'], ['🧩', 'ويدجت ذكي', 'الصق ونزّل من الشاشة'],
+      ['🌙', 'نزّل لاحقًا', 'على الواي فاي أو ليلًا'], ['🔐', 'خزنة بالبصمة', 'لملفاتك الخاصة']],
+    mt: 'موسيقاك بكلماتها 🎤', md: 'كاريوكي · قوائم ذكية · مؤقّت النوم',
+    lyr: ['كل خطوة حلم صغير', 'نكتبه بأيدينا', 'ونمشي نحو النور'],
+    chips5: ['✨ قوائم ذكية', '🚗 Android Auto', '🎚️ معادل صوتي', '🌙 مؤقّت النوم'],
+    vt: 'مشغّل فيديو احترافي', vd: 'ملء الشاشة · صورة داخل صورة · إيماءات',
+    gest: ['👆👆 ±10 ث', '☀️ السطوع', '🔊 الصوت', '🔍 تكبير'],
+    vt2: 'استمع والشاشة مطفأة 🎧', vd2: 'الصوت يستمر… والبطارية ترتاح', bgPill: '🎧 الصوت مستمر',
+    tt: 'مصنوع باحترام لك',
+    tiles: [['0', 'إعلانات'], ['0', 'تتبّع'], ['100%', 'مجاني'], ['3', 'لغات']],
+    langs: 'العربية · Deutsch · English',
+    cta: 'حمّل الآن مجانًا', ctaD: 'لأندرويد وويندوز', scan: 'امسح الرمز',
+    legal: 'للاستخدام الشخصي فقط · يُرجى احترام حقوق المؤلف',
+  },
+  de: {
+    h: ['▶ Ein Video gefällt dir?', '🎵 Dein Lieblingslied?', '🎓 Eine Lektion zum Behalten?'],
+    name: 'نورس جسري', tag: 'Videos einfach herunterladen',
+    k3: 'Ganz einfach', steps: [['Link kopieren', 'aus YouTube, Facebook oder Instagram'], ['Video oder Audio', 'in der passenden Qualität'], ['Ein Tipp – fertig', 'direkt auf deinem Handy gespeichert']],
+    video: '🎬 Video', audio: '🎵 Audio', done: 'Fertig geladen ✓',
+    ft1: 'Alles, was du brauchst', ft2: 'in einer App',
+    cards: [['🎬', 'Video bis 1080p', 'Qualität selbst wählen'], ['🎵', 'MP3 mit Cover & Text', 'für Musik und Kurse'],
+      ['💬', 'WhatsApp-Status', 'mit einem Tipp sichern'], ['📖', 'Facebook- & Insta-Storys', 'ansehen und laden'],
+      ['🔎', 'Suchen ohne Link', 'nur den Namen tippen'], ['🧩', 'Smartes Widget', 'Einfügen & laden'],
+      ['🌙', 'Später laden', 'im WLAN oder nachts'], ['🔐', 'Tresor mit Fingerabdruck', 'für private Dateien']],
+    mt: 'Musik mit Liedtext 🎤', md: 'Karaoke · Smarte Listen · Schlaf-Timer',
+    lyr: ['Jeder Schritt ein kleiner Traum', 'mit eigenen Händen geschrieben', 'wir gehen dem Licht entgegen'],
+    chips5: ['✨ Smarte Listen', '🚗 Android Auto', '🎚️ Equalizer', '🌙 Schlaf-Timer'],
+    vt: 'Profi-Videoplayer', vd: 'Vollbild · Bild-im-Bild · Gesten',
+    gest: ['👆👆 ±10 s', '☀️ Helligkeit', '🔊 Lautstärke', '🔍 Zoom'],
+    vt2: 'Hören mit Bildschirm aus 🎧', vd2: 'Der Ton läuft weiter – der Akku ruht', bgPill: '🎧 Ton läuft weiter',
+    tt: 'Mit Respekt für dich gemacht',
+    tiles: [['0', 'Werbung'], ['0', 'Tracking'], ['100%', 'Kostenlos'], ['3', 'Sprachen']],
+    langs: 'العربية · Deutsch · English',
+    cta: 'Jetzt kostenlos laden', ctaD: 'für Android und Windows', scan: 'Code scannen',
+    legal: 'Nur für den privaten Gebrauch · Bitte Urheberrechte beachten',
+  },
+}[LANG];
+if (LANG === 'de') { document.documentElement.lang = 'de'; document.documentElement.dir = 'ltr';
+  document.querySelectorAll('img[src="shots/launch/home.jpg"]').forEach((i) => (i.src = 'shots/launch/home_de.jpg')); }
+
+// ---------- Hilfen ----------
+const $ = (id) => document.getElementById(id);
+const C = (x) => Math.max(0, Math.min(1, x));
+const P = (t, a, b) => C((t - a) / (b - a));
+const eo = (x) => 1 - Math.pow(1 - x, 3);
+const eo5 = (x) => 1 - Math.pow(1 - x, 5);
+const eio = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const back = (x) => { const c1 = 1.9, c3 = c1 + 1; return x <= 0 ? 0 : 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const st = (e, o) => { for (const k in o) e.style[k] = o[k]; };
+function rnd(i) { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+const BEAT = 0.5, START = 4.5, END = 50.5;
+const CUTS = [4.5, 10.5, 20.5, 28.5, 36.5, 44.5, 50.5];
+const MINOR = [12.5, 13.5, 16.5, 19, 32.5, 38.5, 40.5];
+const pulse = (t) => (t < START || t > END ? 0 : Math.exp(-(((t - START) % BEAT) / BEAT) * 7));
+function words(el, text) { el.innerHTML = text.split(' ').map((w) => `<span class="w">${w} </span>`).join(''); return [...el.children]; }
+function wordIn(ws, t, t0, gap = 0.09, dur = 0.5) {
+  ws.forEach((w, i) => { const k = P(t, t0 + i * gap, t0 + i * gap + dur); const e = eo(k);
+    st(w, { opacity: k, transform: `translateY(${(1 - e) * 40}px) scale(${0.85 + 0.15 * back(k)})`, filter: `blur(${(1 - e) * 10}px)` }); });
+}
+function reveal(el, t, t0, dur = 0.6) { // Maskierte Einblendung (für arabische Schrift – Buchstaben nicht trennen)
+  const k = eo(P(t, t0, t0 + dur));
+  const side = LANG === 'ar' ? `inset(0 0 0 ${(1 - k) * 100}%)` : `inset(0 ${(1 - k) * 100}% 0 0)`;
+  st(el, { clipPath: side, opacity: k > 0 ? 1 : 0, transform: `translateY(${(1 - k) * 16}px)` });
+}
+function scene(id, t, a, b) {
+  const el = $(id);
+  if (t < a - 0.05 || t > b + 0.05) { el.style.opacity = 0; el.style.display = 'none'; return false; }
+  el.style.display = 'block';
+  const i = eo(P(t, a, a + 0.45)), o = eio(P(t, b - 0.4, b));
+  st(el, { opacity: Math.min(i, 1 - o), transform: `scale(${1.08 - 0.08 * i - 0.1 * o})`, filter: `blur(${(1 - i) * 12 + o * 14}px)` });
+  return true;
+}
+
+// ---------- Texte setzen ----------
+const hW = T.h.map((s, i) => words($('h' + (i + 1)), s));
+$('name').textContent = T.name;
+$('logo').innerHTML = 'NJ Video'.split('').map((c) => `<span class="w gold">${c === ' ' ? '&nbsp;' : c}</span>`).join('');
+const logoL = [...$('logo').children];
+$('tag').textContent = T.tag;
+$('k3').textContent = T.k3;
+$('togV').textContent = T.video; $('togA').textContent = T.audio;
+$('qual').innerHTML = ['360p', '720p', '1080p'].map((q) => `<div class="pill glass ltr" style="font-size:22px">${q}</div>`).join('');
+const qualP = [...$('qual').children];
+$('dots').innerHTML = [0, 1, 2].map(() => '<div style="width:14px;height:14px;border-radius:7px;background:rgba(255,255,255,.3)"></div>').join('');
+const dotE = [...$('dots').children];
+$('doneT').textContent = T.done;
+$('confetti').innerHTML = Array.from({ length: 34 }, (_, i) => `<div class="conf" style="background:${['#f6cf72', '#48d6c5', '#ff7a9a', '#8fb5ff', '#fff'][i % 5]}"></div>`).join('');
+const confE = [...$('confetti').children];
+const ft1W = words($('ft1'), T.ft1), ft2W = words($('ft2'), T.ft2);
+$('cards').innerHTML = T.cards.map(([e, h, d]) => `<div class="card glass"><div class="e">${e}</div><div class="h">${h}</div><div class="d">${d}</div></div>`).join('');
+const cardE = [...$('cards').children];
+const mtW = words($('mt'), T.mt); $('md').textContent = T.md;
+$('lyrBox').innerHTML = T.lyr.map((l) => `<div class="lyr abs ctr" style="top:0">${l}</div>`).join('');
+const lyrE = [...$('lyrBox').children];
+$('chips5').innerHTML = T.chips5.map((c) => `<div class="abs pill glass">${c}</div>`).join('');
+const chipE = [...$('chips5').children];
+$('eq').innerHTML = Array.from({ length: 26 }, (_, i) => `<div class="bar" style="left:${i * 25}px"></div>`).join('');
+const eqE = [...$('eq').children];
+$('gest').innerHTML = T.gest.map((g) => `<div class="pill glass" style="font-size:20px;padding:10px 18px">${g}</div>`).join('');
+const gestE = [...$('gest').children];
+$('wave').innerHTML = Array.from({ length: 18 }, (_, i) => `<div class="bar" style="left:${8 + i * 12}px;width:7px"></div>`).join('');
+const waveE = [...$('wave').children];
+$('bgPillT').textContent = T.bgPill;
+const ttW = words($('tt'), T.tt);
+$('tiles').innerHTML = T.tiles.map(([n, l], i) => `<div class="tile glass" style="left:${i % 2 ? 380 : 40}px;top:${300 + Math.floor(i / 2) * 300}px"><div class="n gold" style="background-size:300% 100%">${n}</div><div class="l">${l}</div></div>`).join('');
+const tileE = [...$('tiles').children];
+$('langs').textContent = T.langs;
+$('flogo').textContent = 'NJ Video';
+$('cta').textContent = T.cta; $('ctaD').textContent = T.ctaD; $('scan').textContent = T.scan; $('legal').textContent = T.legal;
+
+// ---------- Hintergrund (Canvas) ----------
+const cv = $('bg'), g = cv.getContext('2d');
+const SCALE = 1.5;
+const HUES = [[7, 11, 26, 40, 30, 80], [10, 14, 38, 30, 40, 90], [6, 24, 40, 20, 70, 80], [20, 10, 44, 60, 30, 90], [30, 8, 40, 80, 20, 70], [6, 16, 30, 20, 50, 80], [8, 20, 36, 30, 60, 70], [14, 10, 30, 60, 40, 30]];
+function bgAt(t) {
+  let s = 0; for (let i = 0; i < CUTS.length; i++) if (t >= CUTS[i]) s = i + 1;
+  const prev = HUES[Math.max(0, s - 1)], cur = HUES[s], k = s === 0 ? 1 : eo(P(t, CUTS[s - 1], CUTS[s - 1] + 1));
+  return cur.map((v, i) => lerp(prev[i], v, k));
+}
+function drawBg(t) {
+  const pu = pulse(t);
+  g.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+  const c = bgAt(t);
+  const gr = g.createLinearGradient(0, 0, 720, 1280);
+  gr.addColorStop(0, `rgb(${c[0]},${c[1]},${c[2]})`); gr.addColorStop(1, `rgb(${c[3] * 0.25},${c[4] * 0.3},${c[5] * 0.45})`);
+  g.fillStyle = gr; g.fillRect(0, 0, 720, 1280);
+  const orbs = [[217, 164, 65, 0.0, 200, 260], [43, 179, 169, 2.1, 560, 980], [124, 92, 255, 4.2, 600, 300], [255, 110, 150, 1.3, 120, 1050]];
+  orbs.forEach(([r, gg, b, ph, x, y], i) => {
+    const ox = x + Math.sin(t * 0.35 + ph) * 120, oy = y + Math.cos(t * 0.28 + ph) * 140;
+    const rad = 380 + pu * 40 + Math.sin(t * 0.5 + i) * 30;
+    const rg = g.createRadialGradient(ox, oy, 0, ox, oy, rad);
+    const a = (t < START ? 0.18 : 0.3) + pu * 0.12;
+    rg.addColorStop(0, `rgba(${r},${gg},${b},${a})`); rg.addColorStop(1, `rgba(${r},${gg},${b},0)`);
+    g.fillStyle = rg; g.fillRect(0, 0, 720, 1280);
+  });
+  // Perspektiv-Gitter unten
+  g.save(); g.globalAlpha = 0.16 + pu * 0.1; g.strokeStyle = '#8fd8ff'; g.lineWidth = 1;
+  const hz = 900, sp = 60, off = (t * 60) % sp;
+  for (let i = -12; i <= 12; i++) { g.beginPath(); g.moveTo(360 + i * 18, hz); g.lineTo(360 + i * 160, 1280); g.stroke(); }
+  for (let j = 0; j < 9; j++) { const y = hz + Math.pow((j * sp + off) / (9 * sp), 2) * 380; g.globalAlpha = (0.05 + 0.18 * (y - hz) / 380) * (1 + pu); g.beginPath(); g.moveTo(0, y); g.lineTo(720, y); g.stroke(); }
+  g.restore();
+  // Partikel
+  for (let i = 0; i < 80; i++) {
+    const x = rnd(i) * 720 + Math.sin(t * 0.6 + i) * 12, sp2 = 20 + rnd(i + 99) * 50;
+    const y = (rnd(i + 7) * 1400 - t * sp2) % 1400; const yy = y < 0 ? y + 1400 : y;
+    const r = 0.8 + rnd(i + 3) * 2.2 + pu * 0.8;
+    g.fillStyle = `rgba(255,${220 + rnd(i) * 35},${170 + rnd(i + 1) * 80},${0.25 + rnd(i + 5) * 0.5})`;
+    g.beginPath(); g.arc(x, yy - 60, r, 0, 6.283); g.fill();
+  }
+}
+
+// ---------- Szenen ----------
+function s1(t) {
+  if (!scene('s1', t, 0, 4.5)) return;
+  [0.35, 1.45, 2.55].forEach((t0, i) => {
+    wordIn(hW[i], t, t0, 0.1, 0.5);
+    const col = P(t, 3.75, 4.3);
+    const el = $('h' + (i + 1));
+    st(el, { transform: `translateY(${(1 - i) * -110 * eio(col) * 0 + (640 - (470 + i * 110)) * eio(col) - 30}px) scale(${1 - 0.7 * eio(col)})`,
+      opacity: 1 - col, color: i === Math.min(2, Math.floor((t - 0.35) / 1.1)) ? '#fff' : 'rgba(255,255,255,.55)' });
+  });
+  const ln = P(t, 3.9, 4.35);
+  st($('hline'), { opacity: Math.sin(ln * Math.PI), transform: `scaleX(${eo(ln)})` });
+}
+function s2(t) {
+  if (!scene('s2', t, 4.5, 10.5)) return;
+  const k = P(t, 4.55, 5.5);
+  $('ringA').setAttribute('stroke-dashoffset', 1144 * (1 - eio(k)));
+  st($('ringB'), { transform: `rotate(${t * 25}deg)`, transformOrigin: '210px 210px' });
+  const m = back(P(t, 4.8, 5.6)), pu = pulse(t);
+  st($('medal'), { transform: `scale(${m * (1 + pu * 0.025)}) rotate(${(1 - P(t, 4.8, 5.6)) * -30}deg)`, opacity: P(t, 4.8, 5.0) });
+  st($('ring'), { transform: `scale(${1 + pu * 0.03})` });
+  reveal($('name'), t, 5.7, 0.7);
+  logoL.forEach((l, i) => { const kk = P(t, 6.4 + i * 0.06, 6.9 + i * 0.06);
+    st(l, { opacity: kk, transform: `translateY(${(1 - eo(kk)) * 80}px) rotate(${(1 - eo(kk)) * 12}deg)`, filter: `blur(${(1 - kk) * 8}px)` }); });
+  logoL.forEach((l, i) => (l.style.backgroundPosition = `${lerp(100, -100, P(t, 7.4 + i * 0.05, 9.2 + i * 0.05))}% 0`));
+  reveal($('tag'), t, 7.6, 0.8);
+  st($('tag'), { letterSpacing: `${(1 - eo(P(t, 7.6, 8.6))) * 6}px` });
+}
+function s3(t) {
+  if (!scene('s3', t, 10.5, 20.5)) return;
+  const step = t < 13.5 ? 0 : t < 16.5 ? 1 : 2, t0 = [10.5, 13.5, 16.5][step];
+  $('st').textContent = T.steps[step][0]; $('sd').textContent = T.steps[step][1];
+  reveal($('st'), t, t0 + 0.05, 0.5); reveal($('sd'), t, t0 + 0.25, 0.5);
+  st($('k3'), { transform: `scale(${back(P(t, 10.6, 11.1))})` });
+  dotE.forEach((d, i) => st(d, { width: i === step ? '46px' : '14px', background: i <= step ? '#f6cf72' : 'rgba(255,255,255,.3)' }));
+  const pu = pulse(t);
+  const ph = $('ph3'), enter = eo5(P(t, 10.6, 11.6));
+  st(ph, { transform: `translateY(${(1 - enter) * 500}px) rotateY(${-16 + Math.sin(t * 0.8) * 4 + (1 - enter) * 30}deg) rotateX(${6 + Math.sin(t * 0.6) * 2}deg) scale(${1 + pu * 0.012})` });
+  ph.querySelector('.glare').style.backgroundPosition = `${lerp(120, -60, P(t, 11.0, 12.4))}% 0`;
+  // Schritt 1: Link fliegt aus der Video-App ins Feld
+  const tile = $('srcTile'), tin = back(P(t, 11.0, 11.5)), tout = P(t, 13.3, 13.6);
+  st(tile, { transform: `scale(${tin * (1 - tout)}) rotate(${(1 - tin) * -40}deg)`, opacity: 1 - tout });
+  const f = eio(P(t, 11.6, 12.5));
+  const x = lerp(400, 200, f), y = lerp(330, 380, f) - Math.sin(f * Math.PI) * 160;
+  const lp = P(t, 11.45, 11.7) * (1 - P(t, 12.45, 12.7));
+  st($('link'), { left: x + 'px', top: y + 'px', opacity: lp, transform: `scale(${lerp(1, 0.55, f)}) rotate(${Math.sin(f * Math.PI) * -8}deg)` });
+  const rp = P(t, 12.5, 13.2);
+  st($('ripple'), { opacity: (1 - rp) * (rp > 0 ? 1 : 0), transform: `scale(${0.4 + rp * 1.8})` });
+  // Schritt 2: Umschalter + Qualität
+  const tg = P(t, 13.5, 13.9) * (1 - P(t, 16.3, 16.6));
+  st($('tog'), { opacity: tg, transform: `translateY(${(1 - eo(P(t, 13.5, 13.95))) * 60}px) scale(${0.9 + 0.1 * back(P(t, 13.5, 14))})` });
+  const sw = eio(P(t, 14.5, 14.8)) - eio(P(t, 15.5, 15.8));
+  const rtl = LANG === 'ar';
+  st($('togT'), { [rtl ? 'right' : 'left']: lerp(10, 210, sw) + 'px', [rtl ? 'left' : 'right']: 'auto', background: sw > 0.5 ? 'linear-gradient(135deg,#f6cf72,#d48a1c)' : 'linear-gradient(135deg,#48d6c5,#128a86)' });
+  if (!rtl) { st($('togV'), { left: '10px', right: 'auto' }); st($('togA'), { right: '10px', left: 'auto' }); }
+  qualP.forEach((q, i) => { const k = back(P(t, 14.0 + i * 0.25, 14.4 + i * 0.25));
+    const sel = Math.min(2, Math.max(0, Math.floor((t - 15.0) / 0.5)));
+    st(q, { transform: `scale(${k * (1 - P(t, 16.3, 16.6))})`, background: t > 15 && i === sel ? 'linear-gradient(135deg,#f6cf72,#d48a1c)' : '', color: t > 15 && i === sel ? '#0b1020' : '#fff' }); });
+  // Schritt 3: Fortschrittsring + Konfetti
+  const pr = P(t, 16.6, 17.0), fill = eio(P(t, 17.0, 18.9));
+  st($('prog'), { opacity: pr * (1 - P(t, 20.0, 20.4)), transform: ph.style.transform });
+  $('progC').setAttribute('stroke-dashoffset', 603 * (1 - fill));
+  $('pct').textContent = Math.round(fill * 100) + '%';
+  st($('pct'), { opacity: 1 - P(t, 18.9, 19.1) });
+  $('check').setAttribute('stroke-dashoffset', 140 * (1 - eo(P(t, 19.0, 19.4))));
+  reveal($('doneT'), t, 19.2, 0.5);
+  confE.forEach((c, i) => { const k = P(t, 19.0, 20.4); const a = rnd(i) * 6.283, v = 260 + rnd(i + 9) * 340;
+    st(c, { left: 360 + Math.cos(a) * v * eo(k) + 'px', top: 640 + Math.sin(a) * v * eo(k) + 900 * k * k * 0.5 + 'px',
+      opacity: k > 0 ? 1 - k : 0, transform: `rotate(${k * 900 * (rnd(i + 2) - 0.5)}deg)` }); });
+}
+function s4(t) {
+  if (!scene('s4', t, 20.5, 28.5)) return;
+  wordIn(ft1W, t, 20.6, 0.1, 0.5); wordIn(ft2W, t, 20.95, 0.1, 0.5);
+  $('ft2').style.backgroundPosition = `${lerp(100, -100, P(t, 21.4, 23.4))}% 0`;
+  const pu = pulse(t);
+  cardE.forEach((c, i) => {
+    const t0 = 21.0 + i * 0.5, k = P(t, t0, t0 + 0.55), b = back(k);
+    const col = i % 2, row = Math.floor(i / 2);
+    const x = (LANG === 'ar' ? (col ? 40 : 380) : (col ? 380 : 40)), y = 290 + row * 172;
+    const fromX = (col ? -1 : 1) * (LANG === 'ar' ? 1 : -1) * 500;
+    const out = eio(P(t, 27.6 + (7 - i) * 0.03, 28.2 + (7 - i) * 0.03));
+    const beatHit = t > t0 + 0.55 ? pu * 0.03 : 0;
+    st(c, { left: x + 'px', top: y + 'px', opacity: Math.min(1, k * 2) * (1 - out),
+      transform: `translateX(${(1 - eo(k)) * fromX}px) translateY(${out * -200}px) rotateY(${(1 - b) * 70}deg) rotateZ(${(1 - b) * (col ? 8 : -8)}deg) scale(${(0.7 + 0.3 * b + beatHit) * (1 - out * 0.3)})`,
+      boxShadow: t > t0 && t < t0 + 0.6 ? '0 0 0 2px #f6cf72,0 24px 60px rgba(246,207,114,.35)' : '' });
+  });
+}
+function s5(t) {
+  if (!scene('s5', t, 28.5, 36.5)) return;
+  wordIn(mtW, t, 28.6, 0.1, 0.5); reveal($('md'), t, 29.0, 0.6);
+  const pu = pulse(t);
+  const ph = $('ph5'), ph2 = $('ph5b'), enter = eo5(P(t, 28.6, 29.5)), swap = eio(P(t, 32.3, 33.0));
+  st(ph, { transform: `translateY(${(1 - enter) * 600}px) translateX(${swap * -150}px) rotateY(${14 + Math.sin(t) * 3 + swap * 20}deg) scale(${(1 - swap * 0.18) * (1 + pu * 0.015)})`, zIndex: swap > 0.5 ? 1 : 2, opacity: 1 - swap * 0.35 });
+  st(ph2, { transform: `translateX(${lerp(80, 0, swap) + (1 - enter) * 80}px) rotateY(${lerp(-25, -10, swap) + Math.sin(t * 0.9) * 3}deg) scale(${lerp(0.82, 1, swap) * (1 + pu * 0.015)})`, zIndex: swap > 0.5 ? 2 : 1, opacity: enter * lerp(0.55, 1, swap) });
+  [ph, ph2].forEach((p) => (p.querySelector('.glare').style.backgroundPosition = `${lerp(120, -60, ((t - 28.5) % 4) / 4)}% 0`));
+  // Karaoke-Zeilen
+  const L = [[29.5, 31.9], [31.9, 34.3], [34.3, 36.3]];
+  lyrE.forEach((l, i) => { const [a, b] = L[i]; const vis = P(t, a - 0.1, a + 0.25) * (1 - P(t, b - 0.2, b));
+    const fillK = P(t, a + 0.1, b - 0.35);
+    st(l, { opacity: vis, transform: `translateY(${(1 - eo(P(t, a - 0.1, a + 0.3))) * 40}px) scale(${1 + pu * 0.02})`,
+      backgroundPosition: LANG === 'ar' ? `${lerp(100, 0, fillK)}% 0` : `${lerp(0, 100, fillK)}% 0`,
+      backgroundImage: LANG === 'ar' ? '' : 'linear-gradient(90deg,#f6cf72 0%,#f6cf72 50%,rgba(255,255,255,.38) 50%,rgba(255,255,255,.38) 100%)' }); });
+  // Chips fliegen um das Handy
+  const pos = [[40, 420], [440, 560], [30, 760], [450, 900]];
+  chipE.forEach((c, i) => { const t0 = 33.0 + i * 0.5, k = back(P(t, t0, t0 + 0.5));
+    st(c, { left: pos[i][0] + 'px', top: pos[i][1] + Math.sin(t * 1.6 + i) * 10 + 'px', opacity: P(t, t0, t0 + 0.2) * (1 - P(t, 36.0, 36.4)), transform: `scale(${k}) rotate(${(1 - k) * 15}deg)` }); });
+  eqE.forEach((b, i) => { const h = 20 + (0.35 + 0.65 * rnd(i + Math.floor(t * 8) * 31)) * 110 * (0.45 + pu * 0.75);
+    st(b, { height: h * P(t, 28.8, 29.4) + 'px', opacity: 0.85 }); });
+}
+function s6(t) {
+  if (!scene('s6', t, 36.5, 44.5)) return;
+  const second = t >= 40.5;
+  $('vt').textContent = second ? T.vt2 : T.vt; $('vd').textContent = second ? T.vd2 : T.vd;
+  reveal($('vt'), t, second ? 40.55 : 36.6, 0.55); reveal($('vd'), t, second ? 40.8 : 36.9, 0.55);
+  const pu = pulse(t);
+  // Video-Karte (Ken Burns) → Bild-im-Bild auf dem Handy
+  const vin = eo5(P(t, 36.6, 37.3)), pip = eio(P(t, 38.5, 39.4));
+  const vx = lerp(60, 330, pip), vy = lerp(250, 790, pip), vw = lerp(600, 165, pip);
+  st($('vid'), { left: vx + 'px', top: vy + 'px', width: vw + 'px', height: vw * 0.5633 + 'px', borderRadius: lerp(26, 14, pip) + 'px',
+    opacity: P(t, 36.6, 36.9) * (1 - P(t, 40.4, 40.8)), transform: `translateY(${(1 - vin) * 120}px) scale(${1 + (pip < 0.01 ? pu * 0.01 : 0)})`, zIndex: 5 });
+  st($('vidImg'), { transform: `scale(${1 + (t - 36.5) * 0.025}) translateX(${(t - 36.5) * -4}px)` });
+  $('vidBar').style.width = lerp(18, 64, P(t, 36.6, 40.5)) + '%';
+  const dt = P(t, 37.5, 38.3);
+  st($('dtap'), { opacity: dt > 0 && dt < 1 ? Math.sin(dt * Math.PI) : 0, transform: `scale(${0.6 + dt * 0.6})` });
+  const ph = $('ph6'), phIn = eo5(P(t, 38.4, 39.2));
+  st(ph, { transform: `translateY(${(1 - phIn) * 700}px) rotateY(${-10 + Math.sin(t * 0.8) * 3}deg) rotateX(4deg) scale(${1 + pu * 0.012})`, opacity: phIn });
+  gestE.forEach((gq, i) => { const k = back(P(t, 37.0 + i * 0.25, 37.4 + i * 0.25)); st(gq, { transform: `scale(${k * (1 - P(t, 38.3, 38.6))})`, opacity: 1 - P(t, 38.3, 38.6) }); });
+  // Bildschirm aus – Ton läuft weiter
+  const off = eio(P(t, 40.6, 41.2));
+  st($('off'), { opacity: off });
+  st($('bgPill'), { transform: `translateY(${(1 - eo(P(t, 41.2, 41.7))) * 40}px)`, opacity: P(t, 41.2, 41.5) });
+  waveE.forEach((w, i) => { const h = 6 + (0.3 + 0.7 * Math.abs(Math.sin(t * 7 + i * 0.7))) * 36 * (0.5 + pu * 0.6); st(w, { height: h + 'px' }); });
+}
+function s7(t) {
+  if (!scene('s7', t, 44.5, 50.5)) return;
+  wordIn(ttW, t, 44.6, 0.1, 0.5);
+  const pu = pulse(t);
+  tileE.forEach((tl, i) => { const t0 = 45.0 + i * 0.5, k = back(P(t, t0, t0 + 0.55)), r = P(t, t0, t0 + 1.2);
+    const n = tl.querySelector('.n'), tgt = T.tiles[i][0];
+    let v = tgt;
+    if (r < 1) { if (tgt === '100%') v = Math.round(eo(r) * 100) + '%'; else if (tgt === '3') v = String(Math.round(eo(r) * 3)); else v = String(Math.round((1 - eo(r)) * 99)); }
+    n.textContent = v; n.style.backgroundPosition = `${lerp(100, -100, ((t - t0) % 3) / 3)}% 0`;
+    st(tl, { opacity: P(t, t0, t0 + 0.2), transform: `rotateX(${(1 - k) * -80}deg) translateY(${(1 - eo(P(t, t0, t0 + 0.5))) * 120}px) scale(${0.8 + 0.2 * k + (t > t0 + 0.6 ? pu * 0.025 : 0)})` }); });
+  reveal($('langs'), t, 47.4, 0.7);
+}
+function s8(t) {
+  if (!scene('s8', t, 50.5, 61)) return;
+  const pu = pulse(t), endFade = P(t, 58.4, 60);
+  st($('rays'), { transform: `rotate(${t * 14}deg) scale(${0.6 + 0.4 * eo(P(t, 50.5, 51.5))})`, opacity: P(t, 50.6, 51.2) });
+  const ic = back(P(t, 50.6, 51.4));
+  st($('icon'), { transform: `scale(${ic}) rotate(${(1 - P(t, 50.6, 51.4)) * 25}deg) translateY(${Math.sin(t * 1.4) * 6}px)`, opacity: P(t, 50.6, 50.8) });
+  reveal($('flogo'), t, 51.4, 0.7);
+  $('flogo').style.backgroundPosition = `${lerp(100, -100, P(t, 51.8, 53.6))}% 0`;
+  reveal($('cta'), t, 52.2, 0.6); reveal($('ctaD'), t, 52.6, 0.6);
+  st($('cta'), { transform: `scale(${1 + Math.sin(P(t, 54, 58) * Math.PI * 4) * 0.02})` });
+  const q = eo5(P(t, 53.0, 53.8));
+  st($('qr'), { opacity: P(t, 53.0, 53.3), transform: `translateY(${(1 - q) * 200}px) rotateX(${(1 - q) * 40}deg)` });
+  reveal($('legal'), t, 54.5, 0.8);
+  $('s8').style.opacity = Math.min(parseFloat($('s8').style.opacity), 1 - endFade);
+}
+
+// ---------- Kamera, Blitz, Abspielen ----------
+function cam(t) {
+  let kick = 0, sh = 0;
+  for (const c of CUTS) if (t >= c && t < c + 0.6) { kick = Math.exp(-(t - c) * 7); sh = c; }
+  for (const c of MINOR) if (t >= c && t < c + 0.4) kick = Math.max(kick, 0.45 * Math.exp(-(t - c) * 9));
+  const jx = kick * Math.sin(t * 90) * 5, jy = kick * Math.cos(t * 77) * 4;
+  st($('cam'), { transform: `translate(${jx}px,${jy}px) scale(${1 + kick * 0.035 + pulse(t) * 0.004})` });
+  const fl = t >= 4.5 && t < 5.1 ? (1 - P(t, 4.5, 5.1)) * 0.85 : t >= 50.5 && t < 51 ? (1 - P(t, 50.5, 51)) * 0.6 : 0;
+  $('flash').style.opacity = fl;
+}
+window.TOTAL_MS = 60000;
+window.seek = (ms) => {
+  const t = ms / 1000;
+  drawBg(t); s1(t); s2(t); s3(t); s4(t); s5(t); s6(t); s7(t); s8(t); cam(t);
+};
+seek(Number(Q.get('t') || 0) * 1000);
+</script>
+</body></html>

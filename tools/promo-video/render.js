@@ -20,6 +20,7 @@ const audio = opt('audio', '');
 const lang = opt('lang', ''); // z. B. --lang=de für die deutsche Fassung
 const vw = parseInt(opt('w', '720'), 10);
 const vh = parseInt(opt('h', '1280'), 10);
+const fps = parseInt(opt('fps', '25'), 10);
 const out = path.resolve(args.find((a) => !a.startsWith('--')) || `NJ-Video-${version}-Erklaervideo.mp4`);
 
 (async () => {
@@ -36,7 +37,6 @@ const out = path.resolve(args.find((a) => !a.startsWith('--')) || `NJ-Video-${ve
       await page.screenshot({ path: out.replace(/\.mp4$/, '') + `_${t}.jpg`, type: 'jpeg', quality: 80 });
     }
   } else {
-    const fps = 25;
     for (let i = 0; (i * 1000) / fps <= total; i++) {
       await page.evaluate((t) => seek(t), (i * 1000) / fps);
       await page.screenshot({ path: path.join(dir, `f_${String(i).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 90 });
@@ -45,7 +45,7 @@ const out = path.resolve(args.find((a) => !a.startsWith('--')) || `NJ-Video-${ve
   await browser.close();
   if (!preview) {
     const audioIn = audio ? ['-i', path.resolve(audio)] : ['-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo'];
-    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '25', '-i', path.join(dir, 'f_%05d.jpg'),
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(fps), '-i', path.join(dir, 'f_%05d.jpg'),
       ...audioIn, '-shortest', '-c:v', 'libx264', '-pix_fmt', 'yuv420p',
       '-crf', '20', '-preset', 'medium', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', audio ? '160k' : '96k', out]);
     console.log('Video:', out, 'Version', version);
