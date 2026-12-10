@@ -119,10 +119,14 @@ fun NjClipPicker(url: String, from: String, to: String, onFrom: (String) -> Unit
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                TimeBox(stringResource(R.string.nj_clip_from), from, onFrom, Modifier.weight(1f)) { d -> onFrom(clipTime((start + d).coerceIn(0, (end - 1).coerceAtLeast(0)))) }
+                TimeBox(stringResource(R.string.nj_clip_from), from, onFrom, Modifier.weight(1f)) { d ->
+                    val hi = (end - 1).coerceAtLeast(0)
+                    onFrom(clipTime((start + d).coerceIn(0, hi)))
+                }
                 TimeBox(stringResource(R.string.nj_clip_to), to, onTo, Modifier.weight(1f)) { d ->
                     val max = if (duration > 0) duration else Int.MAX_VALUE
-                    onTo(clipTime((end + d).coerceIn(start + 1, max)))
+                    val lo = (start + 1).coerceAtMost(max)
+                    onTo(clipTime((end + d).coerceIn(lo, max)))
                 }
             }
         }

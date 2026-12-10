@@ -55,6 +55,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -149,7 +152,8 @@ fun NjLibraryPage(bottomPadding: Dp, onOpenPlayer: (String, String) -> Unit) {
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         NjSmart.Kind.entries.forEach { k ->
-                            val n = remember(all, k) { NjSmart.tracks(k, all).size }
+                            val v by NjPlays.version.collectAsState()
+                            val n by produceState(0, all, k, v) { value = withContext(Dispatchers.IO) { NjSmart.tracks(k, all).size } }
                             SmartCard(k, n, Modifier.weight(1f)) { open = k.id }
                         }
                     }
@@ -274,7 +278,10 @@ private fun NjListDetail(id: String, all: List<NjTrack>, bottomPadding: Dp, onBa
         return
     }
     val tracks = when {
-        smart != null -> remember(all, smart) { NjSmart.tracks(smart, all) }
+        smart != null -> {
+            val v by NjPlays.version.collectAsState()
+            produceState(emptyList(), all, smart, v) { value = withContext(Dispatchers.IO) { NjSmart.tracks(smart, all) } }.value
+        }
         isAll -> all
         else -> NjPlaylists.tracks(pl!!)
     }

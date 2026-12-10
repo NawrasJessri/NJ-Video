@@ -1164,4 +1164,8 @@
     <string name="nj_smart_empty">Hör ein paar Lieder – diese Liste füllt sich von selbst.</string>
     <string name="nj_clip_loading">Länge wird gelesen …</string>
     <string name="nj_clip_length">Länge des Abschnitts %1$s</string>
+    <string name="nj_report_title">Problem melden</string>
+    <string name="nj_report_desc">Bereitet eine Nachricht mit Gerätemodell und letztem Fehler vor – du sendest sie selbst</string>
+    <string name="nj_report_describe">Beschreibe kurz, was passiert ist:</string>
+    <string name="nj_report_send">Bericht an den Entwickler senden</string>
 </resources>

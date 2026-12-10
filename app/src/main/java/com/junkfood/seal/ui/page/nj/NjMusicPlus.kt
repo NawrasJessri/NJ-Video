@@ -88,6 +88,9 @@ object NjPlays {
     private val json = Json { ignoreUnknownKeys = true }
     @Volatile private var map: Map<String, NjPlay>? = null
 
+    /** Wird nach jedem Zählen erhöht – damit die Listen sich neu berechnen. */
+    val version = MutableStateFlow(0)
+
     const val COUNT_AFTER_MS = 30_000L
 
     private fun file() = File(App.context.filesDir, "nj_plays.json")
@@ -105,12 +108,16 @@ object NjPlays {
         val m = all().toMutableMap()
         val p = m[path] ?: NjPlay(first = now)
         m[path] = p.copy(count = p.count + 1, last = now)
+        // nicht endlos wachsen: gelöschte Dateien entfernen (nur gelegentlich prüfen)
+        if (m.size > 300) m.keys.filter { !NjLibrary.exists(it) }.forEach { m.remove(it) }
         map = m
+        version.value++
         runCatching { file().writeText(json.encodeToString<Map<String, NjPlay>>(m.toMap())) }
     }
 
     internal fun setForTest(m: Map<String, NjPlay>) {
         map = m
+        version.value++
     }
 }
 

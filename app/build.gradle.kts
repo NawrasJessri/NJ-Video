@@ -26,7 +26,7 @@ val baseVersionName = currentVersion.name
 val currentVersionCode = currentVersion.code.toInt()
 
 android {
-    compileSdk = 35
+    compileSdk = 36
 
     if (keystorePropertiesFile.exists()) {
         val keystoreProperties = Properties()
@@ -46,7 +46,7 @@ android {
     defaultConfig {
         applicationId = "com.nawrasjessri.njvideo"
         minSdk = 24
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 307_000_400
         check(versionCode == currentVersionCode)
 

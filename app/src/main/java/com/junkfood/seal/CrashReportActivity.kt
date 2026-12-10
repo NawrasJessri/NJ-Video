@@ -13,6 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -43,7 +44,10 @@ class CrashReportActivity : ComponentActivity() {
                     isHighContrastModeEnabled = LocalDarkTheme.current.isHighContrastModeEnabled,
                 ) {
                     val clipboardManager = LocalClipboardManager.current
-                    CrashReportPage(errorMessage = errorMessage) {
+                    CrashReportPage(errorMessage = errorMessage, onShare = {
+                        // 4.0: direkt an den Entwickler schicken (WhatsApp, E-Mail …)
+                        runCatching { com.junkfood.seal.ui.page.nj.NjReport.share(this, errorMessage) }
+                    }) {
                         clipboardManager.setText(AnnotatedString(errorMessage))
                         this.finishAffinity()
                     }
@@ -60,11 +64,17 @@ class CrashReportActivity : ComponentActivity() {
 
 @Composable
 @Preview
-fun CrashReportPage(errorMessage: String = "ERROR_EXAMPLE", onClick: () -> Unit = {}) {
+fun CrashReportPage(errorMessage: String = "ERROR_EXAMPLE", onShare: () -> Unit = {}, onClick: () -> Unit = {}) {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         bottomBar = {
             androidx.compose.material3.HorizontalDivider()
+            FilledButtonWithIcon(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 8.dp),
+                onClick = onShare,
+                icon = Icons.Outlined.Share,
+                text = stringResource(R.string.nj_report_send),
+            )
 
             FilledButtonWithIcon(
                 modifier =

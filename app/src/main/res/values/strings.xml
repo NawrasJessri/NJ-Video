@@ -1174,4 +1174,8 @@
     <string name="nj_smart_empty">Listen to a few songs and this list fills up by itself.</string>
     <string name="nj_clip_loading">Reading the video length…</string>
     <string name="nj_clip_length">Clip length %1$s</string>
+    <string name="nj_report_title">Report a problem</string>
+    <string name="nj_report_desc">Prepares a message with your phone model and the last error – you send it yourself</string>
+    <string name="nj_report_describe">Describe briefly what happened:</string>
+    <string name="nj_report_send">Send report to the developer</string>
 </resources>

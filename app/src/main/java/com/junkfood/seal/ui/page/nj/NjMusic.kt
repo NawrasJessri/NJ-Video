@@ -114,7 +114,17 @@ object NjPlaylists {
                 runCatching { json.decodeFromString<List<NjPlaylist>>(file().readText()) }.getOrDefault(emptyList())
             loaded = true
         }
+        localizeFavorites()
         return all.value
+    }
+
+    /** Lieblingslieder in der aktuellen Sprache benennen (sofern nicht selbst umbenannt). */
+    private val favDefaults = setOf("Favorite songs", "Lieblingslieder", "أغانيّ المفضّلة")
+
+    private fun localizeFavorites() {
+        val fav = all.value.firstOrNull { it.id == NjFavSongs.ID } ?: return
+        val name = runCatching { App.context.getString(com.junkfood.seal.R.string.nj_favorites) }.getOrNull() ?: return
+        if (fav.name != name && fav.name in favDefaults) save(all.value.map { if (it.id == NjFavSongs.ID) it.copy(name = name) else it })
     }
 
     private fun save(list: List<NjPlaylist>) {
@@ -403,7 +413,12 @@ class NjMusicService : MediaLibraryService() {
             object : Player.Listener {
                 override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                     // Schlaf-Timer „Ende des Liedes“: beim automatischen Wechsel anhalten
-                    if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO && NjSleep.endOfTrack.value) {
+                    // Wiederholung desselben Liedes zählt erneut
+                    if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) {
+                        heardMs = 0
+                        counted = false
+                    }
+                    if ((reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO || reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) && NjSleep.endOfTrack.value) {
                         player.pause()
                         player.seekTo(0)
                         NjSleep.cancel()
@@ -412,7 +427,17 @@ class NjMusicService : MediaLibraryService() {
                     refresh()
                 }
 
+                override fun onPlaybackStateChanged(playbackState: Int) {
+                    // Ende der Warteschlange: „Ende des Liedes“ ist erledigt
+                    if (playbackState == Player.STATE_ENDED) NjSleep.endOfTrack.value = false
+                }
+
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
+                    // Timer ist während der Pause abgelaufen → einfach aus, nicht sofort wieder anhalten
+                    if (isPlaying && NjSleep.endAt.value in 1..System.currentTimeMillis()) {
+                        NjSleep.cancel()
+                        player.volume = 1f
+                    }
                     persist()
                     refresh()
                     if (isPlaying) startTicker() else {

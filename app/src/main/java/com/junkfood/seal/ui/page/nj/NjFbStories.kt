@@ -200,6 +200,7 @@ class NjFbStoriesActivity : ComponentActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        onBackPressedDispatcher.addCallback(this, backCallback)
         ig = intent.getBooleanExtra(EXTRA_IG, false)
         wanted = intent.getStringExtra(EXTRA_URL)?.takeIf { it.contains(if (ig) "instagram.com" else "facebook.com") }
         desktop.value = NjFbLogin.desktop()
@@ -391,12 +392,19 @@ class NjFbStoriesActivity : ComponentActivity() {
         igSheet = null
     }
 
-    override fun onBackPressed() {
-        if (igSheet != null) {
-            closeIgProfile()
-            return
+    /** 4.0: Zurück über den Dispatcher – onBackPressed() wird mit enableOnBackInvokedCallback nicht mehr aufgerufen. */
+    private val backCallback = object : androidx.activity.OnBackPressedCallback(true) {
+        override fun handleOnBackPressed() {
+            if (igSheet != null) {
+                closeIgProfile()
+                return
+            }
+            if (::web.isInitialized && web.canGoBack()) web.goBack()
+            else {
+                isEnabled = false
+                onBackPressedDispatcher.onBackPressed()
+            }
         }
-        if (web.canGoBack()) web.goBack() else @Suppress("DEPRECATION") super.onBackPressed()
     }
 
     override fun onPause() { super.onPause(); CookieManager.getInstance().flush() }

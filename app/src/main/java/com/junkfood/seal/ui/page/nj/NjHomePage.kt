@@ -811,7 +811,7 @@ fun NjHomePage(
                 ) {
                     subtitles = !subtitles
                 }
-                if (!(hasPlaylist && wholePlaylist) && urls.size == 1) GlassRow(
+                if (!(hasPlaylist && wholePlaylist)) GlassRow(
                     icon = Icons.Outlined.ContentCut,
                     tint = GlassTint.Rose,
                     title = stringResource(R.string.nj_clip),
@@ -821,19 +821,20 @@ fun NjHomePage(
                 ) {
                     clipOn = !clipOn
                 }
-                AnimatedVisibility(visible = clipOn && !(hasPlaylist && wholePlaylist) && urls.size == 1) {
-                    NjClipPicker(urls.first(), clipFrom, clipTo, onFrom = { clipFrom = it }, onTo = { clipTo = it })
+                AnimatedVisibility(visible = clipOn && !(hasPlaylist && wholePlaylist)) {
+                    // mehrere Links: gleicher Abschnitt für alle, ohne Längen-Abfrage
+                    NjClipPicker(urls.first(), clipFrom, clipTo, onFrom = { clipFrom = it }, onTo = { clipTo = it }, preview = if (urls.size > 1) 0 to null else null)
                 }
                 GlassPrimaryButton(
                     text = stringResource(R.string.nj_start_download),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    if (!clipValid && !(hasPlaylist && wholePlaylist) && urls.size == 1) {
+                    if (!clipValid && !(hasPlaylist && wholePlaylist)) {
                         ToastUtil.makeToast(context.getString(R.string.nj_clip_invalid))
                         return@GlassPrimaryButton
                     }
                     val clip =
-                        if (clipOn && !(hasPlaylist && wholePlaylist) && urls.size == 1)
+                        if (clipOn && !(hasPlaylist && wholePlaylist))
                             com.junkfood.seal.util.VideoClip(clipStart!!, clipEnd!!)
                         else null
                     val audioMode = sheetAudio

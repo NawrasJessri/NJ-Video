@@ -230,6 +230,7 @@ fun NjMusicPlayerPage(path: String, title: String, onBack: () -> Unit) {
         if (resume > 0) ToastUtil.makeToast(context.getString(R.string.nj_resumed_at, formatTime(resume)))
     }
     val ui = rememberMusicUi()
+    LaunchedEffect(Unit) { withContext(Dispatchers.IO) { NjPlaylists.load() } }
     val playing by NjMusic.playing.collectAsState()
     val repeat by NjMusic.repeat.collectAsState()
     val shuffle by NjMusic.shuffle.collectAsState()
@@ -934,11 +935,19 @@ fun NjSleepSheet(onDismiss: () -> Unit) {
     val c = LocalGlassColors.current
     val endAt by NjSleep.endAt.collectAsState()
     val endTrack by NjSleep.endOfTrack.collectAsState()
+    // Restzeit alle 5 s neu anzeigen; abgelaufener Timer = aus
+    val left by produceState(NjSleep.minutesLeft(), endAt) {
+        while (true) {
+            value = NjSleep.minutesLeft()
+            if (endAt > 0 && System.currentTimeMillis() >= endAt) NjSleep.cancel()
+            delay(5_000)
+        }
+    }
     GlassSheet(onDismiss = onDismiss) {
         SheetHeader(Icons.Outlined.Bedtime, GlassTint.Violet, stringResource(R.string.nj_sleep), stringResource(R.string.nj_sleep_desc))
         if (endAt > 0 || endTrack)
             Text(
-                if (endTrack) "🌙 " + stringResource(R.string.nj_sleep_end_active) else "🌙 " + stringResource(R.string.nj_sleep_active, NjSleep.minutesLeft()),
+                if (endTrack) "🌙 " + stringResource(R.string.nj_sleep_end_active) else "🌙 " + stringResource(R.string.nj_sleep_active, left.coerceAtLeast(1)),
                 color = GlassTint.Gold.c1,
                 fontWeight = FontWeight.Bold,
                 fontSize = 14.sp,

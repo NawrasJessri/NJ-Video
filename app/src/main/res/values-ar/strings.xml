@@ -1179,4 +1179,8 @@
     <string name="nj_smart_empty">استمع لبعض الأغاني وستمتلئ هذه القائمة وحدها.</string>
     <string name="nj_clip_loading">نقرأ مدة الفيديو…</string>
     <string name="nj_clip_length">طول المقطع %1$s</string>
+    <string name="nj_report_title">أبلغ عن مشكلة</string>
+    <string name="nj_report_desc">يجهّز رسالة بنوع جهازك وآخر خطأ – وأنت من يرسلها</string>
+    <string name="nj_report_describe">اكتب باختصار ماذا حدث:</string>
+    <string name="nj_report_send">أرسل التقرير للمطوّر</string>
 </resources>
