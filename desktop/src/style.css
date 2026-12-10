@@ -303,3 +303,10 @@ main{padding-bottom:110px}
 .errhint b{font-size:13px}.errhint small{font-size:12px;opacity:.85}.errhint .link{align-self:flex-start;margin-top:2px;color:var(--teal);text-decoration:underline;cursor:pointer}
 .dubcard{margin-top:14px}.dube{font-size:26px;width:36px;text-align:center}
 #dubLangs{flex:1}
+
+/* 1.9: Liedtext im Player */
+.lyrcard{margin-top:14px}
+.lyrics{max-height:300px;overflow-y:auto;padding:6px 4px;scroll-behavior:smooth;text-align:center}
+.lyrics p{margin:8px 0;font-size:17px;line-height:1.55;opacity:.45;transition:opacity .3s,transform .3s,color .3s;cursor:pointer}
+.lyrics p.on{opacity:1;font-weight:800;transform:scale(1.06);color:#D9A441}
+.lyrics.plain p{opacity:.9;cursor:default}

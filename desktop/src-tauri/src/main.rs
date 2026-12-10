@@ -997,6 +997,25 @@ fn vault_open(app: &AppHandle, pw: &str) -> Result<extra::Vault, String> {
     Ok(v)
 }
 
+/// 1.9: Musik-Link (Spotify, Deezer, Anghami, Apple) → Titel + Künstler
+#[tauri::command]
+async fn nj_match(url: String) -> Result<serde_json::Value, String> {
+    tauri::async_runtime::spawn_blocking(move || extra::match_song(&url)).await.map_err(|e| e.to_string())?
+}
+
+/// 1.9: Liedtext – zuerst .lrc neben der Datei, sonst LRCLIB
+#[tauri::command]
+async fn nj_lyrics(path: String, title: String, artist: String, duration: u64) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        if let Some(l) = extra::sidecar_lrc(std::path::Path::new(&path)) {
+            return Ok(l);
+        }
+        extra::lyrics(&title, &artist, duration)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 /// Bilder aus einem öffentlichen Beitrag (Instagram, Facebook …) nach „NJ Video\Bilder“.
 #[tauri::command]
 async fn nj_images(app: AppHandle, url: String) -> Result<Vec<String>, String> {
@@ -1289,7 +1308,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             nj_init, nj_start, nj_cancel, nj_probe, nj_update_ytdlp, nj_file_info, nj_delete_file,
             nj_open, nj_reveal, nj_open_log, nj_settings, nj_tray_labels, nj_compress,
-            nj_tool, nj_images, nj_vault_state, nj_vault_setpw, nj_vault_list, nj_vault_add, nj_vault_restore,
+            nj_tool, nj_images, nj_match, nj_lyrics, nj_vault_state, nj_vault_setpw, nj_vault_list, nj_vault_add, nj_vault_restore,
             nj_vault_delete, nj_clean_scan, nj_clean_delete, nj_install_update,
             nj_toast_url, nj_toast_action, nj_subs
         ])

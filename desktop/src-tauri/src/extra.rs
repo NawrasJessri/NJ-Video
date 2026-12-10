@@ -346,6 +346,174 @@ pub fn find_sidecar_subs(video: &Path, lang: &str) -> Option<PathBuf> {
     found.into_iter().next()
 }
 
+
+// ---------------------------------------------------------------- Windows 1.9: Abgleichen & Liedtexte
+
+pub fn is_music_link(url: &str) -> Option<&'static str> {
+    let u = url.to_lowercase();
+    if u.contains("open.spotify.com/") || u.contains("spotify.link/") {
+        Some("Spotify")
+    } else if u.contains("deezer.com/") || u.contains("deezer.page.link") || u.contains("dzr.page.link") {
+        Some("Deezer")
+    } else if u.contains("anghami.com/") {
+        Some("Anghami")
+    } else if u.contains("music.apple.com/") {
+        Some("Apple Music")
+    } else {
+        None
+    }
+}
+
+fn meta(html: &str, key: &str) -> Option<String> {
+    for tag in html.split('<').filter(|t| t.len() > 4 && t[..4].eq_ignore_ascii_case("meta")) {
+        let lower = tag.to_lowercase();
+        if !(lower.contains(&format!("property=\"{key}\"")) || lower.contains(&format!("name=\"{key}\"")) || lower.contains(&format!("property='{key}'"))) {
+            continue;
+        }
+        let i = lower.find("content=")?;
+        let rest = &tag[i + 8..];
+        let q = rest.chars().next()?;
+        if q == '"' || q == '\'' {
+            let end = rest[1..].find(q)?;
+            let v = rest[1..1 + end].replace("&amp;", "&").replace("&#039;", "'").replace("&#39;", "'").replace("&quot;", "\"");
+            let v = v.trim().to_string();
+            if !v.is_empty() {
+                return Some(v);
+            }
+        }
+    }
+    None
+}
+
+fn clean_title(t: &str) -> String {
+    let mut s = t.to_string();
+    for tail in [" | Spotify", " - song and lyrics by", " | Anghami", " on Apple Music", " - Single", " - EP", " | Deezer"] {
+        if let Some(i) = s.find(tail) {
+            s.truncate(i);
+        }
+    }
+    s.trim().trim_matches('"').trim().to_string()
+}
+
+/// (Titel, Künstler) aus der HTML-Vorschau eines Musikdienstes.
+pub fn parse_song(html: &str, service: &str) -> Option<(String, String)> {
+    let og = meta(html, "og:title")?;
+    let desc = meta(html, "og:description").unwrap_or_default();
+    let artist_meta = meta(html, "music:musician_description").or_else(|| meta(html, "twitter:audio:artist_name"));
+    // Apple: „Lied von Künstler“ / „Song by Artist on Apple Music“
+    if let Some(i) = og.find(" by ") {
+        let (a, b) = (og[..i].to_string(), og[i + 4..].to_string());
+        return Some((clean_title(&a), clean_title(&b)));
+    }
+    if service == "Spotify" {
+        // og:description: „Artist · Song · 2021“ bzw. „Listen to … on Spotify. Song · Artist · 2021“
+        let tail = desc.rsplit(". ").next().unwrap_or(&desc).to_string();
+        let parts: Vec<&str> = tail.split(" · ").map(|x| x.trim()).collect();
+        let artist = artist_meta.clone().or_else(|| {
+            if parts.len() >= 2 {
+                Some(if parts[0].eq_ignore_ascii_case(og.trim()) || parts[0] == "Song" { parts[1].to_string() } else { parts[0].to_string() })
+            } else {
+                None
+            }
+        });
+        return Some((clean_title(&og), artist.unwrap_or_default()));
+    }
+    if let Some(a) = artist_meta {
+        return Some((clean_title(&og), a));
+    }
+    // Anghami/Deezer: „Song - Artist“
+    for sep in [" - ", " – "] {
+        if let Some(i) = og.find(sep) {
+            return Some((clean_title(&og[..i]), clean_title(&og[i + sep.len()..])));
+        }
+    }
+    Some((clean_title(&og), String::new()))
+}
+
+fn deezer_track_id(url: &str) -> Option<String> {
+    let i = url.find("/track/")?;
+    let id: String = url[i + 7..].chars().take_while(|c| c.is_ascii_digit()).collect();
+    (!id.is_empty()).then_some(id)
+}
+
+/// Titel und Künstler eines Musik-Links lesen (Spotify, Deezer, Anghami, Apple Music).
+pub fn match_song(url: &str) -> Result<serde_json::Value, String> {
+    let service = is_music_link(url).ok_or("no music link")?;
+    let a = agent();
+    if let Some(id) = deezer_track_id(url) {
+        if let Ok(r) = a.get(&format!("https://api.deezer.com/track/{id}")).call() {
+            if let Ok(v) = serde_json::from_str::<serde_json::Value>(&r.into_string().unwrap_or_default()) {
+                if let Some(t) = v["title"].as_str() {
+                    return Ok(serde_json::json!({ "service": service, "title": t, "artist": v["artist"]["name"].as_str().unwrap_or(""), "duration": v["duration"].as_u64().unwrap_or(0) }));
+                }
+            }
+        }
+    }
+    let mut last = String::from("no data");
+    for ua in ["facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"] {
+        match a.get(url).set("User-Agent", ua).set("Accept-Language", "en").call() {
+            Ok(r) => {
+                let html = r.into_string().unwrap_or_default();
+                if let Some((title, artist)) = parse_song(&html, service) {
+                    if !title.is_empty() {
+                        return Ok(serde_json::json!({ "service": service, "title": title, "artist": artist, "duration": 0 }));
+                    }
+                }
+            }
+            Err(e) => last = e.to_string(),
+        }
+    }
+    Err(last)
+}
+
+/// Liedtext von LRCLIB (synchron bevorzugt). Leer, wenn nichts gefunden.
+pub fn lyrics(title: &str, artist: &str, duration: u64) -> Result<String, String> {
+    let a = agent();
+    let enc = |s: &str| -> String {
+        s.bytes()
+            .map(|b| match b {
+                b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => (b as char).to_string(),
+                _ => format!("%{b:02X}"),
+            })
+            .collect()
+    };
+    let pick = |v: &serde_json::Value| -> Option<String> {
+        v["syncedLyrics"].as_str().filter(|s| !s.is_empty()).or(v["plainLyrics"].as_str().filter(|s| !s.is_empty())).map(|s| s.to_string())
+    };
+    if !artist.is_empty() {
+        let mut u = format!("https://lrclib.net/api/get?track_name={}&artist_name={}", enc(title), enc(artist));
+        if duration > 0 {
+            u += &format!("&duration={duration}");
+        }
+        if let Ok(r) = a.get(&u).set("User-Agent", "NJ Video (https://github.com/NawrasJessri/NJ-Video)").call() {
+            if let Ok(v) = serde_json::from_str::<serde_json::Value>(&r.into_string().unwrap_or_default()) {
+                if let Some(l) = pick(&v) {
+                    return Ok(l);
+                }
+            }
+        }
+    }
+    let q = format!("{artist} {title}");
+    let r = a
+        .get(&format!("https://lrclib.net/api/search?q={}", enc(q.trim())))
+        .set("User-Agent", "NJ Video (https://github.com/NawrasJessri/NJ-Video)")
+        .call()
+        .map_err(|e| e.to_string())?;
+    let v: serde_json::Value = serde_json::from_str(&r.into_string().unwrap_or_default()).map_err(|e| e.to_string())?;
+    let list = v.as_array().cloned().unwrap_or_default();
+    let best = list
+        .iter()
+        .filter(|x| duration == 0 || (x["duration"].as_f64().unwrap_or(0.0) - duration as f64).abs() < 8.0)
+        .find(|x| x["syncedLyrics"].as_str().map_or(false, |s| !s.is_empty()))
+        .or_else(|| list.first());
+    Ok(best.and_then(pick).unwrap_or_default())
+}
+
+/// Liedtext neben der Datei (gleicher Name, .lrc)
+pub fn sidecar_lrc(audio: &Path) -> Option<String> {
+    std::fs::read_to_string(audio.with_extension("lrc")).ok().filter(|s| !s.trim().is_empty())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -361,6 +529,19 @@ mod tests {
         assert_eq!(find_sidecar_subs(&v, "ar").unwrap().file_name().unwrap().to_string_lossy(), "درس A2.ar.vtt");
         assert!(find_sidecar_subs(&v, "de").is_none());
         let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn song_parsing() {
+        assert_eq!(is_music_link("https://open.spotify.com/track/abc"), Some("Spotify"));
+        assert_eq!(is_music_link("https://www.youtube.com/watch?v=1"), None);
+        let sp = r#"<meta property="og:title" content="Kifak Inta"/><meta property="og:description" content="Fairuz · Song · 1991"/>"#;
+        assert_eq!(parse_song(sp, "Spotify"), Some(("Kifak Inta".into(), "Fairuz".into())));
+        let ap = r#"<meta property="og:title" content="Habibi by Amr Diab on Apple Music">"#;
+        assert_eq!(parse_song(ap, "Apple Music"), Some(("Habibi".into(), "Amr Diab".into())));
+        let an = r#"<meta property="og:title" content="3 Daqat - Abu &amp; Yousra | Anghami">"#;
+        assert_eq!(parse_song(an, "Anghami"), Some(("3 Daqat".into(), "Abu & Yousra".into())));
+        assert_eq!(deezer_track_id("https://www.deezer.com/de/track/3135556?x=1").as_deref(), Some("3135556"));
     }
 
     #[test]

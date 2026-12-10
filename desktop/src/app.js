@@ -559,8 +559,66 @@
     }
     show('player');
     video.play().catch(() => {});
+    loadLyrics(path, title);
   }
   function stopPlayer() { if (playerPath) savePos(); video.pause(); video.removeAttribute('src'); video.load(); playerPath = ''; }
+
+  // ---------- 1.9: Liedtext (synchron) für Audio-Dateien ----------
+  let lyr = [];
+  let lyrIdx = -1;
+  const isAudioPath = (p) => /\.(mp3|m4a|opus|ogg|wav|flac|aac)$/i.test(p || '');
+  function parseLrc(txt) {
+    const out = [];
+    (txt || '').split(/\r?\n/).forEach((line) => {
+      const tags = [...line.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];
+      const text = line.replace(/\[[^\]]*\]/g, '').trim();
+      tags.forEach((m) => out.push({ t: +m[1] * 60 + +m[2], text }));
+    });
+    return out.filter((x) => x.text).sort((a, b) => a.t - b.t);
+  }
+  function splitSong(title) {
+    const m = (title || '').split(/\s+[-–]\s+/);
+    const clean = (x) => x.replace(/\s*[([](official|lyrics?|audio|video|clip)[^)\]]*[)\]]/gi, '').trim();
+    return m.length >= 2 ? { artist: m[0].trim(), title: clean(m.slice(1).join(' - ')) } : { artist: '', title: clean(title || '') };
+  }
+  async function loadLyrics(path, title) {
+    lyr = []; lyrIdx = -1;
+    const card = $('#lyrCard'), box = $('#lyrBox');
+    card.hidden = !isAudioPath(path);
+    if (card.hidden) return;
+    box.innerHTML = ''; box.classList.remove('plain');
+    $('#lyrState').textContent = t('lyr_loading');
+    const cache = store.get('lyrics', {});
+    let txt = cache[path];
+    if (txt == null) {
+      const s = splitSong(title);
+      await new Promise((r) => { if (video.readyState >= 1) return r(); video.addEventListener('loadedmetadata', r, { once: true }); setTimeout(r, 2500); });
+      try { txt = await api.lyrics(path, s.title, s.artist, video.duration || 0); } catch { txt = null; }
+      if (txt != null) { cache[path] = txt; const keys = Object.keys(cache); if (keys.length > 300) delete cache[keys[0]]; store.set('lyrics', cache); }
+    }
+    if (path !== playerPath) return;
+    if (!txt) { $('#lyrState').textContent = t('lyr_none'); return; }
+    lyr = parseLrc(txt);
+    if (lyr.length) {
+      box.innerHTML = lyr.map((l, i) => `<p data-i="${i}">${esc(l.text)}</p>`).join('');
+      $('#lyrState').textContent = t('lyr_synced');
+    } else {
+      box.classList.add('plain');
+      box.innerHTML = txt.split(/\r?\n/).map((l) => `<p>${esc(l)}</p>`).join('');
+      $('#lyrState').textContent = t('lyr_plain');
+    }
+  }
+  $('#lyrBox').addEventListener('click', (e) => { const p = e.target.closest('p[data-i]'); if (p) { video.currentTime = lyr[+p.dataset.i].t; video.play(); } });
+  video.addEventListener('timeupdate', () => {
+    if (!lyr.length) return;
+    let i = -1;
+    for (let k = 0; k < lyr.length && lyr[k].t <= video.currentTime + 0.25; k++) i = k;
+    if (i === lyrIdx) return;
+    lyrIdx = i;
+    $$('#lyrBox p').forEach((p) => p.classList.toggle('on', +p.dataset.i === i));
+    const cur = $('#lyrBox p.on');
+    if (cur) { const box = $('#lyrBox'); box.scrollTop = cur.offsetTop - box.offsetTop - box.clientHeight / 2 + cur.clientHeight / 2; }
+  });
   $('#playerBack').addEventListener('click', () => show('history'));
 
   // ---------- Einstellungen ----------
@@ -1177,19 +1235,59 @@
     if (isPost(u)) return ['🖼️', 'post'];
     return ['🎬', 'video'];
   }
+  const MUSIC_HOSTS = ['open.spotify.com', 'spotify.link', 'deezer.com', 'deezer.page.link', 'dzr.page.link', 'anghami.com', 'music.apple.com'];
+  const isMusicService = (u) => MUSIC_HOSTS.some((h) => (u || '').toLowerCase().includes(h));
+  let matchFor = '', matchRes = null;
+  const matchLabel = (r) => (r.artist ? r.artist + ' – ' : '') + r.title;
+  async function updateMatch(u) {
+    matchFor = u; matchRes = null;
+    $('#smartT').textContent = t('match_loading');
+    $('#smartS').textContent = u;
+    try {
+      const r = await api.match(u);
+      if (matchFor !== u) return;
+      matchRes = r;
+      $('#smartT').textContent = matchLabel(r);
+      $('#smartS').textContent = t('match_d', { s: r.service });
+    } catch {
+      if (matchFor !== u) return;
+      $('#smartT').textContent = t('match_fail');
+      $('#smartS').textContent = t('match_fail_d');
+    }
+  }
+  function startMatch() {
+    if (!matchRes) return;
+    const q = ((matchRes.artist || '') + ' ' + matchRes.title + ' audio').trim();
+    enqueue({ url: 'ytsearch1:' + q, audio: true, quality: '0', format: store.get('aformat', 'mp3'), subs: false, playlist: false });
+    linkEl.value = ''; matchFor = ''; matchRes = null;
+    updateLinkInfo(); updateSmart();
+    toast(t('added')); show('downloads');
+  }
   let smartNow = null;
   function updateSmart() {
     const k = smartKind(findUrls(linkEl.value));
     smartNow = k && k[1];
     $('#smart').hidden = !k;
     if (!k) return;
+    const u0 = findUrls(linkEl.value)[0];
+    const goLabel = $('#smartGo span');
+    if (isMusicService(u0)) {
+      smartNow = 'match';
+      $('#smartE').textContent = '🎯';
+      goLabel.textContent = t('match_go');
+      if (u0 !== matchFor) updateMatch(u0);
+      else if (matchRes) { $('#smartT').textContent = matchLabel(matchRes); $('#smartS').textContent = t('match_d', { s: matchRes.service }); }
+      return;
+    }
+    matchFor = '';
+    goLabel.textContent = t('smart_go');
     $('#smartE').textContent = k[0];
     $('#smartT').textContent = t('smart_' + k[1]);
     $('#smartS').textContent = t('smart_' + k[1] + '_d');
   }
   linkEl.addEventListener('input', updateSmart);
   setInterval(updateSmart, 1500);
-  $('#smartGo').addEventListener('click', () => (smartNow === 'audio' ? $('#btnAudio') : $('#btnVideo')).click());
+  $('#smartGo').addEventListener('click', () => (smartNow === 'match' ? startMatch() : (smartNow === 'audio' ? $('#btnAudio') : $('#btnVideo')).click()));
 
   const _applyLang = applyLang;
   applyLang = function () { _applyLang(); updateSmart(); dubRender(); };

@@ -790,3 +790,17 @@ Object.assign(window.NJ_I18N.en, {
   whats_new_body: '• New shortcut anywhere in Windows: Ctrl+Shift+D downloads the copied link as video, Ctrl+Shift+M as audio\n• Works even when the program is minimized next to the clock\n• New logo in a golden glass design',
   whats_new_hl: '⌨️|Ctrl+Shift+D|Video from anywhere\n🎵|Ctrl+Shift+M|Audio only\n✨|New logo|Golden glass',
 });
+
+// 1.9: Liedtext im Player, Abgleichen & laden
+Object.assign(window.NJ_I18N.ar, {
+  lyr_title: 'الكلمات', lyr_loading: 'جارٍ البحث عن الكلمات…', lyr_synced: 'متزامنة مع الأغنية – اضغط سطراً للانتقال إليه', lyr_plain: 'الكلمات (غير متزامنة)', lyr_none: 'لم نجد كلمات لهذه الأغنية',
+  match_loading: 'نقرأ اسم الأغنية…', match_d: 'من {s} – سننزّلها صوتاً MP3 من يوتيوب', match_go: 'طابق ونزّل', match_fail: 'تعذّرت قراءة الأغنية', match_fail_d: 'انسخ رابط الأغنية نفسها (وليس القائمة) أو ابحث بالاسم',
+});
+Object.assign(window.NJ_I18N.de, {
+  lyr_title: 'Liedtext', lyr_loading: 'Suche Liedtext…', lyr_synced: 'Synchron zum Lied – Zeile anklicken, um dorthin zu springen', lyr_plain: 'Liedtext (nicht synchron)', lyr_none: 'Kein Liedtext gefunden',
+  match_loading: 'Lese den Liednamen…', match_d: 'Von {s} – wird als MP3 von YouTube geladen', match_go: 'Abgleichen & laden', match_fail: 'Lied konnte nicht gelesen werden', match_fail_d: 'Kopiere den Link des Liedes selbst (nicht der Liste) oder suche nach dem Namen',
+});
+Object.assign(window.NJ_I18N.en, {
+  lyr_title: 'Lyrics', lyr_loading: 'Looking for lyrics…', lyr_synced: 'Synced with the song – click a line to jump there', lyr_plain: 'Lyrics (not synced)', lyr_none: 'No lyrics found for this song',
+  match_loading: 'Reading the song name…', match_d: 'From {s} – will be downloaded as MP3 from YouTube', match_go: 'Match & download', match_fail: 'Couldn’t read the song', match_fail_d: 'Copy the link of the song itself (not the playlist) or search by name',
+});
