@@ -614,10 +614,13 @@
     <string name="nj_backup_restored">Restored (%1$d new entries)</string>
     <string name="nj_backup_failed">Backup file could not be processed</string>
     <string name="nj_whats_new_title">What\'s new in version %1$s</string>
-    <string name="nj_whats_new_body">• New NJ Video logo: golden glass design with the developer\'s photo and a clear download button – no flag
-• Fixed: tapping the widget starts the download right away again (before, it only said “Added to downloads” without downloading)
-• Fixed: “Download later” now reliably finishes in the background
-• From 3.4.1: Statuses page with four tabs – WhatsApp · Facebook · Instagram · Saved</string>
+    <string name="nj_whats_new_body">• Search and download without a link: type the name of the video or song in the same box, then tap “Video” or “Audio”
+• 📱 WhatsApp-ready: video that plays and sends on every phone
+• 🚗 For the car &amp; listening: light MP3 with cover in one folder
+• 🔎 All videos on a page: pick from any website and download them at once
+• Clean MP3: cover art, artist and title without “Official Video”
+• Playlists numbered automatically (01, 02 …)
+• Resumes by itself when the internet is back, and falls back to a simpler format if one fails</string>
     <string name="nj_whats_new_greeting">Best regards from the developer</string>
     <string name="nj_whats_new_ok">Let\'s go</string>
     <string name="nj_about_dev">Idea &amp; development</string>
@@ -1055,4 +1058,27 @@
     <string name="nj_status_recent">Recently saved</string>
     <string name="nj_status_recent_none">Stories you save will appear here</string>
     <string name="nj_status_add_w4b">Also show WhatsApp Business statuses</string>
+    <string name="nj_clean_audio">Clean MP3</string>
+    <string name="nj_clean_audio_desc">Cover art, artist and title – without “Official Video”</string>
+    <string name="nj_numbering">Number playlists</string>
+    <string name="nj_numbering_desc">Files in order: 01 – , 02 – …</string>
+    <string name="nj_auto_resume">Resume automatically</string>
+    <string name="nj_auto_resume_desc">Continues by itself when the internet is back – plus a simpler format if one fails</string>
+    <string name="nj_paste_or_search">Paste a link or search…</string>
+    <string name="nj_search_loading">Searching…</string>
+    <string name="nj_search_error">Search failed – check the internet and try again</string>
+    <string name="nj_video_short">Video</string>
+    <string name="nj_audio_short">Audio</string>
+    <string name="nj_preset_whatsapp">📱 WhatsApp-ready</string>
+    <string name="nj_preset_whatsapp_desc">MP4 (H.264) up to 720p – plays and sends on every phone</string>
+    <string name="nj_preset_listen">🚗 For the car &amp; listening</string>
+    <string name="nj_preset_listen_desc">MP3 128 kbps with cover – saves space, all in the folder “NJ Listen”</string>
+    <string name="nj_page_videos">All videos on this page</string>
+    <string name="nj_page_scanning">Reading the page…</string>
+    <string name="nj_page_failed">Could not read this page</string>
+    <string name="nj_page_none">No videos found on this page</string>
+    <string name="nj_page_found">%1$d videos found</string>
+    <string name="nj_page_all">Select all</string>
+    <string name="nj_page_none_sel">Select none</string>
+    <string name="nj_page_download">Download selected (%1$d)</string>
 </resources>

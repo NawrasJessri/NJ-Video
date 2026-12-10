@@ -604,10 +604,13 @@
     <string name="nj_backup_restored">Wiederhergestellt (%1$d neue Einträge)</string>
     <string name="nj_backup_failed">Sicherungsdatei konnte nicht verarbeitet werden</string>
     <string name="nj_whats_new_title">Neu in Version %1$s</string>
-    <string name="nj_whats_new_body">• Neues NJ-Video-Logo: goldenes Glas-Design mit dem Foto des Entwicklers und klarem Download-Knopf – ohne Flagge
-• Behoben: Ein Tipp aufs Widget startet den Download wieder sofort (vorher kam nur „Zu Downloads hinzugefügt“, ohne dass geladen wurde)
-• Behoben: „Später laden“ lädt im Hintergrund jetzt zuverlässig zu Ende
-• Aus 3.4.1: Status-Seite mit vier Mappen – WhatsApp · Facebook · Instagram · Gespeichert</string>
+    <string name="nj_whats_new_body">• Suchen und laden ohne Link: Namen des Videos oder Lieds ins selbe Feld schreiben, dann „Video“ oder „Audio“
+• 📱 Bereit für WhatsApp: Video, das auf jedem Handy läuft und sich versenden lässt
+• 🚗 Fürs Auto &amp; Hören: leichtes MP3 mit Cover in einem Ordner
+• 🔎 Alle Videos einer Seite: von jeder Webseite auswählen und auf einmal laden
+• Sauberes MP3: Cover, Künstler und Titel ohne „Official Video“
+• Playlists automatisch nummeriert (01, 02 …)
+• Lädt von selbst weiter, wenn das Internet zurück ist, und weicht bei Formatfehlern aus</string>
     <string name="nj_whats_new_greeting">Mit herzlichen Grüßen vom Entwickler</string>
     <string name="nj_whats_new_ok">Los geht\'s</string>
     <string name="nj_about_dev">Idee &amp; Entwicklung</string>
@@ -1045,4 +1048,27 @@
     <string name="nj_status_recent">Zuletzt gespeichert</string>
     <string name="nj_status_recent_none">Gespeicherte Storys erscheinen hier</string>
     <string name="nj_status_add_w4b">Auch Status aus WhatsApp Business anzeigen</string>
+    <string name="nj_clean_audio">Sauberes MP3</string>
+    <string name="nj_clean_audio_desc">Cover, Künstler und Titel – ohne „Official Video“</string>
+    <string name="nj_numbering">Playlists nummerieren</string>
+    <string name="nj_numbering_desc">Dateien in Reihenfolge: 01 – , 02 – …</string>
+    <string name="nj_auto_resume">Automatisch fortsetzen</string>
+    <string name="nj_auto_resume_desc">Lädt von selbst weiter, sobald das Internet zurück ist – und weicht bei Formatfehlern aus</string>
+    <string name="nj_paste_or_search">Link einfügen oder suchen…</string>
+    <string name="nj_search_loading">Suche läuft…</string>
+    <string name="nj_search_error">Suche fehlgeschlagen – Internet prüfen und erneut versuchen</string>
+    <string name="nj_video_short">Video</string>
+    <string name="nj_audio_short">Audio</string>
+    <string name="nj_preset_whatsapp">📱 Bereit für WhatsApp</string>
+    <string name="nj_preset_whatsapp_desc">MP4 (H.264) bis 720p – läuft und versendet sich auf jedem Handy</string>
+    <string name="nj_preset_listen">🚗 Fürs Auto &amp; Hören</string>
+    <string name="nj_preset_listen_desc">MP3 128 kbit/s mit Cover – spart Platz, alles im Ordner „NJ Listen“</string>
+    <string name="nj_page_videos">Alle Videos dieser Seite</string>
+    <string name="nj_page_scanning">Seite wird gelesen…</string>
+    <string name="nj_page_failed">Diese Seite konnte nicht gelesen werden</string>
+    <string name="nj_page_none">Keine Videos auf dieser Seite gefunden</string>
+    <string name="nj_page_found">%1$d Videos gefunden</string>
+    <string name="nj_page_all">Alle auswählen</string>
+    <string name="nj_page_none_sel">Keine auswählen</string>
+    <string name="nj_page_download">Auswahl laden (%1$d)</string>
 </resources>

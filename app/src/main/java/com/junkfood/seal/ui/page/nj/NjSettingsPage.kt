@@ -6,6 +6,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.outlined.ClosedCaption
+import androidx.compose.material.icons.outlined.LibraryMusic
+import androidx.compose.material.icons.outlined.FormatListNumbered
+import androidx.compose.material.icons.outlined.Replay
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.FolderSpecial
 import androidx.compose.material.icons.outlined.Language
@@ -215,6 +218,40 @@ fun NjSettingsPage(
                     autoFolders = !autoFolders
                     NJ_AUTO_FOLDERS.updateBoolean(autoFolders)
                     App.applyNjFolders()
+                }
+                // 3.5.0: Smarter laden
+                var cleanAudio by remember { mutableStateOf(NjSmartDl.cleanAudio()) }
+                var numbering by remember { mutableStateOf(NjSmartDl.numbering()) }
+                var autoResume by remember { mutableStateOf(NjSmartDl.autoResume()) }
+                GlassRow(
+                    icon = Icons.Outlined.LibraryMusic,
+                    tint = GlassTint.Violet,
+                    title = stringResource(R.string.nj_clean_audio),
+                    subtitle = stringResource(R.string.nj_clean_audio_desc),
+                    checked = cleanAudio,
+                ) {
+                    cleanAudio = !cleanAudio
+                    NJ_CLEAN_AUDIO.updateBoolean(cleanAudio)
+                }
+                GlassRow(
+                    icon = Icons.Outlined.FormatListNumbered,
+                    tint = GlassTint.Blue,
+                    title = stringResource(R.string.nj_numbering),
+                    subtitle = stringResource(R.string.nj_numbering_desc),
+                    checked = numbering,
+                ) {
+                    numbering = !numbering
+                    NJ_NUMBERING.updateBoolean(numbering)
+                }
+                GlassRow(
+                    icon = Icons.Outlined.Replay,
+                    tint = GlassTint.Teal,
+                    title = stringResource(R.string.nj_auto_resume),
+                    subtitle = stringResource(R.string.nj_auto_resume_desc),
+                    checked = autoResume,
+                ) {
+                    autoResume = !autoResume
+                    NJ_AUTO_RESUME.updateBoolean(autoResume)
                 }
                 GlassRow(
                     icon = Icons.Outlined.ClosedCaption,

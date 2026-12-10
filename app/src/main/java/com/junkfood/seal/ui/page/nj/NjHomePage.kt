@@ -9,6 +9,7 @@ import androidx.compose.material.icons.outlined.ClosedCaption
 import androidx.compose.material.icons.outlined.ContentCut
 import androidx.compose.material.icons.outlined.PlaylistPlay
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material.icons.outlined.SignalCellularAlt
 import androidx.compose.material3.AlertDialog
@@ -124,6 +125,7 @@ fun NjHomePage(
     val scope = rememberCoroutineScope()
 
     var text by rememberSaveable { mutableStateOf(initialText) }
+    var searchNow by remember { mutableStateOf(0) }
     var clipboardUrl by remember { mutableStateOf<String?>(null) }
     var dismissedClip by rememberSaveable { mutableStateOf("") }
     var showMore by rememberSaveable { mutableStateOf(false) }
@@ -289,18 +291,19 @@ fun NjHomePage(
                         },
                         modifier = Modifier.weight(1f),
                         placeholder = {
-                            Text("https://…", color = c.inkSoft, fontSize = 16.sp)
+                            Text(stringResource(R.string.nj_paste_or_search), color = c.inkSoft, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         },
                         textStyle =
                             TextStyle(
                                 color = c.ink,
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                textDirection = TextDirection.Ltr,
+                                textDirection = if (urls.isEmpty() && text.isNotEmpty()) TextDirection.Content else TextDirection.Ltr,
                             ),
                         maxLines = 3,
                         keyboardOptions =
-                            KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
+                            KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Search),
+                        keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { searchNow++ }),
                         colors =
                             TextFieldDefaults.colors(
                                 focusedContainerColor = Color.Transparent,
@@ -386,6 +389,45 @@ fun NjHomePage(
             }
         }
 
+        // 3.5.0: Suchen und laden ohne Link (Entwurf أ)
+        val isQuery = NjSearch.isQuery(text, urls.isNotEmpty())
+        var searchHits by remember { mutableStateOf<List<NjSearch.Hit>>(emptyList()) }
+        var searchLoading by remember { mutableStateOf(false) }
+        var searchError by remember { mutableStateOf(false) }
+        LaunchedEffect(text, searchNow) {
+            if (!NjSearch.isQuery(text, urls.isNotEmpty())) { searchHits = emptyList(); searchError = false; return@LaunchedEffect }
+            kotlinx.coroutines.delay(if (searchNow > 0) 0 else 900)
+            searchLoading = true
+            searchError = false
+            val q = text
+            val r = withContext(Dispatchers.IO) { runCatching { NjSearch.search(q) } }
+            searchLoading = false
+            searchHits = r.getOrDefault(emptyList())
+            searchError = r.isFailure
+            if (r.isSuccess && searchHits.isNotEmpty()) NjSearch.remember(q)
+        }
+        if (isQuery || searchLoading)
+            NjSearchResults(
+                loading = searchLoading,
+                error = searchError,
+                hits = searchHits,
+                onVideo = { h ->
+                    text = h.url
+                    sheetAudio = false
+                    showQuality = true
+                },
+                onAudio = { h ->
+                    guarded {
+                        NjDownloads.enqueueAudio(downloader, listOf(h.url))
+                        ToastUtil.makeToast(context.getString(R.string.nj_added_to_queue))
+                        text = ""
+                        onOpenDownloads()
+                    }
+                },
+            )
+        else if (text.isEmpty())
+            NjRecentSearches { text = it }
+
         // Ein klarer Download-Weg (3.1.0): Mit Link → ein Vorschlag + eine Taste, sonst Video/Audio
         val smart = NjSmartLink.of(urls)
         if (smart == NjSmartLink.FbStory || smart == NjSmartLink.IgStory) {
@@ -453,6 +495,21 @@ fun NjHomePage(
                             )
                         }
                     }
+                // 3.5.0: Voreinstellungen „Jahiz li-WhatsApp“ / „Lis-sayyara wal-istimaa“
+                var preset by remember(audioPick) { mutableStateOf(false) }
+                if (smart != NjSmartLink.Playlist)
+                    Text(
+                        (if (preset) "✓ " else "") + stringResource(if (audioPick) R.string.nj_preset_listen else R.string.nj_preset_whatsapp),
+                        color = if (preset) Color.White else c.ink,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp,
+                        modifier = Modifier.clip(RoundedCornerShape(14.dp))
+                            .background(if (preset) (if (audioPick) GlassPalette.Gold else Color(0xFF25A24A)) else c.chip)
+                            .clickable { preset = !preset }
+                            .padding(horizontal = 12.dp, vertical = 7.dp),
+                    )
+                if (preset)
+                    Text(stringResource(if (audioPick) R.string.nj_preset_listen_desc else R.string.nj_preset_whatsapp_desc), color = c.inkSoft, fontSize = 12.sp)
                 if (habit != null && habit == audioPick)
                     Text("🧠 " + stringResource(if (habit) R.string.nj_habit_audio else R.string.nj_habit_video), color = c.inkSoft, fontSize = 12.sp)
                 if (metered && !audioPick && smart != NjSmartLink.Playlist)
@@ -472,6 +529,27 @@ fun NjHomePage(
                         }.padding(horizontal = 8.dp, vertical = 6.dp),
                     )
                 }
+                // 3.5.0: alle Videos einer normalen Webseite
+                var showPage by remember { mutableStateOf(false) }
+                if (smart != NjSmartLink.Playlist && urls.size == 1 && NjPageVideos.offerFor(urls.first()))
+                    Text(
+                        "🔎 " + stringResource(R.string.nj_page_videos),
+                        color = GlassPalette.Teal,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp,
+                        modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { showPage = true }.padding(horizontal = 8.dp, vertical = 4.dp),
+                    )
+                if (showPage)
+                    NjPageVideosDialog(urls.first(), audioPick, onDismiss = { showPage = false }) { picked ->
+                        showPage = false
+                        guarded {
+                            if (audioPick) NjDownloads.enqueueAudio(downloader, picked)
+                            else NjDownloads.enqueueVideo(downloader, picked, q, subs, rememberQuality = false)
+                            ToastUtil.makeToast(context.getString(R.string.nj_added_to_queue))
+                            text = ""
+                            onOpenDownloads()
+                        }
+                    }
                 if (smart != NjSmartLink.Playlist)
                     Text(
                         "⏰ " + stringResource(R.string.nj_later_btn),
@@ -501,8 +579,12 @@ fun NjHomePage(
                     }
                     val go = {
                         guarded {
-                            if (audioPick) NjDownloads.enqueueAudio(downloader, list)
-                            else NjDownloads.enqueueVideo(downloader, list, q, subs, rememberQuality = false)
+                            when {
+                                audioPick && preset -> NjDownloads.enqueueListen(downloader, list)
+                                audioPick -> NjDownloads.enqueueAudio(downloader, list)
+                                preset -> NjDownloads.enqueueWhatsApp(downloader, list)
+                                else -> NjDownloads.enqueueVideo(downloader, list, q, subs, rememberQuality = false)
+                            }
                             ToastUtil.makeToast(context.getString(R.string.nj_added_to_queue))
                             text = ""
                             onOpenDownloads()

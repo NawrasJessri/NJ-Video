@@ -730,9 +730,9 @@ Object.assign(window.NJ_I18N.ar, {
   share_msg: 'جرّب NJ Video – تنزيل الفيديو والصوت بسهولة، مجاني وبدون إعلانات:', copy_link: 'نسخ الرابط', open_site: 'فتح الموقع',
   stats_title: 'ساعدنا بإحصاء مجهول؟', stats_desc: 'نعدّ فقط عدد الأجهزة التي تستخدم البرنامج – بدون اسم أو رقم أو أي معرّف أو أي معلومات عن الفيديوهات. يمكنك إيقافه في أي وقت من الإعدادات.',
   stats_yes: 'نعم، أوافق', stats_no: 'لا، شكرًا', stats_setting: 'إحصاء مجهول', stats_setting_desc: 'عدّ الأجهزة فقط – بدون أي بيانات شخصية',
-  wn_sub: 'الإصدار 1.7.1:',
-  whats_new_body: '• شعار جديد لـ NJ Video: تصميم زجاجي ذهبي بزر تنزيل واضح\n• من 1.7: إضافة للمتصفح (Chrome و Edge) – فيديو أو صوت فقط بضغطة من الزر الأيمن',
-  whats_new_hl: '🧩|إضافة المتصفح|Chrome و Edge\n🖱️|الزر الأيمن|فيديو أو صوت فقط\n⚡|بضغطة واحدة|يفتح البرنامج ويبدأ التنزيل',
+  wn_sub: 'الإصدار 1.8.0:',
+  whats_new_body: '• اختصار جديد في كل ويندوز: Ctrl+Shift+D ينزّل الرابط المنسوخ فيديو، وCtrl+Shift+M صوتاً\n• يعمل حتى لو كان البرنامج مصغّراً بجانب الساعة\n• شعار جديد بتصميم زجاجي ذهبي',
+  whats_new_hl: '⌨️|Ctrl+Shift+D|فيديو من أي مكان\n🎵|Ctrl+Shift+M|صوت فقط\n✨|شعار جديد|زجاج ذهبي',
 });
 Object.assign(window.NJ_I18N.de, {
   err_network: 'Keine Internetverbindung', err_network_fix: 'Verbindung prüfen und mit ▶ erneut versuchen.',
@@ -758,9 +758,9 @@ Object.assign(window.NJ_I18N.de, {
   share_msg: 'Probier NJ Video – Videos und Audio einfach herunterladen, kostenlos und ohne Werbung:', copy_link: 'Link kopieren', open_site: 'Website öffnen',
   stats_title: 'Anonyme Zählung erlauben?', stats_desc: 'Gezählt wird nur, wie viele Geräte das Programm nutzen – ohne Namen, Nummern, Kennungen oder Angaben zu Videos. Jederzeit in den Einstellungen abschaltbar.',
   stats_yes: 'Ja, gern', stats_no: 'Nein, danke', stats_setting: 'Anonyme Zählung', stats_setting_desc: 'Nur Geräte zählen – keine persönlichen Daten',
-  wn_sub: 'Version 1.7.1:',
-  whats_new_body: '• Neues NJ-Video-Logo: goldenes Glas-Design mit klarem Download-Knopf\n• Aus 1.7: Browser-Erweiterung für Chrome und Edge – Video oder nur Audio per Rechtsklick',
-  whats_new_hl: '🧩|Browser-Erweiterung|Chrome und Edge\n🖱️|Rechtsklick|Video oder nur Audio\n⚡|Ein Klick|Öffnet das Programm und lädt sofort',
+  wn_sub: 'Version 1.8.0:',
+  whats_new_body: '• Neues Tastenkürzel überall in Windows: Strg+Umschalt+D lädt den kopierten Link als Video, Strg+Umschalt+M als Audio\n• Funktioniert auch, wenn das Programm neben der Uhr minimiert ist\n• Neues Logo im goldenen Glas-Design',
+  whats_new_hl: '⌨️|Strg+Umschalt+D|Video von überall\n🎵|Strg+Umschalt+M|Nur Audio\n✨|Neues Logo|Goldenes Glas',
 });
 Object.assign(window.NJ_I18N.en, {
   err_network: 'No internet connection', err_network_fix: 'Check your connection and press ▶ to retry.',
@@ -786,7 +786,7 @@ Object.assign(window.NJ_I18N.en, {
   share_msg: 'Try NJ Video – download video and audio easily, free and without ads:', copy_link: 'Copy link', open_site: 'Open website',
   stats_title: 'Allow anonymous counting?', stats_desc: 'We only count how many devices use the program – no names, numbers, identifiers or information about videos. You can turn it off any time in the settings.',
   stats_yes: 'Yes, sure', stats_no: 'No, thanks', stats_setting: 'Anonymous counting', stats_setting_desc: 'Counts devices only – no personal data',
-  wn_sub: 'Version 1.7.1:',
-  whats_new_body: '• New NJ Video logo: golden glass design with a clear download button\n• From 1.7: browser extension for Chrome and Edge – video or audio only from the right-click menu',
-  whats_new_hl: '🧩|Browser extension|Chrome and Edge\n🖱️|Right-click|Video or audio only\n⚡|One click|Opens the program and downloads right away',
+  wn_sub: 'Version 1.8.0:',
+  whats_new_body: '• New shortcut anywhere in Windows: Ctrl+Shift+D downloads the copied link as video, Ctrl+Shift+M as audio\n• Works even when the program is minimized next to the clock\n• New logo in a golden glass design',
+  whats_new_hl: '⌨️|Ctrl+Shift+D|Video from anywhere\n🎵|Ctrl+Shift+M|Audio only\n✨|New logo|Golden glass',
 });

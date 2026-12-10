@@ -1,6 +1,6 @@
 [package]
 name = "nj-video"
-version = "1.7.1"
+version = "1.8.0"
 description = "NJ Video – einfacher Video- und Audio-Downloader"
 authors = ["Nawras Jessri"]
 license = "GPL-3.0-or-later"
@@ -22,6 +22,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.10"
 trash = "5"
+tauri-plugin-global-shortcut = "2"
 
 [profile.release]
 codegen-units = 1

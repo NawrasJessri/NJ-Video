@@ -5,6 +5,9 @@
 - Portable (ohne Installation, ZIP entpacken und „NJ Video.exe“ starten): https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Portable.zip
 - Browser-Erweiterung für Chrome/Edge: https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Browser-Extension.zip
 
+### Neu in 1.8
+- **Tastenkürzel überall in Windows**: Strg+Umschalt+D lädt den kopierten Link als Video, Strg+Umschalt+M als Audio (Plugin `tauri-plugin-global-shortcut`)
+
 ### Neu in 1.7.1
 - **Neues Programmsymbol**: goldenes Glas-Design mit klarem Download-Knopf (wie die Android-App 3.4.2)
 

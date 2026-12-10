@@ -1,3 +1,15 @@
+## NJ Video 3.5.0
+
+**Neu** (Phase 1 der 17 Ideen – Entwürfe vom Nutzer an Claude delegiert: „wähle das Edelste, Modernste, Praktischste“)
+- **Suchen und laden ohne Link** (`NjSearch.kt`, Entwurf 2أ): Text ohne Link im Eingabefeld → YouTube-Suche per yt-dlp (`ytsearch12:`), Ergebnisliste mit Bild, Dauer, Kanal und Knöpfen 🎬 Video / 🎵 Audio; letzte Suchen als Chips; Tastatur mit Suchtaste
+- **📱 Bereit für WhatsApp** (`NjDownloads.enqueueWhatsApp`): Sortierung `res:720,vcodec:h264,acodec:aac,ext:mp4:m4a`
+- **🚗 Fürs Auto & Hören** (`enqueueListen`): MP3 ~128 kbit/s im Unterordner „NJ Listen“
+- **🔎 Alle Videos dieser Seite** (`NjPageVideos.kt`): nur für normale Webseiten; Liste mit Häkchen, „Alle auswählen“
+- **Sauberes MP3** (`NjSmartDl`): Cover einbetten, Metadaten, Titel ohne „(Official Video)“/„[HD]“/„| Lyrics“, „Künstler - Titel“ aufgeteilt
+- **Nummerierung** von Playlists: `%(playlist_index)02d - ` (nur bei Playlist-Einträgen)
+- **Automatisch fortsetzen**: `--retries/--fragment-retries 10`, bei Netzfehler Warten auf Netz und Neustart (max. 5×); Formatfehler → einmal `-f b/bv*+ba`; sonst Selbstheilung aus 3.4.0
+- Einstellungen: drei neue Schalter (Sauberes MP3, Playlists nummerieren, Automatisch fortsetzen)
+
 ## NJ Video 3.4.2
 
 **Neu** (Wunsch des Nutzers – aus ChatGPT-Entwürfen Nr. 6 → Variante ohne Flagge, „1“ gewählt)

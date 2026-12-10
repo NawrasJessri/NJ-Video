@@ -1161,6 +1161,26 @@ fn show_toast(app: &AppHandle, url: &str) {
     let _ = builder.build();
 }
 
+/// 1.8.0: Tastenkürzel überall in Windows – Strg+Umschalt+D lädt den kopierten Link als Video, Strg+Umschalt+M als Audio.
+fn register_hotkeys(app: &AppHandle) {
+    use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
+    let video = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::SHIFT), Code::KeyD);
+    let audio = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::SHIFT), Code::KeyM);
+    let plugin = tauri_plugin_global_shortcut::Builder::new()
+        .with_handler(move |app, sc, ev| {
+            if ev.state() != ShortcutState::Pressed { return; }
+            let is_audio = sc == &audio;
+            if sc != &video && !is_audio { return; }
+            let text = app.clipboard().read_text().unwrap_or_default();
+            let _ = app.emit("nj-quick", serde_json::json!({ "url": text, "audio": is_audio, "fromTray": true }));
+        })
+        .build();
+    if app.plugin(plugin).is_ok() {
+        let _ = app.global_shortcut().register(video);
+        let _ = app.global_shortcut().register(audio);
+    }
+}
+
 fn start_clipboard_watch(app: AppHandle) {
     std::thread::spawn(move || {
         let mut last = app.clipboard().read_text().unwrap_or_default();
@@ -1254,6 +1274,7 @@ fn main() {
             app.manage(items);
             start_clipboard_watch(app.handle().clone());
             std::thread::spawn(register_protocol);
+            register_hotkeys(app.handle());
             Ok(())
         })
         .on_window_event(|window, event| {

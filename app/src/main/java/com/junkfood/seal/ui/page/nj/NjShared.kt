@@ -148,6 +148,28 @@ object NjDownloads {
         }
     }
 
+    /** 3.5.0: „Jahiz li-WhatsApp“ – MP4 mit H.264/AAC (läuft auf jedem Handy), höchstens 720p. */
+    fun enqueueWhatsApp(downloader: DownloaderV2, urls: List<String>) {
+        val prefs = videoPreferences(NjQuality.Q720).copy(
+            formatSorting = true,
+            sortingFields = "res:720,vcodec:h264,acodec:aac,ext:mp4:m4a",
+            mergeToMkv = false,
+        )
+        urls.forEach { downloader.enqueue(Task(url = it, preferences = prefs)) }
+        NjHabits.record(urls, audio = false)
+    }
+
+    /** 3.5.0: „Für Auto & Hören“ – MP3 128 kbit/s (spart Speicher und Daten) im eigenen Ordner „NJ Listen“. */
+    fun enqueueListen(downloader: DownloaderV2, urls: List<String>) {
+        val prefs = audioPreferences().copy(
+            useCustomAudioPreset = true,
+            audioQuality = com.junkfood.seal.util.MEDIUM,
+            outputTemplate = "NJ Listen/" + DownloadUtil.OUTPUT_TEMPLATE_DEFAULT,
+        )
+        urls.forEach { downloader.enqueue(Task(url = it, preferences = prefs)) }
+        NjHabits.record(urls, audio = true)
+    }
+
     fun enqueueAudio(downloader: DownloaderV2, urls: List<String>) {
         val prefs = audioPreferences()
         urls.forEach { downloader.enqueue(Task(url = it, preferences = prefs)) }

@@ -751,6 +751,8 @@ object DownloadUtil {
                     if (sponsorBlock) {
                         addOption("--sponsorblock-remove", sponsorBlockCategory)
                     }
+                    // NJ 3.5.0: sauberes MP3, stabiles Laden, Ausweichformat
+                    com.junkfood.seal.ui.page.nj.NjSmartDl.addOptions(this, taskId, extractAudio)
 
                     if (createThumbnail) {
                         addOption("--write-thumbnail")
@@ -792,7 +794,13 @@ object DownloadUtil {
                             OUTPUT_TEMPLATE_CLIPS
                         }
 
-                    addOption("-o", outputBuilder.append(output).toString())
+                    addOption(
+                        "-o",
+                        outputBuilder
+                            .append(com.junkfood.seal.ui.page.nj.NjSmartDl.outputPrefix(if (playlistItem != 0 && downloadPlaylist) playlistUrl else "", splitByChapter || videoClips.isNotEmpty()))
+                            .append(output)
+                            .toString(),
+                    )
 
                     for (s in request.buildCommand()) Log.d(TAG, s)
                 }

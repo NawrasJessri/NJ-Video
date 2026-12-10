@@ -615,10 +615,13 @@
     <string name="nj_backup_restored">تمت الاستعادة (%1$d إدخال جديد)</string>
     <string name="nj_backup_failed">تعذّرت معالجة ملف النسخة الاحتياطية</string>
     <string name="nj_whats_new_title">الجديد في الإصدار %1$s</string>
-    <string name="nj_whats_new_body">• شعار جديد لـ NJ Video: تصميم زجاجي ذهبي بصورة المطوّر وزر تنزيل واضح – بدون علم
-• إصلاح: الضغط على الويدجت يبدأ التنزيل فوراً من جديد (كان يظهر «تمت الإضافة» دون أن يبدأ التنزيل)
-• إصلاح: «التنزيل لاحقاً» يكمل التنزيل بشكل موثوق في الخلفية
-• من 3.4.1: صفحة حالات بأربع مبوبات – واتساب · فيسبوك · إنستغرام · المحفوظة</string>
+    <string name="nj_whats_new_body">• ابحث ونزّل بدون رابط: اكتب اسم الفيديو أو الأغنية في الخانة نفسها، ثم اضغط «فيديو» أو «صوت»
+• 📱 جاهز لواتساب: فيديو يعمل ويُرسل على كل الهواتف
+• 🚗 للسيارة والاستماع: MP3 خفيف مع الغلاف في مجلد واحد
+• 🔎 كل فيديوهات الصفحة: اختر ما تريد من أي موقع ونزّله دفعة واحدة
+• MP3 نظيف: صورة الغلاف واسم الفنان وعنوان بدون «Official Video»
+• ترقيم تلقائي لقوائم التشغيل (01، 02 …)
+• يكمل التنزيل وحده عند عودة الإنترنت، ويجرّب صيغة أبسط إذا فشلت صيغة</string>
     <string name="nj_whats_new_greeting">مع تحيات المطوّر</string>
     <string name="nj_whats_new_ok">لنبدأ</string>
     <string name="nj_about_dev">فكرة وتطوير</string>
@@ -1056,4 +1059,27 @@
     <string name="nj_status_recent">آخر ما حفظته</string>
     <string name="nj_status_recent_none">القصص التي تحفظها ستظهر هنا</string>
     <string name="nj_status_add_w4b">أظهر حالات واتساب للأعمال أيضاً</string>
+    <string name="nj_clean_audio">MP3 نظيف</string>
+    <string name="nj_clean_audio_desc">صورة الغلاف واسم الفنان والعنوان – بدون «Official Video»</string>
+    <string name="nj_numbering">ترقيم القوائم</string>
+    <string name="nj_numbering_desc">الملفات بالترتيب: ‎01 – ، 02 – …</string>
+    <string name="nj_auto_resume">استئناف تلقائي</string>
+    <string name="nj_auto_resume_desc">يكمل وحده عند عودة الإنترنت – ويجرّب صيغة أبسط عند فشل صيغة</string>
+    <string name="nj_paste_or_search">الصق رابطاً أو ابحث…</string>
+    <string name="nj_search_loading">جارٍ البحث…</string>
+    <string name="nj_search_error">تعذّر البحث – تحقّق من الإنترنت وحاول مجدداً</string>
+    <string name="nj_video_short">فيديو</string>
+    <string name="nj_audio_short">صوت</string>
+    <string name="nj_preset_whatsapp">📱 جاهز لواتساب</string>
+    <string name="nj_preset_whatsapp_desc">MP4 بترميز H.264 حتى 720p – يعمل ويُرسل على كل الهواتف</string>
+    <string name="nj_preset_listen">🚗 للسيارة والاستماع</string>
+    <string name="nj_preset_listen_desc">MP3 بجودة 128 مع الغلاف – يوفّر المساحة، والكل في مجلد «NJ Listen»</string>
+    <string name="nj_page_videos">كل فيديوهات الصفحة</string>
+    <string name="nj_page_scanning">جارٍ قراءة الصفحة…</string>
+    <string name="nj_page_failed">تعذّرت قراءة هذه الصفحة</string>
+    <string name="nj_page_none">لم يُعثر على فيديوهات في هذه الصفحة</string>
+    <string name="nj_page_found">تم العثور على %1$d فيديو</string>
+    <string name="nj_page_all">تحديد الكل</string>
+    <string name="nj_page_none_sel">إلغاء التحديد</string>
+    <string name="nj_page_download">نزّل المحدد (%1$d)</string>
 </resources>

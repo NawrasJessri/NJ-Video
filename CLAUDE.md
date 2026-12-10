@@ -132,5 +132,12 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 
 - 3.4.2: Widget-Fix – `NjPasteActivity` schließt erst, wenn `App.isServiceRunning` (Android 12+ verbietet FGS-Start aus dem Hintergrund); `DownloadService.startForeground` in runCatching; `NjLaterWorker` wartet bis Downloads fertig.
 
+## Seit 3.5.0 / Windows 1.8.0 (17 Ideen, Phase 1)
+- Entwürfe der 17 Ideen: Nutzer hat die Wahl an Claude delegiert → 1أ(+ج Karaoke), 2أ, 3أ(+ج für Listen), 4أ, 5أ, untere Leiste mit 5. Taste „قوائمي“.
+- `NjSmartDl.kt` (Hook in `DownloadUtil` + `DownloaderV2.onFailure`): sauberes MP3, Nummerierung, Fortsetzen nach Netzabbruch, Ausweichformat.
+- `NjSearch.kt` (Suche im Startfeld), `NjPageVideos.kt`, `NjDownloads.enqueueWhatsApp/enqueueListen`.
+- Windows: `register_hotkeys` in main.rs (Strg+Umschalt+D/M).
+- Offen: Phase 2 (Player mit Liedtext/LRCLIB, „قوائمي“, Equalizer, Fahrmodus, Player-Widget, Android Auto), Phase 3 (Abgleichen & laden für Spotify/Anghami, Instagram-Highlights).
+
 ## Neue App-Ideen
 - Ausgewählte Ideen für eigene, neue Apps: `tools/ideen/neue-apps.md` – erst nach Einzelbesprechung beginnen.
