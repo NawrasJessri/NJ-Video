@@ -599,3 +599,25 @@ fun GlassDot(color: Color, modifier: Modifier = Modifier) {
 @Composable
 fun Modifier.blockTouches(): Modifier =
     this.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
+
+
+/**
+ * 4.0: Glas-Hülle für die übernommenen Seal-Seiten (erweiterte Einstellungen, Formate …).
+ * Hintergrund und Flächen werden durchsichtig, damit der Glas-Verlauf durchscheint;
+ * Dialoge und Blätter (surfaceContainerLow/High/Highest) bleiben deckend und gut lesbar.
+ */
+@Composable
+fun NjSealSkin(content: @Composable () -> Unit) {
+    val cs = androidx.compose.material3.MaterialTheme.colorScheme
+    GlassBackground {
+        val c = LocalGlassColors.current
+        val bar = if (c.isDark) Color(0xFF0E1B2E).copy(alpha = .86f) else Color.White.copy(alpha = .78f)
+        androidx.compose.material3.MaterialTheme(
+            colorScheme = cs.copy(background = Color.Transparent, surface = Color.Transparent, surfaceContainer = bar),
+            typography = androidx.compose.material3.MaterialTheme.typography,
+            shapes = androidx.compose.material3.MaterialTheme.shapes,
+        ) {
+            content()
+        }
+    }
+}

@@ -297,8 +297,8 @@
     <string name="enable_experimental_feature">Enable experimental feature?</string>
     <string name="clip_video_dialog_msg">Downloads using this feature will be delegated to FFmpeg to download selected sections of the video, this feature is still experimental and the cutting will not be completely accurate, not all formats support this feature and you may experience slower download speeds.</string>
     <string name="clip_video_desc">Make video clips in the format selection page</string>
-    <string name="embed_thumbnail" translatable="false">Embed thumbnail</string>
-    <string name="embed_thumbnail_desc" translatable="false">Embed thumbnails into videos</string>
+    <string name="embed_thumbnail">Embed thumbnail</string>
+    <string name="embed_thumbnail_desc">Embed thumbnails into videos</string>
     <string name="auto_update_disabled_msg">Auto-update is not available for %1$s builds. If you don\'t have %1$s installed on your device, or would like to preview upcoming new features in NJ Video, please consider %2$s.</string>
     <string name="switch_to_github_builds">switching to GitHub builds</string>
     <string name="okay">Okay</string>
@@ -1178,4 +1178,24 @@
     <string name="nj_report_desc">Prepares a message with your phone model and the last error – you send it yourself</string>
     <string name="nj_report_describe">Describe briefly what happened:</string>
     <string name="nj_report_send">Send report to the developer</string>
+    <string name="nj_settings_search">Search settings…</string>
+    <string name="nj_settings_none">Nothing found</string>
+    <string name="nj_onb_skip">Skip</string>
+    <string name="nj_onb_next">Next</string>
+    <string name="nj_onb_start">Let\'s go</string>
+    <string name="nj_onb1_title">Copy a link – done</string>
+    <string name="nj_onb1_body">Videos and music from YouTube, Facebook, Instagram, TikTok and many more sites.</string>
+    <string name="nj_onb1_p1">Copy the link in the app you are watching</string>
+    <string name="nj_onb1_p2">Open NJ Video – the link is already pasted</string>
+    <string name="nj_onb1_p3">Choose video or audio (MP3) and tap download</string>
+    <string name="nj_onb2_title">From anywhere, in one tap</string>
+    <string name="nj_onb2_body">You don\'t even have to open the app.</string>
+    <string name="nj_onb2_p1">Share → NJ Video: video, audio or for status</string>
+    <string name="nj_onb2_p2">Home-screen widget: paste &amp; download</string>
+    <string name="nj_onb2_p3">Quick tile and floating bubble</string>
+    <string name="nj_onb3_title">Your music, your status</string>
+    <string name="nj_onb3_body">Much more than a downloader.</string>
+    <string name="nj_onb3_p1">Player with lyrics, playlists and favorites</string>
+    <string name="nj_onb3_p2">Save WhatsApp status, Facebook and Instagram stories</string>
+    <string name="nj_onb3_p3">Vault, cleanup and much more in Settings</string>
 </resources>

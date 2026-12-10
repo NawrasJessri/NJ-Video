@@ -286,6 +286,7 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
                     onOpenStorage = { navController.navigate(Route.NJ_STORAGE) },
                     onOpenVault = { navController.navigate(Route.NJ_VAULT) },
                     onOpenClean = { navController.navigate(Route.NJ_CLEAN) },
+                    onOpenRoute = { navController.navigate(it) },
                 )
             }
             animatedComposable(Route.NJ_HISTORY) {
@@ -304,7 +305,7 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
             animatedComposable(Route.CLASSIC_HOME) {
                 DownloadPageV2(dialogViewModel = dialogViewModel, onMenuOpen = onNavigateBack)
             }
-            animatedComposable(Route.DOWNLOADS) { VideoListPage { onNavigateBack() } }
+            animatedComposable(Route.DOWNLOADS) { com.junkfood.seal.ui.glass.NjSealSkin { VideoListPage { onNavigateBack() } } }
             animatedComposableVariant(Route.TASK_LIST) {
                 TaskListPage(
                     onNavigateBack = onNavigateBack,
@@ -383,7 +384,20 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
         if (!disclaimerOk) {
             BackHandler {}
             com.junkfood.seal.ui.page.nj.NjInAppLanguage {
-                com.junkfood.seal.ui.page.nj.NjConsentScreen(onAccept = { NjDisclaimer.accept() })
+                com.junkfood.seal.ui.page.nj.NjConsentScreen(onAccept = {
+                    // 4.0: Erstinstallation → Einführung statt „Was ist neu“
+                    NjWhatsNew.markSeen(App.packageInfo.versionName.toString())
+                    com.junkfood.seal.ui.page.nj.NjOnboarding.pending.value = true
+                    NjDisclaimer.accept()
+                })
+            }
+        }
+
+        val onboarding by com.junkfood.seal.ui.page.nj.NjOnboarding.pending.collectAsStateWithLifecycle()
+        if (disclaimerOk && onboarding) {
+            BackHandler { com.junkfood.seal.ui.page.nj.NjOnboarding.done() }
+            com.junkfood.seal.ui.page.nj.NjInAppLanguage {
+                com.junkfood.seal.ui.page.nj.NjOnboardingScreen(onDone = { com.junkfood.seal.ui.page.nj.NjOnboarding.done() })
             }
         }
 
@@ -422,7 +436,7 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
         }
 
         // Anonyme Zählung (3.1.0): einmal fragen – nicht in derselben Sitzung wie „Was ist neu“
-        val hadWhatsNew = remember(disclaimerOk) { showWhatsNew }
+        val hadWhatsNew = remember(disclaimerOk) { showWhatsNew || com.junkfood.seal.ui.page.nj.NjOnboarding.pending.value }
         var askStats by remember { mutableStateOf(com.junkfood.seal.ui.page.nj.NjStats.choice() == 0) }
         LaunchedEffect(Unit) { com.junkfood.seal.ui.page.nj.NjStats.ping() }
         if (askStats && settled && disclaimerOk && !hadWhatsNew && !showWhatsNew && !kids && (!NjLock.lockEnabled() || unlockedNow))
@@ -459,24 +473,24 @@ fun NavGraphBuilder.settingsGraph(
     cookiesViewModel: CookiesViewModel,
 ) {
     navigation(startDestination = Route.SETTINGS_PAGE, route = Route.SETTINGS) {
-        animatedComposable(Route.DOWNLOAD_DIRECTORY) {
+        glassComposable(Route.DOWNLOAD_DIRECTORY) {
             DownloadDirectoryPreferences(onNavigateBack)
         }
-        animatedComposable(Route.SETTINGS_PAGE) {
+        glassComposable(Route.SETTINGS_PAGE) {
             SettingsPage(onNavigateBack = onNavigateBack, onNavigateTo = onNavigateTo)
         }
-        animatedComposable(Route.GENERAL_DOWNLOAD_PREFERENCES) {
+        glassComposable(Route.GENERAL_DOWNLOAD_PREFERENCES) {
             GeneralDownloadPreferences(onNavigateBack = { onNavigateBack() }) {
                 onNavigateTo(Route.TEMPLATE)
             }
         }
-        animatedComposable(Route.DOWNLOAD_FORMAT) {
+        glassComposable(Route.DOWNLOAD_FORMAT) {
             DownloadFormatPreferences(onNavigateBack = onNavigateBack) {
                 onNavigateTo(Route.SUBTITLE_PREFERENCES)
             }
         }
-        animatedComposable(Route.SUBTITLE_PREFERENCES) { SubtitlePreference { onNavigateBack() } }
-        animatedComposable(Route.ABOUT) {
+        glassComposable(Route.SUBTITLE_PREFERENCES) { SubtitlePreference { onNavigateBack() } }
+        glassComposable(Route.ABOUT) {
             AboutPage(
                 onNavigateBack = onNavigateBack,
                 onNavigateToCreditsPage = { onNavigateTo(Route.CREDITS) },
@@ -484,37 +498,37 @@ fun NavGraphBuilder.settingsGraph(
                 onNavigateToDonatePage = { onNavigateTo(Route.DONATE) },
             )
         }
-        animatedComposable(Route.DONATE) { SponsorsPage(onNavigateBack) }
-        animatedComposable(Route.CREDITS) { CreditsPage(onNavigateBack) }
-        animatedComposable(Route.AUTO_UPDATE) { UpdatePage(onNavigateBack) }
-        animatedComposable(Route.APPEARANCE) {
+        glassComposable(Route.DONATE) { SponsorsPage(onNavigateBack) }
+        glassComposable(Route.CREDITS) { CreditsPage(onNavigateBack) }
+        glassComposable(Route.AUTO_UPDATE) { UpdatePage(onNavigateBack) }
+        glassComposable(Route.APPEARANCE) {
             AppearancePreferences(onNavigateBack = onNavigateBack, onNavigateTo = onNavigateTo)
         }
-        animatedComposable(Route.INTERACTION) { InteractionPreferencePage(onBack = onNavigateBack) }
-        animatedComposable(Route.LANGUAGES) { LanguagePage { onNavigateBack() } }
-        animatedComposable(Route.DOWNLOAD_DIRECTORY) {
+        glassComposable(Route.INTERACTION) { InteractionPreferencePage(onBack = onNavigateBack) }
+        glassComposable(Route.LANGUAGES) { LanguagePage { onNavigateBack() } }
+        glassComposable(Route.DOWNLOAD_DIRECTORY) {
             DownloadDirectoryPreferences { onNavigateBack() }
         }
-        animatedComposable(Route.TEMPLATE) {
+        glassComposable(Route.TEMPLATE) {
             TemplateListPage(onNavigateBack = onNavigateBack) {
                 onNavigateTo(Route.TEMPLATE_EDIT id it)
             }
         }
-        animatedComposable(
+        glassComposable(
             Route.TEMPLATE_EDIT arg Route.TEMPLATE_ID,
             arguments = listOf(navArgument(Route.TEMPLATE_ID) { type = NavType.IntType }),
         ) {
             TemplateEditPage(onNavigateBack, it.arguments?.getInt(Route.TEMPLATE_ID) ?: -1)
         }
-        animatedComposable(Route.DARK_THEME) { DarkThemePreferences { onNavigateBack() } }
-        animatedComposable(Route.NETWORK_PREFERENCES) {
+        glassComposable(Route.DARK_THEME) { DarkThemePreferences { onNavigateBack() } }
+        glassComposable(Route.NETWORK_PREFERENCES) {
             NetworkPreferences(
                 navigateToCookieProfilePage = { onNavigateTo(Route.COOKIE_PROFILE) }
             ) {
                 onNavigateBack()
             }
         }
-        animatedComposable(Route.COOKIE_PROFILE) {
+        glassComposable(Route.COOKIE_PROFILE) {
             CookieProfilePage(
                 cookiesViewModel = cookiesViewModel,
                 navigateToCookieGeneratorPage = { onNavigateTo(Route.COOKIE_GENERATOR_WEBVIEW) },
@@ -528,8 +542,15 @@ fun NavGraphBuilder.settingsGraph(
                 CookieManager.getInstance().flush()
             }
         }
-        animatedComposable(Route.TROUBLESHOOTING) {
+        glassComposable(Route.TROUBLESHOOTING) {
             TroubleShootingPage(onNavigateTo = onNavigateTo, onBack = onNavigateBack)
         }
     }
 }
+
+/** 4.0: Seal-Seiten im Glas-Design (Hintergrund + durchsichtige Flächen). */
+private fun NavGraphBuilder.glassComposable(
+    route: String,
+    arguments: List<androidx.navigation.NamedNavArgument> = emptyList(),
+    content: @Composable androidx.compose.animation.AnimatedVisibilityScope.(androidx.navigation.NavBackStackEntry) -> Unit,
+) = animatedComposable(route, arguments) { entry -> com.junkfood.seal.ui.glass.NjSealSkin { content(entry) } }

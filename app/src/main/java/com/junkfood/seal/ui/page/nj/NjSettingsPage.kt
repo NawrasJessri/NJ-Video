@@ -87,6 +87,13 @@ import com.junkfood.seal.util.ToastUtil
 import com.junkfood.seal.util.UpdateUtil
 import com.junkfood.seal.util.YT_DLP_AUTO_UPDATE
 import com.junkfood.seal.util.YT_DLP_VERSION
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
+import com.junkfood.seal.ui.common.Route
+import com.junkfood.seal.ui.glass.GlassPalette
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -99,6 +106,7 @@ fun NjSettingsPage(
     onOpenStorage: () -> Unit = {},
     onOpenVault: () -> Unit = {},
     onOpenClean: () -> Unit = {},
+    onOpenRoute: (String) -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -153,18 +161,27 @@ fun NjSettingsPage(
             }
         }
 
+    // 4.0: Suche + Sprung zum Abschnitt
+    val scroll = rememberScrollState()
+    val sectionY = remember { androidx.compose.runtime.mutableStateMapOf<Int, Int>() }
+    var query by remember { mutableStateOf("") }
     Column(
         modifier =
             Modifier.fillMaxSize()
                 .statusBarsPadding()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scroll)
                 .padding(horizontal = 18.dp)
                 .padding(top = 10.dp, bottom = bottomPadding + 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         GlassPageTitle(stringResource(R.string.nj_tab_settings))
+        NjSettingsSearch(query, { query = it }) { e ->
+            query = ""
+            if (e.route != null) onOpenRoute(e.route)
+            else scope.launch { scroll.animateScrollTo((sectionY[e.section] ?: 0)) }
+        }
 
-        GlassSectionTitle(stringResource(R.string.nj_section_look))
+        GlassSectionTitle(stringResource(R.string.nj_section_look), Modifier.onGloballyPositioned { sectionY[R.string.nj_section_look] = it.positionInParent().y.toInt() })
         GlassCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(6.dp)) {
                 GlassRow(
@@ -186,7 +203,7 @@ fun NjSettingsPage(
             }
         }
 
-        GlassSectionTitle(stringResource(R.string.nj_section_downloads))
+        GlassSectionTitle(stringResource(R.string.nj_section_downloads), Modifier.onGloballyPositioned { sectionY[R.string.nj_section_downloads] = it.positionInParent().y.toInt() })
         GlassCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(6.dp)) {
                 GlassRow(
@@ -308,7 +325,7 @@ fun NjSettingsPage(
             }
         }
 
-        GlassSectionTitle(stringResource(R.string.nj_section_quick))
+        GlassSectionTitle(stringResource(R.string.nj_section_quick), Modifier.onGloballyPositioned { sectionY[R.string.nj_section_quick] = it.positionInParent().y.toInt() })
         GlassCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(6.dp)) {
                 GlassRow(
@@ -349,7 +366,7 @@ fun NjSettingsPage(
             }
         }
 
-        GlassSectionTitle(stringResource(R.string.nj_section_updates))
+        GlassSectionTitle(stringResource(R.string.nj_section_updates), Modifier.onGloballyPositioned { sectionY[R.string.nj_section_updates] = it.positionInParent().y.toInt() })
         GlassCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(6.dp)) {
                 GlassRow(
@@ -411,7 +428,7 @@ fun NjSettingsPage(
             }
         }
 
-        GlassSectionTitle(stringResource(R.string.nj_section_family))
+        GlassSectionTitle(stringResource(R.string.nj_section_family), Modifier.onGloballyPositioned { sectionY[R.string.nj_section_family] = it.positionInParent().y.toInt() })
         GlassCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(6.dp)) {
                 GlassRow(
@@ -475,7 +492,7 @@ fun NjSettingsPage(
             }
         }
 
-        GlassSectionTitle(stringResource(R.string.nj_section_backup))
+        GlassSectionTitle(stringResource(R.string.nj_section_backup), Modifier.onGloballyPositioned { sectionY[R.string.nj_section_backup] = it.positionInParent().y.toInt() })
         GlassCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(6.dp)) {
                 GlassRow(
@@ -497,7 +514,7 @@ fun NjSettingsPage(
             }
         }
 
-        GlassSectionTitle(stringResource(R.string.nj_section_more))
+        GlassSectionTitle(stringResource(R.string.nj_section_more), Modifier.onGloballyPositioned { sectionY[R.string.nj_section_more] = it.positionInParent().y.toInt() })
         GlassCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(6.dp)) {
                 GlassRow(
@@ -666,4 +683,107 @@ fun <T> NjChoiceDialog(
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+/** 4.0: Suchindex der Einstellungen (Titel, Beschreibung, Abschnitt; Seal-Seiten mit Route). */
+internal data class NjSetEntry(val title: Int, val desc: Int, val section: Int, val route: String? = null)
+
+internal val njSettingsIndex =
+    listOf(
+        NjSetEntry(R.string.nj_language, 0, R.string.nj_section_look),
+        NjSetEntry(R.string.nj_dark_mode, 0, R.string.nj_section_look),
+        NjSetEntry(R.string.nj_wifi_only, R.string.nj_wifi_only_desc, R.string.nj_section_downloads),
+        NjSetEntry(R.string.nj_notify_done, 0, R.string.nj_section_downloads),
+        NjSetEntry(R.string.nj_auto_folders, 0, R.string.nj_section_downloads),
+        NjSetEntry(R.string.nj_clean_audio, R.string.nj_clean_audio_desc, R.string.nj_section_downloads),
+        NjSetEntry(R.string.nj_numbering, R.string.nj_numbering_desc, R.string.nj_section_downloads),
+        NjSetEntry(R.string.nj_auto_resume, R.string.nj_auto_resume_desc, R.string.nj_section_downloads),
+        NjSetEntry(R.string.nj_subtitles, R.string.nj_subtitles_desc, R.string.nj_section_downloads),
+        NjSetEntry(R.string.nj_translate, R.string.nj_translate_desc, R.string.nj_section_downloads),
+        NjSetEntry(R.string.nj_translate_lang, 0, R.string.nj_section_downloads),
+        NjSetEntry(R.string.nj_bubble_title, R.string.nj_bubble_desc, R.string.nj_section_quick),
+        NjSetEntry(R.string.nj_battery_title, R.string.nj_battery_desc, R.string.nj_section_quick),
+        NjSetEntry(R.string.nj_check_update, R.string.nj_check_update_desc, R.string.nj_section_updates),
+        NjSetEntry(R.string.nj_ytdlp_auto, R.string.nj_ytdlp_auto_desc, R.string.nj_section_updates),
+        NjSetEntry(R.string.nj_ytdlp_now, 0, R.string.nj_section_updates),
+        NjSetEntry(R.string.nj_kids_title, R.string.nj_kids_desc, R.string.nj_section_family),
+        NjSetEntry(R.string.nj_lock, R.string.nj_lock_desc, R.string.nj_section_family),
+        NjSetEntry(R.string.nj_fingerprint, 0, R.string.nj_section_family),
+        NjSetEntry(R.string.nj_change_pin, 0, R.string.nj_section_family),
+        NjSetEntry(R.string.nj_kids_timer, R.string.nj_kids_timer_desc, R.string.nj_section_family),
+        NjSetEntry(R.string.nj_backup_export, R.string.nj_backup_export_desc, R.string.nj_section_backup),
+        NjSetEntry(R.string.nj_backup_import, R.string.nj_backup_import_desc, R.string.nj_section_backup),
+        NjSetEntry(R.string.nj_vault, R.string.nj_vault_desc, R.string.nj_section_more),
+        NjSetEntry(R.string.nj_clean, R.string.nj_clean_desc, R.string.nj_section_more),
+        NjSetEntry(R.string.nj_storage, R.string.nj_storage_desc, R.string.nj_section_more),
+        NjSetEntry(R.string.nj_all_settings, R.string.nj_all_settings_desc, R.string.nj_section_more),
+        NjSetEntry(R.string.nj_share_app, 0, R.string.nj_section_more),
+        NjSetEntry(R.string.nj_occ_setting, R.string.nj_occ_setting_desc, R.string.nj_section_more),
+        NjSetEntry(R.string.nj_stats_title, R.string.nj_stats_desc, R.string.nj_section_more),
+        NjSetEntry(R.string.nj_about, 0, R.string.nj_section_more),
+        NjSetEntry(R.string.general_settings, R.string.general_settings_desc, R.string.nj_all_settings, Route.GENERAL_DOWNLOAD_PREFERENCES),
+        NjSetEntry(R.string.download_directory, R.string.download_directory_desc, R.string.nj_all_settings, Route.DOWNLOAD_DIRECTORY),
+        NjSetEntry(R.string.format, R.string.format_settings_desc, R.string.nj_all_settings, Route.DOWNLOAD_FORMAT),
+        NjSetEntry(R.string.network, R.string.network_settings_desc, R.string.nj_all_settings, Route.NETWORK_PREFERENCES),
+        NjSetEntry(R.string.custom_command, R.string.custom_command_desc, R.string.nj_all_settings, Route.TEMPLATE),
+        NjSetEntry(R.string.look_and_feel, R.string.display_settings, R.string.nj_all_settings, Route.APPEARANCE),
+        NjSetEntry(R.string.interface_and_interaction, R.string.settings_before_download, R.string.nj_all_settings, Route.INTERACTION),
+        NjSetEntry(R.string.trouble_shooting, R.string.trouble_shooting_desc, R.string.nj_all_settings, Route.TROUBLESHOOTING),
+        NjSetEntry(R.string.subtitle, 0, R.string.nj_all_settings, Route.SUBTITLE_PREFERENCES),
+        NjSetEntry(R.string.cookies, 0, R.string.nj_all_settings, Route.COOKIE_PROFILE)
+    )
+
+/** Suchfeld; bei Eingabe erscheint eine Trefferliste (Titel + Abschnitt). */
+@Composable
+internal fun NjSettingsSearch(query: String, onQuery: (String) -> Unit, onPick: (NjSetEntry) -> Unit) {
+    val c = LocalGlassColors.current
+    val context = LocalContext.current
+    GlassCard(Modifier.fillMaxWidth(), shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)) {
+        androidx.compose.foundation.layout.Row(
+            Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        ) {
+            androidx.compose.material3.Icon(Icons.Outlined.Search, null, tint = c.inkSoft)
+            androidx.compose.foundation.text.BasicTextField(
+                value = query,
+                onValueChange = onQuery,
+                singleLine = true,
+                textStyle = androidx.compose.ui.text.TextStyle(color = c.ink, fontSize = 15.sp),
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(GlassPalette.Gold),
+                modifier = Modifier.weight(1f).padding(horizontal = 10.dp, vertical = 12.dp),
+                decorationBox = { inner ->
+                    if (query.isEmpty()) Text(stringResource(R.string.nj_settings_search), color = c.inkSoft, fontSize = 15.sp)
+                    inner()
+                },
+            )
+            if (query.isNotEmpty())
+                androidx.compose.material3.IconButton(onClick = { onQuery("") }) {
+                    androidx.compose.material3.Icon(Icons.Outlined.Close, null, tint = c.inkSoft)
+                }
+        }
+    }
+    if (query.isBlank()) return
+    val q = query.trim().lowercase()
+    val hits =
+        njSettingsIndex.filter { e ->
+            val t = context.getString(e.title).lowercase()
+            val d = if (e.desc != 0) context.getString(e.desc).lowercase() else ""
+            t.contains(q) || d.contains(q)
+        }
+    GlassCard(Modifier.fillMaxWidth(), strong = true) {
+        Column(Modifier.padding(6.dp)) {
+            if (hits.isEmpty())
+                Text(stringResource(R.string.nj_settings_none), color = c.inkSoft, fontSize = 14.sp, modifier = Modifier.padding(14.dp))
+            hits.take(12).forEach { e ->
+                GlassRow(
+                    icon = if (e.route != null) Icons.Outlined.Tune else Icons.Outlined.Search,
+                    tint = if (e.route != null) GlassTint.Slate else GlassTint.Gold,
+                    title = stringResource(e.title),
+                    subtitle = stringResource(e.section),
+                ) {
+                    onPick(e)
+                }
+            }
+        }
+    }
 }
