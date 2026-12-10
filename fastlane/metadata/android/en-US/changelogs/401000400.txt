@@ -1,0 +1,4 @@
+• 🎧 New: “What song is this?” – listen 10 seconds, get title and artist and download as MP3
+• 🎬 Recognise songs inside videos and audio files
+• 🕘 “Recently recognised” list stays on your phone
+• 🔒 Microphone only when you tap

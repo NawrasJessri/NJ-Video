@@ -40,6 +40,9 @@ object NjBus {
     /** Musik-Benachrichtigung/Widget → Player für den aktuellen Titel öffnen (3.6.0) */
     val openMusic = MutableStateFlow(false)
 
+    /** Verknüpfung/Player → Seite „Was ist das für ein Lied?“ (4.1.0) */
+    val openSongId = MutableStateFlow(false)
+
     /** Widget „Status“ → Status-Tab öffnen */
     val openStatus = MutableStateFlow(false)
 

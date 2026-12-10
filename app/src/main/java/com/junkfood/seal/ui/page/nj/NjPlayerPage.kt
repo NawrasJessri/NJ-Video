@@ -22,6 +22,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Forward10
+import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.Loop
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.Pause
@@ -237,6 +238,11 @@ fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
                         NjPip.enter(activity, player)
                     }
             }
+        // 4.1.0: Lied an dieser Stelle erkennen
+        NjVideoChip(Icons.Outlined.GraphicEq, stringResource(R.string.nj_sid_here), Modifier.fillMaxWidth()) {
+            NjSongId.pending.value = path to player.currentPosition
+            NjBus.openSongId.value = true
+        }
         if (!audio)
             Text("💡 " + stringResource(R.string.nj_gesture_hint), color = c.inkSoft, fontSize = 12.sp, lineHeight = 18.sp)
 

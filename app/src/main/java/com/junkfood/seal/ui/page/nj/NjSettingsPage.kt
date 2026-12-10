@@ -724,6 +724,7 @@ internal val njSettingsIndex =
         NjSetEntry(R.string.nj_vault, R.string.nj_vault_desc, R.string.nj_section_more),
         NjSetEntry(R.string.nj_clean, R.string.nj_clean_desc, R.string.nj_section_more),
         NjSetEntry(R.string.nj_recap_card, 0, R.string.nj_section_more),
+        NjSetEntry(R.string.nj_sid_title, R.string.nj_sid_card_desc, R.string.nj_section_more, Route.NJ_SONGID),
         NjSetEntry(R.string.nj_storage, R.string.nj_storage_desc, R.string.nj_section_more),
         NjSetEntry(R.string.nj_all_settings, R.string.nj_all_settings_desc, R.string.nj_section_more),
         NjSetEntry(R.string.nj_share_app, 0, R.string.nj_section_more),

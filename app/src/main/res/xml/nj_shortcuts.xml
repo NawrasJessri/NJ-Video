@@ -36,4 +36,17 @@
             <extra android:name="nj_open_status" android:value="true" />
         </intent>
     </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_round"
+        android:shortcutId="nj_song_id"
+        android:shortcutLongLabel="@string/nj_sid_title"
+        android:shortcutShortLabel="@string/nj_sid_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="com.junkfood.seal.MainActivity"
+            android:targetPackage="com.nawrasjessri.njvideo">
+            <extra android:name="nj_open_songid" android:value="true" />
+        </intent>
+    </shortcut>
 </shortcuts>
