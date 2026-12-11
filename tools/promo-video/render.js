@@ -1,5 +1,6 @@
 // Erzeugt das Erklärvideo als MP4 (720x1280, 25 fps) aus video.html.
 // Aufruf:  node tools/promo-video/render.js [ausgabe.mp4] [--preview] [--audio=musik.wav] [--lang=de]
+// Ohne --audio: interaktiver Ton aus motion.js-Ereignissen (sound.py: lebendige Musik + Klänge für jede Bewegung).
 // Benötigt: Playwright (Chromium) und ffmpeg. Die Versionsnummer wird aus buildSrc gelesen.
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
@@ -30,6 +31,7 @@ const out = path.resolve(args.find((a) => !a.startsWith('--')) || `NJ-Video-${ve
   await page.goto('file://' + path.join(__dirname, htmlFile) + '?v=' + version + (lang ? '&lang=' + lang : ''));
   await page.evaluate(() => document.fonts.ready);
   const total = await page.evaluate(() => window.TOTAL_MS);
+  const sfx = await page.evaluate(() => window.SFX || { events: [], cuts: [] });
   if (preview) {
     const times = opt('times', '3000,8500,12500,19000,23000,30500,36000,46500,55000').split(',').map(Number);
     for (const t of times) {
@@ -44,10 +46,18 @@ const out = path.resolve(args.find((a) => !a.startsWith('--')) || `NJ-Video-${ve
   }
   await browser.close();
   if (!preview) {
-    const audioIn = audio ? ['-i', path.resolve(audio)] : ['-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo'];
+    let audioPath = audio ? path.resolve(audio) : '';
+    if (!audioPath) {
+      // Interaktiver Ton: Musik + Klänge passend zu Tippen, Wischen, Pop und Szenenwechseln
+      const ev = path.join(dir, 'sfx.json');
+      fs.writeFileSync(ev, JSON.stringify(sfx));
+      audioPath = path.join(dir, 'sound.wav');
+      execFileSync('python3', [path.join(__dirname, 'sound.py'), ev, audioPath, String(total / 1000)], { stdio: 'inherit' });
+    }
+    const audioIn = ['-i', audioPath];
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(fps), '-i', path.join(dir, 'f_%05d.jpg'),
       ...audioIn, '-shortest', '-c:v', 'libx264', '-pix_fmt', 'yuv420p',
-      '-crf', '20', '-preset', 'medium', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', audio ? '160k' : '96k', out]);
+      '-crf', '20', '-preset', 'medium', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '192k', out]);
     console.log('Video:', out, 'Version', version);
   }
   fs.rmSync(dir, { recursive: true, force: true });

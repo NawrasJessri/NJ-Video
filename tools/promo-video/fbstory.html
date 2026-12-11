@@ -339,6 +339,7 @@ html,body{width:720px;height:1280px;overflow:hidden;font-family:Cairo,sans-serif
   <div class="disc">للاستخدام الشخصي فقط · يُرجى احترام حقوق المؤلف</div>
 </section>
 </div>
+<script src="motion.js"></script>
 <script>
 const DE={"الخلاصة": "Kurz gesagt", "←": "→", "الإصدار": "Version", "امسح الرمز للتنزيل": "Code scannen und laden", "جرّبه الآن!": "Jetzt ausprobieren!", "للاستخدام الشخصي فقط · يُرجى احترام حقوق المؤلف": "Nur für den privaten Gebrauch · Bitte Urheberrechte beachten", "الرئيسية": "Start", "التنزيلات": "Downloads", "الحالات": "Status", "الإعدادات": "Einstellungen", "📖 احفظ قصص فيسبوك": "📖 Facebook-Stories speichern", "تسجيل دخول مرة – وتنزيل بضغطة": "Einmal anmelden – mit einem Tipp laden", "البداية": "Los geht’s", "افتح «قصص فيسبوك»": "»Facebook-Stories« öffnen", "من صفحة «الحالات» – أو الصق رابط القصة": "Unter »Status« – oder Story-Link einfügen", "حالات واتساب": "WhatsApp-Status", "واتساب": "WhatsApp", "للأعمال": "Business", "المحفوظة": "Gespeichert", "قصص فيسبوك": "Facebook-Stories", "افتح القصة واحفظها – تسجيل الدخول يبقى في هاتفك فقط": "Story öffnen und speichern – Anmeldung bleibt auf dem Handy", "‹": "›", "الخطوة ١ – مرة واحدة فقط": "Schritt 1 – nur einmal", "سجّل الدخول إلى فيسبوك": "Bei Facebook anmelden", "🔒 الدخول يبقى على هاتفك فقط": "🔒 Die Anmeldung bleibt auf deinem Handy", "اختر قصة ثم اضغط زر التنزيل": "Story wählen, dann Laden tippen", "تسجيل الدخول": "Anmelden", "الخطوة ٢": "Schritt 2", "تُفتح قائمة القصص وحدها": "Die Story-Liste öffnet sich", "اختر القصة التي تريدها – وزر «📚 القصص» يعيدك إليها": "Story antippen – »📚 Stories« führt zurück", "📚 القصص": "📚 Stories", "القصص": "Stories", "رنا": "Rana", "أبو سامي": "Abu Sami", "ليلى": "Laila", "مطعم الياسمين": "Restaurant Jasmin", "⬇ نزّل هذه القصة": "⬇ Diese Story laden", "الخطوة ٣": "Schritt 3", "اضغط «⬇ نزّل هذه القصة»": "»⬇ Diese Story laden« tippen", "والقصة تعمل أمامك": "während die Story läuft", "تم ✔": "Fertig ✔", "القصة محفوظة في هاتفك": "Die Story ist auf deinem Handy", "الفيديو في NJ Video/Video/Facebook": "Video in NJ Video/Video/Facebook", "رحلة جميلة 🌅": "Schöne Reise 🌅", "تم الحفظ ✔ – الفيديو في NJ Video/Video/Facebook": "Gespeichert ✔ – Video in NJ Video/Video/Facebook", "🔐": "🔐", "سجّل الدخول": "Anmelden", "مرة واحدة": "nur einmal", "اختر": "Wählen", "قصة": "eine Story", "نزّل": "Laden", "بضغطة": "mit einem Tipp", "🔒 بياناتك لا تغادر هاتفك · احفظ للاستخدام الخاص فقط": "🔒 Deine Daten bleiben auf dem Handy · nur für privaten Gebrauch"};
 const qp=new URLSearchParams(location.search), v=qp.get('v');
@@ -352,6 +353,7 @@ if(qp.get('lang')==='de'){
   document.querySelectorAll('.name').forEach(e=>e.style.direction='rtl');
   document.querySelectorAll('.login .in,.login .lb').forEach(e=>e.style.direction='ltr');
 } if(v) document.querySelectorAll('.ver').forEach(e=>e.textContent=v);
+if(window.NJMotion) NJMotion.init();
 document.getAnimations().forEach(a=>a.pause());
 window.seek=(ms)=>{document.getAnimations().forEach(a=>{a.currentTime=ms});};
 window.TOTAL_MS=45000;

@@ -365,6 +365,7 @@ html,body{width:720px;height:1280px;overflow:hidden;font-family:Cairo,sans-serif
   <div class="disc">للاستخدام الشخصي فقط · يُرجى احترام حقوق المؤلف</div>
 </section>
 </div>
+<script src="motion.js"></script>
 <script>
 const qp=new URLSearchParams(location.search), v=qp.get('v');
 /* Deutsche Fassung: ?lang=de – Texte ersetzen, Layout spiegeln, deutsche Screenshots.
@@ -381,6 +382,7 @@ if(qp.get('lang')==='de'){
   document.querySelectorAll('.name').forEach(e=>e.style.direction='rtl');
   document.querySelectorAll('.va').forEach((e,i)=>{if(i%3===0){e.style.left='0';e.style.right='auto'}else{e.style.right='0';e.style.left='auto'}});
 } if(v) document.querySelectorAll('.ver').forEach(e=>e.textContent=v);
+if(window.NJMotion) NJMotion.init();
 document.getAnimations().forEach(a=>a.pause());
 window.seek=(ms)=>{document.getAnimations().forEach(a=>{a.currentTime=ms});};
 window.TOTAL_MS=60000;

@@ -27,7 +27,7 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
    Logo „NJ Video“ – **keine Berufsbezeichnung** → Link kopieren aus YouTube/Facebook und einfügen →
    Teilen an NJ Video → Video oder nur Audio (MP3) + Qualität → Widget: Laden mit einem Tipp → WhatsApp-Status speichern →
    Downloads → Neu in dieser Version → Abschluss). Kein „للعائلة“ / „für die Familie“ im Video (Wunsch des Nutzers).
-3. `node tools/promo-video/render.js NJ-Video-<version>-Erklaervideo.mp4` (Versionsnummer wird automatisch eingesetzt).
+3. `node tools/promo-video/render.js NJ-Video-<version>-Erklaervideo.mp4` (Versionsnummer wird automatisch eingesetzt; Ton entsteht automatisch, siehe „Bewegung und Ton“).
 
 ## Windows-Version (`desktop/`, Tauri 2)
 - Oberfläche: `desktop/src` (HTML/CSS/JS, Sprachen ar/de/en in `i18n.js`), Logik: `desktop/src-tauri/src/main.rs` (yt-dlp + FFmpeg).
@@ -61,7 +61,15 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
   Story-Liste → „⬇ نزّل هذه القصة“. Musik: `--cuts=4.5,11,19,27,35,38.9 --minor=13.4,23.8,30.2`.
 - Rendern: `node tools/promo-video/render.js <out>.mp4 --html=status.html|fbstory.html --audio=m.wav [--lang=de]`.
 
-## Musik für Videos
+## Bewegung und Ton für Videos (seit 4.2.0, Wunsch des Nutzers: modernste Motion + interaktiver Ton)
+- `tools/promo-video/motion.js` (in video/widget/status/fbstory.html, `NJMotion.init()` vor dem Pausieren): Szenenwechsel mit Licht-Wischer + Zoom/Unschärfe,
+  Wort-für-Wort-Typografie, Wellen beim Antippen, Glanz auf Glas, schwebende Lichtpunkte, Filmkorn/Vignette, 3D-Schweben des Handys.
+  Liefert `window.SFX` (Ereignisse aus allen CSS-Animationen: tap, pop, whoosh, swipe, sheet, ding, focus, rise/success, transition).
+- `render.js` **ohne `--audio`** erzeugt automatisch den interaktiven Ton mit `sound.py` (120 BPM, jede Szene beginnt auf dem Taktschlag,
+  Riser + Wirbel vor jedem Wechsel, Impact darauf, Klang für jede Bewegung, Musik weicht den Klängen aus). Das ist jetzt der Standard –
+  `--audio=…` (music_trailer.py) nur noch auf ausdrücklichen Wunsch. Szenenzeiten in Vielfachen von 0,5 s halten (Taktraster).
+
+## Musik für Videos (älter)
 - Standard seit 3.3.4: spannende Trailer-Musik passend zu den Szenenwechseln:
   `python3 tools/promo-video/music_trailer.py musik.wav 60 --cuts=4.5,20.5,27.5,34.5,41,46,52.5 --minor=8.54,12.73,16.93`
   (Whoosh vor, Impact/Braam auf jedem Wechsel; bei geänderten Szenenzeiten die Werte anpassen), dann `render.js … --audio=musik.wav`.
