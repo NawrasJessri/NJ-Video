@@ -53,6 +53,31 @@ html,body{overflow:hidden;font-family:Cairo,sans-serif;background:#0b1d36}
 .thanks{font-size:36px;font-weight:800;color:#fff}
 .disc{font-size:18px;color:#9fb0c8;font-weight:600}
 .wimg{position:absolute;opacity:0;border-radius:30px;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+/* ---- Intro-Varianten für den Namen (Auswahl durch den Nutzer) ---- */
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.pre{font-size:34px;font-weight:700;color:#f3dca6;letter-spacing:.03em;opacity:.95}
+.nmx{font-size:96px;font-weight:800;line-height:1.25;position:relative;white-space:nowrap}
+.gold{background:linear-gradient(100deg,#b8771a 0%,#f6cf72 30%,#fff6d8 48%,#f6cf72 62%,#c98a22 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes sig{from{clip-path:inset(-20% 0 -20% 100%)}to{clip-path:inset(-20% 0 -20% 0)}}
+@keyframes sigL{from{clip-path:inset(-20% 100% -20% 0)}to{clip-path:inset(-20% 0 -20% 0)}}
+@keyframes pen{0%{opacity:0;inset-inline-start:0}8%{opacity:1}92%{opacity:1}100%{opacity:0;inset-inline-start:100%}}
+.pen{position:absolute;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#fff;box-shadow:0 0 24px 10px rgba(255,214,120,.9),0 0 70px 26px rgba(243,170,60,.55)}
+.gline{height:4px;border-radius:4px;background:linear-gradient(90deg,transparent,#f6cf72,#fff,#f6cf72,transparent)}
+@keyframes grow{from{transform:scaleX(0);opacity:0}to{transform:none;opacity:1}}
+.plate{position:relative;padding:22px 60px 24px;border-radius:26px;background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1.5px solid rgba(255,255,255,.28);box-shadow:0 24px 60px rgba(0,0,0,.45);overflow:hidden;transform-origin:center}
+.plate::before{content:"";position:absolute;inset-block:14px;inset-inline-start:0;width:8px;border-radius:0 8px 8px 0;background:linear-gradient(#f6cf72,#d48a1c)}
+@keyframes plate{0%{transform:scaleX(0);opacity:0}100%{transform:none;opacity:1}}
+@keyframes inside{from{transform:translateY(110%);opacity:0}to{transform:none;opacity:1}}
+@keyframes mega{0%{opacity:0;transform:translateY(-200px) scale(1.55);filter:blur(24px)}22%{opacity:1;transform:translateY(-200px) scale(1.32);filter:none}55%{transform:translateY(-200px) scale(1.27)}100%{transform:none}}
+@keyframes photoLate{from{opacity:0;transform:scale(.6) rotate(-12deg)}to{opacity:1;transform:none}}
+@keyframes spread{from{clip-path:inset(-20% 50% -20% 50%);letter-spacing:.2em}to{clip-path:inset(-20% 0 -20% 0);letter-spacing:0}}
+@keyframes flare{0%{opacity:0;transform:scaleX(.1)}30%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1.3)}}
+.flare{position:absolute;left:-10%;right:-10%;top:50%;height:6px;margin-top:-3px;border-radius:6px;background:linear-gradient(90deg,transparent,#fff,transparent);box-shadow:0 0 30px 8px rgba(255,220,140,.8)}
+@keyframes spark{0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1)}}
+.spark{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:#ffe2a0;box-shadow:0 0 14px 4px rgba(255,200,100,.8)}
+.ring{position:absolute;border-radius:50%;padding:7px;background:conic-gradient(from var(--ang),transparent 0 55%,#f6cf72 70%,#fff 76%,#48d6c5 84%,transparent 95%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+@keyframes sweep{from{background-position:200% 0}to{background-position:-100% 0}}
+.shimmer{background-size:220% 100%}
 /* ---- Motion-Paket 2 (Dezember 2026): Auto-Zoom, Lichtrahmen, Kapitel-Leiste, 3D-Karten ---- */
 @property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
 @keyframes njBeam{to{--ang:360deg}}
@@ -89,12 +114,14 @@ const W = innerWidth, H = innerHeight, WIDE = W > H;
 const stage = document.getElementById('stage');
 stage.style.width = W + 'px'; stage.style.height = H + 'px';
 const IMG = (n) => 'shots/' + ((TR[new URLSearchParams(location.search).get('lang')] || {}).shots || 'full') + '/' + n + '.jpg';
-const PHOTO = '../../app/src/main/res/drawable-nodpi/nj_profile.png';
+const PHOTO = 'photo_hq.png';
+const INTRO = new URLSearchParams(location.search).get('intro') || '4';
+const PRE_Q = new URLSearchParams(location.search).get('pre');
 
 // Szenenliste: d = Dauer (s), step/t/s = Texte, shots = Bilder im Handy (r = Seitenverhältnis H/B), pills = Stichpunkte,
 // cards = Kacheln (e Emoji, c Farbe), taps = Finger [x%, y%, Sekunde in der Szene]
 const SCENES = [
-  { id: 'intro', d: 6 },
+  { id: 'intro', d: INTRO === '0' ? 6 : 7 },
   { d: 11, step: '١ · الصفحة الرئيسية', t: 'كل شيء من صفحة واحدة', s: 'مرتّبة وواضحة من الأعلى إلى الأسفل',
     shots: [{ n: 'home', r: 1899 / 640 }], pills: ['🔗 الصق الرابط في الأعلى', '⬇️ تنزيلاتك تحته مباشرة', '✨ أدواتك الذكية في مكان واحد'] },
   { d: 11, step: '٢ · نزّل أي فيديو', t: 'انسخ الرابط… والصقه', s: 'يوتيوب · فيسبوك · إنستغرام · تيك توك وغيرها',
@@ -144,7 +171,7 @@ const SCENES = [
 // ---------- Fassungen: ?lang=de (deutsche Screenshots) / ?lang=en / ?lang=uk (englische Screenshots – die App hat keine ukrainische Oberfläche) ----------
 const LANG = new URLSearchParams(location.search).get('lang');
 const TR = {
-  de: { name: 'Nawras Jessri', pres: 'Videos einfach herunterladen', tag: 'Der komplette App-Guide', free: 'Kostenlos · ohne Werbung · ohne Tracking · ohne Konto',
+  de: { name: 'Nawras Jessri', pres: 'Videos einfach herunterladen', tag: 'Die komplette App-Erklärung', pre: 'Idee & Entwicklung', free: 'Kostenlos · ohne Werbung · ohne Tracking · ohne Konto',
     qr: 'Code scannen und laden', thanks: 'Danke fürs Zuschauen', disc: 'Nur für den privaten Gebrauch · Bitte Urheberrechte beachten', shots: 'full_de',
     sc: [null,
       ['1 · Startseite', 'Alles auf einer Seite', 'Klar geordnet von oben nach unten', ['🔗 Link oben einfügen', '⬇️ Deine Downloads direkt darunter', '✨ Deine smarten Werkzeuge an einem Ort']],
@@ -162,7 +189,7 @@ const TR = {
       ['13 · Lernen', 'Lernmodus und dein Jahr', 'Kurse fortsetzen und Statistik sehen', ['📚 Weiter, wo du warst', '🎉 Jahresrückblick nur auf deinem Handy']],
       ['14 · Einstellungen', 'Alles in 8 Bereichen', 'Die Suche bringt dich sofort zu jeder Option', ['🌙 Hell oder dunkel', '🌐 العربية · Deutsch · English']],
     ] },
-  en: { name: 'Nawras Jessri', pres: 'Your simple video downloader', tag: 'The complete app guide', free: 'Free · no ads · no tracking · no account',
+  en: { name: 'Nawras Jessri', pres: 'Your simple video downloader', tag: 'The complete app walkthrough', pre: 'Idea & development', free: 'Free · no ads · no tracking · no account',
     qr: 'Scan to download', thanks: 'Thanks for watching', disc: 'For personal use only · Please respect copyright', shots: 'full_en',
     sc: [null,
       ['1 · Home', 'Everything on one page', 'Clearly arranged from top to bottom', ['🔗 Paste the link at the top', '⬇️ Your downloads right below', '✨ Your smart tools in one place']],
@@ -180,7 +207,7 @@ const TR = {
       ['13 · Learning', 'Lessons mode and your year', 'Continue courses and see your stats', ['📚 Continue where you left off', '🎉 Year in review, only on your phone']],
       ['14 · Settings', 'Everything in 8 sections', 'Search takes you to any option instantly', ['🌙 Light or dark', '🌐 العربية · Deutsch · English']],
     ] },
-  uk: { name: 'Nawras Jessri', pres: 'Твоє просте рішення для завантаження відео', tag: 'Повний посібник із застосунку', free: 'Безкоштовно · без реклами · без стеження · без акаунта',
+  uk: { name: 'Nawras Jessri', pres: 'Твоє просте рішення для завантаження відео', tag: 'Повний посібник із застосунку', pre: 'Ідея та розробка', free: 'Безкоштовно · без реклами · без стеження · без акаунта',
     qr: 'Скануй код, щоб завантажити', thanks: 'Дякуємо за перегляд', disc: 'Лише для особистого використання · Поважайте авторські права', shots: 'full_en',
     sc: [null,
       ['1 · Головна', 'Усе на одній сторінці', 'Чітко впорядковано згори донизу', ['🔗 Встав посилання вгорі', '⬇️ Завантаження одразу під ним', '✨ Розумні інструменти в одному місці']],
@@ -304,6 +331,7 @@ for (const sc of SCENES) {
 }
 
 function buildIntro(s, t, d) {
+  if (INTRO !== '0') return buildIntroV(s, t, d, INTRO);
   const c = el('div', 'col');
   c.style.cssText = WIDE ? 'left:0;right:0;top:50px;flex-direction:row;justify-content:center;gap:60px' : 'left:0;right:0;top:250px';
   const ph = el('img', 'photo'); ph.src = PHOTO; const sz = WIDE ? 330 : 300; ph.style.width = ph.style.height = sz + 'px';
@@ -315,6 +343,70 @@ function buildIntro(s, t, d) {
   const tg = el('div', 'tag', T_('tag', 'الدليل الكامل للتطبيق')); anim(tg, 'pop', .6, t + 2.4, 'cubic-bezier(.2,1.4,.4,1)');
   txt.append(nm, pr, lg, tg);
   c.append(ph, txt); s.appendChild(c);
+}
+
+function buildIntroV(s, tA, d, v) {
+  const t = tA + 1.5; // erst App-Vorstellung, dann die Widmung mit dem Namen
+  const RTL = !TX;
+  const c = el('div', 'col');
+  c.style.cssText = WIDE ? 'left:0;right:0;top:80px;flex-direction:row;justify-content:center;gap:70px' : 'left:0;right:0;top:270px;gap:28px';
+  const cred = el('div', 'col'); cred.style.cssText = 'position:static;gap:4px';
+  const pre = el('div', 'pre', PRE_Q || T_('pre', 'فكرة وتطوير')); anim(pre, 'up', .7, t + .45);
+  cred.appendChild(pre);
+  const box = el('div'); box.style.cssText = 'position:relative;display:grid;place-items:center';
+  const sz = WIDE ? 330 : 300;
+  const ph = el('img', 'photo'); ph.src = PHOTO; ph.style.width = ph.style.height = sz + 'px';
+  box.appendChild(ph);
+  const txt = el('div', 'col'); txt.style.position = 'static'; txt.style.gap = '16px'; if (WIDE) txt.style.marginTop = '30px';
+  const nameTxt = T_('name', 'نورس جسري');
+  let nm;
+  if (v === '1') { // Goldene Unterschrift: Name wird wie mit einem leuchtenden Stift geschrieben
+    anim(ph, 'pop', 1, t + .17, 'cubic-bezier(.2,1.4,.4,1)');
+    nm = el('div', 'nmx gold'); nm.textContent = nameTxt; nm.dir = RTL ? 'rtl' : 'ltr';
+    const w = el('div'); w.style.cssText = 'position:relative';
+    anim(nm, RTL ? 'sig' : 'sigL', 1.5, t + .8, 'cubic-bezier(.45,0,.3,1)');
+    const pen = el('div', 'pen'); pen.style.animation = `pen 1.5s ${(t + .8).toFixed(2)}s both cubic-bezier(.45,0,.3,1)`;
+    if (RTL) { pen.style.insetInlineStart = 'auto'; pen.style.animationName = 'pen'; w.dir = 'rtl'; }
+    w.append(nm, pen);
+    const ln = el('div', 'gline'); ln.style.width = '70%'; anim(ln, 'grow', .8, t + 2.2, 'ease-out');
+    cred.append(w, ln);
+  } else if (v === '2') { // Namensschild wie im Fernsehen
+    anim(ph, 'pop', 1, t + .17, 'cubic-bezier(.2,1.4,.4,1)');
+    const pl = el('div', 'plate'); pl.dir = RTL ? 'rtl' : 'ltr'; anim(pl, 'plate', .7, t + .8, 'cubic-bezier(.7,0,.2,1)');
+    pl.style.transformOrigin = RTL ? 'right' : 'left';
+    const clip = el('div'); clip.style.cssText = 'overflow:hidden';
+    nm = el('div', 'nmx'); nm.style.color = '#fff'; nm.style.fontSize = '92px'; nm.textContent = nameTxt; anim(nm, 'inside', .7, t + 1.25, 'cubic-bezier(.2,.9,.3,1)');
+    clip.appendChild(nm); pl.appendChild(clip);
+    const ln = el('div', 'gline'); ln.style.cssText = 'height:3px;margin-top:6px'; anim(ln, 'grow', .7, t + 1.6, 'ease-out');
+    pl.appendChild(ln);
+    cred.append(pl);
+  } else if (v === '3') { // Großer Name zuerst, dann erscheint das Foto
+    nm = el('div', 'nmx gold shimmer'); nm.textContent = nameTxt; nm.dir = RTL ? 'rtl' : 'ltr';
+    nm.style.animation = `mega 1.9s ${(t + .15).toFixed(2)}s both cubic-bezier(.6,0,.2,1), sweep 2.2s ${(t + 2.1).toFixed(2)}s both ease-in-out`;
+    nm.style.position = 'relative'; nm.style.zIndex = '5';
+    ph.style.animation = `photoLate 1s ${(t + 1.6).toFixed(2)}s both cubic-bezier(.2,1.4,.4,1)`;
+    cred.append(nm);
+  } else { // Goldener Ring + Funken, Name öffnet sich aus der Mitte mit Lichtblitz
+    anim(ph, 'pop', 1, t + .17, 'cubic-bezier(.2,1.4,.4,1)');
+    const r = el('div', 'ring'); r.style.cssText += `;inset:-16px;animation:njBeam 3s ${(t + .4).toFixed(2)}s linear infinite,fade .6s ${(t + .4).toFixed(2)}s both`;
+    box.appendChild(r);
+    for (let i = 0; i < 18; i++) {
+      const a = i / 18 * Math.PI * 2, R = sz * .78 + (i % 3) * 30;
+      const sp = el('div', 'spark'); sp.style.setProperty('--x', Math.cos(a) * R + 'px'); sp.style.setProperty('--y', Math.sin(a) * R + 'px');
+      sp.style.animation = `spark 1.3s ${(t + .7 + (i % 4) * .05).toFixed(2)}s both cubic-bezier(.1,.7,.3,1)`; box.appendChild(sp);
+    }
+    const w = el('div'); w.style.cssText = 'position:relative';
+    nm = el('div', 'nmx gold'); nm.textContent = nameTxt; nm.dir = RTL ? 'rtl' : 'ltr';
+    anim(nm, 'spread', 1.1, t + 1.0, 'cubic-bezier(.2,.8,.2,1)');
+    const fl = el('div', 'flare'); anim(fl, 'flare', 1.2, t + .95, 'ease-out');
+    w.append(nm, fl); cred.append(w);
+  }
+  // Reihenfolge (Wunsch des Nutzers): Erklärung → App-Name → „فكرة وتطوير“ + Name
+  const tg = el('div', 'tag', T_('tag', 'الشرح الكامل للتطبيق')); tg.style.fontSize = '34px'; anim(tg, 'pop', .6, tA + .2, 'cubic-bezier(.2,1.4,.4,1)');
+  const lg = el('div', 'logo shine', 'NJ Video'); lg.style.fontSize = '110px'; lg.style.animation = `up .7s ${(tA + .7).toFixed(2)}s both, njShine 2.4s ${(tA + 1.2).toFixed(2)}s both ease-in-out`;
+  if (WIDE) { txt.append(tg, lg, cred); c.append(box, txt); }
+  else { const head = el('div', 'col'); head.style.cssText = 'position:static;gap:14px'; head.append(tg, lg); c.append(head, box, cred); }
+  s.appendChild(c);
 }
 
 function buildOutro(s, t, d) {

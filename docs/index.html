@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap">
 <style>
 :root{
-  --bg:#070b1a;--ink:#f3f6fc;--soft:#aab6cd;--card:rgba(255,255,255,.055);--card2:rgba(255,255,255,.09);--stroke:rgba(255,255,255,.14);
+  --bg:#05070d;--ink:#f3f6fc;--soft:#aab6cd;--card:rgba(255,255,255,.055);--card2:rgba(255,255,255,.09);--stroke:rgba(255,255,255,.14);
   --gold:#f3c14b;--gold2:#d9952a;--teal:#48d6c5;--violet:#7a5cff;--chip:rgba(255,255,255,.08);
   color-scheme:dark;
 }
@@ -25,9 +25,10 @@ html{scroll-behavior:smooth;background:var(--bg)}
 body{font-family:Cairo,"Segoe UI",Tahoma,sans-serif;color:var(--ink);font-size:17px;line-height:1.7;min-height:100vh;overflow-x:hidden;background:var(--bg)}
 .aurora{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .aurora i{position:absolute;border-radius:50%;filter:blur(110px);opacity:.55;animation:drift 22s ease-in-out infinite alternate}
-.aurora i:nth-child(1){width:620px;height:520px;background:#1d6a82;top:-160px;inset-inline-start:-120px}
-.aurora i:nth-child(2){width:560px;height:520px;background:#6b4512;top:12%;inset-inline-end:-180px;animation-delay:-7s}
-.aurora i:nth-child(3){width:700px;height:600px;background:#33197a;bottom:-260px;left:30%;animation-delay:-14s}
+.aurora i:nth-child(1){width:760px;height:520px;background:#6b4a12;top:-200px;left:calc(50% - 380px)}
+.aurora i:nth-child(2){width:560px;height:520px;background:#12424f;top:40%;inset-inline-end:-260px;animation-delay:-7s}
+.aurora i:nth-child(3){width:700px;height:600px;background:#1e1450;bottom:-300px;left:20%;animation-delay:-14s}
+.grid-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:64px 64px;-webkit-mask-image:radial-gradient(ellipse at 50% 20%,#000 25%,transparent 70%);mask-image:radial-gradient(ellipse at 50% 20%,#000 25%,transparent 70%)}
 @keyframes drift{to{transform:translate(60px,40px) scale(1.12)}}
 @media (prefers-reduced-motion:reduce){.aurora i{animation:none}}
 a{color:inherit}
@@ -49,42 +50,53 @@ header.top{position:sticky;top:10px;z-index:10;max-width:1180px;margin:10px auto
 .lang button[aria-pressed=true]{background:var(--ink);color:#0b1020}
 .cta-s{text-decoration:none;font-weight:900;font-size:14.5px;padding:7px 16px;border-radius:13px;color:#1a1000;background:linear-gradient(135deg,var(--gold),var(--gold2))}
 
-/* Hero */
-.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:30px;align-items:center;padding:56px 0 30px}
-.who{display:flex;align-items:center;gap:12px;margin-bottom:16px}
-.who img{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);box-shadow:0 0 30px rgba(243,193,75,.35)}
-.who b{display:block;font-size:19px;font-weight:900;line-height:1.2}
-.who span{color:var(--soft);font-weight:700;font-size:14px}
-.pill{display:inline-flex;gap:8px;align-items:center;padding:5px 14px;border-radius:30px;background:var(--chip);border:1px solid var(--stroke);color:var(--teal);font-weight:800;font-size:14.5px}
-h1{font-size:clamp(42px,6.4vw,82px);font-weight:900;line-height:1.08;margin:14px 0 12px;letter-spacing:-.5px}
-[dir=ltr] h1{font-size:clamp(40px,5.4vw,70px)}
-h1 .grad{display:block;background:linear-gradient(90deg,#f6cf72,#fff 50%,var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{font-size:clamp(17px,1.8vw,21px);color:var(--soft);max-width:560px;font-weight:600}
-.dl{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
-.btn{display:inline-flex;align-items:center;gap:12px;padding:12px 20px 12px 16px;border-radius:20px;text-decoration:none;transition:transform .15s,filter .15s}
+/* Hero – Entwurf A (Dezember 2026): dunkel-premium, großes Medaillenfoto in der Mitte */
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:46px 0 20px;position:relative}
+.medal-wrap{position:relative;width:min(360px,72vw);aspect-ratio:1}
+.medal-wrap .halo{position:absolute;inset:-14%;border-radius:50%;background:radial-gradient(closest-side,rgba(243,193,75,.38),rgba(243,193,75,.08) 60%,transparent);filter:blur(6px)}
+.medal-wrap::after{content:"";position:absolute;inset:-10px;border-radius:50%;padding:3px;background:conic-gradient(from var(--a,0deg),transparent 0 55%,rgba(246,207,114,.95) 70%,#fff 75%,rgba(72,214,197,.9) 83%,transparent 94%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes spin{to{--a:360deg}}
+@media (prefers-reduced-motion:no-preference){.medal-wrap::after{animation:spin 6s linear infinite}}
+.medal{position:relative;width:100%;height:100%;border-radius:50%;box-shadow:0 30px 70px rgba(0,0,0,.6)}
+.by{margin-top:18px;display:flex;flex-direction:column;align-items:center;line-height:1.3}
+.by small{color:#d9c48f;font-weight:700;font-size:14.5px;letter-spacing:.03em}
+.by b{font-size:30px;font-weight:900;background:linear-gradient(100deg,#c98a22,#f6cf72 35%,#fff6d8 50%,#f6cf72 65%,#c98a22);-webkit-background-clip:text;background-clip:text;color:transparent}
+.by span{display:none}
+.by span:empty{display:none}
+.pill{display:inline-flex;gap:8px;align-items:center;padding:5px 14px;border-radius:30px;background:var(--chip);border:1px solid var(--stroke);color:var(--teal);font-weight:800;font-size:14.5px;margin-top:18px}
+h1{font-size:clamp(42px,6.6vw,86px);font-weight:900;line-height:1.1;margin:16px 0 12px;letter-spacing:-.5px}
+[dir=ltr] h1{font-size:clamp(40px,5.6vw,74px)}
+h1 .grad{display:block;background:linear-gradient(90deg,#f6cf72,#fff2cf 50%,#f6cf72);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:clamp(17px,1.8vw,21px);color:var(--soft);max-width:640px;font-weight:600}
+.dl{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px;justify-content:center}
+.btn{display:inline-flex;align-items:center;gap:12px;padding:12px 20px 12px 16px;border-radius:20px;text-decoration:none;transition:transform .15s,filter .15s;text-align:start}
 .btn:hover{transform:translateY(-2px);filter:brightness(1.07)}
 .btn:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
 .btn .ic{width:42px;height:42px;border-radius:14px;background:rgba(0,0,0,.14);display:grid;place-items:center}
 .btn b{display:block;font-size:18px;font-weight:900;line-height:1.2}
 .btn small{font-size:12.5px;font-weight:700;opacity:.8}
-.btn.and{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1000;box-shadow:0 0 40px rgba(243,193,75,.35)}
-.btn.win{background:var(--card2);border:1px solid rgba(255,255,255,.3);color:var(--ink)}
+.btn.and{background:linear-gradient(180deg,#f7cf68,#e0a033);color:#1b1100;box-shadow:0 10px 34px rgba(243,193,75,.38),inset 0 1px 0 rgba(255,255,255,.6)}
+.btn.win{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2);color:var(--ink)}
 .btn.win .ic{background:rgba(255,255,255,.1)}
-.alt{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:13.5px;font-weight:700;color:var(--soft)}
+.alt{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:13.5px;font-weight:700;color:var(--soft);justify-content:center}
 .alt a{color:var(--soft)}
-.meta{display:flex;align-items:center;gap:14px;margin-top:20px;flex-wrap:wrap}
+.trust{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:center;margin-top:18px}
+.trust span{font-size:14px;font-weight:800;color:#8c98ae}
+.trust span::before{content:"✓ ";color:var(--teal)}
+.plat{display:flex;flex-wrap:wrap;gap:10px 30px;justify-content:center;margin-top:34px;font-weight:800;font-size:15px;color:#5f6b82;letter-spacing:.02em;direction:ltr}
 .qr{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--soft);font-weight:700}
 .qr img{border-radius:14px;background:#fff;padding:5px}
+.qrc{margin-top:26px;padding:10px 18px 10px 10px;border-radius:20px;background:var(--card);border:1px solid var(--stroke);text-align:start}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips span{font-size:13px;font-weight:800;padding:4px 11px;border-radius:11px;background:var(--chip);color:var(--soft)}
-.phones{position:relative;height:600px}
-.ph{position:absolute;width:250px;border-radius:34px;overflow:hidden;border:7px solid #0e1118;box-shadow:0 30px 70px rgba(0,0,0,.55);background:#000}
+.phones{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:26px;margin-top:40px;width:100%}
+.ph{width:230px;border-radius:34px;overflow:hidden;border:7px solid #0e1118;box-shadow:0 30px 70px rgba(0,0,0,.55);background:#000}
 .ph img{width:100%}
-.ph.p1{inset-inline-end:150px;top:0;z-index:2;transform:rotate(-4deg);box-shadow:0 0 80px rgba(72,214,197,.3),0 30px 70px rgba(0,0,0,.55)}
-.ph.p2{inset-inline-end:0;top:80px;transform:rotate(7deg)}
-.ph.p3{inset-inline-end:320px;top:100px;transform:rotate(-12deg)}
+.ph.p1{width:270px;transform:translateY(-26px);box-shadow:0 0 90px rgba(243,193,75,.25),0 30px 70px rgba(0,0,0,.55)}
+.ph.p2,.ph.p3{opacity:.92}
 @media (prefers-reduced-motion:no-preference){.ph.p1{animation:float 6s ease-in-out infinite}}
-@keyframes float{50%{transform:rotate(-4deg) translateY(-12px)}}
+@keyframes float{50%{transform:translateY(-38px)}}
 
 section{padding:54px 0}
 h2{font-size:clamp(28px,3.6vw,44px);font-weight:900;text-align:center;line-height:1.25}
@@ -165,9 +177,8 @@ footer{padding:30px 0 50px}
 .foot a.gh{display:flex;align-items:center;gap:8px;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:16px;background:var(--chip)}
 
 @media (max-width:980px){
-  .hero{grid-template-columns:1fr;padding-top:34px}
-  .phones{height:520px;max-width:520px;width:100%;margin:0 auto}
-  .ph{width:210px}.ph.p1{inset-inline-end:155px}.ph.p3{inset-inline-end:300px}
+  .hero{padding-top:30px}
+  .ph{width:190px}.ph.p1{width:220px}
   .bento{grid-template-columns:1fr 1fr;grid-template-rows:auto}
   .bx{min-height:190px}.bx.big{grid-column:span 2;grid-row:auto;min-height:330px}
   .feat{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -176,8 +187,9 @@ footer{padding:30px 0 50px}
   .lang{margin-inline-start:auto}
 }
 @media (max-width:560px){
-  .phones{height:400px}.ph{width:160px;border-width:5px;border-radius:26px}
-  .ph.p1{inset-inline-end:calc(50% - 80px)}.ph.p2{inset-inline-end:0;top:60px}.ph.p3{inset-inline-end:auto;inset-inline-start:0;top:70px}
+  .phones{gap:10px}.ph{width:30%;border-width:4px;border-radius:20px}.ph.p1{width:36%;transform:translateY(-14px)}
+  @keyframes float{50%{transform:translateY(-22px)}}
+  .plat{gap:8px 18px;font-size:13.5px}.by b{font-size:26px}
   .bento{grid-template-columns:1fr}.bx{min-height:0}.bx.big{grid-column:auto}.bx.big .txt{max-width:55%}.bx.big .shot{width:150px;bottom:-130px;inset-inline-end:14px}
   .feat{grid-template-columns:1fr}
   .btn{flex:1 1 100%}
@@ -193,7 +205,7 @@ footer{padding:30px 0 50px}
 </style>
 </head>
 <body>
-<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div><div class="grid-bg" aria-hidden="true"></div>
 <header class="top">
   <div class="bar">
     <a class="brand" href="#"><img src="assets/photo.png" alt="">NJ Video</a>
@@ -209,33 +221,32 @@ footer{padding:30px 0 50px}
 
 <main class="wrap">
   <section class="hero" id="top">
-    <div>
-      <div class="who"><img src="assets/photo.png" alt="Nawras Jessri"><div><b data-t="name"></b><span data-t="name2"></span></div></div>
-      <span class="pill">✨ <span id="verA">Android 4.3.0</span> · <span data-t="new"></span></span>
-      <h1><span data-t="h1a"></span><span class="grad" data-t="h1b"></span></h1>
-      <p class="lead" data-t="lead"></p>
-      <div class="dl">
-        <a class="btn and" href="https://github.com/NawrasJessri/NJ-Video/releases/latest/download/NJ-Video.apk">
-          <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg></span>
-          <span><b data-t="d_and"></b><small data-t="d_and_s"></small></span></a>
-        <a class="btn win" href="https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Setup.exe">
-          <span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
-          <span><b data-t="d_win"></b><small data-t="d_win_s"></small></span></a>
-      </div>
-      <div class="alt">
-        <a href="https://github.com/NawrasJessri/NJ-Video/releases/latest/download/NJ-Video-universal.apk" data-t="d_uni"></a>
-        <a href="https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Portable.zip" data-t="d_port"></a>
-      </div>
-      <div class="meta">
-        <div class="qr"><img src="assets/qr.png" alt="QR" width="86" height="86"><span data-t="qr"></span></div>
-      </div>
-      <div class="chips" style="margin-top:14px"><span data-t="c_free"></span><span data-t="c_noads"></span><span data-t="c_noacc"></span><span data-t="c_lang"></span><span id="verW">Windows</span></div>
+    <div class="medal-wrap rv"><span class="halo" aria-hidden="true"></span>
+      <picture><source srcset="assets/medal.webp" type="image/webp"><img class="medal" src="assets/photo.png" alt="Nawras Jessri" width="360" height="360"></picture></div>
+    <div class="by"><small data-t="by"></small><b data-t="name"></b><span data-t="name2"></span></div>
+    <span class="pill">✨ <span id="verA">Android 4.3.0</span> · <span data-t="new"></span></span>
+    <h1><span data-t="h1a"></span><span class="grad" data-t="h1b"></span></h1>
+    <p class="lead" data-t="lead"></p>
+    <div class="dl">
+      <a class="btn and" href="https://github.com/NawrasJessri/NJ-Video/releases/latest/download/NJ-Video.apk">
+        <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg></span>
+        <span><b data-t="d_and"></b><small data-t="d_and_s"></small></span></a>
+      <a class="btn win" href="https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Setup.exe">
+        <span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
+        <span><b data-t="d_win"></b><small data-t="d_win_s"></small></span></a>
     </div>
+    <div class="alt">
+      <a href="https://github.com/NawrasJessri/NJ-Video/releases/latest/download/NJ-Video-universal.apk" data-t="d_uni"></a>
+      <a href="https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Portable.zip" data-t="d_port"></a>
+    </div>
+    <div class="trust"><span data-t="c_free"></span><span data-t="c_noads"></span><span data-t="c_noacc"></span><span data-t="c_lang"></span><span id="verW">Windows</span></div>
+    <div class="plat" aria-label="Platforms"><span>YouTube</span><span>Facebook</span><span>Instagram</span><span>TikTok</span><span>WhatsApp</span><span>Spotify</span></div>
     <div class="phones" aria-hidden="true">
       <div class="ph p3"><img src="assets/s_player.jpg" alt=""></div>
-      <div class="ph p2"><img src="assets/s_downloads.jpg" alt=""></div>
       <div class="ph p1"><img src="assets/s_link.jpg" alt=""></div>
+      <div class="ph p2"><img src="assets/s_downloads.jpg" alt=""></div>
     </div>
+    <div class="qr qrc"><img src="assets/qr.png" alt="QR" width="86" height="86"><span data-t="qr"></span></div>
   </section>
 
   <section id="video">
@@ -336,7 +347,7 @@ const T = {
     h1a: 'نزّل أي فيديو', h1b: 'بضغطة زر واحدة', lead: 'حلّك البسيط لتنزيل الفيديو والموسيقى من يوتيوب وفيسبوك وإنستغرام وتيك توك – مجاني، بلا إعلانات ولا حساب.', dl_s: '⬇ تحميل', n_vid: 'الفيديو', c_noacc: 'بلا حساب',
     v_title: 'شاهد كيف يعمل التطبيق', v_sub: 'جولة كاملة في كل الميزات خطوة بخطوة – بالنص والموسيقى.', v_card: 'الدليل الكامل للتطبيق', v_len: '2:26 · بالعربية', v_phone: '📱 نسخة طولية للهاتف والحالة',
     b1: 'الصق الرابط وانتهى', b1d: 'فيديو أو صوت MP3 بالجودة التي تريد – وتنزيلاتك وأدواتك الذكية تحته مباشرة.', b2: 'الحالات والقصص', b2d: 'واتساب · فيسبوك · إنستغرام', b3: 'موسيقاي', b3d: 'كلمات · راديو · Android Auto', b4: 'الاستوديو', b4d: 'MP3 · قصّ · نغمة رنين', b5: 'الخزنة الخاصة', b5d: 'بالبصمة مع نسخة مشفّرة', more: 'كل الميزات', less: 'عرض أقل',
-    dir: 'rtl', name: 'نورس جسري', name2: 'Nawras Jessri', tagline: 'حلّك البسيط لتنزيل الفيديو', idea: 'فكرة وتطوير: نورس جسري',
+    dir: 'rtl', name: 'نورس جسري', name2: 'Nawras Jessri', by: 'فكرة وتطوير', tagline: 'حلّك البسيط لتنزيل الفيديو', idea: 'فكرة وتطوير: نورس جسري',
     n_feat: 'الميزات', n_win: 'ويندوز', n_inst: 'التثبيت', n_priv: 'الخصوصية',
     c_free: 'مجاني', c_noads: 'بلا إعلانات', c_lang: 'عربي · Deutsch · English',
     d_and: 'تحميل للأندرويد', d_and_s: 'ملف APK · لأغلب الهواتف', d_win: 'تحميل لويندوز', d_win_s: 'برنامج التثبيت · ويندوز 10 و11',
@@ -368,10 +379,10 @@ const T = {
     foot: 'المطوّر غير مسؤول عن أي استخدام مخالف للقانون.',
   },
   de: {
-    h1a: 'Jedes Video laden', h1b: 'mit einem Tipp', lead: 'Deine einfache Lösung für Videos und Musik von YouTube, Facebook, Instagram und TikTok – kostenlos, ohne Werbung und ohne Konto.', dl_s: '⬇ Laden', n_vid: 'Video', c_noacc: 'Ohne Konto',
+    h1a: 'Jedes Video laden', h1b: 'mit einem Klick', lead: 'Deine einfache Lösung für Videos und Musik von YouTube, Facebook, Instagram und TikTok – kostenlos, ohne Werbung und ohne Konto.', dl_s: '⬇ Laden', n_vid: 'Video', c_noacc: 'Ohne Konto',
     v_title: 'So funktioniert die App', v_sub: 'Ein kompletter Rundgang durch alle Funktionen – Schritt für Schritt mit Text und Musik.', v_card: 'Der komplette App-Guide', v_len: '2:26 · auf Deutsch', v_phone: '📱 Hochformat für Handy und Status',
     b1: 'Link einfügen – fertig', b1d: 'Video oder MP3 in deiner Qualität – Downloads und smarte Werkzeuge direkt darunter.', b2: 'Status & Storys', b2d: 'WhatsApp · Facebook · Instagram', b3: 'Meine Musik', b3d: 'Liedtext · Radio · Android Auto', b4: 'Studio', b4d: 'MP3 · Schnitt · Klingelton', b5: 'Privater Tresor', b5d: 'Fingerabdruck & verschlüsselte Sicherung', more: 'Alle Funktionen', less: 'Weniger anzeigen',
-    dir: 'ltr', name: 'Nawras Jessri', name2: '', tagline: 'Deine einfache Lösung zum Video-Download', idea: 'Idee & Entwicklung: Nawras Jessri',
+    dir: 'ltr', name: 'Nawras Jessri', name2: '', by: 'Idee & Entwicklung', tagline: 'Deine einfache Lösung zum Video-Download', idea: 'Idee & Entwicklung: Nawras Jessri',
     n_feat: 'Funktionen', n_win: 'Windows', n_inst: 'Installation', n_priv: 'Datenschutz',
     c_free: 'Kostenlos', c_noads: 'Ohne Werbung', c_lang: 'عربي · Deutsch · English',
     d_and: 'Für Android laden', d_and_s: 'APK · für die meisten Handys', d_win: 'Für Windows laden', d_win_s: 'Installer · Windows 10 und 11',
@@ -403,18 +414,18 @@ const T = {
     foot: 'Der Entwickler übernimmt keine Haftung für eine rechtswidrige Nutzung.',
   },
   en: {
-    h1a: 'Download any video', h1b: 'with one tap', lead: 'Your simple solution for videos and music from YouTube, Facebook, Instagram and TikTok – free, no ads, no account.', dl_s: '⬇ Get it', n_vid: 'Video', c_noacc: 'No account',
+    h1a: 'Download any video', h1b: 'with one click', lead: 'Your simple solution for videos and music from YouTube, Facebook, Instagram and TikTok – free, no ads, no account.', dl_s: '⬇ Get it', n_vid: 'Video', c_noacc: 'No account',
     v_title: 'See how it works', v_sub: 'A complete tour of every feature – step by step with text and music.', v_card: 'The complete app guide', v_len: '2:26 · in English', v_phone: '📱 Vertical version for phone and status',
     b1: 'Paste the link – done', b1d: 'Video or MP3 in the quality you want – downloads and smart tools right below.', b2: 'Status & stories', b2d: 'WhatsApp · Facebook · Instagram', b3: 'My music', b3d: 'Lyrics · radio · Android Auto', b4: 'Studio', b4d: 'MP3 · trim · ringtone', b5: 'Private vault', b5d: 'Fingerprint & encrypted backup', more: 'All features', less: 'Show less',
-    dir: 'ltr', name: 'Nawras Jessri', name2: '', tagline: 'Your simple video downloader', idea: 'Idea & development: Nawras Jessri',
+    dir: 'ltr', name: 'Nawras Jessri', name2: '', by: 'Idea & development', tagline: 'Your simple video downloader', idea: 'Idea & development: Nawras Jessri',
     n_feat: 'Features', n_win: 'Windows', n_inst: 'Install', n_priv: 'Privacy',
     c_free: 'Free', c_noads: 'No ads', c_lang: 'عربي · Deutsch · English',
     d_and: 'Get it for Android', d_and_s: 'APK · for most phones', d_win: 'Get it for Windows', d_win_s: 'Installer · Windows 10 and 11',
     d_uni: 'Android universal version (older phones)', d_port: 'Windows portable without installing (ZIP)',
     f_title: 'Everything you need in one app', f_sub: 'A modern, clean glass design with big, clear buttons – easy for everyone.', f18: 'Listen before you download', f18d: 'Play any song instantly, radio from any song, clearer sound with even loudness and spatial audio, gapless playback.', f19: 'A smarter home screen', f19d: 'Paste link → downloads → “Your smart tools” in one place, a Studio for MP3, trimming and ringtones, settings in 8 clear sections.', new: 'New',
     f1: 'Paste the link – done', f1d: 'Copy the link or share it to NJ Video and pick a quality up to 4K.',
-    f2: 'Video or audio', f2d: 'MP4 or MP3 with one tap – with subtitles and whole playlists.',
-    f3: 'WhatsApp status', f3d: 'Save statuses automatically or with one tap, with a home-screen widget – share or repost them.',
+    f2: 'Video or audio', f2d: 'MP4 or MP3 with one click – with subtitles and whole playlists.',
+    f3: 'WhatsApp status', f3d: 'Save statuses automatically or with one click, with a home-screen widget – share or repost them.',
     f4: 'Cut & stickers', f4d: 'Cut a clip and make animated WhatsApp stickers or GIFs.',
     f5: 'Enhance audio', f5d: 'Remove noise, even out volume, clearer speech, voice messages for WhatsApp.',
     f6: 'Kids mode', f6d: 'A simple, safe interface with a time limit.',
@@ -428,7 +439,7 @@ const T = {
     w_title: 'NJ Video for Windows', w1: 'The same design and simplicity on your PC', w2: '“Tools” page: cut, status parts, speed, stickers and audio enhancement', w3: 'Spots copied links and runs next to the clock', w4: 'One-click update and a portable version',
     i_title: 'Installation step by step', i_sub: 'The app is not in any store, so a usual notice appears during installation. That is normal.',
     i_and: 'Android', ia1: 'Tap “Get it for Android” and wait for the download.', ia2: 'Open NJ-Video.apk from the notification or “Downloads”.', ia3: 'When asked, allow “Install apps from this source”.', ia4: 'Tap “Install”, then “Open” – accept the terms once.',
-    ia_note: 'Future updates happen inside the app with one tap.',
+    ia_note: 'Future updates happen inside the app with one click.',
     i_win: 'Windows', iw1: 'Click “Get it for Windows” and open NJ-Video-Setup.exe.', iw2: 'If a blue notice appears: click “More info”, then “Run anyway”.', iw3: 'Follow the steps – NJ Video appears in the Start menu.',
     iw_note: 'No administrator rights needed, installs for your account only.',
     p_title: 'Privacy & terms', p_sub: 'NJ Video is for private and family use only. Only download content that you own or are allowed to download.',
@@ -451,6 +462,7 @@ function apply() {
   const vi = document.querySelector('#vbox img'), vl = document.querySelector('.vlinks a');
   if (vi && !document.getElementById('vbox').classList.contains('playing')) vi.setAttribute('src', vi.getAttribute('src').replace(/guide-poster(-de|-en)?\.jpg/, 'guide-poster' + vSuf() + '.jpg'));
   if (vl) vl.setAttribute('href', vl.getAttribute('href').replace(/NJ-Video-Guide(-de|-en)?-9x16/, 'NJ-Video-Guide' + vSuf() + '-9x16'));
+  document.querySelectorAll('.phones img').forEach((im) => im.setAttribute('src', im.getAttribute('src').replace(/s_(link|downloads|player)(-de|-en)?\.jpg/, 's_$1' + vSuf() + '.jpg')));
   const mb = document.getElementById('moreBtn'); if (mb) mb.textContent = d[document.getElementById('feat').classList.contains('short') ? 'more' : 'less'];
 }
 document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('click', () => {
