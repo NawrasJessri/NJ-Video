@@ -253,6 +253,7 @@ fun NjMusicPlayerPage(path: String, title: String, onBack: () -> Unit) {
     var radioSheet by remember { mutableStateOf(false) }
     val downloader: com.junkfood.seal.download.DownloaderV2 = org.koin.compose.koinInject()
     var toolsSheet by remember { mutableStateOf(false) }
+    var ringtoneFor by remember { mutableStateOf<Pair<String, String>?>(null) }
     var addSheet by remember { mutableStateOf(false) }
     var sleepSheet by remember { mutableStateOf(false) }
     var dragging by remember { mutableStateOf<Float?>(null) }
@@ -484,7 +485,42 @@ fun NjMusicPlayerPage(path: String, title: String, onBack: () -> Unit) {
                     }
                 }
             }
+            // 4.2.0: Klingelton/Wecker direkt aus dem Player, Cover in voller Auflösung speichern
+            val u = ui
+            if (u != null) {
+                val scope = androidx.compose.runtime.rememberCoroutineScope()
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (!NjStream.isStream(u.path))
+                        ToolPill("🔔 " + stringResource(R.string.nj_tool_ringtone), Modifier.weight(1f)) {
+                            toolsSheet = false
+                            ringtoneFor = u.path to u.title
+                        }
+                    ToolPill("🖼 " + stringResource(R.string.nj_save_cover), Modifier.weight(1f)) {
+                        scope.launch {
+                            val st = NjStream.known(u.path)
+                            val ok =
+                                if (st != null) NjCoverSave.fromUrl(context, NjCoverSave.bestThumb(NjStream.pageUrl(u.path)) + st.cover, u.title)
+                                else NjCoverSave.fromFile(context, u.path, u.title)
+                            com.junkfood.seal.util.ToastUtil.makeToast(if (ok) R.string.nj_save_cover_ok else R.string.nj_save_cover_fail)
+                        }
+                    }
+                }
+            }
         }
+    ringtoneFor?.let { (p, t) ->
+        com.junkfood.seal.ui.page.nj.NjRingtoneSheet(com.junkfood.seal.database.objects.DownloadedVideoInfo(0, t, ui?.artist.orEmpty(), "", "", p, "")) { ringtoneFor = null }
+    }
+}
+
+@Composable
+private fun ToolPill(text: String, modifier: Modifier, onClick: () -> Unit) {
+    val c = LocalGlassColors.current
+    Box(
+        modifier.clip(RoundedCornerShape(14.dp)).background(c.chip).clickable(onClick = onClick).padding(vertical = 12.dp, horizontal = 8.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text, color = c.ink, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+    }
 }
 
 private fun lerpColor(a: Color, b: Color, t: Float) =

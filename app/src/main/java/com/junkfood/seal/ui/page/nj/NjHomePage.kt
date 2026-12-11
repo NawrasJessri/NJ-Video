@@ -117,6 +117,7 @@ fun NjHomePage(
     downloader: DownloaderV2 = koinInject(),
     initialText: String = "",
     hostDialogs: Boolean = true,
+    onOpenRoute: (String) -> Unit = {},
 ) {
     val c = LocalGlassColors.current
     val context = LocalContext.current
@@ -390,6 +391,7 @@ fun NjHomePage(
         }
 
         // 4.2.0: laufender Download als Fortschritts-Knopf
+        NjStorageCard { onOpenRoute(com.junkfood.seal.ui.common.Route.NJ_CLEAN) }
         NjLiveProgress(downloader, onOpenDownloads)
 
         // 3.5.0: Suchen und laden ohne Link (Entwurf أ)

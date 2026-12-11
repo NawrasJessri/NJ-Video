@@ -1295,4 +1295,16 @@
     <string name="nj_bg_vivo">فيفو / iQOO:\n1. التشغيل في الخلفية ← فعّل NJ Video\n2. البطارية ← استهلاك عالٍ في الخلفية ← NJ Video</string>
     <string name="nj_bg_samsung">سامسونج:\n1. البطارية ← حدود الاستخدام في الخلفية\n2. تأكد أن NJ Video ليس في «التطبيقات النائمة»\n3. معلومات التطبيق ← البطارية ← «غير مقيّد»</string>
     <string name="nj_bg_other">1. معلومات التطبيق ← البطارية ← «غير مقيّد»\n2. إن وُجد «التشغيل التلقائي» فعّله لـ NJ Video</string>
+    <string name="nj_boost">تقوية الصوت المنخفض</string>
+    <string name="nj_boost_on">أعلى +%1$d dB</string>
+    <string name="nj_save_cover">حفظ الغلاف بدقة عالية</string>
+    <string name="nj_save_cover_ok">حُفظ في الصور/NJ Video</string>
+    <string name="nj_save_cover_fail">لم يُعثر على غلاف</string>
+    <string name="nj_make_mp3">اصنع MP3 من هذا الفيديو</string>
+    <string name="nj_make_mp3_busy">جارٍ صنع MP3… %1$d%%</string>
+    <string name="nj_make_mp3_ok">تم: %1$s – تجده في قوائمي</string>
+    <string name="nj_make_mp3_fail">تعذّر صنع ملف MP3</string>
+    <string name="nj_storage_low">الذاكرة شبه ممتلئة – متبقٍّ %1$s GB</string>
+    <string name="nj_storage_low_sub">قد تتوقف التنزيلات. أفرغ مساحة الآن.</string>
+    <string name="nj_storage_clean">تنظيف</string>
 </resources>

@@ -178,6 +178,7 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
 
     override fun enqueue(task: Task) {
         if (isDuplicateTap(task)) return
+        com.junkfood.seal.ui.page.nj.NjStorage.warnOnce()
         taskStateMap +=
             task to Task.State(Idle, null, Task.ViewState(url = task.url, title = task.url))
     }

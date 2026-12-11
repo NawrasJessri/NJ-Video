@@ -1,5 +1,6 @@
 package com.junkfood.seal.ui.page.nj
 
+import kotlinx.coroutines.launch
 import android.net.Uri
 import android.view.ViewGroup
 import androidx.compose.foundation.background
@@ -252,6 +253,50 @@ fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
                 com.junkfood.seal.util.ToastUtil.makeToast(R.string.nj_listen_bg_toast)
                 listenOnly = true
             }
+        // 4.2.0: leise Videos lauter, MP3 daraus machen, Vorschaubild in voller Auflösung speichern
+        val scope42 = androidx.compose.runtime.rememberCoroutineScope()
+        var boostOn by remember { mutableStateOf(NjVideoBoost.enabled()) }
+        var lufs by remember(path) { mutableStateOf<Float?>(NjLoudness.get(path)) }
+        val enhancer = remember(player) { NjVideoBoost.create(player.audioSessionId) }
+        DisposableEffect(enhancer) { onDispose { runCatching { enhancer?.release() } } }
+        LaunchedEffect(path) {
+            if (lufs == null && !path.startsWith("content://")) lufs = NjLoudness.measure(context, path)
+        }
+        LaunchedEffect(lufs, boostOn, enhancer) { NjVideoBoost.apply(enhancer, lufs, boostOn) }
+        var mp3Progress by remember { mutableStateOf<Float?>(null) }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val gain = NjVideoBoost.gainMb(lufs) / 100
+            NjVideoChip(
+                Icons.Outlined.Headphones,
+                if (boostOn && gain > 0) stringResource(R.string.nj_boost_on, gain) else stringResource(R.string.nj_boost),
+                Modifier.weight(1f),
+            ) {
+                boostOn = !boostOn
+                NjVideoBoost.setEnabled(boostOn)
+            }
+            NjVideoChip(Icons.Outlined.MusicNote, stringResource(R.string.nj_save_cover), Modifier.weight(1f)) {
+                scope42.launch {
+                    val info = runCatching { com.junkfood.seal.util.DatabaseUtil.getHistoryList().firstOrNull { it.videoPath == path } }.getOrNull()
+                    val ok = NjCoverSave.fromFile(context, path, title, info?.thumbnailUrl.orEmpty(), info?.videoUrl.orEmpty())
+                    com.junkfood.seal.util.ToastUtil.makeToast(if (ok) R.string.nj_save_cover_ok else R.string.nj_save_cover_fail)
+                }
+            }
+        }
+        if (!audio)
+            NjVideoChip(
+                Icons.Outlined.MusicNote,
+                mp3Progress?.let { stringResource(R.string.nj_make_mp3_busy, (it * 100).toInt()) } ?: stringResource(R.string.nj_make_mp3),
+                Modifier.fillMaxWidth(),
+            ) {
+                if (mp3Progress != null) return@NjVideoChip
+                mp3Progress = 0f
+                scope42.launch {
+                    val out = NjToMp3.convert(context, path, title) { p -> mp3Progress = p }
+                    mp3Progress = null
+                    if (out != null) com.junkfood.seal.util.ToastUtil.makeToast(context.getString(R.string.nj_make_mp3_ok, out.name))
+                    else com.junkfood.seal.util.ToastUtil.makeToast(R.string.nj_make_mp3_fail)
+                }
+            }
         if (!audio)
             Text("💡 " + stringResource(R.string.nj_gesture_hint), color = c.inkSoft, fontSize = 12.sp, lineHeight = 18.sp)
 
@@ -492,6 +537,7 @@ object NjResume {
         val k = key(path)
         val keep = pos > 5_000 && (duration <= 0 || pos < duration - 5_000)
         runCatching { com.junkfood.seal.util.PreferenceUtil.run { k.updateLong(if (keep) pos else 0L) } }
+        NjWatched.saveDuration(path, duration)
     }
 }
 

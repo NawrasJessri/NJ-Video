@@ -1280,4 +1280,16 @@
     <string name="nj_bg_vivo">Vivo / iQOO:\n1. Hintergrundstart → NJ Video einschalten\n2. Akku → hoher Verbrauch im Hintergrund → NJ Video</string>
     <string name="nj_bg_samsung">Samsung:\n1. Akku → Grenzen für Hintergrundnutzung\n2. NJ Video darf nicht bei „Inaktive Apps“ stehen\n3. App-Info → Akku → „Nicht eingeschränkt“</string>
     <string name="nj_bg_other">1. App-Info → Akku → „Nicht eingeschränkt“\n2. Falls es „Autostart“ gibt, für NJ Video einschalten</string>
+    <string name="nj_boost">Leisen Ton anheben</string>
+    <string name="nj_boost_on">Lauter +%1$d dB</string>
+    <string name="nj_save_cover">Cover in HD speichern</string>
+    <string name="nj_save_cover_ok">In Bilder/NJ Video gespeichert</string>
+    <string name="nj_save_cover_fail">Kein Cover gefunden</string>
+    <string name="nj_make_mp3">MP3 aus diesem Video machen</string>
+    <string name="nj_make_mp3_busy">MP3 wird erstellt … %1$d%%</string>
+    <string name="nj_make_mp3_ok">Fertig: %1$s – in deinen Musiklisten</string>
+    <string name="nj_make_mp3_fail">MP3 konnte nicht erstellt werden</string>
+    <string name="nj_storage_low">Speicher fast voll – %1$s GB frei</string>
+    <string name="nj_storage_low_sub">Downloads könnten abbrechen. Jetzt Platz schaffen.</string>
+    <string name="nj_storage_clean">Aufräumen</string>
 </resources>

@@ -240,6 +240,7 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
                     dialogViewModel = dialogViewModel,
                     onOpenDownloads = { navigateTab(Route.NJ_DOWNLOADS) },
                     bottomPadding = barPadding,
+                    onOpenRoute = { navController.navigate(it) { launchSingleTop = true } },
                 )
             }
             animatedComposable(Route.NJ_DOWNLOADS) {
@@ -347,6 +348,8 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
 
         AppUpdater()
         YtdlpUpdater()
+        // 4.2.0: kurze Startanimation (nur beim Kaltstart, unter 1 s)
+        com.junkfood.seal.ui.page.nj.NjSplash()
 
         // Kindermodus: eigene, einfache Oberfläche ohne Einstellungen
         val kids by NjKids.enabled.collectAsStateWithLifecycle()

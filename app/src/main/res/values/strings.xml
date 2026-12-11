@@ -1285,4 +1285,16 @@
     <string name="nj_bg_vivo">Vivo / iQOO:\n1. Background startup → turn on NJ Video\n2. Battery → high background power usage → NJ Video</string>
     <string name="nj_bg_samsung">Samsung:\n1. Battery → background usage limits\n2. Make sure NJ Video is not in “Sleeping apps”\n3. App info → Battery → “Unrestricted”</string>
     <string name="nj_bg_other">1. App info → Battery → “Unrestricted”\n2. If your phone has “Autostart”, turn it on for NJ Video</string>
+    <string name="nj_boost">Boost quiet sound</string>
+    <string name="nj_boost_on">Louder +%1$d dB</string>
+    <string name="nj_save_cover">Save cover HD</string>
+    <string name="nj_save_cover_ok">Saved in Pictures/NJ Video</string>
+    <string name="nj_save_cover_fail">No cover found</string>
+    <string name="nj_make_mp3">Make MP3 from this video</string>
+    <string name="nj_make_mp3_busy">Making MP3… %1$d%%</string>
+    <string name="nj_make_mp3_ok">Done: %1$s – in your music lists</string>
+    <string name="nj_make_mp3_fail">Could not make the MP3</string>
+    <string name="nj_storage_low">Storage almost full – %1$s GB free</string>
+    <string name="nj_storage_low_sub">Downloads may stop. Free up space now.</string>
+    <string name="nj_storage_clean">Clean up</string>
 </resources>

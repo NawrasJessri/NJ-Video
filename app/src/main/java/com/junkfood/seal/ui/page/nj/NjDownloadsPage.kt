@@ -295,6 +295,12 @@ private fun NjTaskItem(
                             modifier = Modifier.fillMaxSize(),
                             contentScale = ContentScale.Crop,
                         )
+                    // 4.2.0: „Weiterschauen“ – gesehener Anteil als Balken unten im Vorschaubild
+                    val watched = (ds as? DownloadState.Completed)?.filePath?.let { remember(it) { NjWatched.progress(it) } }
+                    if (watched != null)
+                        Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(4.dp).background(Color.Black.copy(alpha = .45f))) {
+                            Box(Modifier.fillMaxWidth(watched).height(4.dp).background(Color(0xFFFF4D4D)))
+                        }
                 }
                 Column(Modifier.weight(1f)) {
                     Text(
