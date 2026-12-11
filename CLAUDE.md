@@ -168,3 +168,8 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 
 ## Neue App-Ideen
 - Ausgewählte Ideen für eigene, neue Apps: `tools/ideen/neue-apps.md` – erst nach Einzelbesprechung beginnen.
+
+## Seit 4.2.0
+- `NjStream.kt` (Anhören vor dem Laden `njstream:`, `NjRadio`, `NjAutoList`), `NjSound.kt`/`NjSoundUi.kt` (Lautheit, DynamicsProcessing, Raumklang, Klangblatt + Radioblatt), `NjEase.kt` (Shimmer, `NjLiveProgress`).
+- `NjExtras42.kt` (MP3 aus Video, Cover HD, `NjVideoBoost`, `NjStorage`, `NjSplash`, `NjWatched`), `NjPersonal.kt` (Lied des Tages, Wochenrückblick, Willkommen zurück, `NjPrayer` Gebetszeit leiser – Standard aus).
+- `NjYtdlpGuard` (NjAuto.kt), `NjBackgroundHelp` (NjQuick.kt), `NjErrorLog` (NjReport.kt), Unterordner `NjSmartDl.subfolder`. Kein echtes Überblenden mit zwei Playern (nur Aus-/Einblenden). Tests `Nj420Test`.

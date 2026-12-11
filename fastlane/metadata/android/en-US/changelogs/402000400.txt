@@ -1,0 +1,6 @@
+• Listen before downloading and radio from any song
+• Better sound: loudness normalization, spatial audio, night mode, gapless playback
+• Auto folders, trim silence, MP3 from video, save cover, ringtone from the player
+• Boost quiet videos, continue watching, storage warning
+• Song of the day, Friday summary, welcome back, quieter music at prayer times (optional)
+• 10 fixes (SD card, Xiaomi/Huawei, big lists, long file names and more)

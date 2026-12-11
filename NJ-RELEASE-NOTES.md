@@ -1,3 +1,28 @@
+## NJ Video 4.2.0
+
+**Großes Musik- und Komfort-Update** (vom Nutzer gewählt: Entwürfe 1, 2, 10 · Praktisch 1, 3, 5 · alle 10 Fehlerbehebungen · Bedienung 2, 3, 5, 6, 8, 9 · Persönlich 1, 2, 6, 7, 9, 10 · Extras 1, 2, 3, 5, 6, 8)
+
+**Musik**
+- `NjStream.kt`: „Vor dem Laden anhören“ (Suche, Abgleichen, Smart-Karte) – Titel `njstream:<url>`, yt-dlp löst die Audioadresse erst beim Abspielen auf (`ResolvingDataSource`, 2 h Cache, erneuter Versuch bei abgelaufener Adresse); „أعجبتني، نزّلها“ im Player
+- `NjRadio`: Radio aus einem Lied (YouTube-Mix `RD<id>`, ohne Seed und > 15 Min.), „Radio laden“ legt eine Liste an und lädt nummeriert (`NjAutoList`)
+- `NjSound.kt`/`NjSoundUi.kt`: Lautheit messen (ffmpeg ebur128, Cache `nj_loudness.json`) → Ziel −14 LUFS; `DynamicsProcessing` (5-Band-EQ, Kompressor, Begrenzer), Klangarten Normal/Klar/Bass/Kino, Nachtmodus, Raumklang über den System-Spatializer (Dolby Atmos bei Samsung u. a.) bzw. `Virtualizer`
+- Lückenlos + weiche Übergänge (Ausblenden/Einblenden, nicht zwischen Titeln desselben Albums – `NjAlbum`); echtes überlappendes Überblenden mit zwei Playern ist nicht umgesetzt
+- Stille am Anfang/Ende entfernen (`silenceremove` als ffmpeg-Nachbearbeitung)
+
+**Praktisch & Extras**
+- Unterordner automatisch (Musik nach Künstler, Video nach Webseite, `NJ_SMART_SUBFOLDERS`, nicht bei eigener Vorlage mit „/“ und Playlists)
+- `NjExtras42.kt`: MP3 aus Video (Standbild als Cover, in den Verlauf), Cover in HD speichern (eingebettet, maxresdefault), leise Videos lauter (`LoudnessEnhancer`, Ziel −16 LUFS, max. +12 dB), Speicherwarnung (< 1 GB, Karte + Hinweis beim Download-Start), „Weiterschauen“-Balken auf Download-Karten (`NjWatched`), Startanimation < 1 s (`NjSplash`)
+- Klingelton und Cover speichern im Werkzeugblatt des Musik-Players
+
+**Bedienung & Persönlich**
+- Fortschritt live auf der Startseite (`NjLiveProgress`), kein Sprung mehr zu Downloads; Ladeplatzhalter (Shimmer); Cover „fliegt“ herein (Feder-Animation), Doppeltipp = Lieblingslied mit Herz; Mini-Player nach oben wischen; Farben des Mini-Players folgen dem Cover; kluges Zurück (Eingabe leeren, zweimal zum Verlassen)
+- `NjPersonal.kt`: Lied des Tages, Wochenrückblick am Freitag, „Willkommen zurück“ nach ≥ 7 Tagen, Musik zur Gebetszeit leiser (MWL, Ort aus der Zeitzone, aus = Standard), Name in Benachrichtigungen (`NjGreeting.personal`)
+
+**Fehlerbehebungen**
+- SD-Karte (Medien zuerst verschieben), Hilfe für Hintergrundbetrieb je Hersteller (`NjBackgroundHelp`), Listen bis 500 Titel (3 parallel), `--trim-filenames 90`, Schutz vor doppeltem Tippen (`isDuplicateTap`), yt-dlp-Sicherung + Wiederherstellung (`NjYtdlpGuard`), Coil-Bildspeicher begrenzt (RGB565 bei wenig RAM), AutoMirrored-Symbole für RTL, Fehlerprotokoll im Problembericht (`NjErrorLog`)
+- Android 14 „Teilzugriff auf Medien“: betrifft die App nicht (keine READ_MEDIA-Berechtigung, Status über SAF)
+- Tests `Nj420Test`
+
 ## NJ Video 4.1.2
 
 **Fehlerbehebung** (Meldung des Nutzers: Anghami-Playlist wurde nach dem Playlist-Namen gesucht)
