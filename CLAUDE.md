@@ -163,5 +163,7 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 ## Seit 4.1.0
 - „Mit ausgeschaltetem Bildschirm hören“ (NjPlayerPage, `listenOnly`): Video → `NjMusic.play(NjTrack(path), startMs)` → `NjMusicPlayerPage`. Einzige gewählte Idee aus der Liste vom Dezember 2026 (Kanal folgen, Kapitel, Lesezeichen usw. nicht gewählt).
 
+- 4.1.1: Datei nach Download wiederfinden, wenn der Titel bereinigt wurde (`FileUtil.snapshot`/`newFilesPostDownload`, DownloadUtil `njBefore`) – sonst fehlt der Abspielen-Knopf.
+
 ## Neue App-Ideen
 - Ausgewählte Ideen für eigene, neue Apps: `tools/ideen/neue-apps.md` – erst nach Einzelbesprechung beginnen.

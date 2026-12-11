@@ -117,6 +117,30 @@ object FileUtil {
                 }
             }
 
+    /** 4.1.1: Dateien im Zielordner vor dem Download (zum Wiederfinden, wenn der Titel geändert wurde). */
+    fun snapshot(dir: String): Set<String> =
+        runCatching { File(dir).walkTopDown().filter { it.isFile }.map { it.absolutePath }.toHashSet() }.getOrDefault(emptySet())
+
+    /**
+     * 4.1.1: Neue Dateien seit [before] – Ersatz, wenn die Suche nach dem Titel nichts findet
+     * (z. B. „sauberes MP3“ entfernt „| …“ oder „(Official Video)“ aus dem Dateinamen).
+     */
+    fun newFilesPostDownload(downloadDir: String, before: Set<String>, title: String): List<String> {
+        val found =
+            File(downloadDir)
+                .walkTopDown()
+                .filter { it.isFile && it.absolutePath !in before }
+                .filterNot { f -> listOf(".part", ".ytdl", ".temp", ".tmp").any { f.name.endsWith(it) } }
+                .map { it.absolutePath }
+                .filterNot { it.contains(Regex(THUMBNAIL_REGEX)) || it.contains(Regex(SUBTITLE_REGEX)) }
+                .toList()
+        // Bei mehreren gleichzeitigen Downloads: Dateien bevorzugen, deren Name zum Titel passt
+        val key = title.take(12).trim()
+        val list = found.filter { key.length >= 3 && File(it).name.contains(key) }.ifEmpty { found }
+        if (list.isNotEmpty()) runCatching { MediaScannerConnection.scanFile(context, list.toTypedArray(), null, null) }
+        return list
+    }
+
     fun scanDownloadDirectoryToMediaLibrary(downloadDir: String) =
         File(downloadDir)
             .walkTopDown()

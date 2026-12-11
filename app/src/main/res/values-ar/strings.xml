@@ -615,7 +615,7 @@
     <string name="nj_backup_restored">تمت الاستعادة (%1$d إدخال جديد)</string>
     <string name="nj_backup_failed">تعذّرت معالجة ملف النسخة الاحتياطية</string>
     <string name="nj_whats_new_title">الجديد في الإصدار %1$s</string>
-    <string name="nj_whats_new_body">• 🎧 جديد: استمع والشاشة مطفأة – في مشغّل الفيديو اضغط «استمع والشاشة مطفأة» فيكمل الفيديو كصوت من نفس اللحظة، مع أزرار التحكم على شاشة القفل\n• مثالي للمحاضرات والدروس والبودكاست – ويوفّر البطارية\n• تحسينات وإصلاحات صغيرة</string>
+    <string name="nj_whats_new_body">• 🛠️ إصلاح: بعد تنزيل MP3 كان زر التشغيل يختفي أحيانًا (عند تنظيف العنوان مثل «| …» أو «(Official Video)») – الآن يُعثر على الملف دائمًا ويمكن تشغيله ويظهر في «قوائمي»\n• 🎧 استمع للفيديو والشاشة مطفأة – من مشغّل الفيديو</string>
     <string name="nj_whats_new_greeting">مع تحيات المطوّر</string>
     <string name="nj_whats_new_ok">لنبدأ</string>
     <string name="nj_about_dev">فكرة وتطوير</string>

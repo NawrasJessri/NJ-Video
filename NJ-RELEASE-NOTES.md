@@ -1,3 +1,10 @@
+## NJ Video 4.1.1
+
+**Fehlerbehebung** (Meldung des Nutzers: kein Abspielen nach dem Download)
+- „Sauberes MP3“ kürzt den Titel (`--replace-in-metadata`, z. B. „| …“, „(Official Video)“) → die Suche nach dem Originaltitel in `FileUtil.scanFileToMediaLibraryPostDownload` fand die Datei nicht → `Completed(null)`, kein Abspielen-Knopf, kein Eintrag im Verlauf/„قوائمي“
+- Neu: `FileUtil.snapshot` vor dem Download + `newFilesPostDownload` als Ersatz (neue Dateien ohne Vorschaubild/Untertitel/Teil-Dateien, bei mehreren bevorzugt die zum Titel passende)
+- Test `NjFindFileTest`
+
 ## NJ Video 4.1.0
 
 **Neu: Mit ausgeschaltetem Bildschirm hören** (vom Nutzer aus der Ideenliste gewählt)

@@ -614,7 +614,7 @@
     <string name="nj_backup_restored">Restored (%1$d new entries)</string>
     <string name="nj_backup_failed">Backup file could not be processed</string>
     <string name="nj_whats_new_title">What\'s new in version %1$s</string>
-    <string name="nj_whats_new_body">• 🎧 NEW: Listen with the screen off – in the video player tap “Listen with the screen off”: the video keeps playing as audio from the same spot, with controls on the lock screen\n• Ideal for lectures, lessons and podcasts – saves battery\n• Small improvements and fixes</string>
+    <string name="nj_whats_new_body">• 🛠️ Fix: after downloading an MP3 the play button was sometimes missing (when the title was cleaned, e.g. “| …” or “(Official Video)”) – the file is now always found, playable and listed in “My lists”\n• 🎧 Listen to videos with the screen off – in the video player</string>
     <string name="nj_whats_new_greeting">Best regards from the developer</string>
     <string name="nj_whats_new_ok">Let\'s go</string>
     <string name="nj_about_dev">Idea &amp; development</string>

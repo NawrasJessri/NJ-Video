@@ -679,6 +679,7 @@ object DownloadUtil {
                 }
             val request = YoutubeDLRequest(url)
             val pathBuilder = StringBuilder()
+            var njBefore: Set<String>? = null
             val outputBuilder = StringBuilder()
 
             request
@@ -805,6 +806,7 @@ object DownloadUtil {
                     for (s in request.buildCommand()) Log.d(TAG, s)
                 }
                 .runCatching {
+                    if (!sdcard) njBefore = FileUtil.snapshot(pathBuilder.toString())
                     YoutubeDL.getInstance()
                         .execute(request = this, processId = taskId, callback = progressCallback)
                 }
@@ -820,6 +822,7 @@ object DownloadUtil {
                             videoInfo = videoInfo,
                             downloadPath = pathBuilder.toString(),
                             sdcardUri = sdcardUri,
+                            before = njBefore,
                         )
                     } else Result.failure(th)
                 }
@@ -828,6 +831,7 @@ object DownloadUtil {
                 videoInfo = videoInfo,
                 downloadPath = pathBuilder.toString(),
                 sdcardUri = sdcardUri,
+                before = njBefore,
             )
         }
     }
@@ -837,6 +841,7 @@ object DownloadUtil {
         videoInfo: VideoInfo,
         downloadPath: String,
         sdcardUri: String,
+        before: Set<String>? = null,
     ): Result<List<String>> =
         preferences.run {
             val fileName =
@@ -866,6 +871,7 @@ object DownloadUtil {
                         title = fileName,
                         downloadDir = downloadPath,
                     )
+                    .ifEmpty { before?.let { FileUtil.newFilesPostDownload(downloadPath, it, fileName) } ?: emptyList() }
                     .run {
                         if (privateMode) Result.success(emptyList())
                         else
