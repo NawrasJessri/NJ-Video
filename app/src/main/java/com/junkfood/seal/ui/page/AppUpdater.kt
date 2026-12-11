@@ -87,18 +87,33 @@ fun AppUpdater() {
                                     ->
                                     currentDownloadStatus = downloadStatus
                                     if (downloadStatus is UpdateUtil.DownloadStatus.Finished) {
-                                        launcher.launch(
-                                            Manifest.permission.REQUEST_INSTALL_PACKAGES
-                                        )
+                                        // 4.3.4: Installation auf dem Hauptthread starten (vorher still gescheitert)
+                                        withContext(Dispatchers.Main) {
+                                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                                                !context.packageManager.canRequestPackageInstalls()) {
+                                                ToastUtil.makeToast(R.string.nj_update_allow_install)
+                                                runCatching {
+                                                    settings.launch(
+                                                        Intent(
+                                                            Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                                            Uri.parse("package:${context.packageName}"),
+                                                        )
+                                                    )
+                                                }.onFailure { UpdateUtil.installLatestApk() }
+                                            } else UpdateUtil.installLatestApk()
+                                        }
                                     }
                                 }
                             }
                             .onFailure {
+                                if (it is kotlinx.coroutines.CancellationException) return@launch
                                 it.printStackTrace()
                                 currentDownloadStatus = UpdateUtil.DownloadStatus.NotYet
-                                ToastUtil.makeToastSuspend(
-                                    context.getString(R.string.app_update_failed)
-                                )
+                                // Ersatzweg: im Browser laden
+                                withContext(Dispatchers.Main) {
+                                    ToastUtil.makeToast(R.string.nj_update_via_browser)
+                                    UpdateUtil.openInBrowser(context)
+                                }
                                 return@launch
                             }
                     }

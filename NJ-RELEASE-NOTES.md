@@ -1,3 +1,11 @@
+## NJ Video 4.3.4
+
+**In-App-Update repariert** (Nutzer: „يتوفر تحديث“ wird angezeigt, aber es aktualisiert nicht)
+
+- `AppUpdater`: Installation wurde aus einem Hintergrund-Thread über einen ActivityResult-Launcher gestartet und scheiterte still → jetzt auf dem Hauptthread; fehlt die Erlaubnis „Unbekannte Apps installieren“, öffnet sich die Einstellung mit Hinweis und die Installation startet nach der Rückkehr
+- `UpdateUtil.downloadApk`: Antwort wird geprüft, unbekannte Dateigröße (-1) bricht nicht mehr ab, Ersatz-Asset `NJ-Video.apk`/universal, eigener Client mit 60 s Timeout
+- Scheitert etwas, lädt der Browser die neueste APK (`UpdateUtil.openInBrowser`, fester Link) – nie mehr „passiert nichts“
+
 ## NJ Video 4.3.3
 
 **Threads/Instagram: unsichtbarer Browser als zweite Rettung** (Nutzer: Threads-Link scheitert weiterhin)

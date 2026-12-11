@@ -615,7 +615,7 @@
     <string name="nj_backup_restored">Restored (%1$d new entries)</string>
     <string name="nj_backup_failed">Backup file could not be processed</string>
     <string name="nj_whats_new_title">What\'s new in version %1$s</string>
-    <string name="nj_whats_new_body">• 🧵 Stronger fix for Threads and Instagram links: if the first method fails, NJ Video opens the post in an invisible browser – just like you would – and saves the video from it\n• 🔗 Short share links (e.g. threads.com/share/…) work too\n• 🖼️ Photo posts are saved in «Pictures → NJ Video»\n• 🎵 Chose «Audio»? You get the clip straight as MP3</string>
+    <string name="nj_whats_new_body">• 🔄 In-app update fixed: when «Update available» appears, it now really downloads and installs\n• 🛡️ If your phone needs permission to install updates, the setting opens with an explanation – installation starts when you come back\n• 🌐 If anything fails, the update downloads automatically in your browser – the button never does nothing again\n• 🧵 Threads and Instagram links: an invisible browser saves the video if the first method fails</string>
     <string name="nj_whats_new_greeting">Best regards from the developer</string>
     <string name="nj_whats_new_ok">Let\'s go</string>
     <string name="nj_about_dev">Idea &amp; development</string>
@@ -1359,4 +1359,6 @@
     <string name="nj_sum_about">Share · report a problem · advanced</string>
     <string name="nj_edit_name">Edit</string>
     <string name="nj_boost_desc">Makes quiet videos louder automatically</string>
+    <string name="nj_update_allow_install">Allow NJ Video to install updates, then come back – the installation starts automatically.</string>
+    <string name="nj_update_via_browser">The update will now download in your browser – tap the file when it is done to install it.</string>
 </resources>

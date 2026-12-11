@@ -616,7 +616,7 @@
     <string name="nj_backup_restored">تمت الاستعادة (%1$d إدخال جديد)</string>
     <string name="nj_backup_failed">تعذّرت معالجة ملف النسخة الاحتياطية</string>
     <string name="nj_whats_new_title">الجديد في الإصدار %1$s</string>
-    <string name="nj_whats_new_body">• 🧵 إصلاح أقوى لروابط ثريدز (Threads) وإنستغرام: إذا لم تنجح الطريقة الأولى يفتح NJ Video المنشور في متصفح خفي – تماماً كما تفتحه أنت – ويحفظ الفيديو منه\n• 🔗 روابط المشاركة القصيرة (مثل threads.com/share/…) تعمل أيضاً\n• 🖼️ منشورات الصور تُحفظ في «الصور ← NJ Video»\n• 🎵 اخترت «صوت»؟ يصلك المقطع MP3 مباشرة</string>
+    <string name="nj_whats_new_body">• 🔄 إصلاح التحديث داخل التطبيق: عند ظهور «يتوفر تحديث» يتم التنزيل والتثبيت الآن فعلاً\n• 🛡️ إن احتاج الهاتف إذناً لتثبيت التحديثات تفتح الإعدادات مباشرة مع شرح، ثم يبدأ التثبيت عند رجوعك\n• 🌐 إذا تعذّر أي شيء يُنزَّل التحديث تلقائياً عبر المتصفح – لن يبقى الزر بلا استجابة\n• 🧵 روابط ثريدز وإنستغرام: متصفح خفي يحفظ الفيديو إذا فشلت الطريقة الأولى</string>
     <string name="nj_whats_new_greeting">مع تحيات المطوّر</string>
     <string name="nj_whats_new_ok">لنبدأ</string>
     <string name="nj_about_dev">فكرة وتطوير</string>
@@ -1369,4 +1369,6 @@
     <string name="nj_sum_about">مشاركة · الإبلاغ عن مشكلة · متقدّم</string>
     <string name="nj_edit_name">تعديل</string>
     <string name="nj_boost_desc">يرفع صوت الفيديوهات المنخفضة تلقائياً</string>
+    <string name="nj_update_allow_install">اسمح لـ NJ Video بتثبيت التحديثات ثم ارجع – يبدأ التثبيت تلقائياً.</string>
+    <string name="nj_update_via_browser">سيتم تنزيل التحديث الآن عبر المتصفح – اضغط على الملف بعد انتهائه لتثبيته.</string>
 </resources>

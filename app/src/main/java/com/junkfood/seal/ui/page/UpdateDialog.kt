@@ -50,16 +50,18 @@ fun UpdateDialog(onDismissRequest: () -> Unit, release: UpdateUtil.Release) {
                         UpdateUtil.downloadApk(release = release).collect { downloadStatus ->
                             currentDownloadStatus = downloadStatus
                             if (downloadStatus is UpdateUtil.DownloadStatus.Finished) {
-                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                                    UpdateUtil.installLatestApk()
-                                }
+                                kotlinx.coroutines.withContext(Dispatchers.Main) { UpdateUtil.installLatestApk() }
                             }
                         }
                     }
                     .onFailure {
+                        if (it is kotlinx.coroutines.CancellationException) return@launch
                         it.printStackTrace()
                         currentDownloadStatus = UpdateUtil.DownloadStatus.NotYet
-                        ToastUtil.makeToastSuspend(context.getString(R.string.app_update_failed))
+                        kotlinx.coroutines.withContext(Dispatchers.Main) {
+                            ToastUtil.makeToast(R.string.nj_update_via_browser)
+                            UpdateUtil.openInBrowser(context)
+                        }
                         return@launch
                     }
             }

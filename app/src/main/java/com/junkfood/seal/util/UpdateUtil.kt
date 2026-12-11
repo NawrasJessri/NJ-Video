@@ -40,6 +40,17 @@ object UpdateUtil {
     private const val TAG = "UpdateUtil"
 
     private val client = OkHttpClient()
+    private val downloadClient by lazy {
+        OkHttpClient.Builder().readTimeout(60, java.util.concurrent.TimeUnit.SECONDS).followRedirects(true).followSslRedirects(true).build()
+    }
+
+    /** Ersatzweg: die neueste APK im Browser laden (Android installiert sie nach dem Antippen). */
+    const val DIRECT_APK = "https://github.com/NawrasJessri/NJ-Video/releases/latest/download/NJ-Video.apk"
+
+    fun openInBrowser(context: Context = App.context) =
+        runCatching {
+            context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(DIRECT_APK)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
     private val requestForLatestRelease =
         Request.Builder()
             .url("https://api.github.com/repos/${OWNER}/${REPO}/releases/latest")
@@ -167,21 +178,21 @@ object UpdateUtil {
             val abiList = Build.SUPPORTED_ABIS
             val preferredArch = abiList.firstOrNull() ?: return@withContext emptyFlow()
 
+            // 4.3.4: passende Architektur, sonst NJ-Video.apk bzw. universal (früher: nichts passierte)
+            val assets = release.assets.orEmpty().filter { it.name.orEmpty().endsWith(".apk") }
             val targetUrl =
-                release.assets
-                    ?.find {
-                        return@find it.name?.contains(preferredArch) ?: false
-                    }
-                    ?.browserDownloadUrl ?: return@withContext emptyFlow()
-            val request = Request.Builder().url(targetUrl).build()
-            try {
-                val response = client.newCall(request).execute()
-                val responseBody = response.body
-                return@withContext responseBody.downloadFileWithProgress(context.getLatestApk())
-            } catch (e: Exception) {
-                e.printStackTrace()
+                (assets.find { it.name.orEmpty().contains(preferredArch) }
+                        ?: assets.find { it.name == "NJ-Video.apk" }
+                        ?: assets.find { it.name.orEmpty().contains("universal") })
+                    ?.browserDownloadUrl
+                    ?: throw Exception("no apk asset")
+            val request = Request.Builder().url(targetUrl).header("User-Agent", "NJ-Video-Updater").build()
+            val response = downloadClient.newCall(request).execute()
+            if (!response.isSuccessful) {
+                response.close()
+                throw Exception("HTTP ${response.code}")
             }
-            emptyFlow()
+            response.body.downloadFileWithProgress(context.getLatestApk())
         }
 
     private fun ResponseBody.downloadFileWithProgress(saveFile: File): Flow<DownloadStatus> =
@@ -207,16 +218,16 @@ object UpdateUtil {
                                 outputStream.channel
                                 outputStream.write(data, 0, bytes)
                                 progressBytes += bytes
-                                emit(
-                                    DownloadStatus.Progress(
-                                        percent = ((progressBytes * 100) / totalBytes).toInt()
-                                    )
-                                )
+                                // Größe unbekannt (-1): Fortschritt grob schätzen statt abzubrechen
+                                val percent =
+                                    if (totalBytes > 0) ((progressBytes * 100) / totalBytes).toInt()
+                                    else (progressBytes / (500 * 1024)).toInt().coerceAtMost(99)
+                                emit(DownloadStatus.Progress(percent = percent.coerceIn(0, 100)))
                             }
 
                             when {
-                                progressBytes < totalBytes -> throw Exception("missing bytes")
-                                progressBytes > totalBytes -> throw Exception("too many bytes")
+                                totalBytes > 0 && progressBytes < totalBytes -> throw Exception("missing bytes")
+                                progressBytes < 1_000_000 -> throw Exception("file too small")
                                 else -> deleteFile = false
                             }
                         }

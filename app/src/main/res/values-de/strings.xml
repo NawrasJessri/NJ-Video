@@ -605,7 +605,7 @@
     <string name="nj_backup_restored">Wiederhergestellt (%1$d neue Einträge)</string>
     <string name="nj_backup_failed">Sicherungsdatei konnte nicht verarbeitet werden</string>
     <string name="nj_whats_new_title">Neu in Version %1$s</string>
-    <string name="nj_whats_new_body">• 🧵 Stärkere Lösung für Threads- und Instagram-Links: Klappt der erste Weg nicht, öffnet NJ Video den Beitrag in einem unsichtbaren Browser – so wie du ihn öffnest – und speichert das Video daraus\n• 🔗 Auch kurze Teilen-Links (z. B. threads.com/share/…) funktionieren\n• 🖼️ Bild-Beiträge landen unter „Bilder → NJ Video“\n• 🎵 „Audio“ gewählt? Du bekommst den Clip direkt als MP3</string>
+    <string name="nj_whats_new_body">• 🔄 In-App-Update repariert: Bei „Update verfügbar“ wird jetzt wirklich geladen und installiert\n• 🛡️ Braucht das Handy die Erlaubnis zum Installieren, öffnet sich die Einstellung mit Erklärung – nach der Rückkehr startet die Installation\n• 🌐 Klappt etwas nicht, lädt der Browser das Update automatisch – der Knopf bleibt nie mehr ohne Reaktion\n• 🧵 Threads- und Instagram-Links: Ein unsichtbarer Browser speichert das Video, wenn der erste Weg scheitert</string>
     <string name="nj_whats_new_greeting">Mit herzlichen Grüßen vom Entwickler</string>
     <string name="nj_whats_new_ok">Los geht\'s</string>
     <string name="nj_about_dev">Idee &amp; Entwicklung</string>
@@ -1354,4 +1354,6 @@
     <string name="nj_sum_about">Teilen · Problem melden · Erweitert</string>
     <string name="nj_edit_name">Ändern</string>
     <string name="nj_boost_desc">Macht leise Videos automatisch lauter</string>
+    <string name="nj_update_allow_install">Erlaube NJ Video, Updates zu installieren, und kehre dann zurück – die Installation startet automatisch.</string>
+    <string name="nj_update_via_browser">Das Update wird jetzt im Browser geladen – tippe danach auf die Datei, um es zu installieren.</string>
 </resources>

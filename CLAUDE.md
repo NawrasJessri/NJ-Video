@@ -213,6 +213,8 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 - 4.3.3: `NjWebGrab` – unsichtbarer WebView als zweite Rettung (Video aus `<video>`/og:video/CDN-Anfragen).
 - Großes Erklärvideo `full.html` beginnt nach dem Intro mit „ابدأ هنا“: Installation (QR → Laden → Erlauben → Öffnen) und erster Start (`shots/full*/onboard.jpg`).
 
+- 4.3.4: In-App-Update – Installation auf dem Hauptthread (nicht über ActivityResult-Launcher aus IO), Größe -1 erlaubt, Ersatz `UpdateUtil.openInBrowser` (fester APK-Link). Alte Versionen (≤ 4.3.3) müssen einmal per Link aktualisiert werden.
+
 ## Seit 4.3.1
 - Story-Browser (`NjFbStories.kt`): `FIT_JS` ordnet die Story-Liste `/stories/` in zwei Spalten in Bildschirmbreite (Computer-Version schnitt Reihen ab), `CUT_JS` → einmalig automatisch zur Handy-Version,
   „Alle Storys dieser Person laden“ (`grabAll`, `NEXT_JS`, max. 30, Abbruch bei anderer Person `njStoryOwner`), Zähler „✓ N gespeichert“ → Downloads. Nur auf dem Gerät prüfbar.
