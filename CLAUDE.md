@@ -203,3 +203,8 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 - Website seit 4.3.0 im dunklen Aurora-Design „أ“ mit Videokarte aus „ج“ (vom Nutzer gewählt): Hero mit 3 Handys (`assets/s_*.jpg`), Videokarte
   (`assets/NJ-Video-Guide-16x9.mp4` + `-9x16.mp4`, Poster `guide-poster.jpg` – Ausnahme von „mp4 nicht committen“, komprimiert crf 30), Bento-Karten, „Alle Funktionen“ zum Aufklappen.
   Neue Funktionen als Karte im `#feat`-Raster (neueste zuerst, Badge `new`). Bei neuem Erklärvideo die Web-Fassungen neu komprimieren.
+- Website seit Dezember 2026 (v2) nach Entwurf „أ“: schwarz mit Goldschein + feinem Raster, großes Medaillenfoto in der Mitte (`assets/medal.webp` aus `photo_hq.png`, damit die Burg gut sichtbar ist),
+  darunter „فكرة وتطوير“ + Name, Überschrift „نزّل أي فيديو بضغطة زر واحدة“ („بلمسة“ gefällt dem Nutzer nicht – en „with one click“, de „mit einem Klick“). Handybilder je Sprache `s_*-de/-en.jpg`. `sync_root.py` schreibt auch `srcset` um.
+- Erklärvideo-Intro (full.html, vom Nutzer gewählt: Variante 4): zuerst „الشرح الكامل للتطبيق“ → „NJ Video“ → Foto mit goldenem Lichtring + Funken → „فكرة وتطوير“ + Name (öffnet sich aus der Mitte mit Lichtblitz). Nicht mit dem Namen beginnen.
+- Videos werden seit Dezember 2026 in 1080p gerendert (`render.js` Standard `--scale=1.5`, crf 17); Bilder in `shots/full*/` in 1080 px Breite.
+

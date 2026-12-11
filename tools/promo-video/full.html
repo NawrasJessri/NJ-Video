@@ -115,7 +115,7 @@ const stage = document.getElementById('stage');
 stage.style.width = W + 'px'; stage.style.height = H + 'px';
 const IMG = (n) => 'shots/' + ((TR[new URLSearchParams(location.search).get('lang')] || {}).shots || 'full') + '/' + n + '.jpg';
 const PHOTO = 'photo_hq.png';
-const INTRO = new URLSearchParams(location.search).get('intro') || '0';
+const INTRO = new URLSearchParams(location.search).get('intro') || '4';
 const PRE_Q = new URLSearchParams(location.search).get('pre');
 
 // Szenenliste: d = Dauer (s), step/t/s = Texte, shots = Bilder im Handy (r = Seitenverhältnis H/B), pills = Stichpunkte,
@@ -171,7 +171,7 @@ const SCENES = [
 // ---------- Fassungen: ?lang=de (deutsche Screenshots) / ?lang=en / ?lang=uk (englische Screenshots – die App hat keine ukrainische Oberfläche) ----------
 const LANG = new URLSearchParams(location.search).get('lang');
 const TR = {
-  de: { name: 'Nawras Jessri', pres: 'Videos einfach herunterladen', tag: 'Der komplette App-Guide', free: 'Kostenlos · ohne Werbung · ohne Tracking · ohne Konto',
+  de: { name: 'Nawras Jessri', pres: 'Videos einfach herunterladen', tag: 'Die komplette App-Erklärung', pre: 'Idee & Entwicklung', free: 'Kostenlos · ohne Werbung · ohne Tracking · ohne Konto',
     qr: 'Code scannen und laden', thanks: 'Danke fürs Zuschauen', disc: 'Nur für den privaten Gebrauch · Bitte Urheberrechte beachten', shots: 'full_de',
     sc: [null,
       ['1 · Startseite', 'Alles auf einer Seite', 'Klar geordnet von oben nach unten', ['🔗 Link oben einfügen', '⬇️ Deine Downloads direkt darunter', '✨ Deine smarten Werkzeuge an einem Ort']],
@@ -189,7 +189,7 @@ const TR = {
       ['13 · Lernen', 'Lernmodus und dein Jahr', 'Kurse fortsetzen und Statistik sehen', ['📚 Weiter, wo du warst', '🎉 Jahresrückblick nur auf deinem Handy']],
       ['14 · Einstellungen', 'Alles in 8 Bereichen', 'Die Suche bringt dich sofort zu jeder Option', ['🌙 Hell oder dunkel', '🌐 العربية · Deutsch · English']],
     ] },
-  en: { name: 'Nawras Jessri', pres: 'Your simple video downloader', tag: 'The complete app guide', free: 'Free · no ads · no tracking · no account',
+  en: { name: 'Nawras Jessri', pres: 'Your simple video downloader', tag: 'The complete app walkthrough', pre: 'Idea & development', free: 'Free · no ads · no tracking · no account',
     qr: 'Scan to download', thanks: 'Thanks for watching', disc: 'For personal use only · Please respect copyright', shots: 'full_en',
     sc: [null,
       ['1 · Home', 'Everything on one page', 'Clearly arranged from top to bottom', ['🔗 Paste the link at the top', '⬇️ Your downloads right below', '✨ Your smart tools in one place']],
@@ -207,7 +207,7 @@ const TR = {
       ['13 · Learning', 'Lessons mode and your year', 'Continue courses and see your stats', ['📚 Continue where you left off', '🎉 Year in review, only on your phone']],
       ['14 · Settings', 'Everything in 8 sections', 'Search takes you to any option instantly', ['🌙 Light or dark', '🌐 العربية · Deutsch · English']],
     ] },
-  uk: { name: 'Nawras Jessri', pres: 'Твоє просте рішення для завантаження відео', tag: 'Повний посібник із застосунку', free: 'Безкоштовно · без реклами · без стеження · без акаунта',
+  uk: { name: 'Nawras Jessri', pres: 'Твоє просте рішення для завантаження відео', tag: 'Повний посібник із застосунку', pre: 'Ідея та розробка', free: 'Безкоштовно · без реклами · без стеження · без акаунта',
     qr: 'Скануй код, щоб завантажити', thanks: 'Дякуємо за перегляд', disc: 'Лише для особистого використання · Поважайте авторські права', shots: 'full_en',
     sc: [null,
       ['1 · Головна', 'Усе на одній сторінці', 'Чітко впорядковано згори донизу', ['🔗 Встав посилання вгорі', '⬇️ Завантаження одразу під ним', '✨ Розумні інструменти в одному місці']],
@@ -349,7 +349,7 @@ function buildIntroV(s, tA, d, v) {
   const t = tA + 1.5; // erst App-Vorstellung, dann die Widmung mit dem Namen
   const RTL = !TX;
   const c = el('div', 'col');
-  c.style.cssText = WIDE ? 'left:0;right:0;top:40px;flex-direction:row;justify-content:center;gap:70px' : 'left:0;right:0;top:220px;gap:24px';
+  c.style.cssText = WIDE ? 'left:0;right:0;top:80px;flex-direction:row;justify-content:center;gap:70px' : 'left:0;right:0;top:270px;gap:28px';
   const cred = el('div', 'col'); cred.style.cssText = 'position:static;gap:4px';
   const pre = el('div', 'pre', PRE_Q || T_('pre', 'فكرة وتطوير')); anim(pre, 'up', .7, t + .45);
   cred.appendChild(pre);
@@ -401,11 +401,11 @@ function buildIntroV(s, tA, d, v) {
     const fl = el('div', 'flare'); anim(fl, 'flare', 1.2, t + .95, 'ease-out');
     w.append(nm, fl); cred.append(w);
   }
-  const lg = el('div', 'logo shine', 'NJ Video'); lg.style.animation = `up .7s ${(tA + .2).toFixed(2)}s both, njShine 2.4s ${(tA + .7).toFixed(2)}s both ease-in-out`;
-  const pr = el('div', 'pres', T_('pres', 'حلّك البسيط لتنزيل الفيديو')); anim(pr, 'up', .7, tA + .6);
-  const tg = el('div', 'tag', T_('tag', 'الدليل الكامل للتطبيق')); anim(tg, 'pop', .6, t + 3.0, 'cubic-bezier(.2,1.4,.4,1)');
-  if (WIDE) { txt.append(lg, pr, cred, tg); c.append(box, txt); }
-  else { const head = el('div', 'col'); head.style.cssText = 'position:static;gap:6px'; head.append(lg, pr); c.append(head, box, cred, tg); }
+  // Reihenfolge (Wunsch des Nutzers): Erklärung → App-Name → „فكرة وتطوير“ + Name
+  const tg = el('div', 'tag', T_('tag', 'الشرح الكامل للتطبيق')); tg.style.fontSize = '34px'; anim(tg, 'pop', .6, tA + .2, 'cubic-bezier(.2,1.4,.4,1)');
+  const lg = el('div', 'logo shine', 'NJ Video'); lg.style.fontSize = '110px'; lg.style.animation = `up .7s ${(tA + .7).toFixed(2)}s both, njShine 2.4s ${(tA + 1.2).toFixed(2)}s both ease-in-out`;
+  if (WIDE) { txt.append(tg, lg, cred); c.append(box, txt); }
+  else { const head = el('div', 'col'); head.style.cssText = 'position:static;gap:14px'; head.append(tg, lg); c.append(head, box, cred); }
   s.appendChild(c);
 }
 
