@@ -112,10 +112,10 @@ const SCENES = [
   { id: 'outro', d: 7.5 },
 ];
 
-// ---------- Fassungen: ?lang=de (deutsche Screenshots) / ?lang=uk (englische Screenshots – die App hat keine ukrainische Oberfläche) ----------
+// ---------- Fassungen: ?lang=de (deutsche Screenshots) / ?lang=en / ?lang=uk (englische Screenshots – die App hat keine ukrainische Oberfläche) ----------
 const LANG = new URLSearchParams(location.search).get('lang');
 const TR = {
-  de: { pres: 'Videos einfach herunterladen', tag: 'Der komplette App-Guide', free: 'Kostenlos · ohne Werbung · ohne Tracking · ohne Konto',
+  de: { name: 'Nawras Jessri', pres: 'Videos einfach herunterladen', tag: 'Der komplette App-Guide', free: 'Kostenlos · ohne Werbung · ohne Tracking · ohne Konto',
     qr: 'Code scannen und laden', thanks: 'Danke fürs Zuschauen', disc: 'Nur für den privaten Gebrauch · Bitte Urheberrechte beachten', shots: 'full_de',
     sc: [null,
       ['1 · Startseite', 'Alles auf einer Seite', 'Klar geordnet von oben nach unten', ['🔗 Link oben einfügen', '⬇️ Deine Downloads direkt darunter', '✨ Deine smarten Werkzeuge an einem Ort']],
@@ -133,7 +133,25 @@ const TR = {
       ['13 · Lernen', 'Lernmodus und dein Jahr', 'Kurse fortsetzen und Statistik sehen', ['📚 Weiter, wo du warst', '🎉 Jahresrückblick nur auf deinem Handy']],
       ['14 · Einstellungen', 'Alles in 8 Bereichen', 'Die Suche bringt dich sofort zu jeder Option', ['🌙 Hell oder dunkel', '🌐 العربية · Deutsch · English']],
     ] },
-  uk: { pres: 'Твоє просте рішення для завантаження відео', tag: 'Повний посібник із застосунку', free: 'Безкоштовно · без реклами · без стеження · без акаунта',
+  en: { name: 'Nawras Jessri', pres: 'Your simple video downloader', tag: 'The complete app guide', free: 'Free · no ads · no tracking · no account',
+    qr: 'Scan to download', thanks: 'Thanks for watching', disc: 'For personal use only · Please respect copyright', shots: 'full_en',
+    sc: [null,
+      ['1 · Home', 'Everything on one page', 'Clearly arranged from top to bottom', ['🔗 Paste the link at the top', '⬇️ Your downloads right below', '✨ Your smart tools in one place']],
+      ['2 · Any video', 'Copy the link… and paste it', 'YouTube · Facebook · Instagram · TikTok and more', ['🎬 Video in the quality you want', '🎵 Or audio only as MP3', '⏰ Or later on Wi‑Fi']],
+      ['3 · Fastest ways', 'Download without opening the app', 'Pick the way that suits you', null, [['Share button', 'Share the video to NJ Video'], ['Widget', 'Paste & download with one tap'], ['Floating bubble', 'On top of any app'], ['Search by name', 'No link needed']]],
+      ['4 · Search & download', 'Type a song or lesson', 'and pick video or audio right away', ['🎧 Listen before you download', '📻 Or play radio from the song']],
+      ['5 · Downloads', 'Keep track of every download', 'All your files neatly in one place', ['⏸️ Pause and resume any time', '💡 Clear help for any problem', '🔁 Resumes by itself after a dropout']],
+      ['6 · Status & stories', 'Save statuses and stories', 'WhatsApp · Facebook · Instagram', ['💬 WhatsApp statuses with one tap', '📖 Facebook and Instagram stories', '🔄 Auto-save statuses']],
+      ['7 · Match & download', 'A song from Spotify or Anghami?', 'NJ Video finds a public version and downloads it as MP3', ['🎯 Even whole playlists', '🖼️ With artist name and cover']],
+      ['8 · My music', 'A complete music player', 'For all your songs and lessons', ['📃 Playlists and smart lists', '❤️ Favorites with one tap', '🔊 Clearer sound and equalizer']],
+      ['9 · Lyrics & car', 'Sing along', 'Karaoke colors the words – plus driving mode', ['🚗 Works with Android Auto', '🌙 Sleep timer', '📴 Listen with the screen off']],
+      ['10 · Studio', 'Edit what you downloaded', 'Your smart tools → Studio', null, [['MP3 from video', 'With cover art'], ['Trim', 'Keep only what you need'], ['Ringtone', 'From any song'], ['Status-ready', 'Split automatically'], ['Photo from video', 'In high quality'], ['Speed', 'Slower or faster']]],
+      ['11 · Privacy', 'Your files are yours alone', 'No account · no ads · no tracking', null, [['Private vault', 'Hidden files with a PIN'], ['Fingerprint lock', 'Only you get in'], ['Kids mode', 'With a viewing timer'], ['Backup', 'Encrypted, for your new phone']]],
+      ['12 · Cleanup', 'Free up space', 'Finds duplicate and large files', ['💾 Warning before storage is full']],
+      ['13 · Learning', 'Lessons mode and your year', 'Continue courses and see your stats', ['📚 Continue where you left off', '🎉 Year in review, only on your phone']],
+      ['14 · Settings', 'Everything in 8 sections', 'Search takes you to any option instantly', ['🌙 Light or dark', '🌐 العربية · Deutsch · English']],
+    ] },
+  uk: { name: 'Nawras Jessri', pres: 'Твоє просте рішення для завантаження відео', tag: 'Повний посібник із застосунку', free: 'Безкоштовно · без реклами · без стеження · без акаунта',
     qr: 'Скануй код, щоб завантажити', thanks: 'Дякуємо за перегляд', disc: 'Лише для особистого використання · Поважайте авторські права', shots: 'full_en',
     sc: [null,
       ['1 · Головна', 'Усе на одній сторінці', 'Чітко впорядковано згори донизу', ['🔗 Встав посилання вгорі', '⬇️ Завантаження одразу під ним', '✨ Розумні інструменти в одному місці']],
@@ -237,7 +255,7 @@ function buildIntro(s, t, d) {
   const ph = el('img', 'photo'); ph.src = PHOTO; const sz = WIDE ? 330 : 300; ph.style.width = ph.style.height = sz + 'px';
   anim(ph, 'pop', 1, t + .17, 'cubic-bezier(.2,1.4,.4,1)');
   const txt = el('div', 'col'); txt.style.position = 'static'; if (WIDE) txt.style.marginTop = '40px';
-  const nm = el('div', 'name', 'نورس جسري'); anim(nm, 'up', .7, t + .6);
+  const nm = el('div', 'name', T_('name', 'نورس جسري')); anim(nm, 'up', .7, t + .6);
   const pr = el('div', 'pres', T_('pres', 'حلّك البسيط لتنزيل الفيديو')); anim(pr, 'up', .7, t + 1.2);
   const lg = el('div', 'logo', 'NJ Video'); anim(lg, 'up', .7, t + 1.7);
   const tg = el('div', 'tag', T_('tag', 'الدليل الكامل للتطبيق')); anim(tg, 'pop', .6, t + 2.4, 'cubic-bezier(.2,1.4,.4,1)');
