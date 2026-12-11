@@ -1,3 +1,14 @@
+## NJ Video 4.3.0
+
+**Neue Ordnung für Startseite und Einstellungen** (vom Nutzer gewählt: Entwurf „أ“ für beide, Abschnittsname „أدواتك الذكية“)
+
+- Startseite (`NjHome43.kt`): Begrüßung → Link einfügen → Downloads (`NjLiveProgress` + `NjRecentStrip`, letzte 3 Dateien, „عرض الكل“) → „أدواتك الذكية“ (Raster 3×2: Status, Storys, Finden & laden, Meine Musik, Studio, Tresor) → „لك“
+- Studio (`NjStudioPicker`): geladene Datei wählen → bekanntes Werkzeugblatt (MP3, Schneiden, Klingelton …)
+- „Weitere Optionen“ ersetzt durch den Link „تنزيل متقدّم“
+- Einstellungen (`NjSettings43.kt`): Profilkarte (Foto, Name änderbar, Version, Update-Zustand), Suche, 8 Bereiche mit Zustandszeile und eigener Seite; neuer Bereich „Klang & Musik“ (Klang, Equalizer, Videoton, Gebetszeit); Suche springt in den Bereich
+- Fehlerbehebungen: Lied des Tages nur echte Lieder (`NjDaySong.isSong`, bereinigter Titel), Wochenrückblick ohne Nullwerte, „لك“ nur mit sichtbaren Karten
+- Tests: `Nj420Test` erweitert, Vorschau `NjHome43ShotTest`
+
 ## NJ Video 4.2.0
 
 **Großes Musik- und Komfort-Update** (vom Nutzer gewählt: Entwürfe 1, 2, 10 · Praktisch 1, 3, 5 · alle 10 Fehlerbehebungen · Bedienung 2, 3, 5, 6, 8, 9 · Persönlich 1, 2, 6, 7, 9, 10 · Extras 1, 2, 3, 5, 6, 8)
