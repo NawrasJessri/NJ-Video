@@ -255,6 +255,8 @@ class NjFbStoriesActivity : ComponentActivity() {
                 loggedIn.value = siteLoggedIn()
                 // Gerade angemeldet → direkt zur Liste der Stories (bzw. zum geteilten Story-Link)
                 if (!was && loggedIn.value) view.post { view.loadUrl(afterLoginUrl()) }
+                // Story-Liste an die Bildschirmbreite anpassen (Computer-Version zeigt sonst abgeschnittene Reihen)
+                view.evaluateJavascript(FIT_JS, null)
             }
 
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: android.webkit.WebResourceError) {
@@ -517,6 +519,31 @@ class NjFbStoriesActivity : ComponentActivity() {
 }
 
 private val navy = Color(0xFF0B1D36)
+
+/**
+ * Ordnet die Story-Liste (nur /stories/) in zwei Spalten in Bildschirmbreite an. Facebook zeigt in der
+ * Computer-Version breite Reihen, die auf dem Handy links und rechts abgeschnitten werden. Läuft dauerhaft
+ * (MutationObserver), weil Facebook die Liste nachlädt; die Story-Ansicht selbst bleibt unverändert.
+ */
+internal const val FIT_JS =
+    """(function(){if(window.__njFit)return;window.__njFit=1;
+function list(){return /^\/stories\/?$/.test(location.pathname)||/^\/stories\/?$/.test(location.pathname.replace(/^\/[a-z]{2}_[A-Z]{2}/,''))}
+function card(k){var r=k.getBoundingClientRect();return r.width>50&&r.height>r.width*1.2&&!!k.querySelector('img,video,image,[style*="background-image"]')}
+function fix(){if(!list())return;var W=document.documentElement.clientWidth;
+document.querySelectorAll('div,ul').forEach(function(d){if(d.__nj)return;var ks=d.children;if(ks.length<3)return;
+var cs=getComputedStyle(d),r=d.getBoundingClientRect();var over=d.scrollWidth>d.clientWidth+4||r.left<-4||r.right>W+4;if(!over)return;
+var g=cs.display.indexOf('grid')>=0,f=cs.display.indexOf('flex')>=0&&cs.flexDirection.indexOf('row')==0;if(!g&&!f)return;
+var c=[];for(var i=0;i<ks.length;i++)if(card(ks[i]))c.push(ks[i]);if(c.length<3||c.length<ks.length*.6)return;
+d.__nj=1;var gap=10,w=Math.floor((W-3*gap)/2);var rs=[];for(var q=0;q<ks.length;q++){var kr=ks[q].getBoundingClientRect();rs.push(kr.width>0?Math.max(1.2,Math.min(2,kr.height/kr.width)):1.6)}
+d.style.cssText+=';display:grid!important;grid-template-columns:repeat(2,'+w+'px)!important;grid-auto-flow:row!important;grid-template-rows:none!important;grid-auto-rows:auto!important;gap:'+gap+'px!important;justify-content:center!important;width:'+W+'px!important;max-width:'+W+'px!important;transform:none!important;margin:0!important;left:auto!important;right:auto!important;position:relative!important;overflow:visible!important;height:auto!important';
+for(var j=0;j<ks.length;j++){var k=ks[j];k.style.cssText+=';height:'+Math.round(w*rs[j])+'px!important;width:'+w+'px!important;min-width:0!important;max-width:none!important;flex:none!important;transform:none!important;margin:0!important;position:relative!important;left:auto!important;right:auto!important;grid-column:auto!important;grid-row:auto!important'}
+var p=d.parentElement,n=0;while(p&&p!==document.body&&n<8){var pr=p.getBoundingClientRect();p.style.setProperty('overflow','visible','important');p.style.setProperty('height','auto','important');p.style.setProperty('max-height','none','important');if(pr.width>W||pr.left<0){p.style.setProperty('width',W+'px','important');p.style.setProperty('max-width',W+'px','important');p.style.setProperty('transform','none','important');p.style.setProperty('margin-left','0','important');p.style.setProperty('margin-right','0','important')}p=p.parentElement;n++}
+});
+document.querySelectorAll('[aria-label]').forEach(function(b){var l=(b.getAttribute('aria-label')||'').toLowerCase();if(b.__nj||!list())return;if(/next|previous|weiter|zurück|التالي|السابق/.test(l)&&b.getBoundingClientRect().width<80){b.style.setProperty('display','none','important')}});
+}
+var t=0;new MutationObserver(function(){clearTimeout(t);t=setTimeout(fix,250)}).observe(document.documentElement,{childList:true,subtree:true});
+addEventListener('resize',function(){document.querySelectorAll('[style]').forEach(function(e){if(e.__nj)e.__nj=0});fix()});
+setTimeout(fix,300);setTimeout(fix,1500);fix();})();"""
 
 private const val PAGE_JS =
     """(function(){function vis(e){var r=e.getBoundingClientRect();return r.width>80&&r.height>80&&r.bottom>0&&r.right>0&&r.top<innerHeight&&r.left<innerWidth?r.width*r.height:0}
