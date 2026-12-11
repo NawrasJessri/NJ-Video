@@ -526,7 +526,7 @@ class NjMusicService : MediaLibraryService() {
                         NjSleep.cancel()
                     } else {
                         val fade = NjFade.factor(player.currentPosition, player.duration.takeIf { it > 0 } ?: 0L, fadeIn = fadeIn, fadeOut = fadeOut)
-                        val v = minOf(sleep, fade)
+                        val v = minOf(sleep, fade) * NjPrayer.duck()
                         if (kotlin.math.abs(player.volume - v) > .005f) player.volume = v
                     }
                     // Hör-Statistik: ab 30 s zählt das Lied als gehört

@@ -46,6 +46,13 @@ object NjGreeting {
 
     fun setName(n: String) = NAME.updateString(n.trim().take(24))
 
+    /** 4.2.0: Name des Nutzers in Benachrichtigungen („Nawras، تم التنزيل“). */
+    fun personal(context: android.content.Context, text: String?): String? {
+        val n = name()
+        if (text.isNullOrBlank() || n.isEmpty()) return text
+        return context.getString(com.junkfood.seal.R.string.nj_notif_named, n, text)
+    }
+
     /** Text-Ressource für die Tageszeit: 5–11 Morgen, 11–17 Tag, 17–22 Abend, sonst Nacht. */
     fun partOfDay(hour: Int = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)): Pair<Int, String> =
         when (hour) {

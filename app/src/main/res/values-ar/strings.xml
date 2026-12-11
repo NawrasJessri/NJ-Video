@@ -1307,4 +1307,15 @@
     <string name="nj_storage_low">الذاكرة شبه ممتلئة – متبقٍّ %1$s GB</string>
     <string name="nj_storage_low_sub">قد تتوقف التنزيلات. أفرغ مساحة الآن.</string>
     <string name="nj_storage_clean">تنظيف</string>
+    <string name="nj_notif_named">%1$s، %2$s</string>
+    <string name="nj_welcome_back">أهلاً بعودتك%1$s!</string>
+    <string name="nj_welcome_back_sub">غبت عنّا %1$d يوماً – ميزات جديدة بانتظارك.</string>
+    <string name="nj_weekly_title">أسبوعك في NJ Video</string>
+    <string name="nj_weekly_body">%1$d تنزيل · %2$d أغنية · استمعت %3$d مرة</string>
+    <string name="nj_weekly_top">الأكثر استماعاً: %1$s</string>
+    <string name="nj_day_song">أغنية اليوم</string>
+    <string name="nj_day_song_play">شغّل</string>
+    <string name="nj_prayer_duck">خفض الموسيقى وقت الأذان</string>
+    <string name="nj_prayer_duck_sub">تنخفض الموسيقى إلى 20٪ لمدة 5 دقائق (الأوقات حسب منطقتك الزمنية).</string>
+    <string name="nj_back_again">اضغط رجوع مرة أخرى للخروج</string>
 </resources>

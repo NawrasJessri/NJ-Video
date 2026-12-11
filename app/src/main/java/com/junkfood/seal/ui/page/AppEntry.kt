@@ -348,6 +348,17 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
 
         AppUpdater()
         YtdlpUpdater()
+        // 4.2.0: Kluges Zurück – auf der Startseite zweimal tippen zum Verlassen
+        val ctxBack = androidx.compose.ui.platform.LocalContext.current
+        var lastBack by remember { mutableStateOf(0L) }
+        BackHandler(enabled = currentRoute == Route.HOME) {
+            val now = System.currentTimeMillis()
+            if (now - lastBack < 2000) (ctxBack as? android.app.Activity)?.moveTaskToBack(true)
+            else {
+                lastBack = now
+                android.widget.Toast.makeText(ctxBack, R.string.nj_back_again, android.widget.Toast.LENGTH_SHORT).show()
+            }
+        }
         // 4.2.0: kurze Startanimation (nur beim Kaltstart, unter 1 s)
         com.junkfood.seal.ui.page.nj.NjSplash()
 

@@ -126,6 +126,8 @@ fun NjHomePage(
     val scope = rememberCoroutineScope()
 
     var text by rememberSaveable { mutableStateOf(initialText) }
+    // 4.2.0: „Kluges Zurück“ – erst das Eingabefeld leeren, dann erst die App verlassen
+    androidx.activity.compose.BackHandler(enabled = text.isNotEmpty()) { text = "" }
     var searchNow by remember { mutableStateOf(0) }
     var clipboardUrl by remember { mutableStateOf<String?>(null) }
     var dismissedClip by rememberSaveable { mutableStateOf("") }
@@ -220,6 +222,8 @@ fun NjHomePage(
 
         // 3.4.0: Begrüßung + Anlass
         NjGreetingBar()
+        // 4.2.0: Willkommen zurück, Wochenrückblick (Freitag), Lied des Tages
+        NjPersonalCards()
 
         // Hinweis auf neue Version
         AnimatedVisibility(

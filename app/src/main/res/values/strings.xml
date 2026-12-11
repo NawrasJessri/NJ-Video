@@ -1297,4 +1297,15 @@
     <string name="nj_storage_low">Storage almost full – %1$s GB free</string>
     <string name="nj_storage_low_sub">Downloads may stop. Free up space now.</string>
     <string name="nj_storage_clean">Clean up</string>
+    <string name="nj_notif_named">%1$s, %2$s</string>
+    <string name="nj_welcome_back">Welcome back%1$s!</string>
+    <string name="nj_welcome_back_sub">You were away for %1$d days – new features are waiting for you.</string>
+    <string name="nj_weekly_title">Your week in NJ Video</string>
+    <string name="nj_weekly_body">%1$d downloads · %2$d songs · played %3$d times</string>
+    <string name="nj_weekly_top">Most played: %1$s</string>
+    <string name="nj_day_song">Song of the day</string>
+    <string name="nj_day_song_play">Play</string>
+    <string name="nj_prayer_duck">Quieter at prayer times</string>
+    <string name="nj_prayer_duck_sub">Music drops to 20 % for 5 minutes (times from your time zone).</string>
+    <string name="nj_back_again">Press back again to leave</string>
 </resources>

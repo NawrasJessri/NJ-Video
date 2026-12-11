@@ -149,8 +149,8 @@ object NjVideoBoost {
 object NjStorage {
     const val LOW_BYTES = 1_000L * 1024 * 1024
 
-    fun freeBytes(path: String = App.videoDownloadDir): Long =
-        runCatching { StatFs(File(path).let { if (it.exists()) it.absolutePath else App.context.filesDir.absolutePath }).availableBytes }.getOrDefault(Long.MAX_VALUE)
+    fun freeBytes(path: String? = null): Long =
+        runCatching { StatFs(File(path ?: App.videoDownloadDir).let { if (it.exists()) it.absolutePath else App.context.filesDir.absolutePath }).availableBytes }.getOrDefault(Long.MAX_VALUE)
 
     fun low(): Boolean = freeBytes() < LOW_BYTES
 

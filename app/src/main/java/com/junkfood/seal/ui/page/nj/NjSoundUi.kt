@@ -161,6 +161,17 @@ fun NjSoundSheet(onDismiss: () -> Unit, onOpenEq: () -> Unit) {
             )
         }
         SoundSwitch(stringResource(R.string.nj_snd_smart), stringResource(R.string.nj_snd_smart_sub), smart) { NjSound.setSmartFade(it) }
+        // 4.2.0: zur Gebetszeit leiser (freiwillig)
+        var prayer by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(NjPrayer.enabled()) }
+        val pt = androidx.compose.runtime.remember { runCatching { NjPrayer.times() }.getOrDefault(emptyList()) }
+        SoundSwitch(
+            "🕌 " + stringResource(R.string.nj_prayer_duck),
+            stringResource(R.string.nj_prayer_duck_sub) + if (pt.size == 5) "\n" + pt.joinToString(" · ") { NjPrayer.format(it) } else "",
+            prayer,
+        ) {
+            prayer = it
+            NjPrayer.setEnabled(it)
+        }
     }
 }
 

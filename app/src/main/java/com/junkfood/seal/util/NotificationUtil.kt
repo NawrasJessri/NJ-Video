@@ -128,7 +128,7 @@ object NotificationUtil {
         val builder =
             NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_seal)
-                .setContentText(text)
+                .setContentText(com.junkfood.seal.ui.page.nj.NjGreeting.personal(context, text))
                 .setOngoing(false)
                 .setAutoCancel(true)
         title?.let { builder.setContentTitle(title) }

@@ -977,6 +977,9 @@ fun NjMiniPlayer(modifier: Modifier = Modifier, onOpen: (String, String) -> Unit
     val stream = NjStream.isStream(n.path)
     val buffering by NjMusic.buffering.collectAsState()
     val downloader: com.junkfood.seal.download.DownloaderV2 = org.koin.compose.koinInject()
+    // 4.2: Farben folgen dem Cover
+    val miniAccentInt = remember(info) { NjTrackMeta.accent(info?.cover) }
+    val miniAccent by animateColorAsState(miniAccentInt?.let { Color(it) } ?: c.stroke, tween(700), label = "miniAccent")
     // 4.2: nach oben wischen öffnet den großen Player (folgt dem Finger)
     var drag by remember { mutableFloatStateOf(0f) }
     val lift by androidx.compose.animation.core.animateFloatAsState(drag, label = "lift")
@@ -995,7 +998,8 @@ fun NjMiniPlayer(modifier: Modifier = Modifier, onOpen: (String, String) -> Unit
             }
             .clip(shape)
             .background(c.glassStrong)
-            .border(1.dp, c.stroke, shape)
+            .background(Brush.horizontalGradient(listOf(miniAccent.copy(alpha = .38f), miniAccent.copy(alpha = .08f))))
+            .border(1.dp, miniAccent.copy(alpha = .55f), shape)
             .clickable { onOpen(n.path, n.title) }
     ) {
         Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1028,7 +1032,7 @@ fun NjMiniPlayer(modifier: Modifier = Modifier, onOpen: (String, String) -> Unit
             }
         }
         Box(Modifier.fillMaxWidth().height(3.dp).background(c.chip)) {
-            Box(Modifier.fillMaxWidth(progress).height(3.dp).background(GlassPalette.Gold))
+            Box(Modifier.fillMaxWidth(progress).height(3.dp).background(if (miniAccentInt != null) miniAccent else GlassPalette.Gold))
         }
     }
 }
