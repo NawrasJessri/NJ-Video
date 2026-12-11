@@ -53,6 +53,35 @@ html,body{overflow:hidden;font-family:Cairo,sans-serif;background:#0b1d36}
 .thanks{font-size:36px;font-weight:800;color:#fff}
 .disc{font-size:18px;color:#9fb0c8;font-weight:600}
 .wimg{position:absolute;opacity:0;border-radius:30px;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+/* ---- Motion-Paket 2 (Dezember 2026): Auto-Zoom, Lichtrahmen, Kapitel-Leiste, 3D-Karten ---- */
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes njBeam{to{--ang:360deg}}
+.beam{position:absolute;border-radius:52px;z-index:4;padding:4px;pointer-events:none;
+  background:conic-gradient(from var(--ang),transparent 0 62%,rgba(243,207,122,.95) 74%,#fff 78%,rgba(72,214,197,.95) 84%,transparent 94%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  animation:njBeam 3.2s linear infinite,njFloat 5s ease-in-out infinite alternate;filter:drop-shadow(0 0 10px rgba(243,207,122,.6))}
+.zm{position:absolute;inset:0}
+@keyframes njZoom{0%{transform:scale(1)}100%{transform:scale(var(--s))}}
+@keyframes njZoomOut{0%{transform:scale(var(--s))}100%{transform:scale(1)}}
+.spot{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--x) var(--y),transparent 0 22%,rgba(4,8,20,.55) 46%)}
+@keyframes njSpot{0%{opacity:0}18%{opacity:1}82%{opacity:1}100%{opacity:0}}
+.chap{position:absolute;display:flex;gap:6px;z-index:960}
+.chap i{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden;position:relative}
+.chap i b{position:absolute;inset:0;background:linear-gradient(90deg,#f6cf72,#48d6c5);transform-origin:0 50%;transform:scaleX(0);box-shadow:0 0 10px #f3cf7a}
+[dir=rtl] .chap i b{transform-origin:100% 50%}
+@keyframes njFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes njChap{0%{opacity:0;transform:translateY(-14px)}100%{opacity:1;transform:none}}
+@keyframes njFlip{0%{opacity:0;transform:perspective(900px) rotateX(-78deg) translateY(50px) scale(.9);filter:blur(10px)}
+  55%{opacity:1;transform:perspective(900px) rotateX(10deg) translateY(-6px) scale(1.02);filter:none}
+  80%{transform:perspective(900px) rotateX(-3deg)}100%{opacity:1;transform:none}}
+@keyframes njIcon{0%{transform:scale(.2) rotate(-30deg)}60%{transform:scale(1.18) rotate(6deg)}100%{transform:none}}
+@keyframes njSlide{0%{opacity:0;transform:translateX(var(--from)) scale(.92);filter:blur(10px)}
+  60%{opacity:1;transform:translateX(calc(var(--from) * -0.06)) scale(1.03);filter:none}100%{opacity:1;transform:none}}
+@keyframes njLine{0%{transform:scaleX(0);opacity:0}30%{opacity:1}100%{transform:scaleX(1);opacity:1}}
+.uline{display:block;height:4px;width:140px;margin:10px auto 0;border-radius:3px;background:linear-gradient(90deg,#f6cf72,#48d6c5);box-shadow:0 0 14px rgba(243,207,122,.7)}
+@keyframes njShine{0%{background-position:-160% 0}100%{background-position:260% 0}}
+.logo.shine{background:linear-gradient(100deg,#f6cf72 0%,#fff 22%,#48d6c5 40%,#f6cf72 60%,#fff 80%,#48d6c5 100%);background-size:260% 100%;-webkit-background-clip:text;color:transparent}
+@keyframes njPulse{0%{box-shadow:0 0 0 0 rgba(243,207,122,.7)}100%{box-shadow:0 0 0 26px rgba(243,207,122,0)}}
 </style></head><body>
 <div id="stage"><div class="blob b1"></div><div class="blob b2"></div></div>
 <script>
@@ -78,17 +107,17 @@ const SCENES = [
       { e: '🫧', c: '#8a6cf0', t: 'الفقاعة العائمة', s: 'فوق أي تطبيق' },
       { e: '🔎', c: '#d9a441', t: 'ابحث بالاسم', s: 'بلا رابط أصلاً' } ] },
   { d: 8, step: '٤ · ابحث ونزّل', t: 'اكتب اسم الأغنية أو الدرس', s: 'واختر فيديو أو صوت مباشرة',
-    shots: [{ n: 'search' }], pills: ['🎧 استمع قبل التنزيل', '📻 أو شغّل راديو الأغنية'] },
+    shots: [{ n: 'search', z: [50, 16, 1.6] }], pills: ['🎧 استمع قبل التنزيل', '📻 أو شغّل راديو الأغنية'] },
   { d: 9.5, step: '٥ · التنزيلات', t: 'تابع كل تنزيل بسهولة', s: 'كل ملفاتك مرتّبة في مكان واحد',
-    shots: [{ n: 'downloads' }], pills: ['⏸️ أوقف وأكمل متى شئت', '💡 شرح واضح لأي مشكلة وحلّها', '🔁 يكمل وحده بعد انقطاع الإنترنت'] },
+    shots: [{ n: 'downloads', z: [50, 50, 1.4] }], pills: ['⏸️ أوقف وأكمل متى شئت', '💡 شرح واضح لأي مشكلة وحلّها', '🔁 يكمل وحده بعد انقطاع الإنترنت'] },
   { d: 10, step: '٦ · الحالات والقصص', t: 'احفظ الحالات والقصص', s: 'واتساب · فيسبوك · إنستغرام',
-    shots: [{ n: 'status' }, { n: 'fb' }], pills: ['💬 حالات واتساب بلمسة', '📖 قصص فيسبوك وإنستغرام', '🔄 حفظ تلقائي للحالات'] },
+    shots: [{ n: 'status', z: [50, 11, 1.7] }, { n: 'fb', z: [50, 50, 1.45] }], pills: ['💬 حالات واتساب بلمسة', '📖 قصص فيسبوك وإنستغرام', '🔄 حفظ تلقائي للحالات'] },
   { d: 8.5, step: '٧ · طابِق ونزّل', t: 'أغنية من سبوتيفاي أو أنغامي؟', s: 'يجد NJ Video نسخة عامة وينزّلها MP3',
-    shots: [{ n: 'match' }], pills: ['🎯 حتى القوائم الكاملة', '🖼️ مع اسم الفنان والغلاف'] },
+    shots: [{ n: 'match', z: [50, 16, 1.6] }], pills: ['🎯 حتى القوائم الكاملة', '🖼️ مع اسم الفنان والغلاف'] },
   { d: 10, step: '٨ · موسيقاي', t: 'مشغّل موسيقى كامل', s: 'لكل ما نزّلته من أغانٍ ودروس',
-    shots: [{ n: 'library' }, { n: 'player' }], pills: ['📃 قوائم تشغيل وقوائم ذكية', '❤️ المفضّلة بلمسة', '🔊 صوت أوضح ومعادل صوتي'] },
+    shots: [{ n: 'library', z: [50, 40, 1.45] }, { n: 'player', z: [50, 86, 1.5] }], pills: ['📃 قوائم تشغيل وقوائم ذكية', '❤️ المفضّلة بلمسة', '🔊 صوت أوضح ومعادل صوتي'] },
   { d: 9, step: '٩ · كلمات وقيادة', t: 'غنِّ مع الكلمات', s: 'كاريوكي يلوّن الكلمات ووضع القيادة',
-    shots: [{ n: 'karaoke' }, { n: 'drive' }], pills: ['🚗 يدعم Android Auto', '🌙 مؤقّت النوم', '📴 استمع والشاشة مطفأة'] },
+    shots: [{ n: 'karaoke', z: [50, 46, 1.55] }, { n: 'drive', z: [50, 88, 1.4] }], pills: ['🚗 يدعم Android Auto', '🌙 مؤقّت النوم', '📴 استمع والشاشة مطفأة'] },
   { d: 10, step: '١٠ · الاستوديو', t: 'عدّل ما نزّلته', s: 'من «أدواتك الذكية» ← الاستوديو',
     cards: [
       { e: '🎵', c: '#d9a441', t: 'MP3 من الفيديو', s: 'مع صورة الغلاف' },
@@ -104,11 +133,11 @@ const SCENES = [
       { e: '🧒', c: '#25a24a', t: 'وضع الأطفال', s: 'مع مؤقّت للمشاهدة' },
       { e: '💾', c: '#4c8df0', t: 'نسخة احتياطية', s: 'مشفّرة وتنقلها لهاتف جديد' } ] },
   { d: 7.5, step: '١٢ · التنظيف', t: 'وفّر مساحة هاتفك', s: 'يجد الملفات المكررة والكبيرة',
-    shots: [{ n: 'clean' }], pills: ['💾 تنبيه قبل امتلاء الذاكرة'] },
+    shots: [{ n: 'clean', z: [50, 26, 1.45] }], pills: ['💾 تنبيه قبل امتلاء الذاكرة'] },
   { d: 9, step: '١٣ · للتعلّم', t: 'وضع الدروس وسنتك معنا', s: 'تابع الدروس وشاهد إحصاءاتك',
-    shots: [{ n: 'course' }, { n: 'recap' }], pills: ['📚 تابع من حيث وصلت', '🎉 ملخّص سنوي على هاتفك فقط'] },
+    shots: [{ n: 'course', z: [50, 12, 1.65] }, { n: 'recap', z: [50, 34, 1.4] }], pills: ['📚 تابع من حيث وصلت', '🎉 ملخّص سنوي على هاتفك فقط'] },
   { d: 8.5, step: '١٤ · الإعدادات', t: 'كل شيء في ٨ أقسام', s: 'وبحث يوصلك إلى أي خيار فوراً',
-    shots: [{ n: 'settings' }], pills: ['🌙 فاتح أو داكن', '🌐 العربية · Deutsch · English'] },
+    shots: [{ n: 'settings', z: [50, 52, 1.35] }], pills: ['🌙 فاتح أو داكن', '🌐 العربية · Deutsch · English'] },
   { id: 'outro', d: 7.5 },
 ];
 
@@ -205,13 +234,17 @@ for (const sc of SCENES) {
     cap.style.cssText = px(L.cap) + (WIDE && sc.shots ? (TX ? ';text-align:left' : ';text-align:right') : '') + (WIDE && sc.cards ? ';left:70px;right:70px;width:auto;top:60px;text-align:center' : '');
     const st = el('div', 'step', sc.step); anim(st, 'pop', .6, t0 + .15, 'cubic-bezier(.2,1.4,.4,1)');
     const tt = el('div', 't', sc.t); const ss = el('div', 's', sc.s); anim(ss, 'up', .6, t0 + .7);
-    cap.append(st, el('br'), tt, ss);
+    const ul = el('span', 'uline'); if (WIDE && sc.shots) ul.style.margin = TX ? '10px 0 0' : '10px 0 0 auto'; ul.style.transformOrigin = TX ? '0 50%' : '100% 50%';
+    ul.style.animation = `njLine .8s ${(t0 + .9).toFixed(2)}s both cubic-bezier(.2,.9,.25,1)`;
+    cap.append(st, el('br'), tt, ul, ss);
     s.appendChild(cap);
     if (sc.shots) {
       const p = el('div', 'phone');
       const pw = L.phone.w, ph = Math.round(pw * 1376 / 640);
       p.style.cssText = `left:${WIDE ? L.phone.left : (W - pw) / 2}px;top:${L.phone.top}px;width:${pw}px;height:${ph}px`;
       const n = sc.shots.length, seg = sc.d / n;
+      const zm = el('div', 'zm'); p.appendChild(zm);
+      const spots = [];
       sc.shots.forEach((sh, i) => {
         const ly = el('div', 'layer');
         const img = el('img'); img.src = IMG(sh.n);
@@ -220,16 +253,35 @@ for (const sc of SCENES) {
         ly.style.animation = `layerIn ${seg.toFixed(2)}s ${start.toFixed(2)}s both`;
         if (sh.r) { img.style.setProperty('--py', -(pw * sh.r - ph) + 'px'); img.style.animation = `pan ${seg.toFixed(2)}s ${start.toFixed(2)}s both ease-in-out`; }
         else img.style.animation = `kb ${seg.toFixed(2)}s ${start.toFixed(2)}s both linear`;
-        p.appendChild(ly);
+        zm.appendChild(ly);
+        if (sh.z) {
+          const zx = TX ? 100 - sh.z[0] : sh.z[0];
+          spots.push([zx, sh.z[1], start + seg * 0.22, seg * 0.6, sh.z[2]]);
+        }
+      });
+      // Auto-Zoom wie in modernen App-Videos: Kamera fährt an die wichtige Stelle, Rest wird abgedunkelt
+      (sc.taps || []).forEach(([x, y, at]) => spots.push([TX ? 100 - x : x, y, t0 + at - 0.9, 2.3, 1.42]));
+      let box = zm;
+      spots.forEach(([x, y, at, dur, sc2]) => {
+        const w = el('div', 'zm'); w.style.transformOrigin = `${x}% ${y}%`; w.style.setProperty('--s', sc2);
+        const ease = 'cubic-bezier(.65,0,.35,1)';
+        w.style.animation = `njZoom .7s ${at.toFixed(2)}s both ${ease}, njZoomOut .7s ${(at + dur - .7).toFixed(2)}s forwards ${ease}`;
+        while (box.firstChild) w.appendChild(box.firstChild);
+        box.appendChild(w); box = w;
+        const sp = el('div', 'spot'); sp.style.setProperty('--x', x + '%'); sp.style.setProperty('--y', y + '%');
+        sp.style.animation = `njSpot ${dur.toFixed(2)}s ${at.toFixed(2)}s both`; p.appendChild(sp);
       });
       (sc.taps || []).forEach(([x, y, at]) => {
         const f = el('div', 'finger'); f.style.left = x + '%'; f.style.top = y + '%';
-        anim(f, 'tap', 1.1, t0 + at); p.appendChild(f);
+        anim(f, 'tap', 1.1, t0 + at); box.appendChild(f);
       });
+      const bm = el('div', 'beam');
+      bm.style.cssText = `left:${(WIDE ? L.phone.left : (W - pw) / 2) - 13}px;top:${L.phone.top - 13}px;width:${pw + 26}px;height:${ph + 26}px`;
+      s.appendChild(bm);
       s.appendChild(p);
       if (sc.pills) {
         const box = el('div', 'pills'); box.style.cssText = px(L.pills) + (WIDE ? ';align-items:flex-start' : ';align-items:center');
-        sc.pills.forEach((tx, i) => { const pl = el('div', 'pill', tx); anim(pl, 'pop', .55, t0 + 1.6 + i * (Math.min(2.2, (sc.d - 3) / sc.pills.length)), 'cubic-bezier(.2,1.4,.4,1)'); box.appendChild(pl); });
+        sc.pills.forEach((tx, i) => { const pl = el('div', 'pill', tx); pl.style.setProperty('--from', (WIDE ? (TX ? 1 : -1) * 120 : (i % 2 ? 1 : -1) * 160) + 'px'); anim(pl, 'njSlide', .7, t0 + 1.6 + i * (Math.min(2.2, (sc.d - 3) / sc.pills.length)), 'cubic-bezier(.2,.9,.25,1)'); box.appendChild(pl); });
         s.appendChild(box);
       }
     }
@@ -239,7 +291,9 @@ for (const sc of SCENES) {
       g.style.cssText = px(L.cards) + `;grid-template-columns:repeat(${cols},1fr)` + (WIDE ? ';top:250px' : '');
       sc.cards.forEach((c, i) => {
         const cd = el('div', 'card glass', `<div class="e" style="background:linear-gradient(135deg,${c.c}cc,${c.c})">${c.e}</div><div class="ct">${c.t}</div><div class="cs">${c.s}</div>`);
-        anim(cd, 'pop', .6, t0 + 1.2 + i * Math.min(1.1, (sc.d - 3) / sc.cards.length), 'cubic-bezier(.2,1.4,.4,1)');
+        const cdl = t0 + 1.2 + i * Math.min(1.1, (sc.d - 3) / sc.cards.length);
+        anim(cd, 'njFlip', .9, cdl, 'cubic-bezier(.2,.8,.3,1)');
+        cd.querySelector('.e').style.animation = `njIcon .7s ${(cdl + .35).toFixed(2)}s both cubic-bezier(.2,1.4,.4,1)`;
         g.appendChild(cd);
       });
       s.appendChild(g);
@@ -257,7 +311,7 @@ function buildIntro(s, t, d) {
   const txt = el('div', 'col'); txt.style.position = 'static'; if (WIDE) txt.style.marginTop = '40px';
   const nm = el('div', 'name', T_('name', 'نورس جسري')); anim(nm, 'up', .7, t + .6);
   const pr = el('div', 'pres', T_('pres', 'حلّك البسيط لتنزيل الفيديو')); anim(pr, 'up', .7, t + 1.2);
-  const lg = el('div', 'logo', 'NJ Video'); anim(lg, 'up', .7, t + 1.7);
+  const lg = el('div', 'logo shine', 'NJ Video'); lg.style.animation = `up .7s ${(t + 1.7).toFixed(2)}s both, njShine 2.4s ${(t + 2.2).toFixed(2)}s both ease-in-out`;
   const tg = el('div', 'tag', T_('tag', 'الدليل الكامل للتطبيق')); anim(tg, 'pop', .6, t + 2.4, 'cubic-bezier(.2,1.4,.4,1)');
   txt.append(nm, pr, lg, tg);
   c.append(ph, txt); s.appendChild(c);
@@ -269,19 +323,33 @@ function buildOutro(s, t, d) {
   const a = el('div', 'col'); a.style.position = 'static';
   const ph = el('img', 'photo'); ph.src = PHOTO; ph.style.width = ph.style.height = (WIDE ? 230 : 240) + 'px';
   anim(ph, 'pop', 1, t + .2, 'cubic-bezier(.2,1.4,.4,1)');
-  const lg = el('div', 'logo', 'NJ Video'); anim(lg, 'up', .7, t + .6);
+  const lg = el('div', 'logo shine', 'NJ Video'); lg.style.animation = `up .7s ${(t + .6).toFixed(2)}s both, njShine 2.4s ${(t + 1.1).toFixed(2)}s both ease-in-out`;
   const fr = el('div', 'free', T_('free', 'مجاني · بلا إعلانات · بلا تتبّع · بلا حساب')); anim(fr, 'up', .7, t + 1.0);
   a.append(ph, lg, fr);
   const b = el('div', 'col'); b.style.position = 'static'; if (WIDE) b.style.marginTop = '30px';
   const web = el('div', 'web', 'nawrasjessri.github.io/NJ-Video'); anim(web, 'up', .7, t + 1.5);
   const qr = el('div', 'qr glass', '<img src="../../docs/assets/qr.png"><span>' + T_('qr', 'امسح الرمز للتنزيل') + '</span>');
-  qr.style.background = '#fff'; anim(qr, 'up', .7, t + 1.9);
+  qr.style.background = '#fff'; qr.style.animation = `up .7s ${(t + 1.9).toFixed(2)}s both, njPulse 1.4s ${(t + 2.7).toFixed(2)}s 3 ease-out`;
   const th = el('div', 'thanks', T_('thanks', 'شكرًا لمتابعتكم')); anim(th, 'up', .7, t + 2.5);
   const di = el('div', 'disc', T_('disc', 'للاستخدام الشخصي فقط · يُرجى احترام حقوق المؤلف')); anim(di, 'up', .7, t + 2.9);
   b.append(web, qr, th, di);
   c.append(a, b); s.appendChild(c);
 }
 
+// Kapitel-Leiste: ein Segment je Szene (ohne Einleitung/Abschluss), füllt sich mit der Szene
+{
+  const bar = el('div', 'chap');
+  bar.style.cssText = WIDE ? 'left:70px;right:70px;top:22px' : 'left:36px;right:36px;top:26px';
+  let tt = 0;
+  const first = SCENES[0].d, total = t0;
+  SCENES.forEach((sc) => {
+    if (!sc.id) { const i = el('i'), b = el('b'); b.style.animation = `njFill ${sc.d}s ${tt.toFixed(2)}s both linear`; i.appendChild(b); bar.appendChild(i); }
+    tt += sc.d;
+  });
+  const last = SCENES[SCENES.length - 1].d;
+  bar.style.animation = `njChap .6s ${first.toFixed(2)}s both, show ${(total - first - last).toFixed(2)}s ${first.toFixed(2)}s both`;
+  stage.appendChild(bar);
+}
 window.TOTAL_MS = Math.round(t0 * 1000);
 </script>
 <script src="motion.js"></script>
