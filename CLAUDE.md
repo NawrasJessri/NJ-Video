@@ -196,7 +196,8 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 - Großes Erklärvideo (alle Funktionen, ~146 s): `tools/promo-video/full.html` mit Bildern in `shots/full/`;
   `node tools/promo-video/render.js <out>.mp4 --html=full.html --music=synth [--w=1280 --h=720]` (9:16 bzw. 16:9).
   Fassungen `--lang=de` (Bilder `shots/full_de/`) und `--lang=uk` (Ukrainisch, Bilder `shots/full_en/` – die App hat keine ukrainische Oberfläche, zeigt dort Englisch; Schrift Inter, da Cairo kein Kyrillisch hat).
-  Texte in `TR` in full.html. Name bleibt in allen Fassungen einmal „نورس جسري“ (+ Latein auf der Medaille).
+  Fassung `--lang=en` ebenfalls (Bilder `shots/full_en/`). Texte in `TR` in full.html.
+- **Name in nicht-arabischen Fassungen (de/en/uk – Videos, Website, Designs) immer „Nawras Jessri“, nie Arabisch** (Wunsch des Nutzers). In video/widget/status/fbstory.html über `DE`-Wörterbuch, Website: `name2` in de/en leer.
   Deutsche/englische Screenshots: Tests mit `+en`-Varianten bzw. `NJ_SHOT_LANG=de|en ./gradlew … --tests "*NjMusicShotTest*" …` (Helfer `NjShotLang`, Präfix `de_`/`en_`).
 - **Kommunikation mit dem Nutzer ausschließlich auf Arabisch** (ausdrücklicher Wunsch, Dezember 2026).
 - Website seit 4.3.0 im dunklen Aurora-Design „أ“ mit Videokarte aus „ج“ (vom Nutzer gewählt): Hero mit 3 Handys (`assets/s_*.jpg`), Videokarte

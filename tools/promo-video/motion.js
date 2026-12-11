@@ -7,11 +7,11 @@
 // - window.SFX: Liste der Ereignisse (Zeit + Art) für render.js → passende Klänge und Musik (sound.py)
 (function () {
   const css = `
-  @keyframes show{0%{opacity:0;transform:scale(1.06);filter:blur(14px)}5%{opacity:1;transform:none;filter:none}95%{opacity:1;transform:none;filter:none}100%{opacity:0;transform:scale(.97);filter:blur(10px)}}
+  @keyframes show{0%{opacity:0;transform:scale(.9);filter:blur(16px)}5%{opacity:1;transform:none;filter:none}95%{opacity:1;transform:none;filter:none}100%{opacity:0;transform:scale(1.14);filter:blur(20px)}}
   @keyframes layer{0%{opacity:0;transform:translateX(-6%) scale(1.03);filter:blur(6px)}4%{opacity:1;transform:none;filter:none}96%{opacity:1;filter:none}100%{opacity:0;filter:blur(6px)}}
   @keyframes up{0%{transform:translateY(46px) scale(.96);opacity:0;filter:blur(12px)}60%{filter:blur(0)}100%{transform:none;opacity:1;filter:none}}
   @keyframes pop{0%{transform:scale(.3) rotate(-8deg);opacity:0;filter:blur(8px)}55%{transform:scale(1.08) rotate(1.5deg);opacity:1;filter:none}75%{transform:scale(.97)}100%{transform:scale(1);opacity:1}}
-  @keyframes njWord{0%{opacity:0;transform:translateY(.55em) scale(.9);filter:blur(10px)}100%{opacity:1;transform:none;filter:none}}
+  @keyframes njWord{0%{opacity:0;transform:translateY(.7em) rotate(3deg);filter:blur(10px);clip-path:inset(-30% -10% 100% -10%)}100%{opacity:1;transform:none;filter:none;clip-path:inset(-30% -10% -30% -10%)}}
   @keyframes njRipple{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(2.6)}}
   @keyframes njWipe{0%{transform:translateX(-130%) skewX(-18deg);opacity:0}15%{opacity:1}100%{transform:translateX(130%) skewX(-18deg);opacity:0}}
   @keyframes njFlash{0%{opacity:0}35%{opacity:.55}100%{opacity:0}}
@@ -59,6 +59,8 @@
       const words = text.split(/\s+/);
       if (words.length < 2 && el.classList.contains('name')) return;
       const start = revealStart(el) + 0.12;
+      // Arabischer Text behält seine Wortreihenfolge auch in LTR-Fassungen (de/en/uk) – sonst „جسري نورس“
+      if (/[\u0600-\u06FF]/.test(text)) el.dir = 'rtl';
       el.textContent = '';
       words.forEach((w, i) => {
         const s = document.createElement('span');
@@ -97,6 +99,8 @@
         case 'layer': if (delay > 0.05) push(delay, 'swipe', pan); break;
         case 'tap': push(delay + dur * 0.38, 'tap', pan); break;
         case 'pop': push(delay + 0.05, 'pop', pan); break;
+        case 'njFlip': case 'njSlide': push(delay + 0.08, 'pop', pan); break;
+        case 'njZoom': push(delay, 'focus', pan); break;
         case 'sheet': push(delay, 'sheet', pan); break;
         case 'toast': case 'blink': push(delay + 0.05, 'ding', pan); break;
         case 'ringin': push(delay, 'focus', pan); break;
