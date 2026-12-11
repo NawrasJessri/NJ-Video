@@ -17,6 +17,8 @@ from scipy.signal import butter, sosfilt
 
 SR = 44100
 events_file, out, dur = sys.argv[1], sys.argv[2], float(sys.argv[3])
+# --music=datei.wav: edle Musik aus score.py statt der eingebauten Synthese (Bedien-Klänge sind dort schon musikalisch)
+MUSIC = next((a.split("=", 1)[1] for a in sys.argv[4:] if a.startswith("--music=")), "")
 data = json.load(open(events_file))
 events = data.get("events", [])
 cuts = [c for c in data.get("cuts", []) if 0.5 < c < dur - 1]
@@ -360,6 +362,10 @@ for e in events:
     elif kind == "rise":
         nxt = [x["t"] for x in events if x["kind"] == "success" and x["t"] > t]
         s, g = s_rise((nxt[0] - t) if nxt else 1.5), 1.0
+    if MUSIC and kind in ("pop", "ding", "success", "focus", "soft", "rise"):
+        continue  # spielt die Musik selbst (Marimba, Glockenspiel, Harfe …)
+    if MUSIC and kind == "tap":
+        s, g = s_tap()[: int(0.02 * SR)] * env(int(0.02 * SR), 0.001, 0.015), 0.6  # nur ein feiner Klick
     if s is None:
         continue
     add(sfx, pan2(s, p) * g, t)
@@ -375,7 +381,15 @@ for d, g in ((0.029, 0.35), (0.037, 0.3), (0.043, 0.27), (0.053, 0.22), (0.071, 
 rev[1] = np.roll(rev[1], 180)
 dk = sosfilt(butter(1, 12 / (SR / 2), output="sos"), dk)
 
-mix = (music * duck + np.stack([drums, drums]) * 0.8) * (1 - dk) + fx * 0.9 + sfx + filt(rev, 6000) * 0.5
+if MUSIC:
+    import subprocess
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", MUSIC, "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True, check=True).stdout
+    ext = np.frombuffer(raw, np.float32).reshape(-1, 2).T.astype(float)
+    bed = np.zeros((2, N))
+    bed[:, : min(N, ext.shape[1])] = ext[:, :N]
+    mix = bed * 1.0 + fx * 0.35 + sfx * 0.8 + filt(rev, 6000) * 0.4
+else:
+    mix = (music * duck + np.stack([drums, drums]) * 0.8) * (1 - dk) + fx * 0.9 + sfx + filt(rev, 6000) * 0.5
 mix = filt(mix, 28, "high")
 fade = int(0.6 * SR)
 endi = int(dur * SR)

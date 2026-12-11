@@ -67,6 +67,10 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 - `render.js` **ohne `--audio`** erzeugt automatisch den interaktiven Ton mit `sound.py` (120 BPM, jede Szene beginnt auf dem Taktschlag,
   Riser + Wirbel vor jedem Wechsel, Impact darauf, Klang für jede Bewegung, Musik weicht den Klängen aus). Das ist jetzt der Standard –
   `--audio=…` (music_trailer.py) nur noch auf ausdrücklichen Wunsch. Szenenzeiten in Vielfachen von 0,5 s halten (Taktraster).
+- Musik seit 4.2.0 standardmäßig `score.py` (Wunsch: „edlere Musik“): echte Instrumente (Klavier, Streicher, Pizzicato, Harfe, Celesta, Pauken)
+  über FluidSynth + FluidR3_GM, Bedien-Klänge spielen Töne aus dem aktuellen Akkord (Antippen = Celesta, Pop = Marimba, Hinweis = Glockenspiel,
+  Erfolg = Harfe). Vorher in jedem neuen Container: `apt-get install -y fluidsynth fluid-soundfont-gm` und `pip install mido pedalboard`
+  (sonst fällt render.js automatisch auf die Synthese zurück). `--music=synth` erzwingt die alte Synthese.
 
 ## Musik für Videos (älter)
 - Standard seit 3.3.4: spannende Trailer-Musik passend zu den Szenenwechseln:

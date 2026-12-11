@@ -1,6 +1,6 @@
 // Erzeugt das Erklärvideo als MP4 (720x1280, 25 fps) aus video.html.
 // Aufruf:  node tools/promo-video/render.js [ausgabe.mp4] [--preview] [--audio=musik.wav] [--lang=de]
-// Ohne --audio: interaktiver Ton aus motion.js-Ereignissen (sound.py: lebendige Musik + Klänge für jede Bewegung).
+// Ohne --audio: interaktiver Ton (Standard --music=score: echte Instrumente via score.py; --music=synth: sound.py-Synthese) aus motion.js-Ereignissen (sound.py: lebendige Musik + Klänge für jede Bewegung).
 // Benötigt: Playwright (Chromium) und ffmpeg. Die Versionsnummer wird aus buildSrc gelesen.
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
@@ -52,7 +52,16 @@ const out = path.resolve(args.find((a) => !a.startsWith('--')) || `NJ-Video-${ve
       const ev = path.join(dir, 'sfx.json');
       fs.writeFileSync(ev, JSON.stringify(sfx));
       audioPath = path.join(dir, 'sound.wav');
-      execFileSync('python3', [path.join(__dirname, 'sound.py'), ev, audioPath, String(total / 1000)], { stdio: 'inherit' });
+      const extra = [];
+      if (opt('music', 'score') === 'score') {
+        // edle Filmmusik mit echten Instrumenten (score.py) – Rückfall auf die Synthese, falls FluidSynth fehlt
+        const bed = path.join(dir, 'score.wav');
+        try {
+          execFileSync('python3', [path.join(__dirname, 'score.py'), ev, bed, String(total / 1000)], { stdio: 'inherit' });
+          extra.push('--music=' + bed);
+        } catch (e) { console.log('score.py nicht möglich – eingebaute Synthese'); }
+      }
+      execFileSync('python3', [path.join(__dirname, 'sound.py'), ev, audioPath, String(total / 1000), ...extra], { stdio: 'inherit' });
     }
     const audioIn = ['-i', audioPath];
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(fps), '-i', path.join(dir, 'f_%05d.jpg'),
