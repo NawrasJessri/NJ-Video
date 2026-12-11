@@ -1,3 +1,10 @@
+## NJ Video 4.3.3
+
+**Threads/Instagram: unsichtbarer Browser als zweite Rettung** (Nutzer: Threads-Link scheitert weiterhin)
+
+- `NjWebGrab` (NjRescue.kt): findet das direkte Lesen kein Video, öffnet NJ Video den Beitrag in einem unsichtbaren WebView (Desktop-Chrome-UA, JS, Weiterleitungen wie `/share/…`, Cookies) und liest `<video>`-Adresse, og:video bzw. die geladenen CDN-Videos (`NjFbMedia.classify`); bei reinen Bild-Beiträgen große Bilder. Max. 25 s
+- Laden der Medien mit den Cookies des Browsers
+
 ## NJ Video 4.3.2
 
 **Instagram- und Threads-Links laden zuverlässig** (Fehlerbericht des Nutzers: „غير مدعوم“ bei Threads, „فشل التنزيل“ bei Instagram-Beiträgen)

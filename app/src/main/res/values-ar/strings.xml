@@ -616,7 +616,7 @@
     <string name="nj_backup_restored">تمت الاستعادة (%1$d إدخال جديد)</string>
     <string name="nj_backup_failed">تعذّرت معالجة ملف النسخة الاحتياطية</string>
     <string name="nj_whats_new_title">الجديد في الإصدار %1$s</string>
-    <string name="nj_whats_new_body">• 🧵 إصلاح: روابط ثريدز (Threads) تُنزَّل الآن – بدل رسالة «غير مدعوم»\n• 📸 إصلاح: منشورات وريلز إنستغرام التي كانت تفشل يُنزّلها NJ Video الآن بطريقة احتياطية تلقائياً\n• 🖼️ الصور والمنشورات المتعددة تُحفظ أيضاً في «الصور ← NJ Video»\n• 🔑 إن كنت سجّلت دخولك إلى إنستغرام في متصفح القصص يستفيد التنزيل منه تلقائياً\n• 🎵 اخترت «صوت»؟ يصلك المقطع MP3 مباشرة</string>
+    <string name="nj_whats_new_body">• 🧵 إصلاح أقوى لروابط ثريدز (Threads) وإنستغرام: إذا لم تنجح الطريقة الأولى يفتح NJ Video المنشور في متصفح خفي – تماماً كما تفتحه أنت – ويحفظ الفيديو منه\n• 🔗 روابط المشاركة القصيرة (مثل threads.com/share/…) تعمل أيضاً\n• 🖼️ منشورات الصور تُحفظ في «الصور ← NJ Video»\n• 🎵 اخترت «صوت»؟ يصلك المقطع MP3 مباشرة</string>
     <string name="nj_whats_new_greeting">مع تحيات المطوّر</string>
     <string name="nj_whats_new_ok">لنبدأ</string>
     <string name="nj_about_dev">فكرة وتطوير</string>

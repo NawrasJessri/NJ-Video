@@ -1,0 +1,1 @@
+• Further fix for Threads and Instagram links: if the first method fails, the app opens the post in an invisible browser and saves the video from it

@@ -22,7 +22,7 @@ import okhttp3.Request
  * Threads-Seite) und speichert Video bzw. Bild – ohne Einrichtung durch den Nutzer.
  */
 object NjRescue {
-    private const val UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    const val UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
     private const val IG_APP = "936619743392459"
     private const val ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
 
@@ -151,9 +151,10 @@ object NjRescue {
 
     // ---------- Laden und speichern ----------
 
-    private fun fetch(url: String, referer: String, to: File): Boolean =
+    private fun fetch(url: String, referer: String, to: File, ua: String = UA): Boolean =
         runCatching {
-                val req = Request.Builder().url(url).header("User-Agent", UA).header("Referer", referer)
+                val req = Request.Builder().url(url).header("User-Agent", ua).header("Referer", referer)
+                runCatching { CookieManager.getInstance().getCookie(url) }.getOrNull()?.takeIf { it.isNotBlank() }?.let { req.header("Cookie", it) }
                 client.newCall(req.build()).execute().use { r ->
                     if (!r.isSuccessful) return false
                     r.body?.byteStream()?.use { input -> to.outputStream().use { input.copyTo(it) } }
@@ -169,7 +170,12 @@ object NjRescue {
         withContext(Dispatchers.IO) {
             val ig = isInstagram(url)
             val site = if (ig) "Instagram" else "Threads"
-            val found = (if (ig) findInstagram(url) else findThreads(url)) ?: return@withContext null
+            // 1) direkt lesen, 2) unsichtbarer Browser (echte Seite mit JS, Weiterleitungen, Anmeldung)
+            val direct = runCatching { if (ig) findInstagram(url) else findThreads(url) }.getOrNull()
+            val found =
+                if (direct != null && direct.videos.isNotEmpty()) direct
+                else NjWebGrab.find(context, url)?.takeIf { it.videos.isNotEmpty() || direct == null } ?: direct
+            found ?: return@withContext null
             val referer = if (ig) "https://www.instagram.com/" else "https://www.threads.com/"
             val stamp = java.text.SimpleDateFormat("yyyy-MM-dd HH.mm.ss", java.util.Locale.US).format(java.util.Date())
             val title = listOfNotNull(site, found.author?.let { "@$it" }, stamp).joinToString(" ")
@@ -179,7 +185,7 @@ object NjRescue {
                     val name = NjSmartDl.safe(if (found.videos.size > 1) "$title ${i + 1}" else title)
                     val dir = File(App.videoDownloadDir, site).apply { mkdirs() }
                     val mp4 = File(dir, "$name.mp4")
-                    if (!fetch(v, referer, mp4)) { mp4.delete(); return@forEachIndexed }
+                    if (!fetch(v, referer, mp4) && !fetch(v, referer, mp4, NjWebGrab.UA)) { mp4.delete(); return@forEachIndexed }
                     var out = mp4
                     if (audio) {
                         val adir = File(App.audioDownloadDir, site).apply { mkdirs() }
@@ -207,5 +213,78 @@ object NjRescue {
                 }
             }
             first?.let { Saved(it, title, site) }
+        }
+}
+
+/**
+ * Unsichtbarer Browser: öffnet den Beitrag wie ein Besucher (JS, Weiterleitungen wie /share/…, Cookies)
+ * und liest die Video-Adresse aus dem <video>-Element bzw. aus den geladenen CDN-Anfragen.
+ */
+object NjWebGrab {
+    const val UA = NjRescue.UA
+
+    private const val JS =
+        "(function(){var v=[].slice.call(document.querySelectorAll('video')).map(function(e){return e.currentSrc||e.src||''})" +
+            ".filter(function(s){return s.indexOf('http')==0});" +
+            "var m=function(p){var e=document.querySelector('meta[property=\"'+p+'\"]');return e?e.content:''};" +
+            "var i=[].slice.call(document.querySelectorAll('img')).filter(function(e){return e.naturalWidth>=500&&/cdninstagram|fbcdn/.test(e.src)}).map(function(e){return e.src});" +
+            "return JSON.stringify({v:v,ov:m('og:video'),oi:m('og:image'),i:i,u:location.href});})()"
+
+    suspend fun find(context: Context, url: String, timeoutMs: Long = 25_000): NjRescue.Found? =
+        kotlinx.coroutines.withTimeoutOrNull(timeoutMs) {
+            withContext(Dispatchers.Main) {
+                val web = runCatching { android.webkit.WebView(context.applicationContext) }.getOrNull() ?: return@withContext null
+                val seen = java.util.Collections.synchronizedList(mutableListOf<NjFbMedia.Media>())
+                try {
+                    web.settings.javaScriptEnabled = true
+                    web.settings.domStorageEnabled = true
+                    web.settings.mediaPlaybackRequiresUserGesture = false
+                    web.settings.userAgentString = UA
+                    web.settings.blockNetworkImage = false
+                    CookieManager.getInstance().setAcceptCookie(true)
+                    web.webViewClient =
+                        object : android.webkit.WebViewClient() {
+                            override fun shouldInterceptRequest(view: android.webkit.WebView, request: android.webkit.WebResourceRequest): android.webkit.WebResourceResponse? {
+                                val u = request.url.toString()
+                                val k = NjFbMedia.classify(u)
+                                if (k == NjFbMedia.Kind.Progressive || k == NjFbMedia.Kind.Video) seen += NjFbMedia.Media(NjFbMedia.clean(u), k)
+                                return null
+                            }
+
+                            override fun shouldOverrideUrlLoading(view: android.webkit.WebView, request: android.webkit.WebResourceRequest): Boolean {
+                                val s = request.url.scheme.orEmpty()
+                                return s != "http" && s != "https" // App-Links (barcelona://, intent://) nicht öffnen
+                            }
+                        }
+                    web.layout(0, 0, 1080, 1920)
+                    web.loadUrl(url)
+                    var result: NjRescue.Found? = null
+                    repeat(22) {
+                        kotlinx.coroutines.delay(1000)
+                        val raw = kotlinx.coroutines.suspendCancellableCoroutine<String?> { cont ->
+                            web.evaluateJavascript(JS) { r -> if (cont.isActive) cont.resume(r) {} }
+                        }
+                        val json = raw?.let { runCatching { org.json.JSONTokener(it).nextValue() as? String }.getOrNull() }
+                        val o = json?.let { runCatching { org.json.JSONObject(it) }.getOrNull() }
+                        val vids = mutableListOf<String>()
+                        o?.optJSONArray("v")?.let { a -> for (i in 0 until a.length()) vids += a.optString(i) }
+                        o?.optString("ov")?.takeIf { it.startsWith("http") }?.let { vids += it }
+                        synchronized(seen) { seen.filter { it.kind == NjFbMedia.Kind.Progressive }.forEach { vids += it.url } }
+                        val imgs = mutableListOf<String>()
+                        o?.optJSONArray("i")?.let { a -> for (i in 0 until a.length()) imgs += a.optString(i) }
+                        o?.optString("oi")?.takeIf { it.startsWith("http") }?.let { imgs += it }
+                        val author = o?.optString("u")?.let { Regex("""/@([A-Za-z0-9._]+)""").find(it)?.groupValues?.get(1) }
+                        if (vids.isNotEmpty()) {
+                            result = NjRescue.Found(vids.distinct().take(1), imgs.distinct().take(1), author)
+                            return@withContext result
+                        }
+                        // nach 12 s ohne Video: Bilder genügen (reiner Bild-Beitrag)
+                        if (it >= 12 && imgs.isNotEmpty()) result = NjRescue.Found(emptyList(), imgs.distinct().take(10), author)
+                    }
+                    result
+                } finally {
+                    runCatching { web.stopLoading(); web.destroy() }
+                }
+            }
         }
 }

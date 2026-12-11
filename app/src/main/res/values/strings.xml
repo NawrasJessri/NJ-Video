@@ -615,7 +615,7 @@
     <string name="nj_backup_restored">Restored (%1$d new entries)</string>
     <string name="nj_backup_failed">Backup file could not be processed</string>
     <string name="nj_whats_new_title">What\'s new in version %1$s</string>
-    <string name="nj_whats_new_body">• 🧵 Fixed: Threads links now download – instead of «not supported»\n• 📸 Fixed: Instagram posts and reels that failed are now downloaded automatically via a backup method\n• 🖼️ Photos and multi-media posts are saved too, in «Pictures → NJ Video»\n• 🔑 If you signed in to Instagram in the stories browser, downloads use it automatically\n• 🎵 Chose «Audio»? You get the clip straight as MP3</string>
+    <string name="nj_whats_new_body">• 🧵 Stronger fix for Threads and Instagram links: if the first method fails, NJ Video opens the post in an invisible browser – just like you would – and saves the video from it\n• 🔗 Short share links (e.g. threads.com/share/…) work too\n• 🖼️ Photo posts are saved in «Pictures → NJ Video»\n• 🎵 Chose «Audio»? You get the clip straight as MP3</string>
     <string name="nj_whats_new_greeting">Best regards from the developer</string>
     <string name="nj_whats_new_ok">Let\'s go</string>
     <string name="nj_about_dev">Idea &amp; development</string>

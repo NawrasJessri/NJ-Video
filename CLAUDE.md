@@ -209,7 +209,8 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 - Videos werden seit Dezember 2026 in 1080p gerendert (`render.js` Standard `--scale=1.5`, crf 17); Bilder in `shots/full*/` in 1080 px Breite.
 
 ## Seit 4.3.2
-- `NjRescue.kt`: Instagram/Threads-Rettung, wenn yt-dlp scheitert (in `DownloaderV2.njRescue`); Instagram-Anmeldung des Story-Browsers geht automatisch an yt-dlp (`addCookies`). Netzwerk nur auf dem Gerät prüfbar. Test `NjRescueTest`.
+- `NjRescue.kt`: Instagram/Threads-Rettung, wenn yt-dlp scheitert (in `DownloaderV2.njRescue`); Instagram-Anmeldung des Story-Browsers geht automatisch an yt-dlp (`addCookies`). Netzwerk nur auf dem Gerät prüfbar (Freigabe von threads.com/instagram.com in der Umgebung wurde abgelehnt). Test `NjRescueTest`.
+- 4.3.3: `NjWebGrab` – unsichtbarer WebView als zweite Rettung (Video aus `<video>`/og:video/CDN-Anfragen).
 - Großes Erklärvideo `full.html` beginnt nach dem Intro mit „ابدأ هنا“: Installation (QR → Laden → Erlauben → Öffnen) und erster Start (`shots/full*/onboard.jpg`).
 
 ## Seit 4.3.1

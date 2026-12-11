@@ -605,7 +605,7 @@
     <string name="nj_backup_restored">Wiederhergestellt (%1$d neue Einträge)</string>
     <string name="nj_backup_failed">Sicherungsdatei konnte nicht verarbeitet werden</string>
     <string name="nj_whats_new_title">Neu in Version %1$s</string>
-    <string name="nj_whats_new_body">• 🧵 Behoben: Threads-Links werden jetzt geladen – statt „nicht unterstützt“\n• 📸 Behoben: Instagram-Beiträge und Reels, die fehlschlugen, lädt NJ Video jetzt automatisch auf einem Ersatzweg\n• 🖼️ Auch Bilder und Beiträge mit mehreren Medien werden unter „Bilder → NJ Video“ gespeichert\n• 🔑 Bist du im Story-Browser bei Instagram angemeldet, nutzt der Download das automatisch\n• 🎵 „Audio“ gewählt? Du bekommst den Clip direkt als MP3</string>
+    <string name="nj_whats_new_body">• 🧵 Stärkere Lösung für Threads- und Instagram-Links: Klappt der erste Weg nicht, öffnet NJ Video den Beitrag in einem unsichtbaren Browser – so wie du ihn öffnest – und speichert das Video daraus\n• 🔗 Auch kurze Teilen-Links (z. B. threads.com/share/…) funktionieren\n• 🖼️ Bild-Beiträge landen unter „Bilder → NJ Video“\n• 🎵 „Audio“ gewählt? Du bekommst den Clip direkt als MP3</string>
     <string name="nj_whats_new_greeting">Mit herzlichen Grüßen vom Entwickler</string>
     <string name="nj_whats_new_ok">Los geht\'s</string>
     <string name="nj_about_dev">Idee &amp; Entwicklung</string>
