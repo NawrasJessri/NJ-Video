@@ -231,7 +231,7 @@ class NjTestApp : Application() {
 
 /** Zeigt in Screenshots „NJ Video“ statt des Debug-Namens. */
 @Suppress("DEPRECATION")
-private class ReleaseNameContext(base: android.content.Context) : android.content.ContextWrapper(base) {
+internal class ReleaseNameContext(base: android.content.Context) : android.content.ContextWrapper(base) {
     private val res =
         object : android.content.res.Resources(base.resources.assets, base.resources.displayMetrics, base.resources.configuration) {
             override fun getString(id: Int): String =

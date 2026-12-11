@@ -20,7 +20,6 @@ import com.junkfood.seal.util.NOTIFICATION
 import com.junkfood.seal.util.PreferenceUtil
 import com.junkfood.seal.util.PreferenceUtil.getBoolean
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -45,7 +44,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ContentPaste
-import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.Image
@@ -74,7 +72,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -131,7 +128,6 @@ fun NjHomePage(
     var searchNow by remember { mutableStateOf(0) }
     var clipboardUrl by remember { mutableStateOf<String?>(null) }
     var dismissedClip by rememberSaveable { mutableStateOf("") }
-    var showMore by rememberSaveable { mutableStateOf(false) }
     var showQuality by remember { mutableStateOf(false) }
     var sheetAudio by remember { mutableStateOf(false) }
     var fromShare by remember { mutableStateOf(false) }
@@ -222,8 +218,6 @@ fun NjHomePage(
 
         // 3.4.0: Begrüßung + Anlass
         NjGreetingBar()
-        // 4.2.0: Willkommen zurück, Wochenrückblick (Freitag), Lied des Tages
-        NjPersonalCards()
 
         // Hinweis auf neue Version
         AnimatedVisibility(
@@ -393,10 +387,6 @@ fun NjHomePage(
                     )
             }
         }
-
-        // 4.2.0: laufender Download als Fortschritts-Knopf
-        NjStorageCard { onOpenRoute(com.junkfood.seal.ui.common.Route.NJ_CLEAN) }
-        NjLiveProgress(downloader, onOpenDownloads)
 
         // 3.5.0: Suchen und laden ohne Link (Entwurf أ)
         val isQuery = NjSearch.isQuery(text, urls.isNotEmpty())
@@ -677,59 +667,31 @@ fun NjHomePage(
             }
         }
 
-        // Weitere Optionen erst nach Antippen
-        val arrow by animateFloatAsState(if (showMore) 180f else 0f, label = "arrow")
-        Row(
-            Modifier.fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
-                .clickable { showMore = !showMore }
-                .padding(8.dp),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                stringResource(R.string.nj_more_options),
-                color = c.inkSoft,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-            )
-            Icon(Icons.Outlined.ExpandMore, null, tint = c.inkSoft, modifier = Modifier.rotate(arrow))
-        }
-        AnimatedVisibility(
-            visible = showMore,
-            enter = fadeIn() + expandVertically(),
-            exit = fadeOut() + shrinkVertically(),
-        ) {
-            GlassCard(
-                modifier = Modifier.fillMaxWidth(),
-                onClick = {
-                    dialogViewModel.postAction(
-                        DownloadDialogViewModel.Action.ShowSheet(urls.ifEmpty { null })
-                    )
-                },
-            ) {
-                Row(
-                    Modifier.padding(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    GlassIcon(Icons.Outlined.Tune, GlassTint.Violet, size = 40.dp)
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            stringResource(R.string.nj_advanced_download),
-                            color = c.ink,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        Text(
-                            stringResource(R.string.nj_advanced_download_desc),
-                            color = c.inkSoft,
-                            fontSize = 12.5.sp,
-                        )
-                    }
-                }
-            }
-        }
+        // 4.3.0: erweiterter Download (früher unter „Weitere Optionen“) als kleiner Link
+        Text(
+            "⚙  " + stringResource(R.string.nj_advanced_download),
+            color = c.inkSoft,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.align(Alignment.CenterHorizontally).clip(RoundedCornerShape(12.dp))
+                .clickable { dialogViewModel.postAction(DownloadDialogViewModel.Action.ShowSheet(urls.ifEmpty { null })) }
+                .padding(horizontal = 12.dp, vertical = 4.dp),
+        )
+
+        // 4.3.0 (Entwurf أ): Downloads – Fortschritt + zuletzt geladen
+        NjHomeTitle(stringResource(R.string.nj_tab_downloads), stringResource(R.string.nj_see_all), onOpenDownloads)
+        NjStorageCard { onOpenRoute(com.junkfood.seal.ui.common.Route.NJ_CLEAN) }
+        NjLiveProgress(downloader, onOpenDownloads)
+        NjRecentStrip()
+
+        // 4.3.0: „أدواتك الذكية“ – alle weiteren Funktionen an einem Ort
+        NjHomeTitle(stringResource(R.string.nj_smart_tools))
+        NjSmartTools(onOpenRoute = onOpenRoute, onMatch = {
+            njMatchFromClipboard(runCatching { clipboard.getText()?.text }.getOrNull(), { text = it; fromShare = false; clipboardUrl = null }, context)
+        })
+
+        // 4.3.0: „لك“ – Willkommen zurück, Wochenrückblick, Lied des Tages
+        NjPersonalCards()
         Spacer(Modifier.height(4.dp))
     }
 

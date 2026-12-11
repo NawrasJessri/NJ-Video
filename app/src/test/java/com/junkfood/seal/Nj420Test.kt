@@ -109,5 +109,12 @@ class Nj420Test {
         assertEquals(3, s.plays)
         assertEquals("Song A", s.top)
         assertEquals(1, s.downloads)
+        // 4.3.0: Beitragstitel sind keine Lieder, Titel werden bereinigt
+        val fb = NjTrack("/f.mp3", "1.2M views · 36K reactions | Funny clip")
+        assertEquals(false, NjDaySong.isSong(fb))
+        assertEquals(false, NjDaySong.isSong(NjTrack("/g.mp3", "فيديو رائع 500 مشاهدة")))
+        assertNull(NjDaySong.pick(listOf(fb), emptyMap()))
+        assertEquals("Fairuz - Nassam Alayna", NjDaySong.clean("Fairuz - Nassam Alayna (Official Video) | Rotana"))
+        assertEquals("Song", NjDaySong.pick(listOf(fb, NjTrack("/s.mp3", "Song [Lyrics]")), emptyMap())!!.title)
     }
 }

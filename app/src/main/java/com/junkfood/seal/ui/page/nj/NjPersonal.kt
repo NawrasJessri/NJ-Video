@@ -55,11 +55,38 @@ object NjDaySong {
 
     /** Bevorzugt oft gehörte Lieder (≥ 2×), sonst irgendein geladenes Lied – stabil für den ganzen Tag. */
     fun pick(library: List<NjTrack>, plays: Map<String, NjPlay>, day: Int = dayKey()): NjTrack? {
-        if (library.isEmpty()) return null
-        val loved = library.filter { (plays[it.path]?.count ?: 0) >= 2 }.sortedByDescending { plays[it.path]?.count ?: 0 }.take(30)
-        val pool = loved.ifEmpty { library }
-        return pool[Math.floorMod(day * 31 + 7, pool.size)]
+        // 4.3.0: nur echte Lieder (kein Facebook-Beitragstitel wie „1.2M views · 36K reactions“)
+        val songs = library.filter(::isSong)
+        if (songs.isEmpty()) return null
+        val loved = songs.filter { (plays[it.path]?.count ?: 0) >= 2 }.sortedByDescending { plays[it.path]?.count ?: 0 }.take(30)
+        val pool = loved.ifEmpty { songs }
+        val t = pool[Math.floorMod(day * 31 + 7, pool.size)]
+        return t.copy(title = clean(t.title))
     }
+
+    private val socialEn = Regex("""(?i)\b(views?|reactions?|comments?|shares?|likes?|followers?|reels?)\b""")
+    private val socialAr = listOf("مشاهدة", "مشاهدات", "تفاعل", "تعليق", "إعجاب", "متابع")
+    private val counter = Regex("""\d+([.,]\d+)?\s?[KkMm]\b""")
+
+    /** Sieht der Titel wie ein Lied aus (nicht wie ein Beitrag mit Zählern, Hashtags oder Links)? */
+    fun isSong(t: NjTrack): Boolean {
+        val s = t.title.trim()
+        if (s.isBlank() || s.length > 90) return false
+        if (s.contains("http", true) || s.contains('#') || s.contains('@')) return false
+        if (counter.containsMatchIn(s) || socialEn.containsMatchIn(s) || socialAr.any { s.contains(it) }) return false
+        return true
+    }
+
+    private val noise = Regex("""(?i)[(\[]\s*(official|offizielles?|lyrics?|lyric video|audio|video|music video|visuali[sz]er|hd|hq|4k|clip|فيديو|كليب|حصري|exclusive|مترجم)[^)\]]*[)\]]""")
+
+    /** Entfernt Zusätze wie „(Official Video)“, „| Kanalname“, „- YouTube“. */
+    fun clean(title: String): String =
+        title.replace(noise, "")
+            .replace(Regex("""\s*[|｜].*$"""), "")
+            .replace(Regex("""(?i)\s*-\s*youtube$"""), "")
+            .replace(Regex("""\s{2,}"""), " ")
+            .trim(' ', '-', '–', '·', '_')
+            .ifBlank { title }
 }
 
 /** Persönlich 2: Wochenrückblick am Freitag (nur lokal). */
@@ -222,34 +249,44 @@ fun NjPersonalCards() {
     val context = LocalContext.current
     val away = remember { NjWelcomeBack.daysAway() }
     var showBack by remember { mutableStateOf(away >= 7) }
-    if (showBack) {
-        NjSoftCard("👋", stringResource(R.string.nj_welcome_back, NjGreeting.name().let { if (it.isEmpty()) "" else stringResource(R.string.nj_greet_name, it) }),
-            stringResource(R.string.nj_welcome_back_sub, away), listOf(Color(0xFF3B7BFF), Color(0xFF7B5BFF))) { showBack = false; NjWelcomeBack.dismiss() }
-    }
     var showWeek by remember { mutableStateOf(NjWeekly.shouldShow()) }
-    if (showWeek) {
-        val sum by produceState<NjWeekly.Summary?>(null) {
-            value =
-                withContext(Dispatchers.IO) {
-                    val lib = runCatching { NjLibrary.audio() }.getOrDefault(emptyList())
-                    val times = runCatching { DatabaseUtil.getHistoryList().map { File(it.videoPath).lastModified() } }.getOrDefault(emptyList())
-                    NjWeekly.summarize(NjPlays.all(), lib.associate { it.path to it.title }, times)
-                }
-        }
-        sum?.let { s ->
-            if (s.plays > 0 || s.downloads > 0)
-                NjSoftCard(
-                    "🗓", stringResource(R.string.nj_weekly_title),
-                    stringResource(R.string.nj_weekly_body, s.downloads, s.songs, s.plays) + (s.top?.let { "\n" + stringResource(R.string.nj_weekly_top, it) } ?: ""),
-                    listOf(Color(0xFF0FA89A), Color(0xFF2F6FD6)),
-                ) { showWeek = false; NjWeekly.dismiss() }
-        }
+    val sum by produceState<NjWeekly.Summary?>(null) {
+        if (!NjWeekly.shouldShow()) return@produceState
+        value =
+            withContext(Dispatchers.IO) {
+                val lib = runCatching { NjLibrary.audio() }.getOrDefault(emptyList())
+                val times = runCatching { DatabaseUtil.getHistoryList().map { File(it.videoPath).lastModified() } }.getOrDefault(emptyList())
+                NjWeekly.summarize(NjPlays.all(), lib.associate { it.path to it.title }, times)
+            }
     }
+    // 4.3.0: keine Nullwerte („0 أغنية · استمعت 0 مرة“) – nur, was es wirklich gibt
+    val weekParts = sum?.let { s ->
+        buildList {
+            if (s.downloads > 0) add(stringResource(R.string.nj_weekly_dl, s.downloads))
+            if (s.songs > 0) add(stringResource(R.string.nj_weekly_songs, s.songs))
+            if (s.plays > 0) add(stringResource(R.string.nj_weekly_plays, s.plays))
+        }
+    }.orEmpty()
     val song by produceState<NjTrack?>(null) {
         value = withContext(Dispatchers.IO) { NjDaySong.pick(runCatching { NjLibrary.audio() }.getOrDefault(emptyList()), NjPlays.all()) }
     }
     var hideSong by remember { mutableStateOf(false) }
-    song?.takeIf { !hideSong }?.let { t ->
+    val weekVisible = showWeek && weekParts.isNotEmpty()
+    val songVisible = song != null && !hideSong
+    // Überschrift „لك“ nur, wenn mindestens eine Karte sichtbar ist
+    if (!showBack && !weekVisible && !songVisible) return
+    NjForYouTitle()
+    if (showBack)
+        NjSoftCard("👋", stringResource(R.string.nj_welcome_back, NjGreeting.name().let { if (it.isEmpty()) "" else stringResource(R.string.nj_greet_name, it) }),
+            stringResource(R.string.nj_welcome_back_sub, away), listOf(Color(0xFF3B7BFF), Color(0xFF7B5BFF))) { showBack = false; NjWelcomeBack.dismiss() }
+    if (weekVisible)
+        NjSoftCard(
+            "🗓", stringResource(R.string.nj_weekly_title),
+            weekParts.joinToString(" · ") + (sum?.top?.let { "\n" + stringResource(R.string.nj_weekly_top, NjDaySong.clean(it)) } ?: ""),
+            listOf(Color(0xFF0FA89A), Color(0xFF2F6FD6)),
+        ) { showWeek = false; NjWeekly.dismiss() }
+    if (songVisible) {
+        val t = song!!
         NjSoftCard("🎵", stringResource(R.string.nj_day_song), t.title + (if (t.artist.isNotBlank()) " – " + t.artist else ""), listOf(Color(0xFFE9A93A), Color(0xFFD94F7A)),
             action = "▶ " + stringResource(R.string.nj_day_song_play), onAction = { NjMusic.play(context, listOf(t), 0) }) { hideSong = true }
     }

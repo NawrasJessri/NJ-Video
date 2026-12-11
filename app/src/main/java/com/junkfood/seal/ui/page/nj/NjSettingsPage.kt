@@ -17,6 +17,12 @@ import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.Upload
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Headphones
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Bolt
+import androidx.compose.material.icons.outlined.Badge
+import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.runtime.LaunchedEffect
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.outlined.ChildCare
@@ -108,6 +114,7 @@ fun NjSettingsPage(
     onOpenClean: () -> Unit = {},
     onOpenRoute: (String) -> Unit = {},
     onOpenRecap: () -> Unit = {},
+    initialCat: Int = 0,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -166,8 +173,13 @@ fun NjSettingsPage(
 
     // 4.0: Suche + Sprung zum Abschnitt
     val scroll = rememberScrollState()
-    val sectionY = remember { androidx.compose.runtime.mutableStateMapOf<Int, Int>() }
     var query by remember { mutableStateOf("") }
+    // 4.3.0: gewählter Bereich (0 = Übersicht)
+    var cat by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(initialCat) }
+    var askName by remember { mutableStateOf(false) }
+    val release by NjBus.availableRelease.collectAsState()
+    androidx.activity.compose.BackHandler(enabled = cat != 0) { cat = 0 }
+    LaunchedEffect(cat) { scroll.scrollTo(0) }
     Column(
         modifier =
             Modifier.fillMaxSize()
@@ -177,38 +189,43 @@ fun NjSettingsPage(
                 .padding(top = 10.dp, bottom = bottomPadding + 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        GlassPageTitle(stringResource(R.string.nj_tab_settings))
-        NjSettingsSearch(query, { query = it }) { e ->
-            query = ""
-            if (e.route != null) onOpenRoute(e.route)
-            else scope.launch { scroll.animateScrollTo((sectionY[e.section] ?: 0)) }
-        }
-
-        GlassSectionTitle(stringResource(R.string.nj_section_look), Modifier.onGloballyPositioned { sectionY[R.string.nj_section_look] = it.positionInParent().y.toInt() })
-        GlassCard(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(6.dp)) {
-                GlassRow(
-                    icon = Icons.Outlined.Language,
-                    tint = GlassTint.Blue,
-                    title = stringResource(R.string.nj_language),
-                    value = languageLabel(currentLang),
-                ) {
-                    showLang = true
+        if (cat == 0) {
+            GlassPageTitle(stringResource(R.string.nj_tab_settings))
+            // 4.3.0 (Entwurf أ): Profilkarte, Suche, 8 Bereiche mit Zustandszeile
+            NjProfileCard(release != null)
+            NjSettingsSearch(query, { query = it }) { e ->
+                query = ""
+                if (e.route != null) onOpenRoute(e.route) else cat = e.section
+            }
+            if (query.isBlank()) {
+                val free = remember { NjStorage.gb(NjStorage.freeBytes()) }
+                val norm by NjSound.normalize.collectAsState()
+                val gapless by NjSound.gapless.collectAsState()
+                NjSetCard {
+                    NjCatRow(Icons.Outlined.Download, GlassTint.Blue, R.string.nj_cat_download,
+                        stringResource(if (wifiOnly) R.string.nj_sum_wifi else R.string.nj_sum_anynet) + if (autoFolders) " · " + stringResource(R.string.nj_sum_folders) else "") { cat = it }
+                    NjCatRow(Icons.Outlined.Headphones, GlassTint.Gold, R.string.nj_cat_sound,
+                        listOfNotNull(
+                            if (norm) stringResource(R.string.nj_sum_clear) else null,
+                            if (gapless) stringResource(R.string.nj_sum_gapless) else null,
+                        ).joinToString(" · ").ifEmpty { stringResource(R.string.nj_sum_default) }) { cat = it }
+                    NjCatRow(Icons.Outlined.Palette, GlassTint.Rose, R.string.nj_cat_look, languageLabel(currentLang) + " · " + themeLabel(darkValue)) { cat = it }
+                    NjCatRow(Icons.Outlined.Bolt, GlassTint.Teal, R.string.nj_cat_quick,
+                        stringResource(if (bubbleOn) R.string.nj_sum_bubble_on else R.string.nj_sum_quick)) { cat = it }
                 }
-                GlassRow(
-                    icon = Icons.Outlined.DarkMode,
-                    tint = GlassTint.Violet,
-                    title = stringResource(R.string.nj_dark_mode),
-                    value = themeLabel(darkValue),
-                ) {
-                    showTheme = true
+                NjSetCard {
+                    NjCatRow(Icons.Outlined.Lock, GlassTint.Violet, R.string.nj_cat_privacy,
+                        stringResource(if (lockOn) R.string.nj_sum_lock_on else R.string.nj_sum_lock_off) + if (kidsOn) " · " + stringResource(R.string.nj_kids_title) else "") { cat = it }
+                    NjCatRow(Icons.Outlined.Storage, GlassTint.Green, R.string.nj_cat_storage, stringResource(R.string.nj_sum_free, free)) { cat = it }
+                    NjCatRow(Icons.Outlined.SystemUpdate, GlassTint.Navy, R.string.nj_cat_updates,
+                        "v" + App.packageInfo.versionName + " · " + stringResource(if (release != null) R.string.nj_sum_update_avail else R.string.nj_sum_uptodate)) { cat = it }
+                    NjCatRow(Icons.Outlined.Info, GlassTint.Slate, R.string.nj_cat_about, stringResource(R.string.nj_sum_about)) { cat = it }
                 }
             }
-        }
-
-        GlassSectionTitle(stringResource(R.string.nj_section_downloads), Modifier.onGloballyPositioned { sectionY[R.string.nj_section_downloads] = it.positionInParent().y.toInt() })
-        GlassCard(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(6.dp)) {
+        } else {
+            NjCatHeader(cat) { cat = 0 }
+            when (cat) {
+                R.string.nj_cat_download -> NjSetCard {
                 GlassRow(
                     icon = Icons.Outlined.Wifi,
                     tint = GlassTint.Teal,
@@ -335,12 +352,42 @@ fun NjSettingsPage(
                     saver = !saver
                     NjDataSaver.set(saver)
                 }
-            }
-        }
-
-        GlassSectionTitle(stringResource(R.string.nj_section_quick), Modifier.onGloballyPositioned { sectionY[R.string.nj_section_quick] = it.positionInParent().y.toInt() })
-        GlassCard(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(6.dp)) {
+                }
+                R.string.nj_cat_sound -> NjSetCard { NjSoundRows() }
+                R.string.nj_cat_look -> NjSetCard {
+                GlassRow(
+                    icon = Icons.Outlined.Language,
+                    tint = GlassTint.Blue,
+                    title = stringResource(R.string.nj_language),
+                    value = languageLabel(currentLang),
+                ) {
+                    showLang = true
+                }
+                GlassRow(
+                    icon = Icons.Outlined.DarkMode,
+                    tint = GlassTint.Violet,
+                    title = stringResource(R.string.nj_dark_mode),
+                    value = themeLabel(darkValue),
+                ) {
+                    showTheme = true
+                }
+                GlassRow(
+                    icon = Icons.Outlined.Badge,
+                    tint = GlassTint.Gold,
+                    title = stringResource(R.string.nj_greet_name_title),
+                    value = NjGreeting.name().ifEmpty { "✏️" },
+                ) { askName = true }
+                var occOn by remember { mutableStateOf(NjOccasion.enabled()) }
+                GlassRow(
+                    icon = Icons.Outlined.Celebration,
+                    tint = GlassTint.Gold,
+                    title = stringResource(R.string.nj_occ_setting),
+                    subtitle = stringResource(R.string.nj_occ_setting_desc),
+                    checked = occOn,
+                    onClick = { occOn = !occOn; NjOccasion.setEnabled(occOn) },
+                )
+                }
+                R.string.nj_cat_quick -> NjSetCard {
                 GlassRow(
                     icon = Icons.Outlined.BubbleChart,
                     tint = GlassTint.Teal,
@@ -384,74 +431,8 @@ fun NjSettingsPage(
                     lineHeight = 19.sp,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                 )
-            }
-        }
-
-        GlassSectionTitle(stringResource(R.string.nj_section_updates), Modifier.onGloballyPositioned { sectionY[R.string.nj_section_updates] = it.positionInParent().y.toInt() })
-        GlassCard(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(6.dp)) {
-                GlassRow(
-                    icon = Icons.Outlined.SystemUpdate,
-                    tint = GlassTint.Gold,
-                    title = stringResource(R.string.nj_check_update),
-                    subtitle = stringResource(R.string.nj_check_update_desc),
-                    value = "v" + App.packageInfo.versionName,
-                ) {
-                    if (busy) return@GlassRow
-                    busy = true
-                    scope.launch {
-                        val release =
-                            withContext(Dispatchers.IO) {
-                                runCatching { UpdateUtil.checkForUpdate() }.getOrNull()
-                            }
-                        busy = false
-                        if (release != null) {
-                            NjBus.availableRelease.value = release
-                            NjBus.showUpdateDialog.value = true
-                        } else ToastUtil.makeToast(context.getString(R.string.nj_up_to_date))
-                    }
                 }
-                GlassRow(
-                    icon = Icons.Outlined.AutoMode,
-                    tint = GlassTint.Teal,
-                    title = stringResource(R.string.nj_ytdlp_auto),
-                    subtitle = stringResource(R.string.nj_ytdlp_auto_desc),
-                    checked = ytdlpAuto,
-                ) {
-                    ytdlpAuto = !ytdlpAuto
-                    YT_DLP_AUTO_UPDATE.updateBoolean(ytdlpAuto)
-                    runCatching { NjAutoUpdate.schedule(context) }
-                }
-                GlassRow(
-                    icon = Icons.Outlined.Sync,
-                    tint = GlassTint.Blue,
-                    title = stringResource(R.string.nj_ytdlp_now),
-                    subtitle =
-                        if (busy) stringResource(R.string.nj_status_running_short)
-                        else ytdlpVersion.ifEmpty { "yt-dlp" },
-                ) {
-                    if (busy) return@GlassRow
-                    busy = true
-                    scope.launch {
-                        val ok =
-                            withContext(Dispatchers.IO) {
-                                runCatching { UpdateUtil.updateYtDlp() }.isSuccess
-                            }
-                        busy = false
-                        ytdlpVersion = YT_DLP_VERSION.getString()
-                        ToastUtil.makeToast(
-                            context.getString(
-                                if (ok) R.string.nj_ytdlp_updated else R.string.nj_ytdlp_failed
-                            )
-                        )
-                    }
-                }
-            }
-        }
-
-        GlassSectionTitle(stringResource(R.string.nj_section_family), Modifier.onGloballyPositioned { sectionY[R.string.nj_section_family] = it.positionInParent().y.toInt() })
-        GlassCard(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(6.dp)) {
+                R.string.nj_cat_privacy -> NjSetCard {
                 GlassRow(
                     icon = Icons.Outlined.ChildCare,
                     tint = GlassTint.Green,
@@ -510,12 +491,40 @@ fun NjSettingsPage(
                 ) {
                     showTimer = true
                 }
-            }
-        }
-
-        GlassSectionTitle(stringResource(R.string.nj_section_backup), Modifier.onGloballyPositioned { sectionY[R.string.nj_section_backup] = it.positionInParent().y.toInt() })
-        GlassCard(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(6.dp)) {
+                GlassRow(
+                    icon = Icons.Outlined.Lock,
+                    tint = GlassTint.Navy,
+                    title = stringResource(R.string.nj_vault),
+                    subtitle = stringResource(R.string.nj_vault_desc),
+                    onClick = onOpenVault,
+                )
+                GlassRow(
+                    icon = Icons.Outlined.QueryStats,
+                    tint = GlassTint.Teal,
+                    title = stringResource(R.string.nj_stats_title),
+                    subtitle = stringResource(R.string.nj_stats_desc),
+                    checked = statsOn,
+                    onClick = {
+                        statsOn = !statsOn
+                        NjStats.setEnabled(statsOn)
+                    },
+                )
+                }
+                R.string.nj_cat_storage -> NjSetCard {
+                GlassRow(
+                    icon = Icons.Outlined.Storage,
+                    tint = GlassTint.Blue,
+                    title = stringResource(R.string.nj_storage),
+                    subtitle = stringResource(R.string.nj_storage_desc),
+                    onClick = onOpenStorage,
+                )
+                GlassRow(
+                    icon = Icons.Outlined.CleaningServices,
+                    tint = GlassTint.Teal,
+                    title = stringResource(R.string.nj_clean),
+                    subtitle = stringResource(R.string.nj_clean_desc),
+                    onClick = onOpenClean,
+                )
                 GlassRow(
                     icon = Icons.Outlined.Upload,
                     tint = GlassTint.Teal,
@@ -532,47 +541,66 @@ fun NjSettingsPage(
                 ) {
                     importLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
                 }
-            }
-        }
-
-        GlassSectionTitle(stringResource(R.string.nj_section_more), Modifier.onGloballyPositioned { sectionY[R.string.nj_section_more] = it.positionInParent().y.toInt() })
-        GlassCard(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(6.dp)) {
+                }
+                R.string.nj_cat_updates -> NjSetCard {
                 GlassRow(
-                    icon = Icons.Outlined.Lock,
-                    tint = GlassTint.Navy,
-                    title = stringResource(R.string.nj_vault),
-                    subtitle = stringResource(R.string.nj_vault_desc),
-                    onClick = onOpenVault,
-                )
+                    icon = Icons.Outlined.SystemUpdate,
+                    tint = GlassTint.Gold,
+                    title = stringResource(R.string.nj_check_update),
+                    subtitle = stringResource(R.string.nj_check_update_desc),
+                    value = "v" + App.packageInfo.versionName,
+                ) {
+                    if (busy) return@GlassRow
+                    busy = true
+                    scope.launch {
+                        val release =
+                            withContext(Dispatchers.IO) {
+                                runCatching { UpdateUtil.checkForUpdate() }.getOrNull()
+                            }
+                        busy = false
+                        if (release != null) {
+                            NjBus.availableRelease.value = release
+                            NjBus.showUpdateDialog.value = true
+                        } else ToastUtil.makeToast(context.getString(R.string.nj_up_to_date))
+                    }
+                }
                 GlassRow(
-                    icon = Icons.Outlined.CleaningServices,
+                    icon = Icons.Outlined.AutoMode,
                     tint = GlassTint.Teal,
-                    title = stringResource(R.string.nj_clean),
-                    subtitle = stringResource(R.string.nj_clean_desc),
-                    onClick = onOpenClean,
-                )
+                    title = stringResource(R.string.nj_ytdlp_auto),
+                    subtitle = stringResource(R.string.nj_ytdlp_auto_desc),
+                    checked = ytdlpAuto,
+                ) {
+                    ytdlpAuto = !ytdlpAuto
+                    YT_DLP_AUTO_UPDATE.updateBoolean(ytdlpAuto)
+                    runCatching { NjAutoUpdate.schedule(context) }
+                }
                 GlassRow(
-                    icon = Icons.Outlined.Celebration,
-                    tint = GlassTint.Violet,
-                    title = stringResource(R.string.nj_recap_title, NjRecap.year().toString()),
-                    subtitle = stringResource(R.string.nj_recap_card),
-                    onClick = onOpenRecap,
-                )
-                GlassRow(
-                    icon = Icons.Outlined.Storage,
+                    icon = Icons.Outlined.Sync,
                     tint = GlassTint.Blue,
-                    title = stringResource(R.string.nj_storage),
-                    subtitle = stringResource(R.string.nj_storage_desc),
-                    onClick = onOpenStorage,
-                )
-                GlassRow(
-                    icon = Icons.Outlined.SettingsSuggest,
-                    tint = GlassTint.Navy,
-                    title = stringResource(R.string.nj_all_settings),
-                    subtitle = stringResource(R.string.nj_all_settings_desc),
-                    onClick = onOpenAllSettings,
-                )
+                    title = stringResource(R.string.nj_ytdlp_now),
+                    subtitle =
+                        if (busy) stringResource(R.string.nj_status_running_short)
+                        else ytdlpVersion.ifEmpty { "yt-dlp" },
+                ) {
+                    if (busy) return@GlassRow
+                    busy = true
+                    scope.launch {
+                        val ok =
+                            withContext(Dispatchers.IO) {
+                                runCatching { UpdateUtil.updateYtDlp() }.isSuccess
+                            }
+                        busy = false
+                        ytdlpVersion = YT_DLP_VERSION.getString()
+                        ToastUtil.makeToast(
+                            context.getString(
+                                if (ok) R.string.nj_ytdlp_updated else R.string.nj_ytdlp_failed
+                            )
+                        )
+                    }
+                }
+                }
+                R.string.nj_cat_about -> NjSetCard {
                 GlassRow(
                     icon = Icons.Outlined.Share,
                     tint = GlassTint.Violet,
@@ -582,25 +610,25 @@ fun NjSettingsPage(
                         else stringResource(R.string.nj_share_app_desc) + " · " + stringResource(R.string.nj_badge_progress, NjBadge.count(), NjBadge.GOAL),
                     onClick = { showShareApp = true },
                 )
-                var occOn by remember { mutableStateOf(NjOccasion.enabled()) }
+                GlassRow(
+                    icon = Icons.Outlined.BugReport,
+                    tint = GlassTint.Rose,
+                    title = stringResource(R.string.nj_report_title),
+                    subtitle = stringResource(R.string.nj_report_desc),
+                ) { NjReport.share(context) }
                 GlassRow(
                     icon = Icons.Outlined.Celebration,
-                    tint = GlassTint.Gold,
-                    title = stringResource(R.string.nj_occ_setting),
-                    subtitle = stringResource(R.string.nj_occ_setting_desc),
-                    checked = occOn,
-                    onClick = { occOn = !occOn; NjOccasion.setEnabled(occOn) },
+                    tint = GlassTint.Violet,
+                    title = stringResource(R.string.nj_recap_title, NjRecap.year().toString()),
+                    subtitle = stringResource(R.string.nj_recap_card),
+                    onClick = onOpenRecap,
                 )
                 GlassRow(
-                    icon = Icons.Outlined.QueryStats,
-                    tint = GlassTint.Teal,
-                    title = stringResource(R.string.nj_stats_title),
-                    subtitle = stringResource(R.string.nj_stats_desc),
-                    checked = statsOn,
-                    onClick = {
-                        statsOn = !statsOn
-                        NjStats.setEnabled(statsOn)
-                    },
+                    icon = Icons.Outlined.SettingsSuggest,
+                    tint = GlassTint.Navy,
+                    title = stringResource(R.string.nj_all_settings),
+                    subtitle = stringResource(R.string.nj_all_settings_desc),
+                    onClick = onOpenAllSettings,
                 )
                 GlassRow(
                     icon = Icons.Outlined.Info,
@@ -608,10 +636,12 @@ fun NjSettingsPage(
                     title = stringResource(R.string.nj_about),
                     onClick = onOpenAbout,
                 )
+                }
             }
         }
     }
 
+    if (askName) NjNameDialog(onDismiss = { askName = false }) { askName = false }
     if (showShareApp) NjShareAppDialog(onDismiss = { showShareApp = false })
     pinThen?.let { then ->
         NjSetPinDialog(onDismiss = { pinThen = null }) {
@@ -719,38 +749,44 @@ internal data class NjSetEntry(val title: Int, val desc: Int, val section: Int, 
 
 internal val njSettingsIndex =
     listOf(
-        NjSetEntry(R.string.nj_language, 0, R.string.nj_section_look),
-        NjSetEntry(R.string.nj_dark_mode, 0, R.string.nj_section_look),
-        NjSetEntry(R.string.nj_wifi_only, R.string.nj_wifi_only_desc, R.string.nj_section_downloads),
-        NjSetEntry(R.string.nj_notify_done, 0, R.string.nj_section_downloads),
-        NjSetEntry(R.string.nj_auto_folders, 0, R.string.nj_section_downloads),
-        NjSetEntry(R.string.nj_clean_audio, R.string.nj_clean_audio_desc, R.string.nj_section_downloads),
-        NjSetEntry(R.string.nj_numbering, R.string.nj_numbering_desc, R.string.nj_section_downloads),
-        NjSetEntry(R.string.nj_auto_resume, R.string.nj_auto_resume_desc, R.string.nj_section_downloads),
-        NjSetEntry(R.string.nj_subtitles, R.string.nj_subtitles_desc, R.string.nj_section_downloads),
-        NjSetEntry(R.string.nj_translate, R.string.nj_translate_desc, R.string.nj_section_downloads),
-        NjSetEntry(R.string.nj_translate_lang, 0, R.string.nj_section_downloads),
-        NjSetEntry(R.string.nj_bubble_title, R.string.nj_bubble_desc, R.string.nj_section_quick),
-        NjSetEntry(R.string.nj_battery_title, R.string.nj_battery_desc, R.string.nj_section_quick),
-        NjSetEntry(R.string.nj_check_update, R.string.nj_check_update_desc, R.string.nj_section_updates),
-        NjSetEntry(R.string.nj_ytdlp_auto, R.string.nj_ytdlp_auto_desc, R.string.nj_section_updates),
-        NjSetEntry(R.string.nj_ytdlp_now, 0, R.string.nj_section_updates),
-        NjSetEntry(R.string.nj_kids_title, R.string.nj_kids_desc, R.string.nj_section_family),
-        NjSetEntry(R.string.nj_lock, R.string.nj_lock_desc, R.string.nj_section_family),
-        NjSetEntry(R.string.nj_fingerprint, 0, R.string.nj_section_family),
-        NjSetEntry(R.string.nj_change_pin, 0, R.string.nj_section_family),
-        NjSetEntry(R.string.nj_kids_timer, R.string.nj_kids_timer_desc, R.string.nj_section_family),
-        NjSetEntry(R.string.nj_backup_export, R.string.nj_backup_export_desc, R.string.nj_section_backup),
-        NjSetEntry(R.string.nj_backup_import, R.string.nj_backup_import_desc, R.string.nj_section_backup),
-        NjSetEntry(R.string.nj_vault, R.string.nj_vault_desc, R.string.nj_section_more),
-        NjSetEntry(R.string.nj_clean, R.string.nj_clean_desc, R.string.nj_section_more),
-        NjSetEntry(R.string.nj_recap_card, 0, R.string.nj_section_more),
-        NjSetEntry(R.string.nj_storage, R.string.nj_storage_desc, R.string.nj_section_more),
-        NjSetEntry(R.string.nj_all_settings, R.string.nj_all_settings_desc, R.string.nj_section_more),
-        NjSetEntry(R.string.nj_share_app, 0, R.string.nj_section_more),
-        NjSetEntry(R.string.nj_occ_setting, R.string.nj_occ_setting_desc, R.string.nj_section_more),
-        NjSetEntry(R.string.nj_stats_title, R.string.nj_stats_desc, R.string.nj_section_more),
-        NjSetEntry(R.string.nj_about, 0, R.string.nj_section_more),
+        NjSetEntry(R.string.nj_language, 0, R.string.nj_cat_look),
+        NjSetEntry(R.string.nj_dark_mode, 0, R.string.nj_cat_look),
+        NjSetEntry(R.string.nj_wifi_only, R.string.nj_wifi_only_desc, R.string.nj_cat_download),
+        NjSetEntry(R.string.nj_notify_done, 0, R.string.nj_cat_download),
+        NjSetEntry(R.string.nj_auto_folders, 0, R.string.nj_cat_download),
+        NjSetEntry(R.string.nj_clean_audio, R.string.nj_clean_audio_desc, R.string.nj_cat_download),
+        NjSetEntry(R.string.nj_numbering, R.string.nj_numbering_desc, R.string.nj_cat_download),
+        NjSetEntry(R.string.nj_auto_resume, R.string.nj_auto_resume_desc, R.string.nj_cat_download),
+        NjSetEntry(R.string.nj_subtitles, R.string.nj_subtitles_desc, R.string.nj_cat_download),
+        NjSetEntry(R.string.nj_translate, R.string.nj_translate_desc, R.string.nj_cat_download),
+        NjSetEntry(R.string.nj_translate_lang, 0, R.string.nj_cat_download),
+        NjSetEntry(R.string.nj_bubble_title, R.string.nj_bubble_desc, R.string.nj_cat_quick),
+        NjSetEntry(R.string.nj_battery_title, R.string.nj_battery_desc, R.string.nj_cat_quick),
+        NjSetEntry(R.string.nj_check_update, R.string.nj_check_update_desc, R.string.nj_cat_updates),
+        NjSetEntry(R.string.nj_ytdlp_auto, R.string.nj_ytdlp_auto_desc, R.string.nj_cat_updates),
+        NjSetEntry(R.string.nj_ytdlp_now, 0, R.string.nj_cat_updates),
+        NjSetEntry(R.string.nj_kids_title, R.string.nj_kids_desc, R.string.nj_cat_privacy),
+        NjSetEntry(R.string.nj_lock, R.string.nj_lock_desc, R.string.nj_cat_privacy),
+        NjSetEntry(R.string.nj_fingerprint, 0, R.string.nj_cat_privacy),
+        NjSetEntry(R.string.nj_change_pin, 0, R.string.nj_cat_privacy),
+        NjSetEntry(R.string.nj_kids_timer, R.string.nj_kids_timer_desc, R.string.nj_cat_privacy),
+        NjSetEntry(R.string.nj_backup_export, R.string.nj_backup_export_desc, R.string.nj_cat_storage),
+        NjSetEntry(R.string.nj_backup_import, R.string.nj_backup_import_desc, R.string.nj_cat_storage),
+        NjSetEntry(R.string.nj_vault, R.string.nj_vault_desc, R.string.nj_cat_privacy),
+        NjSetEntry(R.string.nj_clean, R.string.nj_clean_desc, R.string.nj_cat_storage),
+        NjSetEntry(R.string.nj_recap_card, 0, R.string.nj_cat_about),
+        NjSetEntry(R.string.nj_storage, R.string.nj_storage_desc, R.string.nj_cat_storage),
+        NjSetEntry(R.string.nj_all_settings, R.string.nj_all_settings_desc, R.string.nj_cat_about),
+        NjSetEntry(R.string.nj_share_app, 0, R.string.nj_cat_about),
+        NjSetEntry(R.string.nj_occ_setting, R.string.nj_occ_setting_desc, R.string.nj_cat_look),
+        NjSetEntry(R.string.nj_stats_title, R.string.nj_stats_desc, R.string.nj_cat_privacy),
+        NjSetEntry(R.string.nj_about, 0, R.string.nj_cat_about),
+        NjSetEntry(R.string.nj_snd_title, R.string.nj_snd_sub, R.string.nj_cat_sound),
+        NjSetEntry(R.string.nj_eq, R.string.nj_eq_desc, R.string.nj_cat_sound),
+        NjSetEntry(R.string.nj_boost, 0, R.string.nj_cat_sound),
+        NjSetEntry(R.string.nj_prayer_duck, R.string.nj_prayer_duck_sub, R.string.nj_cat_sound),
+        NjSetEntry(R.string.nj_greet_name_title, 0, R.string.nj_cat_look),
+        NjSetEntry(R.string.nj_report_title, R.string.nj_report_desc, R.string.nj_cat_about),
         NjSetEntry(R.string.general_settings, R.string.general_settings_desc, R.string.nj_all_settings, Route.GENERAL_DOWNLOAD_PREFERENCES),
         NjSetEntry(R.string.download_directory, R.string.download_directory_desc, R.string.nj_all_settings, Route.DOWNLOAD_DIRECTORY),
         NjSetEntry(R.string.format, R.string.format_settings_desc, R.string.nj_all_settings, Route.DOWNLOAD_FORMAT),

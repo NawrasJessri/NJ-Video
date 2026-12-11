@@ -155,23 +155,27 @@ fun NjGreetingBar(modifier: Modifier = Modifier) {
             if (name.isEmpty()) Text("✏️ " + stringResource(R.string.nj_greet_add_name), color = GlassPalette.Teal, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
 
-    if (ask) {
-        var input by remember { mutableStateOf(name) }
-        AlertDialog(
-            onDismissRequest = { ask = false },
-            title = { Text(stringResource(R.string.nj_greet_name_title)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.nj_greet_name_desc), fontSize = 13.sp)
-                    OutlinedTextField(value = input, onValueChange = { input = it.take(24) }, singleLine = true)
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { NjGreeting.setName(input); name = NjGreeting.name(); ask = false }) { Text(stringResource(R.string.nj_save)) }
-            },
-            dismissButton = { TextButton(onClick = { ask = false }) { Text(stringResource(R.string.cancel)) } },
-        )
-    }
+    if (ask) NjNameDialog(onDismiss = { ask = false }) { name = NjGreeting.name(); ask = false }
+}
+
+/** Namen für Begrüßung/Profil eintragen (Startseite und Einstellungen). */
+@Composable
+fun NjNameDialog(onDismiss: () -> Unit, onSaved: () -> Unit) {
+    var input by remember { mutableStateOf(NjGreeting.name()) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.nj_greet_name_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.nj_greet_name_desc), fontSize = 13.sp)
+                OutlinedTextField(value = input, onValueChange = { input = it.take(24) }, singleLine = true)
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { NjGreeting.setName(input); onSaved() }) { Text(stringResource(R.string.nj_save)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }
 
 /** 3.4.0: Fortschritts-Benachrichtigung im Glas-Stil. */
