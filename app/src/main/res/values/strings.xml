@@ -459,6 +459,7 @@
     <string name="nj_paste_hint">Paste the video link here</string>
     <string name="nj_link_from_share">Link received via Share – choose Video or Audio</string>
     <string name="nj_clipboard_found">Copied link detected – tap to paste</string>
+    <string name="nj_clipboard_found_many">%1$d copied links found – tap to paste them all</string>
     <string name="nj_links_count">%1$d links detected – all will be downloaded</string>
     <string name="nj_video">Video</string>
     <string name="nj_audio">Audio</string>
@@ -584,7 +585,7 @@
     <string name="nj_compress_done">Done: %1$s → %2$s</string>
     <string name="nj_compress_failed">Could not make the video smaller</string>
     <string name="nj_widget_title">NJ Video – paste &amp; download</string>
-    <string name="nj_widget_desc">Downloads the copied link with one tap</string>
+    <string name="nj_widget_desc">Downloads the copied link with one click</string>
     <string name="nj_widget_no_link">No link copied – copy a video link first</string>
     <string name="nj_widget_no_wifi">No Wi-Fi – please open NJ Video to download anyway</string>
     <string name="nj_widget_video_title">NJ Video – Video</string>
@@ -614,7 +615,7 @@
     <string name="nj_backup_restored">Restored (%1$d new entries)</string>
     <string name="nj_backup_failed">Backup file could not be processed</string>
     <string name="nj_whats_new_title">What\'s new in version %1$s</string>
-    <string name="nj_whats_new_body">• 🏠 New, tidier home screen: paste the link → your downloads (live progress + last 3 files) → «Your smart tools» → «For you»\n• ✨ «Your smart tools» in one place: Status, Stories, Match &amp; download, My music, Studio and the private vault\n• 🎬 Studio: pick any downloaded file and make an MP3, trim it or turn it into a ringtone\n• ⚙️ Settings reorganised into 8 clear sections, each with its current state – nothing was removed\n• 🎧 New «Sound &amp; music» section: enhanced sound, equaliser, louder quiet videos and lower music at prayer time\n• 👤 Profile card with your photo, your name and the update status\n• 🛠️ Fixes: song of the day now picks only real songs with clean titles, and the weekly summary no longer shows zeros</string>
+    <string name="nj_whats_new_body">• 📖 Facebook stories now show completely: the list fits your screen in two columns – no more cut-off stories\n• 📱 If stories are still cut off, the browser switches to the phone version by itself\n• ⬇ New: «Save all of this person\'s stories» – saves their stories one after another (with a Stop button)\n• ✓ Counter in the stories browser: «✓ 3 saved» with a button that opens your downloads\n• 🔗 Several copied links at once: NJ Video detects all of them and pastes them with one click\n• 🛠️ After every app update the download tool (yt-dlp) is refreshed quietly, so the first download works straight away\n• ✏️ Unified wording: «with one click»</string>
     <string name="nj_whats_new_greeting">Best regards from the developer</string>
     <string name="nj_whats_new_ok">Let\'s go</string>
     <string name="nj_about_dev">Idea &amp; development</string>
@@ -781,7 +782,7 @@
     <string name="nj_status_videos">Videos</string>
     <string name="nj_favorites_desc">Your starred videos and lists</string>
     <string name="nj_ws_save_all">Save all</string>
-    <string name="nj_ws_desc">Latest WhatsApp statuses – save all with one tap</string>
+    <string name="nj_ws_desc">Latest WhatsApp statuses – save all with one click</string>
     <string name="nj_ws_new">%1$d new</string>
     <string name="nj_ws_saving">Saving statuses …</string>
     <string name="nj_status_auto">Save new statuses automatically</string>
@@ -870,7 +871,7 @@
     <string name="nj_smart_playlist">Playlist detected</string>
     <string name="nj_smart_playlist_sub">You can download all videos at once</string>
     <string name="nj_smart_audio">Audio link</string>
-    <string name="nj_smart_audio_sub">Best as MP3 – one tap</string>
+    <string name="nj_smart_audio_sub">Best as MP3 – one click</string>
     <string name="nj_smart_short">Short clip</string>
     <string name="nj_smart_short_sub">Perfect for status – then ✨ “Split for status”</string>
     <string name="nj_smart_post">Post</string>
@@ -973,6 +974,13 @@
     <string name="nj_fb_title">Facebook stories</string>
     <string name="nj_fb_card_sub">Open a story and save it – your login stays on this phone</string>
     <string name="nj_fb_download">⬇ Download this story</string>
+    <string name="nj_fb_save_all">⬇ Save all of this person\'s stories</string>
+    <string name="nj_fb_saving_all">Saving story %1$d …</string>
+    <string name="nj_fb_saved_count">✓ %1$d saved</string>
+    <string name="nj_fb_open_saved">Show</string>
+    <string name="nj_fb_all_done">Done – stories saved: %1$d</string>
+    <string name="nj_fb_stop">Stop</string>
+    <string name="nj_fb_auto_mobile">Switched to the phone version so the stories appear completely</string>
     <string name="nj_fb_none">No story found yet – play the story first, then tap again</string>
     <string name="nj_fb_saved">Saved ✔ – videos: NJ Video/Video/Facebook · photos: Pictures/NJ Video</string>
     <string name="nj_fb_failed">Could not save – play the story again and retry</string>
@@ -1188,7 +1196,7 @@
     <string name="nj_onb1_p1">Copy the link in the app you are watching</string>
     <string name="nj_onb1_p2">Open NJ Video – the link is already pasted</string>
     <string name="nj_onb1_p3">Choose video or audio (MP3) and tap download</string>
-    <string name="nj_onb2_title">From anywhere, in one tap</string>
+    <string name="nj_onb2_title">From anywhere, with one click</string>
     <string name="nj_onb2_body">You don\'t even have to open the app.</string>
     <string name="nj_onb2_p1">Share → NJ Video: video, audio or for status</string>
     <string name="nj_onb2_p2">Home-screen widget: paste &amp; download</string>

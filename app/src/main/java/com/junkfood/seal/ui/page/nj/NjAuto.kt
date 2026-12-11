@@ -50,6 +50,26 @@ object NjAutoUpdate {
         )
     }
 
+    private const val APP_VER = "nj_ytdlp_app_ver"
+
+    /**
+     * 4.3.1: Erster Start nach einem App-Update → yt-dlp sofort still prüfen/aktualisieren (jedes Netz),
+     * damit der erste Download nach dem Update nicht an einem veralteten Werkzeug scheitert.
+     */
+    fun afterAppUpdate(context: Context) {
+        if (!enabled()) return
+        val code = runCatching {
+            val pi = context.packageManager.getPackageInfo(context.packageName, 0)
+            if (android.os.Build.VERSION.SDK_INT >= 28) pi.longVersionCode else @Suppress("DEPRECATION") pi.versionCode.toLong()
+        }.getOrNull() ?: return
+        val last = APP_VER.getLong(0L)
+        if (last == code) return
+        scope.launch {
+            // 0 = Erstinstallation: auch dann prüfen; erst nach erfolgreichem Lauf merken
+            if (updateNow(force = true)) APP_VER.updateLong(code)
+        }
+    }
+
     /** Aktualisiert höchstens einmal pro Stunde (mehrere Fehler gleichzeitig → ein Update). */
     suspend fun updateNow(force: Boolean = false): Boolean = mutex.withLock {
         val now = System.currentTimeMillis()

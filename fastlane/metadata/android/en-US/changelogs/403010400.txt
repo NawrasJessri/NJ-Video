@@ -1,0 +1,4 @@
+• Facebook stories now show completely in two columns
+• New: save all of a person's stories at once + saved counter
+• Paste several copied links with one click
+• Download tool refreshed automatically after every app update

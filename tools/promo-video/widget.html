@@ -328,7 +328,7 @@ if(qp.get('lang')==='de'){
   while(n=w.nextNode()){const k=n.nodeValue.trim(); if(DE[k]) n.nodeValue=n.nodeValue.replace(k,DE[k]);}
   document.querySelectorAll('.vapp').forEach(e=>e.style.direction='ltr');
   document.querySelectorAll('.phone .finger').forEach(f=>{f.style.left=(440-parseFloat(f.style.left))+'px';});
-  document.querySelectorAll('.name').forEach(e=>e.style.direction='rtl');
+  document.querySelectorAll('.name').forEach(e=>{if(/[\u0600-\u06FF]/.test(e.textContent))e.style.direction='rtl'});
 } if(v) document.querySelectorAll('.ver').forEach(e=>e.textContent=v);
 if(window.NJMotion) NJMotion.init();
 document.getAnimations().forEach(a=>a.pause());

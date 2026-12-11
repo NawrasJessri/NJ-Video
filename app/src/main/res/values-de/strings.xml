@@ -449,6 +449,7 @@
     <string name="nj_paste_hint">Link zum Video hier einfügen</string>
     <string name="nj_link_from_share">Link über „Teilen“ erhalten – Video oder Audio wählen</string>
     <string name="nj_clipboard_found">Kopierter Link erkannt – zum Einfügen tippen</string>
+    <string name="nj_clipboard_found_many">%1$d kopierte Links gefunden – tippen, um alle einzufügen</string>
     <string name="nj_links_count">%1$d Links erkannt – alle werden geladen</string>
     <string name="nj_video">Video</string>
     <string name="nj_audio">Audio</string>
@@ -574,7 +575,7 @@
     <string name="nj_compress_done">Fertig: %1$s → %2$s</string>
     <string name="nj_compress_failed">Video konnte nicht verkleinert werden</string>
     <string name="nj_widget_title">NJ Video – Einfügen &amp; Laden</string>
-    <string name="nj_widget_desc">Lädt den kopierten Link mit einem Tipp</string>
+    <string name="nj_widget_desc">Lädt den kopierten Link mit einem Klick</string>
     <string name="nj_widget_no_link">Kein Link kopiert – bitte zuerst einen Videolink kopieren</string>
     <string name="nj_widget_no_wifi">Kein WLAN – zum Laden bitte NJ Video öffnen</string>
     <string name="nj_widget_video_title">NJ Video – Video</string>
@@ -604,7 +605,7 @@
     <string name="nj_backup_restored">Wiederhergestellt (%1$d neue Einträge)</string>
     <string name="nj_backup_failed">Sicherungsdatei konnte nicht verarbeitet werden</string>
     <string name="nj_whats_new_title">Neu in Version %1$s</string>
-    <string name="nj_whats_new_body">• 🏠 Neue, aufgeräumte Startseite: Link einfügen → deine Downloads (Fortschritt + letzte 3 Dateien) → „Deine smarten Werkzeuge“ → „Für dich“\n• ✨ „Deine smarten Werkzeuge“ an einem Ort: Status, Storys, Finden &amp; laden, Meine Musik, Studio und privater Tresor\n• 🎬 Studio: geladene Datei wählen und daraus MP3, Ausschnitt oder Klingelton machen\n• ⚙️ Einstellungen in 8 klare Bereiche geordnet, jeweils mit aktuellem Zustand – nichts wurde entfernt\n• 🎧 Neuer Bereich „Klang &amp; Musik“: verbesserter Klang, Equalizer, leise Videos lauter, Musik zur Gebetszeit leiser\n• 👤 Profilkarte mit Foto, deinem Namen und Update-Status\n• 🛠️ Fehlerbehebungen: Lied des Tages nur echte Lieder mit sauberem Titel, Wochenrückblick ohne Nullwerte</string>
+    <string name="nj_whats_new_body">• 📖 Facebook-Storys erscheinen jetzt vollständig: Die Liste passt in zwei Spalten auf den Bildschirm – keine abgeschnittenen Storys mehr\n• 📱 Bleiben Storys trotzdem abgeschnitten, wechselt der Browser von selbst zur Handy-Version\n• ⬇ Neu: „Alle Storys dieser Person laden“ – speichert ihre Storys nacheinander (mit Stopp-Knopf)\n• ✓ Zähler im Story-Browser: „✓ 3 gespeichert“ mit Knopf zu deinen Downloads\n• 🔗 Mehrere kopierte Links auf einmal: NJ Video erkennt alle und fügt sie mit einem Klick ein\n• 🛠️ Nach jedem App-Update wird das Download-Werkzeug (yt-dlp) still aktualisiert – der erste Download klappt sofort\n• ✏️ Einheitliche Formulierung: „mit einem Klick“</string>
     <string name="nj_whats_new_greeting">Mit herzlichen Grüßen vom Entwickler</string>
     <string name="nj_whats_new_ok">Los geht\'s</string>
     <string name="nj_about_dev">Idee &amp; Entwicklung</string>
@@ -771,7 +772,7 @@
     <string name="nj_status_videos">Videos</string>
     <string name="nj_favorites_desc">Deine markierten Videos und Listen</string>
     <string name="nj_ws_save_all">Alle speichern</string>
-    <string name="nj_ws_desc">Neueste WhatsApp-Status – alle mit einem Tipp speichern</string>
+    <string name="nj_ws_desc">Neueste WhatsApp-Status – alle mit einem Klick speichern</string>
     <string name="nj_ws_new">%1$d neu</string>
     <string name="nj_ws_saving">Status werden gespeichert …</string>
     <string name="nj_status_auto">Neue Status automatisch speichern</string>
@@ -860,7 +861,7 @@
     <string name="nj_smart_playlist">Playlist erkannt</string>
     <string name="nj_smart_playlist_sub">Alle Videos auf einmal laden möglich</string>
     <string name="nj_smart_audio">Audio-Link</string>
-    <string name="nj_smart_audio_sub">Am besten als MP3 – ein Tipp</string>
+    <string name="nj_smart_audio_sub">Am besten als MP3 – ein Klick</string>
     <string name="nj_smart_short">Kurzes Video</string>
     <string name="nj_smart_short_sub">Ideal für den Status – danach ✨ „Für Status teilen“</string>
     <string name="nj_smart_post">Beitrag</string>
@@ -963,6 +964,13 @@
     <string name="nj_fb_title">Facebook-Stories</string>
     <string name="nj_fb_card_sub">Story öffnen und speichern – die Anmeldung bleibt auf dem Handy</string>
     <string name="nj_fb_download">⬇ Diese Story laden</string>
+    <string name="nj_fb_save_all">⬇ Alle Storys dieser Person laden</string>
+    <string name="nj_fb_saving_all">Speichere Story %1$d …</string>
+    <string name="nj_fb_saved_count">✓ %1$d gespeichert</string>
+    <string name="nj_fb_open_saved">Anzeigen</string>
+    <string name="nj_fb_all_done">Fertig – gespeicherte Storys: %1$d</string>
+    <string name="nj_fb_stop">Stopp</string>
+    <string name="nj_fb_auto_mobile">Zur Handy-Version gewechselt, damit die Storys vollständig erscheinen</string>
     <string name="nj_fb_none">Noch keine Story erkannt – Story zuerst abspielen, dann erneut tippen</string>
     <string name="nj_fb_saved">Gespeichert ✔ – Videos: NJ Video/Video/Facebook · Fotos: Bilder/NJ Video</string>
     <string name="nj_fb_failed">Speichern nicht möglich – Story erneut abspielen und noch einmal versuchen</string>
@@ -1183,7 +1191,7 @@
     <string name="nj_onb1_p1">Link in der App kopieren, in der du schaust</string>
     <string name="nj_onb1_p2">NJ Video öffnen – der Link ist schon eingefügt</string>
     <string name="nj_onb1_p3">Video oder Audio (MP3) wählen und laden</string>
-    <string name="nj_onb2_title">Von überall, mit einem Tipp</string>
+    <string name="nj_onb2_title">Von überall, mit einem Klick</string>
     <string name="nj_onb2_body">Du musst die App nicht einmal öffnen.</string>
     <string name="nj_onb2_p1">Teilen → NJ Video: Video, Audio oder für Status</string>
     <string name="nj_onb2_p2">Widget auf dem Startbildschirm: Einfügen &amp; laden</string>

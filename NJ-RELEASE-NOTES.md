@@ -1,3 +1,16 @@
+## NJ Video 4.3.1
+
+**Story-Browser und Komfort** (vom Nutzer gewählt: alle 8 Vorschläge)
+
+- Facebook-Storys: Story-Liste (`/stories/`) per `FIT_JS` in zwei Spalten in Bildschirmbreite (Computer-Version zeigte abgeschnittene Reihen); läuft per MutationObserver weiter, Story-Ansicht unverändert. Instagram-Browser bekommt dasselbe Skript (dort ist die Story-Leiste rund und scrollbar – nichts abgeschnitten)
+- Bleibt die Liste trotzdem abgeschnitten (`CUT_JS`), einmalig automatisch zur Handy-Version mit Hinweis
+- „Alle Storys dieser Person laden“ (`grabAll`): speichert bis zu 30 Storys nacheinander, `NEXT_JS` (Knopf „Weiter“, Pfeiltaste, Tippen rechts), Abbruch bei anderer Person, doppelter Story oder „Stopp“
+- Zähler „✓ N gespeichert“ mit „Anzeigen“ → Downloads (`NjBus.openDownloads`)
+- Mehrere kopierte Links: Hinweis „N Links gefunden“ fügt alle ein (`nj_clipboard_found_many`)
+- `NjAutoUpdate.afterAppUpdate`: erster Start nach einem Update → yt-dlp still aktualisieren (nach `YoutubeDL.init`)
+- Texte: „بضغطة زر“ / „with one click“ / „mit einem Klick“
+- Tests: `Nj431Test`; Videos jetzt 1080p
+
 ## NJ Video 4.3.0
 
 **Neue Ordnung für Startseite und Einstellungen** (vom Nutzer gewählt: Entwurf „أ“ für beide, Abschnittsname „أدواتك الذكية“)

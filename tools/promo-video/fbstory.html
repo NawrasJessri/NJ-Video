@@ -350,7 +350,7 @@ if(qp.get('lang')==='de'){
   document.querySelectorAll('.phone .finger').forEach(f=>{f.style.left=(440-parseFloat(f.style.left))+'px';});
   document.querySelectorAll('.phone .ring').forEach(r=>{r.style.left=(440-parseFloat(r.style.left)-parseFloat(r.style.width))+'px';});
   document.querySelectorAll('img').forEach(i=>{const a=i.getAttribute('src'); if(a&&a.startsWith('shots/ar_')) i.setAttribute('src',a.replace('shots/ar_','shots/de_'));});
-  document.querySelectorAll('.name').forEach(e=>e.style.direction='rtl');
+  document.querySelectorAll('.name').forEach(e=>{if(/[\u0600-\u06FF]/.test(e.textContent))e.style.direction='rtl'});
   document.querySelectorAll('.login .in,.login .lb').forEach(e=>e.style.direction='ltr');
 } if(v) document.querySelectorAll('.ver').forEach(e=>e.textContent=v);
 if(window.NJMotion) NJMotion.init();

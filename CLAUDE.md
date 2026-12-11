@@ -208,3 +208,9 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 - Erklärvideo-Intro (full.html, vom Nutzer gewählt: Variante 4): zuerst „الشرح الكامل للتطبيق“ → „NJ Video“ → Foto mit goldenem Lichtring + Funken → „فكرة وتطوير“ + Name (öffnet sich aus der Mitte mit Lichtblitz). Nicht mit dem Namen beginnen.
 - Videos werden seit Dezember 2026 in 1080p gerendert (`render.js` Standard `--scale=1.5`, crf 17); Bilder in `shots/full*/` in 1080 px Breite.
 
+## Seit 4.3.1
+- Story-Browser (`NjFbStories.kt`): `FIT_JS` ordnet die Story-Liste `/stories/` in zwei Spalten in Bildschirmbreite (Computer-Version schnitt Reihen ab), `CUT_JS` → einmalig automatisch zur Handy-Version,
+  „Alle Storys dieser Person laden“ (`grabAll`, `NEXT_JS`, max. 30, Abbruch bei anderer Person `njStoryOwner`), Zähler „✓ N gespeichert“ → Downloads. Nur auf dem Gerät prüfbar.
+- Mehrere kopierte Links im Hinweis (`nj_clipboard_found_many`), `NjAutoUpdate.afterAppUpdate` (yt-dlp nach App-Update). Wortwahl: „بضغطة زر“ / „with one click“ / „mit einem Klick“ (nicht „بلمسة“/„Tipp“). Test `Nj431Test`.
+- Videos: in DE-Fassungen `.name` nur bei arabischem Text auf rtl setzen (sonst „Jessri Nawras“); `motion.js` setzt `dir` je nach Schrift. Intro von video.html: Erklärung → NJ Video → Foto → „فكرة وتطوير“ → Name.
+

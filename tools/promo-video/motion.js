@@ -60,7 +60,7 @@
       if (words.length < 2 && el.classList.contains('name')) return;
       const start = revealStart(el) + 0.12;
       // Arabischer Text behält seine Wortreihenfolge auch in LTR-Fassungen (de/en/uk) – sonst „جسري نورس“
-      if (/[\u0600-\u06FF]/.test(text)) el.dir = 'rtl';
+      if (/[\u0600-\u06FF]/.test(text)) el.dir = 'rtl'; else if (/[A-Za-z\u0400-\u04FF]/.test(text)) el.dir = 'ltr';
       el.textContent = '';
       words.forEach((w, i) => {
         const s = document.createElement('span');

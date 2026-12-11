@@ -180,6 +180,12 @@ class NjFbStoriesActivity : ComponentActivity() {
     private val progress = mutableStateOf(0)
     private val pageError = mutableStateOf<String?>(null)
     private val desktop = mutableStateOf(false)
+    /** 4.3.1: Zähler der in dieser Sitzung gespeicherten Storys + „Alle laden“ */
+    private val savedCount = mutableStateOf(0)
+    private val allRunning = mutableStateOf(false)
+    private val pageUrl = mutableStateOf("")
+    private var autoSwitched = false
+    private var autoMsg = false
     private val seen = java.util.Collections.synchronizedList(mutableListOf<NjFbMedia.Media>())
     private var lastPage = ""
     private var wanted: String? = null
@@ -245,6 +251,7 @@ class NjFbStoriesActivity : ComponentActivity() {
 
             override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
                 if (url != lastPage) { lastPage = url; synchronized(seen) { seen.clear() } }
+                pageUrl.value = url
             }
 
             override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) { message.value = null; pageError.value = null }
@@ -257,6 +264,13 @@ class NjFbStoriesActivity : ComponentActivity() {
                 if (!was && loggedIn.value) view.post { view.loadUrl(afterLoginUrl()) }
                 // Story-Liste an die Bildschirmbreite anpassen (Computer-Version zeigt sonst abgeschnittene Reihen)
                 view.evaluateJavascript(FIT_JS, null)
+                if (autoMsg) { autoMsg = false; message.value = getString(R.string.nj_fb_auto_mobile) }
+                // Bleiben Storys trotzdem abgeschnitten → einmalig automatisch zur Handy-Version (4.3.1)
+                if (desktop.value && !ig && !autoSwitched) view.postDelayed({
+                    if (!isFinishing && desktop.value && !autoSwitched) view.evaluateJavascript(CUT_JS) { r ->
+                        if (r == "true" && desktop.value && !autoSwitched) { autoSwitched = true; autoMsg = true; switchDesktop() }
+                    }
+                }, 3500)
             }
 
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: android.webkit.WebResourceError) {
@@ -479,6 +493,15 @@ class NjFbStoriesActivity : ComponentActivity() {
                 Text(it, color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center,
                     modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(Color(0xE6141A26)).padding(horizontal = 14.dp, vertical = 8.dp))
             }
+            if (savedCount.value > 0)
+                Row(
+                    Modifier.clip(RoundedCornerShape(18.dp)).background(Color(0x2648D6C5)).padding(start = 14.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text(stringResource(R.string.nj_fb_saved_count, savedCount.value), color = Color(0xFF7CEBDD), fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                    Text(stringResource(R.string.nj_fb_open_saved), color = navy, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp,
+                        modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(Color(0xFF48D6C5)).clickable { openSaved() }.padding(horizontal = 12.dp, vertical = 5.dp))
+                }
             Row(
                 Modifier.clip(RoundedCornerShape(26.dp))
                     .background(Brush.linearGradient(listOf(Color(0xFFF6CF72), Color(0xFFD48A1C))))
@@ -490,6 +513,12 @@ class NjFbStoriesActivity : ComponentActivity() {
                 if (busy.value) CircularProgressIndicator(Modifier.size(20.dp), color = navy, strokeWidth = 2.dp)
                 Text(stringResource(R.string.nj_fb_download), color = navy, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
             }
+            if (allRunning.value)
+                Text("■ " + stringResource(R.string.nj_fb_stop), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp,
+                    modifier = Modifier.clip(RoundedCornerShape(22.dp)).background(Color(0x40FF6B6B)).clickable { allRunning.value = false }.padding(horizontal = 18.dp, vertical = 9.dp))
+            else if (njStoryOwner(pageUrl.value) != null)
+                Text(stringResource(R.string.nj_fb_save_all), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp,
+                    modifier = Modifier.clip(RoundedCornerShape(22.dp)).background(Color(0x33FFFFFF)).clickable(enabled = !busy.value) { grabAll() }.padding(horizontal = 18.dp, vertical = 9.dp))
             if (ig)
                 Text(
                     "⭐ " + stringResource(R.string.nj_ig_hl_btn),
@@ -502,6 +531,49 @@ class NjFbStoriesActivity : ComponentActivity() {
         }
     }
 
+    private suspend fun js(code: String): String =
+        kotlinx.coroutines.suspendCancellableCoroutine { c -> web.evaluateJavascript(code) { c.resumeWith(Result.success(it ?: "")) } }
+
+    /** 4.3.1: Alle Storys der geöffneten Person nacheinander speichern (höchstens 30, Abbruch bei anderer Person). */
+    private fun grabAll() {
+        if (busy.value) return
+        val owner = njStoryOwner(web.url) ?: return grab()
+        busy.value = true
+        allRunning.value = true
+        lifecycleScope.launch {
+            val done = mutableSetOf<String>()
+            var saved = 0
+            var repeats = 0
+            for (i in 1..30) {
+                if (!allRunning.value || isFinishing) break
+                kotlinx.coroutines.delay(1800)
+                if (njStoryOwner(web.url) != owner) break
+                val res = js(PAGE_JS)
+                val arr = runCatching { JSONArray(JSONObject("{\"a\":$res}").getString("a")) }.getOrNull()
+                val media = NjFbMedia.pick(arr?.optString(0), arr?.optString(1), synchronized(seen) { seen.toList() })
+                val key = media.firstOrNull()?.url
+                if (key == null || key in done) { if (++repeats >= 2) break }
+                else {
+                    repeats = 0
+                    done += key
+                    message.value = getString(R.string.nj_fb_saving_all, saved + 1)
+                    if (NjFbSaver.save(this@NjFbStoriesActivity, media, web.url.orEmpty())) { saved++; savedCount.value++ }
+                }
+                js(NEXT_JS)
+            }
+            message.value = getString(R.string.nj_fb_all_done, saved)
+            allRunning.value = false
+            busy.value = false
+        }
+    }
+
+    /** Gespeicherte Storys zeigen: App öffnen, Seite „Downloads“. */
+    private fun openSaved() {
+        NjBus.openDownloads.value = true
+        startActivity(Intent(this, com.junkfood.seal.MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+        finish()
+    }
+
     private fun grab() {
         busy.value = true
         web.evaluateJavascript(PAGE_JS) { res ->
@@ -510,6 +582,7 @@ class NjFbStoriesActivity : ComponentActivity() {
             lifecycleScope.launch {
                 message.value = if (media.isEmpty()) getString(R.string.nj_fb_none)
                 else NjFbSaver.save(this@NjFbStoriesActivity, media, web.url.orEmpty()).let { ok ->
+                    if (ok) savedCount.value++
                     getString(if (ok) str(R.string.nj_fb_saved, R.string.nj_ig_saved) else R.string.nj_fb_failed)
                 }
                 busy.value = false
@@ -519,6 +592,25 @@ class NjFbStoriesActivity : ComponentActivity() {
 }
 
 private val navy = Color(0xFF0B1D36)
+
+/** Besitzer der gerade gezeigten Story: Facebook /stories/<bucket>/…, Instagram /stories/<name>/… */
+internal fun njStoryOwner(url: String?): String? =
+    url?.let { Regex("/stories/([^/?#]+)").find(it)?.groupValues?.get(1) }?.takeIf { it.isNotBlank() && it != "highlights" }
+
+/** true, wenn auf der Story-Liste noch Karten über den Bildschirmrand hinausragen. */
+internal const val CUT_JS =
+    """(function(){if(!/^\/stories\/?$/.test(location.pathname))return false;var W=document.documentElement.clientWidth,n=0;
+document.querySelectorAll('div').forEach(function(k){var r=k.getBoundingClientRect();if(r.width>60&&r.height>r.width*1.2&&r.height<innerHeight&&r.top<innerHeight*1.5&&k.querySelector('img,video')&&(r.left<-8||r.right>W+8))n++});
+return n>=2})()"""
+
+/** Zur nächsten Story: Knopf „Weiter“ (aria-label), sonst Pfeiltaste, sonst Tippen auf den rechten Rand. */
+internal const val NEXT_JS =
+    """(function(){var re=/^(next|next card|weiter|nächste|التالي|التالية|suivant|siguiente|ileri|далі)/i,b=null;
+document.querySelectorAll('[aria-label]').forEach(function(e){var l=(e.getAttribute('aria-label')||'').trim();var r=e.getBoundingClientRect();if(!b&&re.test(l)&&r.width>0&&r.height>0)b=e});
+if(b){b.click();return 'button'}
+var ev=new KeyboardEvent('keydown',{key:'ArrowRight',code:'ArrowRight',keyCode:39,which:39,bubbles:true});document.dispatchEvent(ev);(document.activeElement||document.body).dispatchEvent(ev);
+var x=innerWidth*0.9,y=innerHeight*0.5,t=document.elementFromPoint(x,y);if(t){['pointerdown','mousedown','pointerup','mouseup','click'].forEach(function(n){t.dispatchEvent(new MouseEvent(n,{bubbles:true,clientX:x,clientY:y}))})}
+return 'key'})()"""
 
 /**
  * Ordnet die Story-Liste (nur /stories/) in zwei Spalten in Bildschirmbreite an. Facebook zeigt in der

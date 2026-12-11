@@ -1,0 +1,4 @@
+• Facebook-Storys vollständig in zwei Spalten
+• Neu: alle Storys einer Person auf einmal laden + Zähler
+• Mehrere kopierte Links mit einem Klick einfügen
+• Download-Werkzeug nach jedem App-Update automatisch aktuell

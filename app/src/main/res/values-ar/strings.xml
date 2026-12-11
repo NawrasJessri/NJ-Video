@@ -460,6 +460,7 @@
     <string name="nj_paste_hint">الصق رابط الفيديو هنا</string>
     <string name="nj_link_from_share">تم استلام الرابط عبر المشاركة – اختر فيديو أو صوت</string>
     <string name="nj_clipboard_found">تم اكتشاف رابط منسوخ – اضغط للصقه</string>
+    <string name="nj_clipboard_found_many">تم اكتشاف %1$d روابط منسوخة – اضغط للصقها كلها</string>
     <string name="nj_links_count">تم اكتشاف %1$d روابط – سيتم تنزيلها كلها</string>
     <string name="nj_video">فيديو</string>
     <string name="nj_audio">صوت</string>
@@ -585,7 +586,7 @@
     <string name="nj_compress_done">تم: %1$s ← %2$s</string>
     <string name="nj_compress_failed">تعذّر تصغير الفيديو</string>
     <string name="nj_widget_title">NJ Video – الصق وحمّل</string>
-    <string name="nj_widget_desc">ينزّل الرابط المنسوخ بضغطة واحدة</string>
+    <string name="nj_widget_desc">ينزّل الرابط المنسوخ بضغطة زر واحدة</string>
     <string name="nj_widget_no_link">لا يوجد رابط منسوخ – انسخ رابط فيديو أولًا</string>
     <string name="nj_widget_no_wifi">لا يوجد واي فاي – افتح NJ Video للتنزيل على أي حال</string>
     <string name="nj_widget_video_title">NJ Video – فيديو</string>
@@ -615,7 +616,7 @@
     <string name="nj_backup_restored">تمت الاستعادة (%1$d إدخال جديد)</string>
     <string name="nj_backup_failed">تعذّرت معالجة ملف النسخة الاحتياطية</string>
     <string name="nj_whats_new_title">الجديد في الإصدار %1$s</string>
-    <string name="nj_whats_new_body">• 🏠 صفحة رئيسية جديدة ومرتّبة: الصق الرابط ← تنزيلاتك (التقدّم + آخر ٣ ملفات) ← «أدواتك الذكية» ← «لك»\n• ✨ «أدواتك الذكية» في مكان واحد: الحالات، القصص، طابِق ونزّل، موسيقاي، الاستوديو والخزنة الخاصة\n• 🎬 الاستوديو: اختر أي ملف محمّل واصنع منه MP3 أو قصّه أو حوّله إلى نغمة رنين\n• ⚙️ الإعدادات مرتّبة في ٨ أقسام واضحة، وتحت كل قسم حالته الآن – دون حذف أي خيار\n• 🎧 قسم جديد «الصوت والموسيقى»: الصوت المحسّن، المعادل، تقوية الفيديوهات المنخفضة وخفض الموسيقى وقت الأذان\n• 👤 بطاقة شخصية بصورتك واسمك وحالة التحديث\n• 🛠️ إصلاحات: أغنية اليوم من الأغاني الحقيقية فقط وبعنوان نظيف، وملخّص الأسبوع بلا أصفار</string>
+    <string name="nj_whats_new_body">• 📖 قصص فيسبوك تظهر الآن كاملة: القائمة في عمودين بعرض الشاشة – لا قصص مقصوصة بعد اليوم\n• 📱 إذا بقيت القصص مقصوصة ينتقل المتصفح بنفسه إلى نسخة الهاتف\n• ⬇ جديد: «نزّل كل قصص هذا الشخص» – يحفظ قصصه واحدة تلو الأخرى (مع زر إيقاف)\n• ✓ عدّاد في متصفح القصص: «✓ تم حفظ 3» مع زر يفتح تنزيلاتك\n• 🔗 عدة روابط منسوخة مرة واحدة: يكتشفها NJ Video كلها ويلصقها بضغطة زر\n• 🛠️ بعد كل تحديث للتطبيق تُحدَّث أداة التنزيل (yt-dlp) بصمت ليعمل أول تنزيل فوراً\n• ✏️ توحيد العبارة: «بضغطة زر واحدة»</string>
     <string name="nj_whats_new_greeting">مع تحيات المطوّر</string>
     <string name="nj_whats_new_ok">لنبدأ</string>
     <string name="nj_about_dev">فكرة وتطوير</string>
@@ -782,7 +783,7 @@
     <string name="nj_status_videos">فيديو</string>
     <string name="nj_favorites_desc">فيديوهاتك وقوائمك المميزة بنجمة</string>
     <string name="nj_ws_save_all">حفظ الكل</string>
-    <string name="nj_ws_desc">آخر حالات واتساب – حفظ الكل بضغطة</string>
+    <string name="nj_ws_desc">آخر حالات واتساب – حفظ الكل بضغطة زر</string>
     <string name="nj_ws_new">%1$d جديدة</string>
     <string name="nj_ws_saving">جارٍ حفظ الحالات…</string>
     <string name="nj_status_auto">حفظ الحالات الجديدة تلقائياً</string>
@@ -871,7 +872,7 @@
     <string name="nj_smart_playlist">قائمة تشغيل</string>
     <string name="nj_smart_playlist_sub">يمكنك تنزيل كل الفيديوهات دفعة واحدة</string>
     <string name="nj_smart_audio">رابط صوتي</string>
-    <string name="nj_smart_audio_sub">الأنسب: صوت MP3 بضغطة واحدة</string>
+    <string name="nj_smart_audio_sub">الأنسب: صوت MP3 بضغطة زر واحدة</string>
     <string name="nj_smart_short">مقطع قصير</string>
     <string name="nj_smart_short_sub">مثالي للحالة – بعدها ✨ «تقطيع للحالات»</string>
     <string name="nj_smart_post">منشور</string>
@@ -974,6 +975,13 @@
     <string name="nj_fb_title">قصص فيسبوك</string>
     <string name="nj_fb_card_sub">افتح القصة واحفظها – تسجيل الدخول يبقى في هاتفك فقط</string>
     <string name="nj_fb_download">⬇ نزّل هذه القصة</string>
+    <string name="nj_fb_save_all">⬇ نزّل كل قصص هذا الشخص</string>
+    <string name="nj_fb_saving_all">جارٍ حفظ القصة %1$d …</string>
+    <string name="nj_fb_saved_count">✓ تم حفظ %1$d</string>
+    <string name="nj_fb_open_saved">عرض</string>
+    <string name="nj_fb_all_done">تم – عدد القصص المحفوظة: %1$d</string>
+    <string name="nj_fb_stop">إيقاف</string>
+    <string name="nj_fb_auto_mobile">انتقلنا إلى نسخة الهاتف لتظهر القصص كاملة</string>
     <string name="nj_fb_none">لم تُكتشف قصة بعد – شغّل القصة أولاً ثم اضغط مرة أخرى</string>
     <string name="nj_fb_saved">تم الحفظ ✔ – الفيديو في NJ Video/Video/Facebook والصور في Pictures/NJ Video</string>
     <string name="nj_fb_failed">تعذّر الحفظ – شغّل القصة من جديد وحاول مرة أخرى</string>

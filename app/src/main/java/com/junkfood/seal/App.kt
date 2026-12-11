@@ -108,6 +108,8 @@ class App : Application(), coil.ImageLoaderFactory {
                     FileUtil.writeContentToFile(it, getCookiesFile())
                 }
                 UpdateUtil.deleteOutdatedApk()
+                // 4.3.1: nach einem App-Update yt-dlp still aktualisieren (erst nach YoutubeDL.init)
+                runCatching { com.junkfood.seal.ui.page.nj.NjAutoUpdate.afterAppUpdate(this@App) }
             } catch (th: Throwable) {
                 withContext(Dispatchers.Main) { startCrashReportActivity(th) }
             }

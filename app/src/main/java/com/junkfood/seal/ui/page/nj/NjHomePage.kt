@@ -168,9 +168,10 @@ fun NjHomePage(
             .filter { it }
             .collect {
                 val clip = runCatching { clipboard.getText()?.text }.getOrNull().orEmpty()
-                val url = findURLsFromString(clip, firstMatchOnly = true).firstOrNull()
+                // 4.3.1: mehrere kopierte Links auf einmal übernehmen
+                val found = findURLsFromString(clip).distinct().filter { !text.contains(it) }
                 clipboardUrl =
-                    url?.takeIf { it != dismissedClip && !text.contains(it) }
+                    found.takeIf { it.isNotEmpty() }?.joinToString("\n")?.takeIf { it != dismissedClip }
             }
     }
 
@@ -351,14 +352,16 @@ fun NjHomePage(
                     ) {
                         GlassDot(GlassPalette.Teal)
                         Column(Modifier.weight(1f)) {
+                            val clipCount = clipboardUrl.orEmpty().lines().count { it.isNotBlank() }
                             Text(
-                                stringResource(R.string.nj_clipboard_found),
+                                if (clipCount > 1) stringResource(R.string.nj_clipboard_found_many, clipCount)
+                                else stringResource(R.string.nj_clipboard_found),
                                 color = c.ink,
                                 fontSize = 13.5.sp,
                                 fontWeight = FontWeight.Bold,
                             )
                             Text(
-                                clipboardUrl.orEmpty(),
+                                clipboardUrl.orEmpty().lines().first() + if (clipCount > 1) "  (+${clipCount - 1})" else "",
                                 color = c.inkSoft,
                                 fontSize = 11.5.sp,
                                 maxLines = 1,
