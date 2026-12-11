@@ -39,6 +39,9 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 - Vorschau ohne Windows: `desktop/src/index.html` im Browser öffnen (Simulationsmodus in `bridge.js`).
 
 ## Website (GitHub Pages)
+- **Regel des Nutzers:** Bei jedem Update Website (Funktionen, Bilder, Texte ar/de/en) und QR-Codes mitziehen
+  (QR `docs/assets/qr.png` + `nj_qr_site.png` zeigen fest auf https://nawrasjessri.github.io/NJ-Video/ – nur prüfen) und dem Nutzer am Ende
+  den direkten Download-Link zum Kopieren geben: https://github.com/NawrasJessri/NJ-Video/releases/latest/download/NJ-Video.apk
 - Quelle: `docs/index.html` (ar/de/en, Glas-Design) mit Bildern in `docs/assets/`.
 - Pages veröffentlicht derzeit aus dem Hauptordner: nach jeder Änderung `python3 tools/site/sync_root.py` ausführen
   (erzeugt `index.html` im Hauptordner). Adresse: https://nawrasjessri.github.io/NJ-Video/
