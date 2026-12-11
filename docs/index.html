@@ -404,7 +404,7 @@ const T = {
   },
   en: {
     h1a: 'Download any video', h1b: 'with one tap', lead: 'Your simple solution for videos and music from YouTube, Facebook, Instagram and TikTok – free, no ads, no account.', dl_s: '⬇ Get it', n_vid: 'Video', c_noacc: 'No account',
-    v_title: 'See how it works', v_sub: 'A complete tour of every feature – step by step with text and music.', v_card: 'The complete app guide', v_len: '2:26 · in Arabic', v_phone: '📱 Vertical version for phone and status',
+    v_title: 'See how it works', v_sub: 'A complete tour of every feature – step by step with text and music.', v_card: 'The complete app guide', v_len: '2:26 · in English', v_phone: '📱 Vertical version for phone and status',
     b1: 'Paste the link – done', b1d: 'Video or MP3 in the quality you want – downloads and smart tools right below.', b2: 'Status & stories', b2d: 'WhatsApp · Facebook · Instagram', b3: 'My music', b3d: 'Lyrics · radio · Android Auto', b4: 'Studio', b4d: 'MP3 · trim · ringtone', b5: 'Private vault', b5d: 'Fingerprint & encrypted backup', more: 'All features', less: 'Show less',
     dir: 'ltr', name: 'Nawras Jessri', name2: '', tagline: 'Your simple video downloader', idea: 'Idea & development: Nawras Jessri',
     n_feat: 'Features', n_win: 'Windows', n_inst: 'Install', n_priv: 'Privacy',
@@ -438,6 +438,7 @@ const T = {
     foot: 'The developer accepts no liability for unlawful use.',
   },
 };
+const vSuf = () => (lang === 'de' ? '-de' : lang === 'en' ? '-en' : '');
 let lang = (() => { try { return localStorage.getItem('nj_site_lang'); } catch { return null; } })()
   || (['ar', 'de', 'en'].find((l) => (navigator.language || '').toLowerCase().startsWith(l)) ?? 'ar');
 function apply() {
@@ -448,8 +449,8 @@ function apply() {
   document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.l === lang));
   document.title = 'NJ Video – ' + d.name;
   const vi = document.querySelector('#vbox img'), vl = document.querySelector('.vlinks a');
-  if (vi && !document.getElementById('vbox').classList.contains('playing')) vi.setAttribute('src', vi.getAttribute('src').replace(/guide-poster(-de)?\.jpg/, lang === 'de' ? 'guide-poster-de.jpg' : 'guide-poster.jpg'));
-  if (vl) vl.setAttribute('href', vl.getAttribute('href').replace(/NJ-Video-Guide(-de)?-9x16/, lang === 'de' ? 'NJ-Video-Guide-de-9x16' : 'NJ-Video-Guide-9x16'));
+  if (vi && !document.getElementById('vbox').classList.contains('playing')) vi.setAttribute('src', vi.getAttribute('src').replace(/guide-poster(-de|-en)?\.jpg/, 'guide-poster' + vSuf() + '.jpg'));
+  if (vl) vl.setAttribute('href', vl.getAttribute('href').replace(/NJ-Video-Guide(-de|-en)?-9x16/, 'NJ-Video-Guide' + vSuf() + '-9x16'));
   const mb = document.getElementById('moreBtn'); if (mb) mb.textContent = d[document.getElementById('feat').classList.contains('short') ? 'more' : 'less'];
 }
 document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('click', () => {
@@ -475,7 +476,7 @@ function playGuide() {
   if (vbox.classList.contains('playing')) return;
   const v = document.createElement('video');
   const poster = vbox.querySelector('img').getAttribute('src');
-  v.src = poster.replace(/guide-poster(-de)?\.jpg/, lang === 'de' ? 'NJ-Video-Guide-de-16x9.mp4' : 'NJ-Video-Guide-16x9.mp4'); v.controls = true; v.autoplay = true; v.playsInline = true; v.poster = poster;
+  v.src = poster.replace(/guide-poster(-de|-en)?\.jpg/, 'NJ-Video-Guide' + vSuf() + '-16x9.mp4'); v.controls = true; v.autoplay = true; v.playsInline = true; v.poster = poster;
   vbox.appendChild(v); vbox.classList.add('playing'); v.play().catch(() => {});
 }
 vbox.addEventListener('click', playGuide);
