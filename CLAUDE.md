@@ -193,3 +193,5 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
   „Weitere Optionen“ ersetzt durch kleinen Link „تنزيل متقدّم“. Lied des Tages nur echte Lieder (`NjDaySong.isSong/clean`), Wochenrückblick ohne Nullwerte.
 - Einstellungen nach Entwurf „أ“ (`NjSettings43.kt`): Profilkarte, Suche, 8 Bereiche (`nj_cat_*`) mit Zustandszeile, jeder Bereich eigene Seite (`cat`, Zurück-Taste). Vorschau: `NjHome43ShotTest`.
 - Musik für das große Erklärvideo (ohne Sprecher, Text + Musik, 16:9 und 9:16): Nutzer wählte Stil 6 = elektronisch (`--music=synth`). Musikstile in `score.py --style=cinematic|pop|arabic|lofi|epic`.
+- Großes Erklärvideo (alle Funktionen, ~146 s): `tools/promo-video/full.html` mit Bildern in `shots/full/`;
+  `node tools/promo-video/render.js <out>.mp4 --html=full.html --music=synth [--w=1280 --h=720]` (9:16 bzw. 16:9).
