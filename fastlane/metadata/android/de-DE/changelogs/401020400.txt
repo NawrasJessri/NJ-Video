@@ -1,0 +1,1 @@
+Behoben: Playlist-Links (z. B. Anghami) in „Abgleichen & laden“ lesen jetzt die Titel der Playlist statt nach ihrem Namen zu suchen.

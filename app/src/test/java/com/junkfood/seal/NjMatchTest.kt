@@ -122,4 +122,35 @@ class NjMatchTest {
             com.junkfood.seal.ui.page.nj.NjSmartDl.SQUARE_COVER,
         )
     }
+
+    /** 4.1.2: Anghami-Playlist – Lieder aus der Liste statt Suche nach dem Listennamen. */
+    @Test
+    fun anghamiPlaylist() {
+        assertEquals("أغاني إيطاليا 2026", NjMatch.cleanName("أغاني إيطاليا 2026 playlist | Play on Anghami"))
+        assertEquals("أغاني إيطاليا 2026", NjMatch.cleanName("أغاني إيطاليا 2026 playlist | Play"))
+        assertTrue(NjMatch.isListPage("https://play.anghami.com/playlist/123456", "", "x"))
+        assertTrue(NjMatch.isListPage("https://open.anghami.com/abc", "", "أغاني إيطاليا 2026 playlist | Play"))
+        assertTrue(!NjMatch.isListPage("https://play.anghami.com/song/12", "", "Bella Ciao"))
+        assertTrue(!NjMatch.isListPage("https://music.apple.com/de/album/x/1?i=2", "", "Album"))
+
+        val state = """<html><head><meta property="og:title" content="أغاني إيطاليا 2026 playlist | Play on Anghami">
+            <script id="serverApp-state" type="application/json">{&q;G.playlist&q;:{&q;body&q;:{&q;title&q;:&q;أغاني إيطاليا 2026&q;,
+            &q;sections&q;:[{&q;type&q;:&q;song&q;,&q;data&q;:[
+            {&q;id&q;:&q;1&q;,&q;title&q;:&q;Bella Ciao&q;,&q;artist&q;:&q;Esteriore Brothers&q;,&q;duration&q;:&q;178.5&q;,&q;type&q;:&q;song&q;},
+            {&q;id&q;:&q;2&q;,&q;title&q;:&q;Ti Amo&q;,&q;artist&q;:&q;Umberto Tozzi&q;,&q;duration&q;:&q;250&q;,&q;type&q;:&q;song&q;},
+            {&q;id&q;:&q;3&q;,&q;title&q;:&q;Volare&q;,&q;artist&q;:&q;Gipsy Kings&q;,&q;duration&q;:&q;201&q;,&q;type&q;:&q;song&q;}]}]}}}</script></head></html>"""
+        val head = NjMatch.genericFrom(state, "Anghami")
+        val s = NjMatch.listFrom(state, "Anghami", head)!!
+        assertTrue(s.isList)
+        assertEquals("أغاني إيطاليا 2026", s.name)
+        assertEquals(listOf("Bella Ciao", "Ti Amo", "Volare"), s.songs.map { it.title })
+        assertEquals("Umberto Tozzi", s.songs[1].artist)
+        assertEquals(178_500L, s.songs[0].durationMs)
+
+        val links = """<a href="/song/11"><span>Ti Amo</span></a> <a href="/artist/5">Umberto Tozzi</a>
+            <a href="/song/12">Volare</a><a href="/artist/6">Gipsy Kings</a><a href="/song/11">Ti Amo</a>"""
+        val l = NjMatch.songsFromLinks(links)
+        assertEquals(2, l.size)
+        assertEquals("Gipsy Kings", l[1].artist)
+    }
 }

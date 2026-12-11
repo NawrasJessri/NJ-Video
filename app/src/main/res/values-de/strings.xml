@@ -604,7 +604,7 @@
     <string name="nj_backup_restored">Wiederhergestellt (%1$d neue Einträge)</string>
     <string name="nj_backup_failed">Sicherungsdatei konnte nicht verarbeitet werden</string>
     <string name="nj_whats_new_title">Neu in Version %1$s</string>
-    <string name="nj_whats_new_body">• 🛠️ Behoben: Nach dem MP3-Download fehlte manchmal der Abspielen-Knopf (wenn der Titel bereinigt wurde, z. B. „| …“ oder „(Official Video)“) – die Datei wird jetzt immer gefunden, abgespielt und in „Meine Listen“ angezeigt\n• 🎧 Videos mit ausgeschaltetem Bildschirm hören – im Video-Player</string>
+    <string name="nj_whats_new_body">• 🛠️ Behoben bei „Abgleichen & laden“: Bei Playlist-Links (z. B. Anghami) werden jetzt die Titel der Playlist gelesen statt nach dem Namen der Playlist zu suchen\n• 🛠️ Nach dem MP3-Download wird der Abspielen-Knopf immer angezeigt\n• 🎧 Videos mit ausgeschaltetem Bildschirm hören – im Video-Player</string>
     <string name="nj_whats_new_greeting">Mit herzlichen Grüßen vom Entwickler</string>
     <string name="nj_whats_new_ok">Los geht\'s</string>
     <string name="nj_about_dev">Idee &amp; Entwicklung</string>
@@ -1227,4 +1227,5 @@
     <string name="nj_privacy_desc">Keine Werbung, kein Tracking – wozu jede Berechtigung dient</string>
     <string name="nj_listen_bg">Mit ausgeschaltetem Bildschirm hören</string>
     <string name="nj_listen_bg_toast">Läuft jetzt als Ton – du kannst den Bildschirm ausschalten</string>
+    <string name="nj_match_list_unreadable">Das ist eine Playlist von %1$s, aber ihre Titel konnten nicht gelesen werden. Erneut versuchen oder einen Titel eingeben:</string>
 </resources>

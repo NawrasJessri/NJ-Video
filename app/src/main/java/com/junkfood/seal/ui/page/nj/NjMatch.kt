@@ -205,11 +205,149 @@ object NjMatch {
 
     // ---------- Anghami, Apple Music, TIDAL … (schema.org JSON-LD bzw. og:-Angaben) ----------
     private fun generic(url: String, service: String): Source? {
+        var listHint: Source? = null
+        var finalUrl = url
         for (ua in listOf(UA, PREVIEW_UA)) {
             val page = runCatching { get(url, ua) }.getOrNull() ?: continue
-            genericFrom(page.second, service, trackId(url))?.let { return it }
+            finalUrl = page.first
+            val found = genericFrom(page.second, service, trackId(url))
+            if (found != null && found.isList) return found
+            if (!isListPage(page.first, page.second, found?.name)) {
+                if (found != null) return found
+                continue
+            }
+            // Link auf eine Wiedergabeliste/ein Album: die Lieder darin zählen, nicht der Name der Liste (4.1.2)
+            listFrom(page.second, service, found)?.let { return it }
+            if (listHint == null) listHint = (found ?: Source(service, "", "", meta(page.second, "og:image"), emptyList(), true))
+        }
+        if (service == "Anghami") anghamiApi(finalUrl, listHint)?.let { return it }
+        // Lieder nicht lesbar → leere Liste statt einer Suche nach dem Listennamen
+        return listHint?.let { it.copy(name = cleanName(it.name), songs = emptyList(), isList = true) }
+    }
+
+    private val listUrlRe = Regex("""/(?:playlist|album|albums|playlists|mix)/""", RegexOption.IGNORE_CASE)
+    private val listWordRe = Regex("""(?<![\p{L}\p{N}])(?:playlist|album|قائمة تشغيل|قائمة|ألبوم|البوم|Wiedergabeliste)(?![\p{L}\p{N}])""", RegexOption.IGNORE_CASE)
+
+    /** Erkennt Seiten von Wiedergabelisten/Alben (Adresse, og:type oder Titel). */
+    fun isListPage(finalUrl: String, html: String, title: String?): Boolean {
+        if (Regex("""[?&]i=\d+""").containsMatchIn(finalUrl)) return false
+        if (listUrlRe.containsMatchIn(finalUrl)) return true
+        val type = meta(html, "og:type").orEmpty().lowercase()
+        if (type.contains("playlist") || type.contains("album")) return true
+        val t = title ?: meta(html, "og:title").orEmpty()
+        return listWordRe.containsMatchIn(t)
+    }
+
+    /** „أغاني إيطاليا 2026 playlist | Play“ → „أغاني إيطاليا 2026“. */
+    fun cleanName(raw: String): String =
+        raw.replace(serviceTail, "")
+            .replace(Regex("""\s*\|\s*(?:Play|Listen|استمع|اسمع)(?:\s.*)?$""", RegexOption.IGNORE_CASE), "")
+            .replace(Regex("""\s*[-–|]?\s*(?:playlist|album|قائمة تشغيل)\s*$""", RegexOption.IGNORE_CASE), "")
+            .trim()
+
+    /** Lieder einer Listen-Seite ohne schema.org-Liste: App-Zustand (JSON), Lied-Links oder music:song-Angaben. */
+    fun listFrom(html: String, service: String, head: Source?): Source? {
+        val name = cleanName(head?.name ?: meta(html, "og:title").orEmpty())
+        val cover = head?.cover ?: meta(html, "og:image")
+        val owner = head?.owner.orEmpty()
+        fun src(songs: List<Song>) = Source(service, name, owner, cover, songs, true)
+        songsFromState(html).takeIf { it.size >= 2 }?.let { return src(it) }
+        songsFromLinks(html).takeIf { it.size >= 2 }?.let { return src(it) }
+        val songUrls = Regex("""<meta[^>]+(?:property|name)=["']music:song["'][^>]+content=["']([^"']+)["']""", RegexOption.IGNORE_CASE)
+            .findAll(html).map { unescape(it.groupValues[1]) }.distinct().take(60).toList()
+        if (songUrls.size >= 2) {
+            val songs = songUrls.parallelStream().map { u ->
+                runCatching { get(u, PREVIEW_UA)?.second?.let { genericFrom(it, service)?.songs?.firstOrNull() } }.getOrNull()
+            }.collect(java.util.stream.Collectors.toList()).filterNotNull()
+            if (songs.isNotEmpty()) return src(songs)
         }
         return null
+    }
+
+    /** Angular-/Next-Zustand der Seite (z. B. Anghami „serverApp-state“) nach Liedern durchsuchen. */
+    fun songsFromState(html: String): List<Song> {
+        val blocks = Regex("""<script[^>]+type=["']application/json["'][^>]*>(.*?)</script>""", RegexOption.DOT_MATCHES_ALL)
+            .findAll(html).map { it.groupValues[1] }.toList()
+        var best = emptyList<Song>()
+        for (b in blocks) {
+            val txt = b.replace("&q;", "\"").replace("&s;", "'").replace("&l;", "<").replace("&g;", ">").replace("&a;", "&").trim()
+            val root = runCatching { json.parseToJsonElement(txt) }.getOrNull() ?: continue
+            val songs = songsIn(root)
+            if (songs.size > best.size) best = songs
+        }
+        return best
+    }
+
+    /** Größte Liste lied-artiger Objekte (Titel + Künstler) in beliebigem JSON. */
+    fun songsIn(root: JsonElement): List<Song> {
+        var best = emptyList<Song>()
+        fun visit(e: JsonElement) {
+            when (e) {
+                is JsonArray -> {
+                    val songs = e.mapNotNull { (it as? JsonObject)?.let(::songOf) }.distinctBy { norm(it.title + " " + it.artist) }
+                    if (songs.size >= 2 && songs.size * 2 >= e.size && songs.size > best.size) best = songs
+                    e.forEach(::visit)
+                }
+                is JsonObject -> e.values.forEach(::visit)
+                is JsonPrimitive -> {
+                    // manche Seiten legen Antworten als JSON-Text ab
+                    val c = e.contentOrNull ?: return
+                    if (c.length > 40 && (c.startsWith("{") || c.startsWith("["))) runCatching { json.parseToJsonElement(c) }.getOrNull()?.let(::visit)
+                }
+            }
+        }
+        visit(root)
+        return best
+    }
+
+    private fun songOf(o: JsonObject): Song? {
+        val type = (o.s("type") ?: o.s("@type") ?: o.s("__typename")).orEmpty().lowercase()
+        if (type.isNotEmpty() && type !in setOf("song", "track", "musicrecording", "audio")) return null
+        val title = o.s("title") ?: o.s("name") ?: o.s("songTitle") ?: return null
+        val artist = o.s("artist") ?: o.s("artistName") ?: o.s("artist_name") ?: o.s("singer")
+            ?: (o["artist"] as? JsonObject)?.s("name")
+            ?: (o["artists"] as? JsonArray)?.mapNotNull { (it as? JsonObject)?.s("name") ?: (it as? JsonPrimitive)?.contentOrNull }?.joinToString(", ")?.takeIf { it.isNotEmpty() }
+            ?: artistOf(o).takeIf { it.isNotEmpty() }
+            ?: return null
+        val songish = type.isNotEmpty() || o.containsKey("duration") || o.containsKey("artistID") || o.containsKey("artist_id") ||
+            o.containsKey("album") || o.containsKey("albumID") || o.containsKey("isrc")
+        if (!songish) return null
+        val d = (o["duration"] as? JsonPrimitive)?.contentOrNull
+        val ms = d?.toDoubleOrNull()?.let { if (it > 10_000) it.toLong() else (it * 1000).toLong() } ?: iso(d)
+        return Song(title.trim(), artist.trim(), ms)
+    }
+
+    /** Lied-Links im HTML (…/song/123 mit folgendem …/artist/…-Link). */
+    fun songsFromLinks(html: String): List<Song> {
+        val a = Regex("""<a\b[^>]*href=["']([^"']*)["'][^>]*>(.*?)</a>""", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
+        val out = LinkedHashMap<String, Pair<String, String>>()
+        var lastSong: String? = null
+        for (m in a.findAll(html)) {
+            val href = m.groupValues[1]
+            val text = unescape(m.groupValues[2].replace(Regex("<[^>]+>"), " ").replace(Regex("\\s+"), " ").trim())
+            val songId = Regex("""/(?:song|track)s?/([A-Za-z0-9]+)""").find(href)?.groupValues?.get(1)
+            when {
+                songId != null && text.isNotEmpty() -> { if (songId !in out) out[songId] = text to ""; lastSong = songId }
+                href.contains("/artist") && text.isNotEmpty() && lastSong != null -> {
+                    val (t, ar) = out[lastSong]!!
+                    if (ar.isEmpty()) out[lastSong!!] = t to text
+                }
+            }
+        }
+        return out.values.map { (t, ar) -> Song(t, ar) }
+    }
+
+    /** Anghami: öffentliche Web-Schnittstelle als letzter Versuch (ohne Anmeldung). */
+    private fun anghamiApi(finalUrl: String, head: Source?): Source? {
+        val m = Regex("""/(playlist|album)/(\d+)""").find(finalUrl) ?: return null
+        val (kind, id) = m.destructured
+        val api = "https://api.anghami.com/gateway.php?type=GET${kind}data&${kind}id=$id&output=jsonhtml&lang=ar"
+        val body = runCatching { get(api)?.second }.getOrNull() ?: return null
+        val root = runCatching { json.parseToJsonElement(body) }.getOrNull() ?: return null
+        val songs = songsIn(root).takeIf { it.isNotEmpty() } ?: return null
+        val o = root as? JsonObject
+        val name = cleanName(head?.name?.takeIf { it.isNotBlank() } ?: o?.s("title") ?: o?.s("name").orEmpty())
+        return Source("Anghami", name, head?.owner.orEmpty(), head?.cover ?: o?.s("coverArtImage"), songs, true)
     }
 
     /** Apple Music: einzelnes Lied innerhalb eines Albums (…/album/…?i=123). */
@@ -467,7 +605,7 @@ fun NjMatchCard(url: String, downloader: DownloaderV2, onDone: () -> Unit) {
                     Text(stringResource(R.string.nj_match_reading, service), color = c.inkSoft, fontSize = 13.sp)
                 }
             s == null || s.songs.isEmpty() ->
-                MatchManual(service, onRetry = { attempt++ }) { text ->
+                MatchManual(service, onRetry = { attempt++ }, message = if (s?.isList == true) stringResource(R.string.nj_match_list_unreadable, service) else null) { text ->
                     val song = NjMatch.songFromText(text)
                     manual = NjMatch.Source(service, song.title, song.artist, null, listOf(song), false)
                 }
@@ -703,10 +841,10 @@ private fun MatchList(s: NjMatch.Source, downloader: DownloaderV2, onDone: () ->
 
 /** Lesen fehlgeschlagen: noch einmal versuchen oder den Namen selbst eingeben (3.6.3). */
 @Composable
-internal fun MatchManual(service: String, onRetry: () -> Unit, onSearch: (String) -> Unit) {
+internal fun MatchManual(service: String, onRetry: () -> Unit, message: String? = null, onSearch: (String) -> Unit) {
     val c = LocalGlassColors.current
     var text by remember { mutableStateOf("") }
-    Text(stringResource(R.string.nj_match_failed2, service), color = c.inkSoft, fontSize = 13.sp)
+    Text(message ?: stringResource(R.string.nj_match_failed2, service), color = c.inkSoft, fontSize = 13.sp)
     androidx.compose.material3.OutlinedTextField(
         value = text,
         onValueChange = { text = it },

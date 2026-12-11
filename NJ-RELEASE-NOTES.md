@@ -1,3 +1,11 @@
+## NJ Video 4.1.2
+
+**Fehlerbehebung** (Meldung des Nutzers: Anghami-Playlist wurde nach dem Playlist-Namen gesucht)
+- Anghami liefert für Playlists kein schema.org-`track` → Rückfall auf `og:title` („… playlist | Play on Anghami“) als einzelnes Lied
+- Neu in `NjMatch.generic`: Listen-Seiten erkennen (`isListPage`: /playlist/, /album/, og:type, Titel) und Lieder lesen über `listFrom` (App-Zustand `application/json` inkl. Angular-`&q;`, Lied-Links `/song/…` + `/artist/…`, `music:song`-Angaben), bei Anghami zusätzlich die öffentliche Web-Schnittstelle
+- Keine Lieder lesbar → leere Liste mit eigener Meldung (`nj_match_list_unreadable`) statt Suche nach dem Listennamen; `cleanName` entfernt „playlist | Play“
+- Test `NjMatchTest.anghamiPlaylist`
+
 ## NJ Video 4.1.1
 
 **Fehlerbehebung** (Meldung des Nutzers: kein Abspielen nach dem Download)
