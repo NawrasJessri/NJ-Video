@@ -51,15 +51,14 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 
 ## Widget-Video („Schnellster Weg“)
 - `tools/promo-video/widget.html` (45 s, ar/de): Widget hinzufügen → Link kopieren → „الصق ونزّل“ tippen → lädt automatisch (Ring) → Benachrichtigung → Zusammenfassung → Abschluss.
-  `python3 tools/promo-video/music_trailer.py m.wav 45 --cuts=4.5,13,19,31,38 --minor=21.1,27.2`,
-  dann `node tools/promo-video/render.js NJ-Video-Widget-Schnellster-Weg.mp4 --html=widget.html --audio=m.wav [--lang=de]`.
+  `node tools/promo-video/render.js NJ-Video-Widget-Schnellster-Weg.mp4 --html=widget.html [--lang=de]` (Motion + interaktiver Ton automatisch).
 
 ## Anleitungs-Videos WhatsApp-Status / Facebook-Stories (je 45 s, ar/de)
 - `tools/promo-video/status.html`: Status in WhatsApp ansehen → einmalig Ordnerzugriff → ⬇ / „حفظ الكل“ → automatisch sichern → Zusammenfassung.
   Musik: `music_trailer.py m.wav 45 --cuts=4.5,11,19,28,35,38.9 --minor=12.4,22.6,25.1,29.4`.
 - `tools/promo-video/fbstory.html`: „قصص فيسبوك“ öffnen → Anmelden (echter Screenshot `shots/ar|de_fb_intro.png` aus `NjFbLayoutTest`) →
   Story-Liste → „⬇ نزّل هذه القصة“. Musik: `--cuts=4.5,11,19,27,35,38.9 --minor=13.4,23.8,30.2`.
-- Rendern: `node tools/promo-video/render.js <out>.mp4 --html=status.html|fbstory.html --audio=m.wav [--lang=de]`.
+- Rendern: `node tools/promo-video/render.js <out>.mp4 --html=status.html|fbstory.html [--lang=de]` (seit 4.2.0 Motion + interaktiver Ton automatisch; die music_trailer-Werte oben nur noch für `--audio`).
 
 ## Bewegung und Ton für Videos (seit 4.2.0, Wunsch des Nutzers: modernste Motion + interaktiver Ton)
 - `tools/promo-video/motion.js` (in video/widget/status/fbstory.html, `NJMotion.init()` vor dem Pausieren): Szenenwechsel mit Licht-Wischer + Zoom/Unschärfe,
