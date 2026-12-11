@@ -16,7 +16,7 @@ const args = process.argv.slice(2);
 const preview = args.includes('--preview');
 const opt = (k, d) => (args.find((a) => a.startsWith(`--${k}=`)) || `=${d}`).split('=').slice(1).join('=');
 const htmlFile = opt('html', 'video.html');
-const scale = parseFloat(opt('scale', '1'));
+const scale = parseFloat(opt('scale', '1.5'));
 const audio = opt('audio', '');
 const lang = opt('lang', ''); // z. B. --lang=de für die deutsche Fassung
 const vw = parseInt(opt('w', '720'), 10);
@@ -28,9 +28,9 @@ const out = path.resolve(args.find((a) => !a.startsWith('--')) || `NJ-Video-${ve
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'njvid-'));
   const browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: vw, height: vh }, deviceScaleFactor: scale });
-  await page.goto('file://' + path.join(__dirname, htmlFile) + '?v=' + version + (lang ? '&lang=' + lang : ''));
+  await page.goto('file://' + path.join(__dirname, htmlFile) + '?v=' + version + (lang ? '&lang=' + lang : '') + (opt('q', '') ? '&' + opt('q', '') : ''));
   await page.evaluate(() => document.fonts.ready);
-  const total = await page.evaluate(() => window.TOTAL_MS);
+  const total = Math.min(await page.evaluate(() => window.TOTAL_MS), parseInt(opt('until', '99999999'), 10));
   const sfx = await page.evaluate(() => window.SFX || { events: [], cuts: [] });
   if (preview) {
     const times = opt('times', '3000,8500,12500,19000,23000,30500,36000,46500,55000').split(',').map(Number);
@@ -41,7 +41,7 @@ const out = path.resolve(args.find((a) => !a.startsWith('--')) || `NJ-Video-${ve
   } else {
     for (let i = 0; (i * 1000) / fps <= total; i++) {
       await page.evaluate((t) => seek(t), (i * 1000) / fps);
-      await page.screenshot({ path: path.join(dir, `f_${String(i).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 90 });
+      await page.screenshot({ path: path.join(dir, `f_${String(i).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 96 });
     }
   }
   await browser.close();
@@ -66,7 +66,7 @@ const out = path.resolve(args.find((a) => !a.startsWith('--')) || `NJ-Video-${ve
     const audioIn = ['-i', audioPath];
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(fps), '-i', path.join(dir, 'f_%05d.jpg'),
       ...audioIn, '-shortest', '-c:v', 'libx264', '-pix_fmt', 'yuv420p',
-      '-crf', '20', '-preset', 'medium', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '192k', out]);
+      '-crf', '17', '-preset', 'slow', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '192k', out]);
     console.log('Video:', out, 'Version', version);
   }
   fs.rmSync(dir, { recursive: true, force: true });
