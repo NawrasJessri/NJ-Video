@@ -20,7 +20,7 @@ import okhttp3.Request
  * Die Vorschau-Bilder (og:image), die diese Seiten für Link-Vorschauen bereitstellen.
  */
 object NjImages {
-    private val hosts = listOf("instagram.com", "facebook.com", "fb.watch", "fb.com", "threads.net", "x.com", "twitter.com", "pinterest.", "pin.it", "tiktok.com/@", "/photo")
+    private val hosts = listOf("instagram.com", "facebook.com", "fb.watch", "fb.com", "threads.net", "threads.com", "x.com", "twitter.com", "pinterest.", "pin.it", "tiktok.com/@", "/photo")
 
     fun looksLikeImagePost(url: String) = hosts.any { url.contains(it, ignoreCase = true) }
 

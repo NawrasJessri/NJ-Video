@@ -236,6 +236,31 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
     private val Task.notificationId: Int
         get() = id.hashCode()
 
+    /** 4.3.2: Rettung für Instagram/Threads (NjRescue). true = Datei gespeichert, Aufgabe abgeschlossen. */
+    private suspend fun Task.njRescue(): Boolean {
+        if (!com.junkfood.seal.ui.page.nj.NjRescue.handles(url)) return false
+        val saved =
+            try {
+                com.junkfood.seal.ui.page.nj.NjRescue.download(appContext, url, preferences.extractAudio)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                Log.w("NjRescue", "rescue failed", e)
+                null
+            } ?: return false
+        viewState = viewState.copy(title = saved.title, uploader = saved.site, extractorKey = saved.site)
+        downloadState = Completed(saved.path)
+        runCatching { com.junkfood.seal.NjWidgetState.done(appContext, id, saved.path, saved.title) }
+        runCatching { com.junkfood.seal.ui.page.nj.NjQuick.onCompleted(appContext, url, saved.path, saved.title) }
+        NotificationUtil.finishNotification(
+            notificationId,
+            title = saved.title,
+            text = appContext.getString(R.string.download_finish_notification),
+            intent = FileUtil.createIntentForOpeningFile(saved.path)?.let { PendingIntent.getActivity(appContext, 0, it, PendingIntent.FLAG_IMMUTABLE) },
+        )
+        return true
+    }
+
     /** Processes pending tasks, prioritizing downloads. */
     private fun doYourWork() {
         if (taskStateMap.countRunning() >= MAX_CONCURRENCY) return
@@ -287,6 +312,8 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
                         if (throwable is YoutubeDL.CanceledException) {
                             return@onFailure
                         }
+                        // 4.3.2: Instagram/Threads selbst laden, wenn yt-dlp scheitert
+                        if (task.njRescue()) return@onFailure
                         task.downloadState = Error(throwable = throwable, action = FetchInfo)
                         com.junkfood.seal.ui.page.nj.NjSmartDl.onFailure(id, throwable) { task.restartImpl() }
                         NotificationUtil.notifyError(
@@ -369,6 +396,7 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
                         if (throwable is YoutubeDL.CanceledException) {
                             return@onFailure
                         }
+                        if (njRescue()) return@onFailure
                         downloadState = Error(throwable = throwable, action = Download)
                         com.junkfood.seal.ui.page.nj.NjSmartDl.onFailure(id, throwable) { restartImpl() }
                         NotificationUtil.notifyError(

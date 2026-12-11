@@ -615,7 +615,7 @@
     <string name="nj_backup_restored">Restored (%1$d new entries)</string>
     <string name="nj_backup_failed">Backup file could not be processed</string>
     <string name="nj_whats_new_title">What\'s new in version %1$s</string>
-    <string name="nj_whats_new_body">• 📖 Facebook stories now show completely: the list fits your screen in two columns – no more cut-off stories\n• 📱 If stories are still cut off, the browser switches to the phone version by itself\n• ⬇ New: «Save all of this person\'s stories» – saves their stories one after another (with a Stop button)\n• ✓ Counter in the stories browser: «✓ 3 saved» with a button that opens your downloads\n• 🔗 Several copied links at once: NJ Video detects all of them and pastes them with one click\n• 🛠️ After every app update the download tool (yt-dlp) is refreshed quietly, so the first download works straight away\n• ✏️ Unified wording: «with one click»</string>
+    <string name="nj_whats_new_body">• 🧵 Fixed: Threads links now download – instead of «not supported»\n• 📸 Fixed: Instagram posts and reels that failed are now downloaded automatically via a backup method\n• 🖼️ Photos and multi-media posts are saved too, in «Pictures → NJ Video»\n• 🔑 If you signed in to Instagram in the stories browser, downloads use it automatically\n• 🎵 Chose «Audio»? You get the clip straight as MP3</string>
     <string name="nj_whats_new_greeting">Best regards from the developer</string>
     <string name="nj_whats_new_ok">Let\'s go</string>
     <string name="nj_about_dev">Idea &amp; development</string>

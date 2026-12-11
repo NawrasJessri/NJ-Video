@@ -1,0 +1,3 @@
+• Behoben: Threads-Links lassen sich jetzt laden
+• Behoben: Instagram-Beiträge und Reels, die fehlschlugen, werden automatisch auf einem Ersatzweg geladen
+• Auch Bilder und Beiträge mit mehreren Medien werden gespeichert

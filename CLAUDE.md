@@ -208,6 +208,10 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 - Erklärvideo-Intro (full.html, vom Nutzer gewählt: Variante 4): zuerst „الشرح الكامل للتطبيق“ → „NJ Video“ → Foto mit goldenem Lichtring + Funken → „فكرة وتطوير“ + Name (öffnet sich aus der Mitte mit Lichtblitz). Nicht mit dem Namen beginnen.
 - Videos werden seit Dezember 2026 in 1080p gerendert (`render.js` Standard `--scale=1.5`, crf 17); Bilder in `shots/full*/` in 1080 px Breite.
 
+## Seit 4.3.2
+- `NjRescue.kt`: Instagram/Threads-Rettung, wenn yt-dlp scheitert (in `DownloaderV2.njRescue`); Instagram-Anmeldung des Story-Browsers geht automatisch an yt-dlp (`addCookies`). Netzwerk nur auf dem Gerät prüfbar. Test `NjRescueTest`.
+- Großes Erklärvideo `full.html` beginnt nach dem Intro mit „ابدأ هنا“: Installation (QR → Laden → Erlauben → Öffnen) und erster Start (`shots/full*/onboard.jpg`).
+
 ## Seit 4.3.1
 - Story-Browser (`NjFbStories.kt`): `FIT_JS` ordnet die Story-Liste `/stories/` in zwei Spalten in Bildschirmbreite (Computer-Version schnitt Reihen ab), `CUT_JS` → einmalig automatisch zur Handy-Version,
   „Alle Storys dieser Person laden“ (`grabAll`, `NEXT_JS`, max. 30, Abbruch bei anderer Person `njStoryOwner`), Zähler „✓ N gespeichert“ → Downloads. Nur auf dem Gerät prüfbar.

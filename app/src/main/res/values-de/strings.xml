@@ -605,7 +605,7 @@
     <string name="nj_backup_restored">Wiederhergestellt (%1$d neue Einträge)</string>
     <string name="nj_backup_failed">Sicherungsdatei konnte nicht verarbeitet werden</string>
     <string name="nj_whats_new_title">Neu in Version %1$s</string>
-    <string name="nj_whats_new_body">• 📖 Facebook-Storys erscheinen jetzt vollständig: Die Liste passt in zwei Spalten auf den Bildschirm – keine abgeschnittenen Storys mehr\n• 📱 Bleiben Storys trotzdem abgeschnitten, wechselt der Browser von selbst zur Handy-Version\n• ⬇ Neu: „Alle Storys dieser Person laden“ – speichert ihre Storys nacheinander (mit Stopp-Knopf)\n• ✓ Zähler im Story-Browser: „✓ 3 gespeichert“ mit Knopf zu deinen Downloads\n• 🔗 Mehrere kopierte Links auf einmal: NJ Video erkennt alle und fügt sie mit einem Klick ein\n• 🛠️ Nach jedem App-Update wird das Download-Werkzeug (yt-dlp) still aktualisiert – der erste Download klappt sofort\n• ✏️ Einheitliche Formulierung: „mit einem Klick“</string>
+    <string name="nj_whats_new_body">• 🧵 Behoben: Threads-Links werden jetzt geladen – statt „nicht unterstützt“\n• 📸 Behoben: Instagram-Beiträge und Reels, die fehlschlugen, lädt NJ Video jetzt automatisch auf einem Ersatzweg\n• 🖼️ Auch Bilder und Beiträge mit mehreren Medien werden unter „Bilder → NJ Video“ gespeichert\n• 🔑 Bist du im Story-Browser bei Instagram angemeldet, nutzt der Download das automatisch\n• 🎵 „Audio“ gewählt? Du bekommst den Clip direkt als MP3</string>
     <string name="nj_whats_new_greeting">Mit herzlichen Grüßen vom Entwickler</string>
     <string name="nj_whats_new_ok">Los geht\'s</string>
     <string name="nj_about_dev">Idee &amp; Entwicklung</string>

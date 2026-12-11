@@ -156,7 +156,7 @@ object DownloadUtil {
                     applyFormatSorter(this@with, toFormatSorter())
                     if (cookies) {
                         enableCookies(userAgentString)
-                    }
+                    } else com.junkfood.seal.ui.page.nj.NjRescue.addCookies(this, url)
                     if (proxy) {
                         enableProxy(proxyUrl)
                     }
@@ -688,7 +688,7 @@ object DownloadUtil {
                     //                addOption("-v")
                     if (cookies) {
                         enableCookies(userAgentString)
-                    }
+                    } else com.junkfood.seal.ui.page.nj.NjRescue.addCookies(this, url)
                     if (restrictFilenames) {
                         addOption("--restrict-filenames")
                     }

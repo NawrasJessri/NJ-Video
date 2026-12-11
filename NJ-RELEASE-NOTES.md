@@ -1,3 +1,12 @@
+## NJ Video 4.3.2
+
+**Instagram- und Threads-Links laden zuverlässig** (Fehlerbericht des Nutzers: „غير مدعوم“ bei Threads, „فشل التنزيل“ bei Instagram-Beiträgen)
+
+- `NjRescue.kt`: Scheitert yt-dlp bei Instagram oder Threads, lädt NJ Video die Medien selbst – Instagram über API (mit Anmeldung aus dem Story-Browser), GraphQL, Embed-Seite und Beitragsseite; Threads über die Beitragsseite (Teilen-Links `/share/…` werden aufgelöst). Videos → `Video/Instagram|Threads`, bei „Audio“ als MP3, Bilder/Karussells → „Bilder/NJ Video“
+- Eingebunden in `DownloaderV2` (Infos lesen + Laden), Aufgabe wird als fertig markiert, Benachrichtigung zum Öffnen
+- Ist der Nutzer im Story-Browser bei Instagram angemeldet, nutzt yt-dlp diese Anmeldung automatisch (`--cookies`, nur instagram.com)
+- Tests: `NjRescueTest`; Erklärvideo mit Installation und erstem Start
+
 ## NJ Video 4.3.1
 
 **Story-Browser und Komfort** (vom Nutzer gewählt: alle 8 Vorschläge)
