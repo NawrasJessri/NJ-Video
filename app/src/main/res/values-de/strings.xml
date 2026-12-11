@@ -604,7 +604,7 @@
     <string name="nj_backup_restored">Wiederhergestellt (%1$d neue Einträge)</string>
     <string name="nj_backup_failed">Sicherungsdatei konnte nicht verarbeitet werden</string>
     <string name="nj_whats_new_title">Neu in Version %1$s</string>
-    <string name="nj_whats_new_body">• 🛠️ Behoben bei „Abgleichen & laden“: Bei Playlist-Links (z. B. Anghami) werden jetzt die Titel der Playlist gelesen statt nach dem Namen der Playlist zu suchen\n• 🛠️ Nach dem MP3-Download wird der Abspielen-Knopf immer angezeigt\n• 🎧 Videos mit ausgeschaltetem Bildschirm hören – im Video-Player</string>
+    <string name="nj_whats_new_body">• 🛠️ Behoben bei „Abgleichen &amp; laden“: Bei Playlist-Links (z. B. Anghami) werden jetzt die Titel der Playlist gelesen statt nach dem Namen der Playlist zu suchen\n• 🛠️ Nach dem MP3-Download wird der Abspielen-Knopf immer angezeigt\n• 🎧 Videos mit ausgeschaltetem Bildschirm hören – im Video-Player</string>
     <string name="nj_whats_new_greeting">Mit herzlichen Grüßen vom Entwickler</string>
     <string name="nj_whats_new_ok">Los geht\'s</string>
     <string name="nj_about_dev">Idee &amp; Entwicklung</string>

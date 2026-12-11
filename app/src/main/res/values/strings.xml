@@ -614,7 +614,7 @@
     <string name="nj_backup_restored">Restored (%1$d new entries)</string>
     <string name="nj_backup_failed">Backup file could not be processed</string>
     <string name="nj_whats_new_title">What\'s new in version %1$s</string>
-    <string name="nj_whats_new_body">• 🛠️ Fix in “Match & download”: playlist links (e.g. Anghami) now read the songs inside the playlist instead of searching for the playlist name\n• 🛠️ After downloading an MP3 the play button is always shown\n• 🎧 Listen to videos with the screen off – in the video player</string>
+    <string name="nj_whats_new_body">• 🛠️ Fix in “Match &amp; download”: playlist links (e.g. Anghami) now read the songs inside the playlist instead of searching for the playlist name\n• 🛠️ After downloading an MP3 the play button is always shown\n• 🎧 Listen to videos with the screen off – in the video player</string>
     <string name="nj_whats_new_greeting">Best regards from the developer</string>
     <string name="nj_whats_new_ok">Let\'s go</string>
     <string name="nj_about_dev">Idea &amp; development</string>
