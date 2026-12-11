@@ -117,6 +117,8 @@ fun NjSettingsPage(
     var wifiOnly by remember { mutableStateOf(!CELLULAR_DOWNLOAD.getBoolean()) }
     var notify by remember { mutableStateOf(NOTIFICATION.getBoolean()) }
     var autoFolders by remember { mutableStateOf(NJ_AUTO_FOLDERS.getBoolean(true)) }
+    var subFolders by remember { mutableStateOf(NjSmartDl.subfolders()) }
+    var bgHelp by remember { mutableStateOf(false) }
     var subtitles by remember { mutableStateOf(NJ_SUBTITLES.getBoolean()) }
     var showLang by remember { mutableStateOf(false) }
     var showTheme by remember { mutableStateOf(false) }
@@ -237,6 +239,16 @@ fun NjSettingsPage(
                     NJ_AUTO_FOLDERS.updateBoolean(autoFolders)
                     App.applyNjFolders()
                 }
+                GlassRow(
+                    icon = Icons.Outlined.FolderSpecial,
+                    tint = GlassTint.Gold,
+                    title = stringResource(R.string.nj_subfolders),
+                    subtitle = stringResource(R.string.nj_subfolders_desc),
+                    checked = subFolders,
+                ) {
+                    subFolders = !subFolders
+                    NJ_SMART_SUBFOLDERS.updateBoolean(subFolders)
+                }
                 // 3.5.0: Smarter laden
                 var cleanAudio by remember { mutableStateOf(NjSmartDl.cleanAudio()) }
                 var numbering by remember { mutableStateOf(NjSmartDl.numbering()) }
@@ -356,6 +368,14 @@ fun NjSettingsPage(
                         batteryOn = !batteryOn
                         NjBatteryGuard.setEnabled(batteryOn)
                     },
+                )
+                // 4.2.0: Hintergrund-Hilfe je Hersteller (Xiaomi, Huawei, Oppo …)
+                GlassRow(
+                    icon = Icons.Outlined.BatterySaver,
+                    tint = GlassTint.Teal,
+                    title = stringResource(R.string.nj_bg_title),
+                    subtitle = stringResource(R.string.nj_bg_desc, NjBackgroundHelp.brandName()),
+                    onClick = { bgHelp = true },
                 )
                 Text(
                     "💡 " + stringResource(R.string.nj_quick_tips),
@@ -614,6 +634,7 @@ fun NjSettingsPage(
             NjKids.timerMinutes = it
             NjKids.resetTimer()
         }
+    if (bgHelp) NjBackgroundHelpDialog { bgHelp = false }
     if (showLang)
         NjChoiceDialog(
             title = stringResource(R.string.nj_language),

@@ -1273,4 +1273,16 @@
     <string name="nj_live_reading">Reading the link…</string>
     <string name="nj_live_more">+%1$d more in the queue · tap to view</string>
     <string name="nj_live_tap">Downloading · tap to view</string>
+    <string name="nj_subfolders">Sort into folders</string>
+    <string name="nj_subfolders_desc">Music by artist, videos by website</string>
+    <string name="nj_bg_title">Keep working in the background</string>
+    <string name="nj_bg_desc">Steps for your %1$s phone</string>
+    <string name="nj_bg_why">This keeps “Download later”, automatic status saving and long downloads running.</string>
+    <string name="nj_bg_open">Open settings</string>
+    <string name="nj_bg_xiaomi">Xiaomi / Redmi / POCO:\n1. Autostart → turn on NJ Video\n2. Battery saver → NJ Video → “No restrictions”\n3. In recent apps, pull NJ Video down to lock it</string>
+    <string name="nj_bg_huawei">Huawei / Honor:\n1. App launch → NJ Video → manage manually\n2. Turn on auto-launch, secondary launch and run in background</string>
+    <string name="nj_bg_oppo">Oppo / Realme / OnePlus:\n1. Auto launch → turn on NJ Video\n2. Battery → NJ Video → allow background activity</string>
+    <string name="nj_bg_vivo">Vivo / iQOO:\n1. Background startup → turn on NJ Video\n2. Battery → high background power usage → NJ Video</string>
+    <string name="nj_bg_samsung">Samsung:\n1. Battery → background usage limits\n2. Make sure NJ Video is not in “Sleeping apps”\n3. App info → Battery → “Unrestricted”</string>
+    <string name="nj_bg_other">1. App info → Battery → “Unrestricted”\n2. If your phone has “Autostart”, turn it on for NJ Video</string>
 </resources>

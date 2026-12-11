@@ -47,6 +47,12 @@ object NjSmartDl {
     /** YouTube-Vorschaubild (16:9) mittig quadratisch zuschneiden – wie ein Album-Cover. */
     const val SQUARE_COVER = "ThumbnailsConvertor+FFmpeg_o:-c:v mjpeg -vf crop=\"'if(gt(ih,iw),iw,ih)':'if(gt(iw,ih),ih,iw)'\""
 
+    /** Höchstlänge des Dateinamens in Zeichen (arabisch = 2 Byte je Zeichen, Grenze 255 Byte). */
+    const val TRIM_NAME = 90
+
+    const val TRIM_SILENCE =
+        "ExtractAudio+ffmpeg_o:-af silenceremove=start_periods=1:start_duration=0.05:start_threshold=-50dB:stop_periods=-1:stop_duration=2.5:stop_threshold=-55dB"
+
     /** Für yt-dlp-Vorlagen unkritische Zeichen (auch für Dateinamen). */
     fun safe(s: String) = s.replace(Regex("""[/\\:*?"<>|%()\[\]{}]"""), " ").replace(Regex("""\s+"""), " ").trim()
 
@@ -56,6 +62,8 @@ object NjSmartDl {
         req.addOption("--fragment-retries", "10")
         req.addOption("--retry-sleep", "exp=1:20")
         req.addOption("--continue")
+        // 4.2.0: lange arabische Titel sprengen sonst die 255-Byte-Grenze für Dateinamen
+        req.addOption("--trim-filenames", TRIM_NAME.toString())
         val isMatch = audio && newTitle.isNotEmpty() && newTitle in matched
         if (audio && (cleanAudio() || isMatch)) {
             if (isMatch) req.addOption("--ppa", SQUARE_COVER)
@@ -66,6 +74,8 @@ object NjSmartDl {
             req.addCommands(listOf("--replace-in-metadata", "title", """\s*\|.*$""", ""))
             // „Künstler - Titel“ aufteilen (nur wenn der Titel so aufgebaut ist)
             req.addOption("--parse-metadata", "title:%(artist)s - %(title)s")
+            // 4.2.0 lückenlos: Stille am Anfang und am Ende entfernen (ohne areverse – auch lange Dateien sicher)
+            if (runCatching { NjSound.gapless.value }.getOrDefault(true)) req.addOption("--ppa", TRIM_SILENCE)
         }
         // Künstler aus dem Musikdienst übernehmen (Wert als Vorgabe einer leeren Vorlage)
         matchArtist[newTitle]?.takeIf { audio && newTitle.isNotEmpty() && it.isNotBlank() }?.let { artist ->
@@ -78,6 +88,21 @@ object NjSmartDl {
         }
     }
 
+    /** 4.2.0: Musik → „Audio/Künstler“, Videos → „Video/Webseite“ (abschaltbar; nicht bei eigenen Ordnern). */
+    fun subfolders() = runCatching { NJ_SMART_SUBFOLDERS.getBoolean(true) }.getOrDefault(true)
+
+    fun subfolder(audio: Boolean, title: String, uploader: String, site: String, template: String, enabled: Boolean = subfolders()): String? {
+        if (!enabled || template.contains('/')) return null
+        val name =
+            if (audio) {
+                val artist = matchArtist[title]?.split(',')?.firstOrNull()
+                    ?: title.replace(Regex(TITLE_NOISE), "").let { t -> t.indexOf(" - ").takeIf { it in 1..60 }?.let { t.substring(0, it) } }
+                    ?: uploader.removeSuffix(" - Topic").removeSuffix("VEVO").trim()
+                artist
+            } else site.removeSuffix("Tab").removeSuffix("Shorts")
+        return safe(name).take(40).trim().takeIf { it.isNotEmpty() && it.lowercase() != "generic" }
+    }
+
     /** Präfix für den Dateinamen bei Playlists: „01 - Titel“. */
     fun outputPrefix(playlistUrl: String, splitOrClip: Boolean): String =
         if (playlistUrl.isNotEmpty() && !splitOrClip && numbering()) "%(playlist_index)02d - " else ""
@@ -87,6 +112,7 @@ object NjSmartDl {
      * Formatfehler → einmal mit einfachem Format; sonst yt-dlp-Selbstheilung (3.4.0).
      */
     fun onFailure(taskId: String, throwable: Throwable, restart: () -> Unit) {
+        NjErrorLog.add(taskId, throwable)
         val err = NjError.of(throwable)
         if (err == NjError.Network && autoResume()) {
             val n = resumes.merge(taskId, 1, Int::plus) ?: 1

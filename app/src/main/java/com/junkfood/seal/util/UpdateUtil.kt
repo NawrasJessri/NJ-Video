@@ -61,9 +61,15 @@ object UpdateUtil {
                     else -> YoutubeDL.UpdateChannel.STABLE
                 }
 
-            YoutubeDL.getInstance()
-                .updateYoutubeDL(appContext = context, updateChannel = channel)
+            // 4.2.0: Sicherung vor dem Update – startet die neue Version nicht (abgebrochener Download), alte zurück
+            val backup = com.junkfood.seal.ui.page.nj.NjYtdlpGuard.backup(context)
+            runCatching { YoutubeDL.getInstance().updateYoutubeDL(appContext = context, updateChannel = channel) }
+                .getOrElse { e ->
+                    com.junkfood.seal.ui.page.nj.NjYtdlpGuard.restoreIfBroken(context, backup)
+                    throw e
+                }
                 .also {
+                    if (it == YoutubeDL.UpdateStatus.DONE) com.junkfood.seal.ui.page.nj.NjYtdlpGuard.restoreIfBroken(context, backup)
                     if (it == YoutubeDL.UpdateStatus.DONE) {
                         YoutubeDL.getInstance().version(context)?.let {
                             PreferenceUtil.encodeString(YT_DLP_VERSION, it)

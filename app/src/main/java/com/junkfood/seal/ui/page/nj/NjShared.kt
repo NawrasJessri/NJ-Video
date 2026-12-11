@@ -56,6 +56,7 @@ object NjBus {
 const val NJ_LAST_QUALITY = "nj_last_quality"
 const val NJ_SUBTITLES = "nj_subtitles"
 const val NJ_AUTO_FOLDERS = "nj_auto_folders"
+const val NJ_SMART_SUBFOLDERS = "nj_smart_subfolders"
 
 /** Arabische und deutsche Untertitel (auch automatisch erzeugte, ohne Übersetzungen). */
 const val NJ_SUBTITLE_LANGS = "ar,de,ar-orig,de-orig"

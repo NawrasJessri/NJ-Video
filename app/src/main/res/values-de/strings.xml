@@ -1268,4 +1268,16 @@
     <string name="nj_live_reading">Link wird gelesen…</string>
     <string name="nj_live_more">+%1$d weitere in der Warteschlange · antippen</string>
     <string name="nj_live_tap">Wird geladen · antippen zum Anzeigen</string>
+    <string name="nj_subfolders">In Ordner sortieren</string>
+    <string name="nj_subfolders_desc">Musik nach Künstler, Videos nach Webseite</string>
+    <string name="nj_bg_title">Im Hintergrund weiterarbeiten</string>
+    <string name="nj_bg_desc">Schritte für dein %1$s-Handy</string>
+    <string name="nj_bg_why">So laufen „Später laden“, automatisches Status-Sichern und lange Downloads zuverlässig.</string>
+    <string name="nj_bg_open">Einstellungen öffnen</string>
+    <string name="nj_bg_xiaomi">Xiaomi / Redmi / POCO:\n1. Autostart → NJ Video einschalten\n2. Akku-Sparmodus → NJ Video → „Keine Einschränkungen“\n3. In den letzten Apps NJ Video nach unten ziehen (sperren)</string>
+    <string name="nj_bg_huawei">Huawei / Honor:\n1. App-Start → NJ Video → manuell verwalten\n2. Autostart, sekundären Start und Ausführung im Hintergrund einschalten</string>
+    <string name="nj_bg_oppo">Oppo / Realme / OnePlus:\n1. Automatischer Start → NJ Video einschalten\n2. Akku → NJ Video → Hintergrundaktivität erlauben</string>
+    <string name="nj_bg_vivo">Vivo / iQOO:\n1. Hintergrundstart → NJ Video einschalten\n2. Akku → hoher Verbrauch im Hintergrund → NJ Video</string>
+    <string name="nj_bg_samsung">Samsung:\n1. Akku → Grenzen für Hintergrundnutzung\n2. NJ Video darf nicht bei „Inaktive Apps“ stehen\n3. App-Info → Akku → „Nicht eingeschränkt“</string>
+    <string name="nj_bg_other">1. App-Info → Akku → „Nicht eingeschränkt“\n2. Falls es „Autostart“ gibt, für NJ Video einschalten</string>
 </resources>

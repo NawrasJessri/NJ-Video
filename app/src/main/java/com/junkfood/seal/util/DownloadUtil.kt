@@ -762,6 +762,15 @@ object DownloadUtil {
                     if (subdirectoryExtractor) {
                         pathBuilder.append("/${videoInfo.extractorKey}")
                     }
+                    // 4.2.0: Unterordner – Musik nach Künstler, Videos nach Webseite
+                    else if (!privateDirectory)
+                        com.junkfood.seal.ui.page.nj.NjSmartDl.subfolder(
+                            audio = extractAudio || videoInfo.vcodec == "none",
+                            title = newTitle.ifEmpty { videoInfo.title },
+                            uploader = videoInfo.channel ?: videoInfo.uploader.orEmpty(),
+                            site = videoInfo.extractorKey,
+                            template = if (playlistItem != 0 && downloadPlaylist) "/" else outputTemplate,
+                        )?.let { pathBuilder.append("/").append(it) }
 
                     if (sdcard) {
                         addOption("-P", context.getSdcardTempDir(videoInfo.id).absolutePath)

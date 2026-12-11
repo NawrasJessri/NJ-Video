@@ -37,6 +37,13 @@ object NjReport {
                 appendLine((th.message ?: th.toString()).take(600))
             }
         }
+        // 4.2.0: dauerhaftes Fehlerprotokoll (letzte 20, bleibt auch nach Neustart)
+        val log = runCatching { NjErrorLog.text() }.getOrDefault("")
+        if (log.isNotBlank()) {
+            appendLine()
+            appendLine("Error log:")
+            appendLine(log.take(6000))
+        }
         if (extra.isNotBlank()) {
             appendLine()
             appendLine(extra.take(4000))
@@ -53,4 +60,25 @@ object NjReport {
                 .putExtra(Intent.EXTRA_TEXT, text(context, extra))
         context.startActivity(Intent.createChooser(send, context.getString(R.string.nj_report_title)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
+}
+
+/** 4.2.0: Letzte 20 Fehler (Zeit, Link, Meldung) in filesDir/nj_errors.txt – für „Problem melden“. */
+object NjErrorLog {
+    private const val MAX = 20
+    private fun file() = java.io.File(App.context.filesDir, "nj_errors.txt")
+
+    @Synchronized
+    fun add(where: String, t: Throwable) {
+        runCatching {
+            val time = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date())
+            val msg = (t.message ?: t.toString()).lines().filter { it.isNotBlank() }.takeLast(4).joinToString(" | ").take(400)
+            val entry = "[$time] ${where.take(160)}\n  $msg"
+            val old = if (file().exists()) file().readText().split("\n\n").filter { it.isNotBlank() } else emptyList()
+            file().writeText((old + entry).takeLast(MAX).joinToString("\n\n"))
+        }
+    }
+
+    fun text(): String = runCatching { if (file().exists()) file().readText() else "" }.getOrDefault("")
+
+    fun clear() = runCatching { file().delete() }
 }

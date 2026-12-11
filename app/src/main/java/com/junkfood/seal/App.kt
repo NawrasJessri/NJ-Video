@@ -55,7 +55,16 @@ import org.koin.core.context.startKoin
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
-class App : Application() {
+class App : Application(), coil.ImageLoaderFactory {
+    /** 4.2.0: Bilder sparsamer im Speicher (lange Listen mit Vorschaubildern), Platten-Cache für Cover. */
+    override fun newImageLoader(): coil.ImageLoader =
+        coil.ImageLoader.Builder(this)
+            .memoryCache { coil.memory.MemoryCache.Builder(this).maxSizePercent(0.15).build() }
+            .diskCache { coil.disk.DiskCache.Builder().directory(cacheDir.resolve("nj_images")).maxSizeBytes(120L * 1024 * 1024).build() }
+            .allowRgb565((getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager).isLowRamDevice)
+            .crossfade(true)
+            .build()
+
     override fun onCreate() {
         super.onCreate()
         MMKV.initialize(this)

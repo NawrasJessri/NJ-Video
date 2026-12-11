@@ -236,3 +236,34 @@ object NjHabits {
         }
     }.getOrNull()
 }
+
+/** 4.2.0: yt-dlp-Update absichern – bei kaputter neuer Version (Netzabbruch) die vorherige wiederherstellen. */
+object NjYtdlpGuard {
+    private fun current(context: Context): java.io.File? =
+        java.io.File(context.noBackupFilesDir, "youtubedl-android").takeIf { it.exists() }
+            ?.walkTopDown()?.maxDepth(4)?.firstOrNull { it.isFile && it.name == "yt-dlp" }
+
+    fun backup(context: Context): java.io.File? =
+        runCatching {
+                val f = current(context) ?: return null
+                val b = java.io.File(context.filesDir, "nj_ytdlp_backup")
+                f.copyTo(b, overwrite = true)
+                b
+            }
+            .getOrNull()
+
+    /** Startet yt-dlp noch? (`--version`) */
+    fun works(): Boolean =
+        runCatching {
+                val r = com.yausername.youtubedl_android.YoutubeDLRequest(emptyList<String>())
+                r.addOption("--version")
+                com.yausername.youtubedl_android.YoutubeDL.getInstance().execute(r, "nj_version_check").out.trim().matches(Regex("""\d{4}\.\d{2}\.\d{2}.*"""))
+            }
+            .getOrDefault(false)
+
+    fun restoreIfBroken(context: Context, backup: java.io.File?) {
+        backup ?: return
+        if (works()) return
+        runCatching { current(context)?.let { backup.copyTo(it, overwrite = true) } }
+    }
+}

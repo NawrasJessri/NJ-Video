@@ -36,7 +36,7 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.LibraryMusic
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.QueueMusic
+import androidx.compose.material.icons.automirrored.outlined.QueueMusic
 import androidx.compose.material.icons.outlined.RemoveCircleOutline
 import androidx.compose.material.icons.outlined.Shuffle
 import androidx.compose.material3.AlertDialog
@@ -181,7 +181,7 @@ fun NjLibraryPage(bottomPadding: Dp, onOpenPlayer: (String, String) -> Unit, onO
             item {
                 GlassCard(Modifier.fillMaxWidth()) {
                     Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        GlassIcon(Icons.Outlined.QueueMusic, GlassTint.Teal, size = 40.dp)
+                        GlassIcon(Icons.AutoMirrored.Outlined.QueueMusic, GlassTint.Teal, size = 40.dp)
                         Text(stringResource(R.string.nj_lists_empty), color = c.inkSoft, fontSize = 13.5.sp, modifier = Modifier.padding(start = 12.dp))
                     }
                 }
@@ -200,7 +200,7 @@ fun NjLibraryPage(bottomPadding: Dp, onOpenPlayer: (String, String) -> Unit, onO
                                         .background(Brush.linearGradient(listOf(listTint(pl.id).c1, listTint(pl.id).c2))),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    Icon(if (pl.id == NjFavSongs.ID) Icons.Filled.Favorite else Icons.Outlined.QueueMusic, null, tint = Color.White, modifier = Modifier.size(42.dp))
+                                    Icon(if (pl.id == NjFavSongs.ID) Icons.Filled.Favorite else Icons.AutoMirrored.Outlined.QueueMusic, null, tint = Color.White, modifier = Modifier.size(42.dp))
                                 }
                                 Text(pl.name, color = c.ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
                                 Text(context.resources.getQuantityString(R.plurals.nj_music_count, pl.paths.size, pl.paths.size), color = c.inkSoft, fontSize = 12.sp)
@@ -325,7 +325,7 @@ private fun NjListDetail(id: String, all: List<NjTrack>, bottomPadding: Dp, onBa
         }
         item {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 6.dp)) {
-                ListTile(tint, smart?.let { smartIcon(it) } ?: if (id == NjFavSongs.ID) Icons.Filled.Favorite else if (isAll) Icons.Outlined.LibraryMusic else Icons.Outlined.QueueMusic, 92)
+                ListTile(tint, smart?.let { smartIcon(it) } ?: if (id == NjFavSongs.ID) Icons.Filled.Favorite else if (isAll) Icons.Outlined.LibraryMusic else Icons.AutoMirrored.Outlined.QueueMusic, 92)
                 Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
                     Text(name, color = c.ink, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(context.resources.getQuantityString(R.plurals.nj_music_count, tracks.size, tracks.size), color = c.inkSoft, fontSize = 13.sp)

@@ -225,7 +225,7 @@ object NjTrackMeta {
                             val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
                             BitmapFactory.decodeByteArray(bytes, 0, bytes.size, o)
                             var s = 1
-                            while (o.outWidth / (s * 2) >= 512) s *= 2
+                            while (o.outWidth / (s * 2) >= 480) s *= 2
                             BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = s })
                         }
                     val base = fallback ?: NjLibrary.trackFor(path)

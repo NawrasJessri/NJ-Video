@@ -62,7 +62,7 @@ import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.QueueMusic
+import androidx.compose.material.icons.automirrored.outlined.QueueMusic
 import androidx.compose.material.icons.outlined.Repeat
 import androidx.compose.material.icons.outlined.RepeatOne
 import androidx.compose.material.icons.outlined.Shuffle
@@ -874,7 +874,7 @@ fun NjAddToListSheet(paths: List<String>, onDismiss: () -> Unit) {
                     .padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                GlassIcon(Icons.Outlined.QueueMusic, listTint(pl.id), size = 36.dp)
+                GlassIcon(Icons.AutoMirrored.Outlined.QueueMusic, listTint(pl.id), size = 36.dp)
                 Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                     Text(pl.name, color = c.ink, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(context.resources.getQuantityString(R.plurals.nj_music_count, pl.paths.size, pl.paths.size), color = c.inkSoft, fontSize = 12.sp)

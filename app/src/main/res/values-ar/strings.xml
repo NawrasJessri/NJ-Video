@@ -1283,4 +1283,16 @@
     <string name="nj_live_reading">نقرأ الرابط…</string>
     <string name="nj_live_more">+%1$d أخرى في الانتظار · اضغط للعرض</string>
     <string name="nj_live_tap">يجري التنزيل · اضغط للعرض</string>
+    <string name="nj_subfolders">ترتيب في مجلدات</string>
+    <string name="nj_subfolders_desc">الموسيقى حسب الفنان والفيديو حسب الموقع</string>
+    <string name="nj_bg_title">العمل في الخلفية بدون توقف</string>
+    <string name="nj_bg_desc">خطوات خاصة بهاتف %1$s</string>
+    <string name="nj_bg_why">هكذا يعمل «لاحقاً» وحفظ الحالات تلقائياً والتنزيلات الطويلة دون توقف.</string>
+    <string name="nj_bg_open">افتح الإعدادات</string>
+    <string name="nj_bg_xiaomi">شاومي / ريدمي / بوكو:\n1. التشغيل التلقائي ← فعّل NJ Video\n2. توفير البطارية ← NJ Video ← «بلا قيود»\n3. في التطبيقات الأخيرة اسحب NJ Video للأسفل لقفله</string>
+    <string name="nj_bg_huawei">هواوي / هونر:\n1. تشغيل التطبيقات ← NJ Video ← إدارة يدوية\n2. فعّل التشغيل التلقائي والتشغيل الثانوي والعمل في الخلفية</string>
+    <string name="nj_bg_oppo">أوبو / ريلمي / ون بلس:\n1. التشغيل التلقائي ← فعّل NJ Video\n2. البطارية ← NJ Video ← اسمح بالعمل في الخلفية</string>
+    <string name="nj_bg_vivo">فيفو / iQOO:\n1. التشغيل في الخلفية ← فعّل NJ Video\n2. البطارية ← استهلاك عالٍ في الخلفية ← NJ Video</string>
+    <string name="nj_bg_samsung">سامسونج:\n1. البطارية ← حدود الاستخدام في الخلفية\n2. تأكد أن NJ Video ليس في «التطبيقات النائمة»\n3. معلومات التطبيق ← البطارية ← «غير مقيّد»</string>
+    <string name="nj_bg_other">1. معلومات التطبيق ← البطارية ← «غير مقيّد»\n2. إن وُجد «التشغيل التلقائي» فعّله لـ NJ Video</string>
 </resources>

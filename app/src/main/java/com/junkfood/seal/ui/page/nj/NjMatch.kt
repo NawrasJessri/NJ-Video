@@ -745,14 +745,14 @@ private fun CandidateRow(cand: NjMatch.Candidate, highlight: Boolean, onClick: (
 private fun MatchList(s: NjMatch.Source, downloader: DownloaderV2, onDone: () -> Unit) {
     val c = LocalGlassColors.current
     val context = LocalContext.current
-    val songs = remember(s) { s.songs.take(100) }
+    val songs = remember(s) { s.songs.take(500) }
     val results = remember(s) { mutableStateListOf<NjMatch.Candidate?>().apply { repeat(songs.size) { add(null) } } }
     val options = remember(s) { mutableStateListOf<List<NjMatch.Candidate>>().apply { repeat(songs.size) { add(emptyList()) } } }
     var open by remember(s) { mutableIntStateOf(-1) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val done = remember(s) { mutableStateListOf<Boolean>().apply { repeat(songs.size) { add(false) } } }
     LaunchedEffect(s) {
-        val gate = Semaphore(2)
+        val gate = Semaphore(3)
         coroutineScope {
             songs.indices.map { i ->
                 async(Dispatchers.IO) {
