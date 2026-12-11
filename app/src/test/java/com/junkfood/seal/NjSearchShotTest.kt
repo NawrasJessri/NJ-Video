@@ -47,10 +47,12 @@ class NjSearchShotTest {
 
     @Test
     fun results() {
+        NjShotLang.apply()
+        val t = NjShotLang::t
         val hits = listOf(
-            NjSearch.Hit("u1", "درس ألماني A2 – الأفعال المنفصلة", "قناة تعليمية", 768, null),
-            NjSearch.Hit("u2", "قواعد A2 خلال 20 دقيقة", "قناة", 1205, null),
-            NjSearch.Hit("u3", "محادثة عند الطبيب – A2", "قناة", 511, null),
+            NjSearch.Hit("u1", t("درس ألماني A2 – الأفعال المنفصلة", "Deutsch A2 – trennbare Verben", "German A2 – separable verbs"), t("قناة تعليمية", "Lernkanal", "Learning channel"), 768, null),
+            NjSearch.Hit("u2", t("قواعد A2 خلال 20 دقيقة", "A2-Grammatik in 20 Minuten", "A2 grammar in 20 minutes"), t("قناة", "Kanal", "Channel"), 1205, null),
+            NjSearch.Hit("u3", t("محادثة عند الطبيب – A2", "Beim Arzt – Dialog A2", "At the doctor – A2 dialogue"), t("قناة", "Kanal", "Channel"), 511, null),
         )
         ActivityScenario.launch(ComponentActivity::class.java).use { sc ->
             sc.onActivity { a ->
@@ -69,7 +71,7 @@ class NjSearchShotTest {
                 val v = a.window.decorView
                 val bmp = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888)
                 v.draw(Canvas(bmp))
-                File("build/nj-shots").apply { mkdirs() }.resolve("search_results.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                File("build/nj-shots").apply { mkdirs() }.resolve(NjShotLang.n("search_results.png")).outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
             }
         }
     }

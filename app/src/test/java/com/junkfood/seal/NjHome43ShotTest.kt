@@ -178,4 +178,6 @@ class NjHome43ShotTest {
     @Test @Config(qualifiers = "+ar-ldrtl") fun arabic() = shots("ar")
 
     @Test @Config(qualifiers = "+de") fun german() = shots("de")
+
+    @Test @Config(qualifiers = "+en") fun english() = shots("en")
 }

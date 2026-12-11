@@ -96,7 +96,7 @@ class NjPolishShotTest {
             1 ->
                 GlassBackground {
                     Column(Modifier.fillMaxSize().statusBarsPadding().padding(18.dp)) {
-                        NjSettingsSearch(if (java.util.Locale.getDefault().language == "ar") "ترجم" else "über", {}, {})
+                        NjSettingsSearch(when (java.util.Locale.getDefault().language) { "ar" -> "ترجم"; "de" -> "über"; else -> "about" }, {}, {})
                     }
                 }
             2 -> NjSealSkin { SealLike() }
@@ -158,4 +158,6 @@ class NjPolishShotTest {
     @Test @Config(qualifiers = "+ar-ldrtl") fun arabic() = shots("p_ar")
 
     @Test @Config(qualifiers = "+de") fun german() = shots("p_de")
+
+    @Test @Config(qualifiers = "+en") fun english() = shots("p_en")
 }

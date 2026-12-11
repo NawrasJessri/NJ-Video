@@ -56,7 +56,7 @@ import org.robolectric.annotation.GraphicsMode
 @Config(application = NjTestApp::class, sdk = [34], qualifiers = "ar-ldrtl-w400dp-h860dp-xxhdpi")
 class NjMusicShotTest {
     private val path = "/sdcard/Music/demo.mp3"
-    private val lrc = """
+    private val lrcAr = """
         [00:00.00] ♪
         [00:04.10] على ضوء القمر نمشي
         [00:08.30] والطريق يغني معنا
@@ -67,6 +67,29 @@ class NjMusicShotTest {
         [00:29.30] نغني سوا للنجوم
         [00:33.50] والليل يسمع ويغني
     """.trimIndent()
+    private val lrc = NjShotLang.t(lrcAr, """
+        [00:00.00] ♪
+        [00:04.10] Im Mondlicht gehen wir
+        [00:08.30] die Straße singt mit uns
+        [00:12.50] jeder Schritt ein kleiner Traum
+        [00:16.70] den wir selber schreiben
+        [00:20.90] heim im ersten Morgenlicht
+        [00:25.10] und das Herz lacht wieder
+        [00:29.30] wir singen für die Sterne
+        [00:33.50] und die Nacht singt mit
+    """.trimIndent(), """
+        [00:00.00] ♪
+        [00:04.10] We walk in the moonlight
+        [00:08.30] the road is singing with us
+        [00:12.50] every step a little dream
+        [00:16.70] we write it with our hands
+        [00:20.90] home again at dawn
+        [00:25.10] and the heart laughs once more
+        [00:29.30] we sing to the stars
+        [00:33.50] and the night sings along
+    """.trimIndent())
+    private val song = NjShotLang.t("أغنية تجريبية", "Demo-Lied", "Demo song")
+    private val artist = NjShotLang.t("فنان تجريبي", "Demo-Künstler", "Demo artist")
 
     private fun cover(): Bitmap {
         val b = Bitmap.createBitmap(400, 400, Bitmap.Config.ARGB_8888)
@@ -79,11 +102,12 @@ class NjMusicShotTest {
 
     @Before
     fun setup() {
+        NjShotLang.apply()
         App.context = ApplicationProvider.getApplicationContext()
         NjMusicDebug.offline = true
         NjLyrics.save(path, lrc)
-        NjTrackMeta.put(path, NjTrackMeta.Info("أغنية تجريبية", "فنان تجريبي", 214_000, cover()))
-        NjMusic.now.value = NjMusic.Now(path, "أغنية تجريبية", "فنان تجريبي")
+        NjTrackMeta.put(path, NjTrackMeta.Info(song, artist, 214_000, cover()))
+        NjMusic.now.value = NjMusic.Now(path, song, artist)
         NjMusic.playing.value = true
         NjMusic.requested = path
     }
@@ -118,7 +142,7 @@ class NjMusicShotTest {
                 val v = a.window.decorView
                 val bmp = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888)
                 v.draw(Canvas(bmp))
-                File("build/nj-shots").apply { mkdirs() }.resolve("$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                File("build/nj-shots").apply { mkdirs() }.resolve(NjShotLang.n("$name.png")).outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
             }
         }
     }
@@ -130,7 +154,7 @@ class NjMusicShotTest {
         if (!com.junkfood.seal.ui.page.nj.NjFavSongs.isFav(path)) com.junkfood.seal.ui.page.nj.NjFavSongs.toggle(path)
         com.junkfood.seal.ui.page.nj.NjSleep.start(30)
         try {
-            shoot("music_player") { NjMusicPlayerPage(path, "أغنية تجريبية") {} }
+            shoot("music_player") { NjMusicPlayerPage(path, song) {} }
         } finally {
             com.junkfood.seal.ui.page.nj.NjSleep.cancel()
         }
@@ -141,7 +165,7 @@ class NjMusicShotTest {
         NjMusicDebug.pos = 14_600
         NjMusicDebug.karaoke = true
         try {
-            shoot("music_karaoke") { NjMusicPlayerPage(path, "أغنية تجريبية") {} }
+            shoot("music_karaoke") { NjMusicPlayerPage(path, song) {} }
         } finally {
             NjMusicDebug.karaoke = false
         }
@@ -152,7 +176,7 @@ class NjMusicShotTest {
         NjMusicDebug.pos = 13_200
         NjMusicDebug.drive = true
         try {
-            shoot("music_drive") { NjMusicPlayerPage(path, "أغنية تجريبية") {} }
+            shoot("music_drive") { NjMusicPlayerPage(path, song) {} }
         } finally {
             NjMusicDebug.drive = false
         }
@@ -161,14 +185,14 @@ class NjMusicShotTest {
     @Test
     fun library() {
         NjLibrary.setForTest(
-            listOf(NjTrack(path, "أغنية تجريبية", "فنان تجريبي"), NjTrack("/b.mp3", "درس ألماني A2", "قناة تعليمية"), NjTrack("/c.mp3", "بودكاست الصباح", ""))
+            listOf(NjTrack(path, song, artist), NjTrack("/b.mp3", NjShotLang.t("درس ألماني A2", "Deutsch A2 – Lektion 5", "German A2 – lesson 5"), NjShotLang.t("قناة تعليمية", "Lernkanal", "Learning channel")), NjTrack("/c.mp3", NjShotLang.t("بودكاست الصباح", "Morgen-Podcast", "Morning podcast"), ""))
         )
         com.junkfood.seal.ui.page.nj.NjPlays.setForTest(mapOf(path to com.junkfood.seal.ui.page.nj.NjPlay(5, System.currentTimeMillis()), "/b.mp3" to com.junkfood.seal.ui.page.nj.NjPlay(2, System.currentTimeMillis())))
         NjPlaylists.load()
         if (NjPlaylists.all.value.none { it.id != com.junkfood.seal.ui.page.nj.NjFavSongs.ID }) {
-            NjPlaylists.create("السيارة 🚗", listOf(path, "/b.mp3"))
-            NjPlaylists.create("دروس", listOf("/b.mp3"))
-            NjPlaylists.create("هدوء المساء", listOf(path, "/c.mp3", "/b.mp3"))
+            NjPlaylists.create(NjShotLang.t("السيارة 🚗", "Auto 🚗", "Car 🚗"), listOf(path, "/b.mp3"))
+            NjPlaylists.create(NjShotLang.t("دروس", "Lernen", "Lessons"), listOf("/b.mp3"))
+            NjPlaylists.create(NjShotLang.t("هدوء المساء", "Ruhiger Abend", "Calm evening"), listOf(path, "/c.mp3", "/b.mp3"))
         }
         shoot("music_library") {
             Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF101A2E), Color(0xFF1A1438), Color(0xFF0B2A33))))) {

@@ -20,6 +20,7 @@ import org.robolectric.annotation.GraphicsMode
 class NjFbLayoutTest {
     @Test
     fun webViewHasHeight() {
+        NjShotLang.apply()
         ActivityScenario.launch(NjFbStoriesActivity::class.java).use { sc ->
             sc.onActivity { a ->
                 val root = a.window.decorView
@@ -39,7 +40,7 @@ class NjFbLayoutTest {
                 assertTrue("Platz $free", free > parent.height / 2)
                 val bmp = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
                 root.draw(Canvas(bmp))
-                File("build/nj-shots").apply { mkdirs() }.resolve("fb_stories.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                File("build/nj-shots").apply { mkdirs() }.resolve(NjShotLang.n("fb_stories.png")).outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
             }
         }
     }

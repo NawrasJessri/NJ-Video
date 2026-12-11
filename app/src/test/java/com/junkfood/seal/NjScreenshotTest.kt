@@ -214,6 +214,8 @@ class NjScreenshotTest {
 
     @Test @Config(qualifiers = "+de") fun german() = shots("de")
 
+    @Test @Config(qualifiers = "+en") fun english() = shots("en")
+
 }
 
 class NjTestApp : Application() {
