@@ -62,6 +62,7 @@ object NjSleep {
 object NjFade {
     private const val PREF = "nj_music_fade"
     val choices = listOf(0, 3, 6, 10)
+    const val MAX = 12
     val seconds = MutableStateFlow(runCatching { PREF.getInt(0) }.getOrDefault(0))
 
     fun set(sec: Int) {
@@ -70,11 +71,11 @@ object NjFade {
     }
 
     /** Lautstärke-Faktor an Stelle [pos] eines Liedes der Länge [dur]. */
-    fun factor(pos: Long, dur: Long, sec: Int = seconds.value): Float {
+    fun factor(pos: Long, dur: Long, sec: Int = seconds.value, fadeIn: Boolean = true, fadeOut: Boolean = true): Float {
         if (sec <= 0 || dur <= 0 || dur < sec * 4000L) return 1f
         val f = sec * 1000f
-        val fadeIn = (pos / f).coerceIn(0f, 1f)
-        val fadeOut = ((dur - pos) / f).coerceIn(0f, 1f)
+        val fadeIn = if (fadeIn) (pos / f).coerceIn(0f, 1f) else 1f
+        val fadeOut = if (fadeOut) ((dur - pos) / f).coerceIn(0f, 1f) else 1f
         // weiche Kurve statt linear
         val v = minOf(fadeIn, fadeOut)
         return (v * v * (3 - 2 * v)).coerceIn(0.02f, 1f)
@@ -179,4 +180,26 @@ object NjSmart {
                     .sortedBy { plays[it.path]?.last ?: 0L }
                     .take(LIMIT)
         }
+}
+
+/** Album eines Titels (für lückenloses Abspielen ohne Überblenden). */
+object NjAlbum {
+    private val cache = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    fun of(path: String): String =
+        cache.getOrPut(path) {
+            if (NjStream.isStream(path)) return@getOrPut ""
+            runCatching {
+                    val r = android.media.MediaMetadataRetriever()
+                    try {
+                        if (path.startsWith("content://")) r.setDataSource(App.context, android.net.Uri.parse(path)) else r.setDataSource(path)
+                        r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_ALBUM).orEmpty()
+                    } finally {
+                        r.release()
+                    }
+                }
+                .getOrDefault("")
+        }
+
+    fun same(a: String?, b: String?) = !a.isNullOrBlank() && !b.isNullOrBlank() && a.trim().equals(b.trim(), ignoreCase = true)
 }

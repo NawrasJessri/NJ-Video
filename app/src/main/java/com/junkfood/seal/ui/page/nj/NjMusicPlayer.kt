@@ -1,5 +1,12 @@
 package com.junkfood.seal.ui.page.nj
 
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import kotlinx.coroutines.launch
+import androidx.compose.material.icons.outlined.Radio
+import androidx.compose.material.icons.outlined.SurroundSound
+import androidx.compose.material.icons.outlined.Download
 import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -157,8 +164,9 @@ private fun rememberMusicUi(): MusicUi? {
     val context = LocalContext.current
     val now by NjMusic.now.collectAsState()
     val n = now ?: return null
+    val cv by NjStream.coverVersion.collectAsState()
     val info by
-        produceState<NjTrackMeta.Info?>(null, n.path) {
+        produceState<NjTrackMeta.Info?>(null, n.path, cv) {
             value = withContext(Dispatchers.IO) { NjTrackMeta.read(context, n.path, NjTrack(n.path, n.title, n.artist)) }
         }
     val accentInt = remember(info) { NjTrackMeta.accent(info?.cover) }
@@ -241,6 +249,9 @@ fun NjMusicPlayerPage(path: String, title: String, onBack: () -> Unit) {
     var karaoke by remember { mutableStateOf(NjMusicDebug.karaoke) }
     var drive by remember { mutableStateOf(NjMusicDebug.drive) }
     var eqSheet by remember { mutableStateOf(false) }
+    var soundSheet by remember { mutableStateOf(false) }
+    var radioSheet by remember { mutableStateOf(false) }
+    val downloader: com.junkfood.seal.download.DownloaderV2 = org.koin.compose.koinInject()
     var toolsSheet by remember { mutableStateOf(false) }
     var addSheet by remember { mutableStateOf(false) }
     var sleepSheet by remember { mutableStateOf(false) }
@@ -289,7 +300,15 @@ fun NjMusicPlayerPage(path: String, title: String, onBack: () -> Unit) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 AnimatedContent(showLyrics to (lyrics is LyricsUi.Found), transitionSpec = { fadeIn(tween(300)) togetherWith fadeOut(tween(200)) }, label = "view") { (wantLyrics, has) ->
                     if (wantLyrics && has) LyricsView((lyrics as? LyricsUi.Found)?.lyrics, pos) { NjMusic.seekTo(context, it) }
-                    else CoverView(ui, if (wantLyrics) lyrics else null, onRetry = { retry++ })
+                    else CoverView(ui, if (wantLyrics) lyrics else null, onRetry = { retry++ }, onDoubleTap = {
+                        ui?.let { u ->
+                            if (NjStream.isStream(u.path)) return@let
+                            NjPlaylists.load()
+                            val fav = NjPlaylists.get(NjFavSongs.ID)?.paths?.contains(u.path) == true
+                            if (!fav) NjFavSongs.toggle(u.path)
+                            ToastUtil.makeToast(context.getString(R.string.nj_fav_added))
+                        }
+                    })
                 }
             }
             // Titelzeile mit Karaoke-Knopf
@@ -355,11 +374,24 @@ fun NjMusicPlayerPage(path: String, title: String, onBack: () -> Unit) {
                     }
                 }
             }
-            // Zusatz: Equalizer · Zur Liste · Fahrmodus
+            // 4.2: Radio aus diesem Lied
+            val isStream = NjStream.isStream(ui?.path)
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Pill(Icons.Outlined.Radio, stringResource(R.string.nj_radio_button), false, Modifier.weight(1f)) { if (ui != null) radioSheet = true }
+                if (isStream)
+                    Pill(Icons.Outlined.Download, stringResource(R.string.nj_stream_download), true, Modifier.weight(1f)) {
+                        ui?.let { u ->
+                            NjAutoList.download(downloader, NjStream.known(u.path) ?: NjTrack(u.path, u.title, u.artist))
+                            ToastUtil.makeToast(context.getString(R.string.nj_match_queued, 1))
+                        }
+                    }
+            }
+            // Zusatz: Ton · Zur Liste · Schlaf-Timer
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 val eqOn by NjEq.enabled.collectAsState()
-                Pill(Icons.Outlined.Equalizer, stringResource(R.string.nj_eq), eqOn, Modifier.weight(1f)) { eqSheet = true }
-                Pill(Icons.AutoMirrored.Outlined.PlaylistAdd, stringResource(R.string.nj_add_to_playlist), false, Modifier.weight(1f)) { addSheet = true }
+                val normOn by NjSound.normalize.collectAsState()
+                Pill(Icons.Outlined.SurroundSound, stringResource(R.string.nj_snd_short), eqOn || normOn, Modifier.weight(1f)) { soundSheet = true }
+                if (!isStream) Pill(Icons.AutoMirrored.Outlined.PlaylistAdd, stringResource(R.string.nj_add_to_playlist), false, Modifier.weight(1f)) { addSheet = true }
                 val sleepAt by NjSleep.endAt.collectAsState()
                 val sleepEnd by NjSleep.endOfTrack.collectAsState()
                 val sleepText = when {
@@ -382,6 +414,8 @@ fun NjMusicPlayerPage(path: String, title: String, onBack: () -> Unit) {
     }
 
     if (eqSheet) NjEqSheet { eqSheet = false }
+    if (soundSheet) NjSoundSheet(onDismiss = { soundSheet = false }, onOpenEq = { soundSheet = false; eqSheet = true })
+    if (radioSheet) ui?.let { u -> NjRadioSheet(NjStream.known(u.path) ?: NjTrack(u.path, u.title, u.artist)) { radioSheet = false } }
     if (sleepSheet) NjSleepSheet { sleepSheet = false }
     if (addSheet) ui?.let { u -> NjAddToListSheet(listOf(u.path)) { addSheet = false } }
     if (toolsSheet)
@@ -406,15 +440,6 @@ fun NjMusicPlayerPage(path: String, title: String, onBack: () -> Unit) {
                         ) {
                             Text((if (s % 1f == 0f) s.toInt().toString() else s.toString()) + "×", color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
                         }
-                    }
-                }
-            }
-            val fadeSec by NjFade.seconds.collectAsState()
-            SheetHeader(Icons.Outlined.GraphicEq, if (fadeSec > 0) GlassTint.Teal else GlassTint.Violet, stringResource(R.string.nj_fade), stringResource(R.string.nj_fade_desc))
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    NjFade.choices.forEach { sec ->
-                        ChoiceChip(if (sec == 0) stringResource(R.string.nj_off) else stringResource(R.string.nj_seconds_short, sec), sec == fadeSec, Modifier.weight(1f)) { NjFade.set(sec) }
                     }
                 }
             }
@@ -491,9 +516,38 @@ fun Thumb(cover: Bitmap?, size: Int, corner: Int = 12) {
 }
 
 @Composable
-private fun CoverView(ui: MusicUi?, lyrics: LyricsUi?, onRetry: () -> Unit) {
+private fun CoverView(ui: MusicUi?, lyrics: LyricsUi?, onRetry: () -> Unit, onDoubleTap: () -> Unit = {}) {
+    // 4.2: Cover „fliegt“ beim Öffnen weich herein; Doppeltipp = Lieblingslied mit Herz
+    val enter = remember { androidx.compose.animation.core.Animatable(.82f) }
+    LaunchedEffect(Unit) { enter.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = .62f, stiffness = 260f)) }
+    val burst = remember { androidx.compose.animation.core.Animatable(0f) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     Column(Modifier.fillMaxSize().padding(horizontal = 36.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Box(Modifier.widthIn(max = 320.dp).fillMaxWidth().aspectRatio(1f)) { ThumbFill(ui?.cover) }
+        Box(
+            Modifier.widthIn(max = 320.dp).fillMaxWidth().aspectRatio(1f)
+                .graphicsLayer { scaleX = enter.value; scaleY = enter.value; alpha = ((enter.value - .82f) / .18f).coerceIn(0f, 1f) }
+                .pointerInput(ui?.path) {
+                    detectTapGestures(onDoubleTap = {
+                        onDoubleTap()
+                        scope.launch {
+                            burst.snapTo(0f)
+                            burst.animateTo(1f, tween(650))
+                        }
+                    })
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            ThumbFill(ui?.cover)
+            val b = burst.value
+            if (b in 0.01f..0.99f)
+                Icon(
+                    Icons.Filled.Favorite, null, tint = Color(0xFFFF5A7A),
+                    modifier = Modifier.size(110.dp).graphicsLayer {
+                        val sc = if (b < .35f) b / .35f * 1.2f else 1.2f - (b - .35f) * .3f
+                        scaleX = sc; scaleY = sc; alpha = if (b < .7f) 1f else (1f - b) / .3f
+                    },
+                )
+        }
         when (lyrics) {
             LyricsUi.Loading -> Text(stringResource(R.string.nj_lyrics_loading), color = Color.White.copy(.75f), fontSize = 14.sp, modifier = Modifier.padding(top = 18.dp))
             LyricsUi.None ->
@@ -871,7 +925,8 @@ fun NjMiniPlayer(modifier: Modifier = Modifier, onOpen: (String, String) -> Unit
     val now by NjMusic.now.collectAsState()
     val playing by NjMusic.playing.collectAsState()
     val n = now ?: return
-    val info by produceState<NjTrackMeta.Info?>(null, n.path) {
+    val cv by NjStream.coverVersion.collectAsState()
+    val info by produceState<NjTrackMeta.Info?>(null, n.path, cv) {
         value = withContext(Dispatchers.IO) { NjTrackMeta.read(context, n.path, NjTrack(n.path, n.title, n.artist)) }
     }
     var progress by remember { mutableFloatStateOf(0f) }
@@ -883,9 +938,25 @@ fun NjMiniPlayer(modifier: Modifier = Modifier, onOpen: (String, String) -> Unit
         }
     }
     val shape = RoundedCornerShape(22.dp)
+    val stream = NjStream.isStream(n.path)
+    val buffering by NjMusic.buffering.collectAsState()
+    val downloader: com.junkfood.seal.download.DownloaderV2 = org.koin.compose.koinInject()
+    // 4.2: nach oben wischen öffnet den großen Player (folgt dem Finger)
+    var drag by remember { mutableFloatStateOf(0f) }
+    val lift by androidx.compose.animation.core.animateFloatAsState(drag, label = "lift")
     Column(
         modifier.padding(horizontal = 14.dp)
             .fillMaxWidth()
+            .graphicsLayer { translationY = lift; scaleX = 1f - (-lift / 2000f).coerceIn(0f, .04f); scaleY = scaleX }
+            .pointerInput(n.path) {
+                detectVerticalDragGestures(
+                    onDragEnd = {
+                        if (drag < -60f) onOpen(n.path, n.title)
+                        drag = 0f
+                    },
+                    onDragCancel = { drag = 0f },
+                ) { _, dy: Float -> drag = (drag + dy).coerceIn(-160f, 30f) }
+            }
             .clip(shape)
             .background(c.glassStrong)
             .border(1.dp, c.stroke, shape)
@@ -895,8 +966,21 @@ fun NjMiniPlayer(modifier: Modifier = Modifier, onOpen: (String, String) -> Unit
             Thumb(info?.cover, 42, 12)
             Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
                 Text(info?.title ?: n.title, color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(info?.artist ?: n.artist, color = c.inkSoft, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (stream)
+                    Text(
+                        (if (buffering) "⏳ " else "📡 ") + stringResource(R.string.nj_stream_live),
+                        color = GlassPalette.Teal, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
+                else Text(info?.artist ?: n.artist, color = c.inkSoft, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
+            if (stream)
+                Box(
+                    Modifier.size(40.dp).clip(CircleShape).background(GlassPalette.Teal.copy(alpha = .2f)).clickable {
+                        NjAutoList.download(downloader, NjStream.known(n.path) ?: NjTrack(n.path, n.title, n.artist))
+                        com.junkfood.seal.util.ToastUtil.makeToast(context.getString(R.string.nj_match_queued, 1))
+                    },
+                    contentAlignment = Alignment.Center,
+                ) { Icon(Icons.Outlined.Download, stringResource(R.string.nj_stream_download), tint = GlassPalette.Teal, modifier = Modifier.size(22.dp)) }
             Box(Modifier.size(42.dp).clip(CircleShape).background(Brush.linearGradient(listOf(GlassTint.Gold.c1, GlassTint.Gold.c2))).clickable { NjMusic.toggle(context) }, contentAlignment = Alignment.Center) {
                 Icon(if (playing) Icons.Outlined.Pause else Icons.Outlined.PlayArrow, null, tint = Color.White)
             }

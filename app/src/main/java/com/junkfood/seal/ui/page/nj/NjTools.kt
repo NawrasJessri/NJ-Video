@@ -472,12 +472,12 @@ private fun NjTrimSheet(info: DownloadedVideoInfo, tool: NjTool, onDismiss: () -
                             context,
                             ss + listOf("-map", "0:v:0", "-map", "0:a:0?", "-c:v", "libx264", "-preset", "veryfast", "-crf", "22",
                                 "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", f.absolutePath),
-                            d, progress,
+                            d, onProgress = progress,
                         ) to f
                     }
                     NjOut.Audio -> {
                         val f = uniqueFile(File(App.audioDownloadDir, "NJ Tools").apply { mkdirs() }, "$base – ${fmtTime(s)}", "mp3")
-                        NjFfmpeg.run(context, ss + listOf("-vn", "-c:a", "libmp3lame", "-q:a", "2", f.absolutePath), d, progress) to f
+                        NjFfmpeg.run(context, ss + listOf("-vn", "-c:a", "libmp3lame", "-q:a", "2", f.absolutePath), d, onProgress = progress) to f
                     }
                     NjOut.Gif -> {
                         val f = uniqueFile(toolsDir("GIF"), base, "gif")
@@ -486,7 +486,7 @@ private fun NjTrimSheet(info: DownloadedVideoInfo, tool: NjTool, onDismiss: () -
                             ss + listOf("-filter_complex",
                                 "[0:v]fps=12,scale=480:-2:flags=lanczos,split[a][b];[a]palettegen=max_colors=160[p];[b][p]paletteuse=dither=bayer:bayer_scale=4",
                                 "-loop", "0", f.absolutePath),
-                            d, progress,
+                            d, onProgress = progress,
                         ) to f
                     }
                     NjOut.Sticker -> {
@@ -501,7 +501,7 @@ private fun NjTrimSheet(info: DownloadedVideoInfo, tool: NjTool, onDismiss: () -
                                     "fps=$fps,scale=512:512:force_original_aspect_ratio=decrease,format=rgba,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=black@0",
                                     "-an", "-c:v", "libwebp", "-lossless", "0", "-q:v", "$q", "-compression_level", "4",
                                     "-loop", "0", "-preset", "picture", f.absolutePath),
-                                d, progress,
+                                d, onProgress = progress,
                             )
                             if (!ok || f.length() <= 490_000) break
                         }

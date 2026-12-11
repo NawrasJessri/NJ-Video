@@ -101,11 +101,7 @@ fun NjSearchResults(
     val c = LocalGlassColors.current
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         when {
-            loading ->
-                Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(Modifier.size(22.dp), color = GlassPalette.Gold, strokeWidth = 2.5.dp)
-                    Text("  " + stringResource(R.string.nj_search_loading), color = c.inkSoft, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                }
+            loading -> NjSkeletonRows(3)
             error -> Text(stringResource(R.string.nj_search_error), color = c.inkSoft, fontSize = 14.sp, modifier = Modifier.padding(8.dp))
             hits.isEmpty() -> {}
             else -> hits.forEach { h -> NjSearchRow(h, { onVideo(h) }, { onAudio(h) }) }
@@ -139,6 +135,11 @@ private fun NjSearchRow(h: NjSearch.Hit, onVideo: () -> Unit, onAudio: () -> Uni
                 Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     NjPill("🎬 " + stringResource(R.string.nj_video_short), listOf(Color(0xFF5AA9FF), Color(0xFF1F5FD1)), onVideo)
                     NjPill("🎵 " + stringResource(R.string.nj_audio_short), listOf(Color(0xFF48D6C5), Color(0xFF128A86)), onAudio)
+                    val ctx = androidx.compose.ui.platform.LocalContext.current
+                    NjPill("▶ " + stringResource(R.string.nj_listen), listOf(Color(0xFFFFD774), Color(0xFFE9A93A))) {
+                        val (artist, title) = NjTrackMeta.split(h.title, h.channel)
+                        njListen(ctx, h.url, title, artist, h.thumb.orEmpty())
+                    }
                 }
             }
         }

@@ -58,7 +58,7 @@ import kotlinx.serialization.json.Json
 
 /** Ein abspielbarer Titel (Pfad = mediaId). */
 @Serializable
-data class NjTrack(val path: String, val title: String, val artist: String = "")
+data class NjTrack(val path: String, val title: String, val artist: String = "", val cover: String = "")
 
 @Serializable
 data class NjPlaylist(val id: String, val name: String, val paths: List<String> = emptyList())
@@ -89,12 +89,12 @@ object NjLibrary {
             list
         }
 
-    fun exists(path: String) = path.startsWith("content://") || NjMusicDebug.offline || File(path).exists()
+    fun exists(path: String) = NjStream.isStream(path) || path.startsWith("content://") || NjMusicDebug.offline || File(path).exists()
 
     fun find(path: String): NjTrack? = cache.firstOrNull { it.path == path }
 
     fun trackFor(path: String, fallbackTitle: String = ""): NjTrack =
-        find(path)
+        find(path) ?: NjStream.known(path)
             ?: NjTrackMeta.split(fallbackTitle.ifBlank { File(path).nameWithoutExtension }, "").let { (a, t) ->
                 NjTrack(path, t, a)
             }
@@ -205,6 +205,14 @@ object NjTrackMeta {
 
     fun read(context: Context, path: String, fallback: NjTrack? = null): Info {
         synchronized(cache) { cache[path]?.let { return it } }
+        if (NjStream.isStream(path)) {
+            // Stream: Angaben aus der Suche, Cover wird im Hintergrund geladen (nie Netz auf dem Hauptthread)
+            val base = fallback?.takeIf { it.title.isNotBlank() } ?: NjLibrary.trackFor(path)
+            val pic = NjStream.cover(path)
+            val info = Info(base.title, base.artist, 0L, pic)
+            if (pic != null) synchronized(cache) { cache[path] = info }
+            return info
+        }
         val r = MediaMetadataRetriever()
         val info =
             runCatching {
@@ -360,23 +368,32 @@ object NjQueueStore {
     fun save(q: NjQueue) = runCatching { KEY.updateString(json.encodeToString(q)) }
 }
 
-fun NjTrack.toMediaItem(): MediaItem =
-    MediaItem.Builder()
+fun NjTrack.toMediaItem(): MediaItem {
+    NjStream.remember(this)
+    return MediaItem.Builder()
         .setMediaId(path)
-        .setUri(if (path.startsWith("content://")) Uri.parse(path) else Uri.fromFile(File(path)))
+        .setUri(
+            when {
+                NjStream.isStream(path) -> NjStream.playUri(path)
+                path.startsWith("content://") -> Uri.parse(path)
+                else -> Uri.fromFile(File(path))
+            }
+        )
         .setMediaMetadata(
             MediaMetadata.Builder()
                 .setTitle(title)
                 .setArtist(artist.ifBlank { null })
+                .setArtworkUri(cover.takeIf { it.startsWith("http") }?.let { Uri.parse(it) })
                 .setIsBrowsable(false)
                 .setIsPlayable(true)
                 .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
                 .build()
         )
         .build()
+}
 
 fun MediaItem.toTrack(): NjTrack =
-    NjTrack(mediaId, mediaMetadata.title?.toString().orEmpty(), mediaMetadata.artist?.toString().orEmpty())
+    NjTrack(mediaId, mediaMetadata.title?.toString().orEmpty(), mediaMetadata.artist?.toString().orEmpty(), mediaMetadata.artworkUri?.toString().orEmpty())
 
 /** Hintergrund-Wiedergabe + Bibliothek für Android Auto. */
 @OptIn(UnstableApi::class)
@@ -391,21 +408,23 @@ class NjMusicService : MediaLibraryService() {
     private var heardPath: String? = null
     private var heardMs = 0L
     private var counted = false
+    private var retried: String? = null
+    private var fadeIn = true
+    private var fadeOut = true
 
     override fun onCreate() {
         super.onCreate()
         player =
             ExoPlayer.Builder(this)
-                .setAudioAttributes(
-                    AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(),
-                    true,
-                )
+                .setMediaSourceFactory(NjStream.mediaSourceFactory(this))
+                .setAudioAttributes(NjSound.attributes(), true)
                 .setHandleAudioBecomingNoisy(true)
                 .setWakeMode(C.WAKE_MODE_LOCAL)
                 .build()
         val sessionId = Util.generateAudioSessionIdV21(this)
         player.audioSessionId = sessionId
         NjEq.attach(sessionId)
+        NjSound.attach(this, player, sessionId)
 
         val open =
             PendingIntent.getActivity(
@@ -462,6 +481,22 @@ class NjMusicService : MediaLibraryService() {
                 }
 
                 override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) = refresh()
+
+                /** Stream nicht abspielbar (Adresse abgelaufen, Netz weg) → einmal neu holen, sonst nächstes Lied. */
+                override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+                    val path = player.currentMediaItem?.mediaId ?: return
+                    if (!NjStream.isStream(path)) return
+                    NjStream.forget(NjStream.pageUrl(path))
+                    if (retried != path) {
+                        retried = path
+                        player.prepare()
+                        player.play()
+                    } else if (player.hasNextMediaItem()) {
+                        player.seekToNextMediaItem()
+                        player.prepare()
+                        player.play()
+                    }
+                }
             }
         )
         refresh()
@@ -490,7 +525,7 @@ class NjMusicService : MediaLibraryService() {
                         player.volume = 1f
                         NjSleep.cancel()
                     } else {
-                        val fade = NjFade.factor(player.currentPosition, player.duration.takeIf { it > 0 } ?: 0L)
+                        val fade = NjFade.factor(player.currentPosition, player.duration.takeIf { it > 0 } ?: 0L, fadeIn = fadeIn, fadeOut = fadeOut)
                         val v = minOf(sleep, fade)
                         if (kotlin.math.abs(player.volume - v) > .005f) player.volume = v
                     }
@@ -500,7 +535,7 @@ class NjMusicService : MediaLibraryService() {
                         heardPath = cur
                         heardMs = 0
                         counted = false
-                    } else if (!counted && cur != null) {
+                    } else if (!counted && cur != null && !NjStream.isStream(cur)) {
                         heardMs += 200
                         if (heardMs >= NjPlays.COUNT_AFTER_MS) {
                             counted = true
@@ -527,6 +562,8 @@ class NjMusicService : MediaLibraryService() {
         val path = item?.mediaId
         if (path != null && path != lyricsFor) {
             lyricsFor = path
+            NjSound.onTrack(path)
+            smartFade(path)
             lyrics = null
             lastLine = -2
             val t = item.toTrack()
@@ -540,6 +577,22 @@ class NjMusicService : MediaLibraryService() {
             }
         }
         NjPlayerWidget.update(this, snapshot())
+    }
+
+    /** Lückenlos: zwischen Titeln desselben Albums nicht aus-/einblenden. */
+    private fun smartFade(path: String) {
+        fadeIn = true
+        fadeOut = true
+        if (!NjSound.smartFade.value) return
+        val i = player.currentMediaItemIndex
+        val prev = if (i > 0) player.getMediaItemAt(i - 1).mediaId else null
+        val next = if (i + 1 < player.mediaItemCount) player.getMediaItemAt(i + 1).mediaId else null
+        scope.launch {
+            val (a, p, n) = withContext(Dispatchers.IO) { Triple(NjAlbum.of(path), prev?.let { NjAlbum.of(it) }, next?.let { NjAlbum.of(it) }) }
+            if (lyricsFor != path) return@launch
+            fadeIn = !NjAlbum.same(p, a)
+            fadeOut = !NjAlbum.same(a, n)
+        }
     }
 
     private fun snapshot(): NjPlayerWidget.State {
@@ -585,6 +638,7 @@ class NjMusicService : MediaLibraryService() {
         persist()
         ticker?.cancel()
         NjEq.release()
+        NjSound.release()
         session?.run {
             player.release()
             release()
@@ -670,6 +724,8 @@ class NjMusicService : MediaLibraryService() {
                 mediaItems
                     .map { item ->
                         if (item.localConfiguration != null) item
+                        else if (NjStream.isStream(item.mediaId))
+                            (NjStream.known(item.mediaId) ?: item.toTrack()).toMediaItem()
                         else NjLibrary.trackFor(item.mediaId.substringAfter(SEP), item.mediaMetadata.title?.toString().orEmpty()).toMediaItem()
                     }
                     .toMutableList()
@@ -751,6 +807,7 @@ object NjMusic {
     val repeat = MutableStateFlow(Player.REPEAT_MODE_OFF)
     val shuffle = MutableStateFlow(false)
     val hasNext = MutableStateFlow(false)
+    val buffering = MutableStateFlow(false)
 
     /** Zuletzt angeforderter Titel (bevor der Dienst ihn meldet). */
     @Volatile var requested: String? = null
@@ -773,6 +830,7 @@ object NjMusic {
         repeat.value = p.repeatMode
         shuffle.value = p.shuffleModeEnabled
         hasNext.value = p.hasNextMediaItem()
+        buffering.value = p.playbackState == Player.STATE_BUFFERING
     }
 
     /** Verbindet (einmal) und führt [block] aus, sobald der Dienst bereit ist. */
@@ -814,6 +872,26 @@ object NjMusic {
             c.prepare()
             c.play()
         }
+    }
+
+    /** Radio: Lieder nach dem aktuellen ersetzen, ohne das laufende Lied zu unterbrechen. */
+    fun setUpNext(context: Context, tracks: List<NjTrack>) =
+        with(context) { c ->
+            val cur = c.currentMediaItemIndex
+            if (c.mediaItemCount == 0 || cur < 0) {
+                play(context, tracks)
+                return@with
+            }
+            if (cur + 1 < c.mediaItemCount) c.removeMediaItems(cur + 1, c.mediaItemCount)
+            c.shuffleModeEnabled = false
+            c.addMediaItems(tracks.map { it.toMediaItem() })
+        }
+
+    /** Titel der Warteschlange ab dem aktuellen (für „Als Nächstes im Radio“). */
+    fun upNext(): List<NjTrack> {
+        val c = controller ?: return emptyList()
+        val cur = c.currentMediaItemIndex
+        return (cur + 1 until c.mediaItemCount).map { c.getMediaItemAt(it).toTrack() }
     }
 
     fun toggle(context: Context) =

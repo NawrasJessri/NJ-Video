@@ -316,7 +316,7 @@ internal object NjStatusSplit {
                 "-f", "segment", "-segment_time", cut, "-segment_time_delta", "0.05", "-reset_timestamps", "1", "-segment_start_number", "1",
                 "-segment_format_options", "movflags=+faststart", File(dir, "$base %02d.mp4").absolutePath),
             total,
-            onProgress,
+            onProgress = onProgress,
         )
         val files = dir.listFiles { f -> f.extension == "mp4" && f.length() > 0 }.orEmpty().sortedBy { it.name }
         if (!ok || files.isEmpty()) {

@@ -160,7 +160,24 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
         return taskStateMap
     }
 
+    /** 4.2.0: zweimal schnell auf „Laden“ getippt → nur ein Download (gleicher Link + gleiche Einstellungen). */
+    private val recent = mutableMapOf<String, Long>()
+
+    internal fun isDuplicateTap(task: Task, now: Long = System.currentTimeMillis()): Boolean {
+        val key = task.id
+        synchronized(recent) {
+            recent.entries.removeAll { now - it.value > 4000 }
+            if (recent.containsKey(key)) return true
+            recent[key] = now
+        }
+        return taskStateMap.any { (t, st) ->
+            t.id == task.id &&
+                (st.downloadState is Idle || st.downloadState is Running || st.downloadState is FetchingInfo || st.downloadState is ReadyWithInfo)
+        }
+    }
+
     override fun enqueue(task: Task) {
+        if (isDuplicateTap(task)) return
         taskStateMap +=
             task to Task.State(Idle, null, Task.ViewState(url = task.url, title = task.url))
     }

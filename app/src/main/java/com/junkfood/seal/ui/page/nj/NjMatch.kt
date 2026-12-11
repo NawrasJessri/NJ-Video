@@ -599,11 +599,10 @@ fun NjMatchCard(url: String, downloader: DownloaderV2, onDone: () -> Unit) {
         Text("🎯 " + stringResource(R.string.nj_match_title), color = c.ink, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
         val s = manual ?: source
         when {
-            manual == null && loading ->
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = GlassPalette.Gold)
-                    Text(stringResource(R.string.nj_match_reading, service), color = c.inkSoft, fontSize = 13.sp)
-                }
+            manual == null && loading -> {
+                Text(stringResource(R.string.nj_match_reading, service), color = c.inkSoft, fontSize = 13.sp)
+                NjSkeletonRows(1, 60, 60)
+            }
             s == null || s.songs.isEmpty() ->
                 MatchManual(service, onRetry = { attempt++ }, message = if (s?.isList == true) stringResource(R.string.nj_match_list_unreadable, service) else null) { text ->
                     val song = NjMatch.songFromText(text)
@@ -665,10 +664,8 @@ private fun MatchSingle(s: NjMatch.Source, downloader: DownloaderV2, onDone: () 
     Text("⬇", color = c.inkSoft, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
     val list = cands
     if (list == null) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = GlassPalette.Gold)
-            Text(stringResource(R.string.nj_match_searching), color = c.inkSoft, fontSize = 13.sp)
-        }
+        Text(stringResource(R.string.nj_match_searching), color = c.inkSoft, fontSize = 13.sp)
+        NjSkeletonRows(2, 96, 56)
         return
     }
     if (list.isEmpty()) {
@@ -681,6 +678,17 @@ private fun MatchSingle(s: NjMatch.Source, downloader: DownloaderV2, onDone: () 
     CandidateRow(best, highlight = true) {}
     if (best.score < 60)
         Text("⚠️ " + stringResource(R.string.nj_match_unsure), color = GlassTint.Gold.c1, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+    Text(
+        "▶ " + stringResource(R.string.nj_listen_now),
+        color = Color(0xFF00221F),
+        fontWeight = FontWeight.ExtraBold,
+        fontSize = 15.sp,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+            .background(Brush.verticalGradient(listOf(Color(0xFF5FE6D6), Color(0xFF25A99B))))
+            .clickable { njListen(context, best.hit.url, song.title, song.artist, song.cover ?: s.cover ?: best.hit.thumb.orEmpty()) }
+            .padding(12.dp),
+    )
     GlassPrimaryButton("🎵  " + stringResource(R.string.nj_match_download), Modifier.fillMaxWidth(), tint = GlassTint.Gold) {
         scope.launch {
             val dup = runCatching { NjQuick.alreadyDownloaded(listOf(best.hit.url)) }.getOrDefault(emptyList())

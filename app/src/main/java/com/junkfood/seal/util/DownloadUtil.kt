@@ -884,7 +884,7 @@ object DownloadUtil {
                             )
                     }
             }
-        }
+        }.also { r -> com.junkfood.seal.ui.page.nj.NjAutoList.onDownloaded(preferences.newTitle, r.getOrNull().orEmpty()) }
 
     @CheckResult
     fun executeCustomCommandTask(

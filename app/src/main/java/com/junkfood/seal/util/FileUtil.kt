@@ -181,7 +181,9 @@ object FileUtil {
                     inputStream.copyTo(outputStream)
                     inputStream.closeQuietly()
                     outputStream.closeQuietly()
-                    uriList.add(destUri.toString())
+                    // 4.2.0: Vorschaubilder/Untertitel nach hinten – sonst wird bei SD-Karte ein Bild statt der Datei abgespielt
+                    if (it.extension.lowercase() in setOf("jpg", "jpeg", "png", "webp", "vtt", "srt", "ass", "lrc", "json", "description")) uriList.add(destUri.toString())
+                    else uriList.add(0, destUri.toString())
                 }
                 uriList
             }

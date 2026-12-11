@@ -389,6 +389,9 @@ fun NjHomePage(
             }
         }
 
+        // 4.2.0: laufender Download als Fortschritts-Knopf
+        NjLiveProgress(downloader, onOpenDownloads)
+
         // 3.5.0: Suchen und laden ohne Link (Entwurf أ)
         val isQuery = NjSearch.isQuery(text, urls.isNotEmpty())
         var searchHits by remember { mutableStateOf<List<NjSearch.Hit>>(emptyList()) }
@@ -421,7 +424,6 @@ fun NjHomePage(
                         NjDownloads.enqueueAudio(downloader, listOf(h.url))
                         ToastUtil.makeToast(context.getString(R.string.nj_added_to_queue))
                         text = ""
-                        onOpenDownloads()
                     }
                 },
             )
@@ -556,6 +558,15 @@ fun NjHomePage(
                             onOpenDownloads()
                         }
                     }
+                // 4.2.0: vor dem Laden anhören
+                if (smart != NjSmartLink.Playlist && urls.size == 1)
+                    Text(
+                        "▶ " + stringResource(R.string.nj_listen_first),
+                        color = GlassPalette.Gold,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp,
+                        modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { njListen(context, urls.first(), "") }.padding(horizontal = 8.dp, vertical = 4.dp),
+                    )
                 if (smart != NjSmartLink.Playlist)
                     Text(
                         "⏰ " + stringResource(R.string.nj_later_btn),
@@ -593,7 +604,6 @@ fun NjHomePage(
                             }
                             ToastUtil.makeToast(context.getString(R.string.nj_added_to_queue))
                             text = ""
-                            onOpenDownloads()
                         }
                     }
                     // „Schon geladen?“ (3.2.0)
