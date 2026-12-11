@@ -469,7 +469,8 @@ const vbox = document.getElementById('vbox');
 function playGuide() {
   if (vbox.classList.contains('playing')) return;
   const v = document.createElement('video');
-  v.src = 'assets/NJ-Video-Guide-16x9.mp4'; v.controls = true; v.autoplay = true; v.playsInline = true; v.poster = 'assets/guide-poster.jpg';
+  const poster = vbox.querySelector('img').getAttribute('src');
+  v.src = poster.replace('guide-poster.jpg', 'NJ-Video-Guide-16x9.mp4'); v.controls = true; v.autoplay = true; v.playsInline = true; v.poster = poster;
   vbox.appendChild(v); vbox.classList.add('playing'); v.play().catch(() => {});
 }
 vbox.addEventListener('click', playGuide);
