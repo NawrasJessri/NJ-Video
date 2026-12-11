@@ -59,7 +59,7 @@ html,body{overflow:hidden;font-family:Cairo,sans-serif;background:#0b1d36}
 const W = innerWidth, H = innerHeight, WIDE = W > H;
 const stage = document.getElementById('stage');
 stage.style.width = W + 'px'; stage.style.height = H + 'px';
-const IMG = (n) => 'shots/full/' + n + '.jpg';
+const IMG = (n) => 'shots/' + ((TR[new URLSearchParams(location.search).get('lang')] || {}).shots || 'full') + '/' + n + '.jpg';
 const PHOTO = '../../app/src/main/res/drawable-nodpi/nj_profile.png';
 
 // Szenenliste: d = Dauer (s), step/t/s = Texte, shots = Bilder im Handy (r = Seitenverhältnis H/B), pills = Stichpunkte,
@@ -112,6 +112,60 @@ const SCENES = [
   { id: 'outro', d: 7.5 },
 ];
 
+// ---------- Fassungen: ?lang=de (deutsche Screenshots) / ?lang=uk (englische Screenshots – die App hat keine ukrainische Oberfläche) ----------
+const LANG = new URLSearchParams(location.search).get('lang');
+const TR = {
+  de: { pres: 'Videos einfach herunterladen', tag: 'Der komplette App-Guide', free: 'Kostenlos · ohne Werbung · ohne Tracking · ohne Konto',
+    qr: 'Code scannen und laden', thanks: 'Danke fürs Zuschauen', disc: 'Nur für den privaten Gebrauch · Bitte Urheberrechte beachten', shots: 'full_de',
+    sc: [null,
+      ['1 · Startseite', 'Alles auf einer Seite', 'Klar geordnet von oben nach unten', ['🔗 Link oben einfügen', '⬇️ Deine Downloads direkt darunter', '✨ Deine smarten Werkzeuge an einem Ort']],
+      ['2 · Jedes Video laden', 'Link kopieren … und einfügen', 'YouTube · Facebook · Instagram · TikTok und mehr', ['🎬 Video in deiner Qualität', '🎵 Oder nur Ton als MP3', '⏰ Oder später im WLAN laden']],
+      ['3 · Am schnellsten', 'Laden, ohne die App zu öffnen', 'Wähle den Weg, der zu dir passt', null, [['Teilen', 'Video an NJ Video teilen'], ['Widget', 'Einfügen & laden mit einem Tipp'], ['Schwebende Blase', 'Über jeder App'], ['Nach Namen suchen', 'Ganz ohne Link']]],
+      ['4 · Suchen & laden', 'Lied oder Lektion eintippen', 'und direkt Video oder Ton wählen', ['🎧 Vor dem Laden anhören', '📻 Oder Radio aus dem Lied']],
+      ['5 · Downloads', 'Jeden Download im Blick', 'Alle Dateien ordentlich an einem Ort', ['⏸️ Pausieren und weitermachen', '💡 Klare Erklärung bei Problemen', '🔁 Setzt nach Netzabbruch selbst fort']],
+      ['6 · Status & Storys', 'Status und Storys speichern', 'WhatsApp · Facebook · Instagram', ['💬 WhatsApp-Status mit einem Tipp', '📖 Facebook- und Instagram-Storys', '🔄 Status automatisch sichern']],
+      ['7 · Abgleichen & laden', 'Ein Lied aus Spotify oder Anghami?', 'NJ Video findet eine freie Version und lädt sie als MP3', ['🎯 Sogar ganze Playlists', '🖼️ Mit Künstler und Cover']],
+      ['8 · Meine Musik', 'Ein kompletter Musik-Player', 'Für alle deine Lieder und Lektionen', ['📃 Playlists und intelligente Listen', '❤️ Favoriten mit einem Tipp', '🔊 Klarerer Klang und Equalizer']],
+      ['9 · Liedtext & Auto', 'Sing mit', 'Karaoke färbt die Wörter – dazu der Fahrmodus', ['🚗 Mit Android Auto', '🌙 Schlaf-Timer', '📴 Hören bei ausgeschaltetem Bildschirm']],
+      ['10 · Studio', 'Bearbeite deine Downloads', 'Deine smarten Werkzeuge → Studio', null, [['MP3 aus Video', 'Mit Cover'], ['Ausschnitt', 'Nur das Nötige behalten'], ['Klingelton', 'Aus jedem Lied'], ['Status-fertig', 'Automatisch geteilt'], ['Foto aus Video', 'In hoher Auflösung'], ['Tempo', 'Langsamer oder schneller']]],
+      ['11 · Privatsphäre', 'Deine Dateien gehören dir', 'Kein Konto · keine Werbung · kein Tracking', null, [['Privater Tresor', 'Versteckte Dateien mit PIN'], ['Fingerabdruck', 'Nur du kommst rein'], ['Kindermodus', 'Mit Zeitlimit'], ['Sicherung', 'Verschlüsselt, auch fürs neue Handy']]],
+      ['12 · Aufräumen', 'Spar Speicherplatz', 'Findet doppelte und große Dateien', ['💾 Warnung, bevor der Speicher voll ist']],
+      ['13 · Lernen', 'Lernmodus und dein Jahr', 'Kurse fortsetzen und Statistik sehen', ['📚 Weiter, wo du warst', '🎉 Jahresrückblick nur auf deinem Handy']],
+      ['14 · Einstellungen', 'Alles in 8 Bereichen', 'Die Suche bringt dich sofort zu jeder Option', ['🌙 Hell oder dunkel', '🌐 العربية · Deutsch · English']],
+    ] },
+  uk: { pres: 'Твоє просте рішення для завантаження відео', tag: 'Повний посібник із застосунку', free: 'Безкоштовно · без реклами · без стеження · без акаунта',
+    qr: 'Скануй код, щоб завантажити', thanks: 'Дякуємо за перегляд', disc: 'Лише для особистого використання · Поважайте авторські права', shots: 'full_en',
+    sc: [null,
+      ['1 · Головна', 'Усе на одній сторінці', 'Чітко впорядковано згори донизу', ['🔗 Встав посилання вгорі', '⬇️ Завантаження одразу під ним', '✨ Розумні інструменти в одному місці']],
+      ['2 · Будь-яке відео', 'Скопіюй посилання… і встав', 'YouTube · Facebook · Instagram · TikTok та інші', ['🎬 Відео в потрібній якості', '🎵 Або лише звук MP3', '⏰ Або пізніше через Wi‑Fi']],
+      ['3 · Найшвидше', 'Завантажуй, не відкриваючи застосунок', 'Обери зручний спосіб', null, [['Поділитися', 'Надішли відео в NJ Video'], ['Віджет', 'Встав і завантаж одним дотиком'], ['Плаваюча кнопка', 'Поверх будь-якого застосунку'], ['Пошук за назвою', 'Навіть без посилання']]],
+      ['4 · Пошук', 'Введи назву пісні чи уроку', 'і одразу обери відео або звук', ['🎧 Послухай перед завантаженням', '📻 Або радіо з цієї пісні']],
+      ['5 · Завантаження', 'Стеж за кожним завантаженням', 'Усі файли в одному місці', ['⏸️ Пауза й продовження будь-коли', '💡 Зрозуміле пояснення проблем', '🔁 Продовжує сам після обриву мережі']],
+      ['6 · Статуси й історії', 'Зберігай статуси й історії', 'WhatsApp · Facebook · Instagram', ['💬 Статуси WhatsApp одним дотиком', '📖 Історії Facebook та Instagram', '🔄 Автозбереження статусів']],
+      ['7 · Знайди й завантаж', 'Пісня зі Spotify чи Anghami?', 'NJ Video знайде загальнодоступну версію й завантажить MP3', ['🎯 Навіть цілі плейлисти', '🖼️ З виконавцем і обкладинкою']],
+      ['8 · Моя музика', 'Повноцінний музичний плеєр', 'Для всіх твоїх пісень і уроків', ['📃 Плейлисти й розумні списки', '❤️ Улюблене одним дотиком', '🔊 Чистіший звук і еквалайзер']],
+      ['9 · Текст і авто', 'Співай разом', 'Караоке підсвічує слова, а ще — режим водіння', ['🚗 Підтримка Android Auto', '🌙 Таймер сну', '📴 Слухай із вимкненим екраном']],
+      ['10 · Студія', 'Редагуй завантажене', 'Розумні інструменти → Студія', null, [['MP3 з відео', 'З обкладинкою'], ['Фрагмент', 'Залиш лише потрібне'], ['Рингтон', 'З будь-якої пісні'], ['Для статусу', 'Автоматичний поділ'], ['Фото з відео', 'У високій якості'], ['Швидкість', 'Повільніше чи швидше']]],
+      ['11 · Приватність', 'Твої файли — лише твої', 'Без акаунта · без реклами · без стеження', null, [['Приватний сейф', 'Приховані файли з PIN-кодом'], ['Відбиток пальця', 'Ніхто інший не відкриє'], ['Дитячий режим', 'З таймером перегляду'], ['Резервна копія', 'Зашифрована, для нового телефона']]],
+      ['12 · Очищення', 'Звільни місце в телефоні', 'Знаходить дублікати й великі файли', ['💾 Попередження до заповнення пам’яті']],
+      ['13 · Навчання', 'Режим уроків і твій рік', 'Продовжуй курси й дивись статистику', ['📚 Продовжуй з того ж місця', '🎉 Підсумки року лише на телефоні']],
+      ['14 · Налаштування', 'Усе у 8 розділах', 'Пошук одразу веде до будь-якого параметра', ['🌙 Світла чи темна тема', '🌐 Мови застосунку: العربية · Deutsch · English']],
+    ] },
+};
+const TX = TR[LANG] || null;
+if (TX) {
+  document.documentElement.lang = LANG; document.documentElement.dir = 'ltr';
+  if (LANG === 'uk') document.body.style.fontFamily = 'Inter, Cairo, sans-serif';
+  SCENES.forEach((sc, i) => {
+    const r = TX.sc[i]; if (!r) return;
+    [sc.step, sc.t, sc.s] = r;
+    if (r[3]) sc.pills = r[3];
+    if (r[4]) sc.cards = sc.cards.map((c, k) => ({ ...c, t: r[4][k][0], s: r[4][k][1] }));
+    if (sc.taps) sc.taps = sc.taps.map(([x, y, at]) => [100 - x, y, at]);
+  });
+}
+const T_ = (k, ar) => (TX ? TX[k] : ar);
+
 // ---------- Aufbau ----------
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const anim = (e, name, dur, delay, ease) => { e.style.animation = `${name} ${dur}s ${delay.toFixed(2)}s both${ease ? ' ' + ease : ''}`; };
@@ -130,7 +184,7 @@ for (const sc of SCENES) {
   else if (sc.id === 'outro') buildOutro(s, t0, sc.d);
   else {
     const cap = el('div', 'cap');
-    cap.style.cssText = px(L.cap) + (WIDE && sc.shots ? ';text-align:right' : '') + (WIDE && sc.cards ? ';left:70px;right:70px;width:auto;top:60px;text-align:center' : '');
+    cap.style.cssText = px(L.cap) + (WIDE && sc.shots ? (TX ? ';text-align:left' : ';text-align:right') : '') + (WIDE && sc.cards ? ';left:70px;right:70px;width:auto;top:60px;text-align:center' : '');
     const st = el('div', 'step', sc.step); anim(st, 'pop', .6, t0 + .15, 'cubic-bezier(.2,1.4,.4,1)');
     const tt = el('div', 't', sc.t); const ss = el('div', 's', sc.s); anim(ss, 'up', .6, t0 + .7);
     cap.append(st, el('br'), tt, ss);
@@ -184,9 +238,9 @@ function buildIntro(s, t, d) {
   anim(ph, 'pop', 1, t + .17, 'cubic-bezier(.2,1.4,.4,1)');
   const txt = el('div', 'col'); txt.style.position = 'static'; if (WIDE) txt.style.marginTop = '40px';
   const nm = el('div', 'name', 'نورس جسري'); anim(nm, 'up', .7, t + .6);
-  const pr = el('div', 'pres', 'حلّك البسيط لتنزيل الفيديو'); anim(pr, 'up', .7, t + 1.2);
+  const pr = el('div', 'pres', T_('pres', 'حلّك البسيط لتنزيل الفيديو')); anim(pr, 'up', .7, t + 1.2);
   const lg = el('div', 'logo', 'NJ Video'); anim(lg, 'up', .7, t + 1.7);
-  const tg = el('div', 'tag', 'الدليل الكامل للتطبيق'); anim(tg, 'pop', .6, t + 2.4, 'cubic-bezier(.2,1.4,.4,1)');
+  const tg = el('div', 'tag', T_('tag', 'الدليل الكامل للتطبيق')); anim(tg, 'pop', .6, t + 2.4, 'cubic-bezier(.2,1.4,.4,1)');
   txt.append(nm, pr, lg, tg);
   c.append(ph, txt); s.appendChild(c);
 }
@@ -198,14 +252,14 @@ function buildOutro(s, t, d) {
   const ph = el('img', 'photo'); ph.src = PHOTO; ph.style.width = ph.style.height = (WIDE ? 230 : 240) + 'px';
   anim(ph, 'pop', 1, t + .2, 'cubic-bezier(.2,1.4,.4,1)');
   const lg = el('div', 'logo', 'NJ Video'); anim(lg, 'up', .7, t + .6);
-  const fr = el('div', 'free', 'مجاني · بلا إعلانات · بلا تتبّع · بلا حساب'); anim(fr, 'up', .7, t + 1.0);
+  const fr = el('div', 'free', T_('free', 'مجاني · بلا إعلانات · بلا تتبّع · بلا حساب')); anim(fr, 'up', .7, t + 1.0);
   a.append(ph, lg, fr);
   const b = el('div', 'col'); b.style.position = 'static'; if (WIDE) b.style.marginTop = '30px';
   const web = el('div', 'web', 'nawrasjessri.github.io/NJ-Video'); anim(web, 'up', .7, t + 1.5);
-  const qr = el('div', 'qr glass', '<img src="../../docs/assets/qr.png"><span>امسح الرمز للتنزيل</span>');
+  const qr = el('div', 'qr glass', '<img src="../../docs/assets/qr.png"><span>' + T_('qr', 'امسح الرمز للتنزيل') + '</span>');
   qr.style.background = '#fff'; anim(qr, 'up', .7, t + 1.9);
-  const th = el('div', 'thanks', 'شكرًا لمتابعتكم'); anim(th, 'up', .7, t + 2.5);
-  const di = el('div', 'disc', 'للاستخدام الشخصي فقط · يُرجى احترام حقوق المؤلف'); anim(di, 'up', .7, t + 2.9);
+  const th = el('div', 'thanks', T_('thanks', 'شكرًا لمتابعتكم')); anim(th, 'up', .7, t + 2.5);
+  const di = el('div', 'disc', T_('disc', 'للاستخدام الشخصي فقط · يُرجى احترام حقوق المؤلف')); anim(di, 'up', .7, t + 2.9);
   b.append(web, qr, th, di);
   c.append(a, b); s.appendChild(c);
 }
