@@ -22,6 +22,7 @@ from pedalboard.io import AudioFile
 
 SF2 = "/usr/share/sounds/sf2/FluidR3_GM.sf2"
 events_file, out, dur = sys.argv[1], sys.argv[2], float(sys.argv[3])
+STYLE = next((a.split("=", 1)[1] for a in sys.argv[4:] if a.startswith("--style=")), "cinematic")
 data = json.load(open(events_file))
 events = data.get("events", [])
 cuts = [c for c in data.get("cuts", []) if 0.5 < c < dur - 1]
@@ -43,6 +44,43 @@ CHORDS = [
 ]
 MELODY = [(0, 76, 1), (1, 74, .5), (1.5, 72, .5), (2, 74, 2), (4, 72, 1), (5, 71, .5), (5.5, 69, .5), (6, 72, 2),
           (8, 69, 1), (9, 71, .5), (9.5, 72, .5), (10, 76, 1.5), (11.5, 74, .5), (12, 74, 1), (13, 72, 1), (14, 71, 2)]
+
+# ---------------- Stile ----------------
+# cinematic: Klavier + Streicher (edel, Film) · pop: elektronisch, mitreißend · arabic: modern arabisch (Hijaz, Santur, Ney, Maqsum)
+# lofi: ruhig-modern (Rhodes, Halbtempo) · epic: groß und kraftvoll (Blech, Chor, Taiko)
+STYLES = {
+    "cinematic": dict(),
+    "pop": dict(
+        prog=dict(piano=80, strings=90, pizz=1, bass=38, horn=81, pad=95, cello=38, celesta=8, harp=46),
+        chords=[(45, [45, 52, 57, 60, 64]), (41, [41, 48, 53, 57, 60]), (36, [48, 55, 60, 64, 67]), (43, [43, 50, 55, 59, 62])],
+        melody=[(0, 76, .5), (.5, 76, .5), (1, 79, 1), (2, 77, .5), (2.5, 76, .5), (3, 74, 1), (4, 72, .5), (4.5, 72, .5), (5, 76, 1),
+                (6, 74, 2), (8, 76, .5), (8.5, 79, .5), (9, 81, 1), (10, 79, .5), (10.5, 77, .5), (11, 76, 1), (12, 74, 1), (13, 76, 1), (14, 72, 2)],
+        arp={1: 2, 2: 4, 3: 4}, drums="pop"),
+    "arabic": dict(
+        prog=dict(piano=24, strings=49, pizz=15, bass=35, horn=73, pad=48, cello=42, celesta=15, marimba=107, harp=46, glock=9),
+        chords=[(38, [50, 54, 57, 62, 66]), (43, [43, 50, 55, 58, 62]), (36, [48, 55, 60, 63, 67]), (38, [50, 54, 57, 60, 63])],
+        melody=[(0, 74, .5), (.5, 75, .5), (1, 78, 1), (2, 79, .5), (2.5, 78, .5), (3, 75, 1), (4, 74, 2), (6, 81, 1), (7, 79, .5),
+                (7.5, 78, .5), (8, 79, 1), (9, 81, .5), (9.5, 82, .5), (10, 81, 1), (11, 79, 1), (12, 78, .5), (12.5, 75, .5), (13, 74, 3)],
+        arp={1: 2, 2: 2, 3: 4}, drums="maqsum"),
+    "lofi": dict(
+        prog=dict(piano=4, strings=89, pizz=11, bass=32, horn=4, pad=89, cello=32, celesta=11, marimba=11, glock=11, harp=46),
+        chords=[(41, [53, 57, 60, 64, 67]), (40, [52, 55, 59, 62, 64]), (38, [50, 53, 57, 60, 64]), (43, [53, 57, 59, 64, 65])],
+        melody=[(0, 76, 1.5), (1.5, 74, .5), (2, 72, 2), (4, 74, 1), (5, 72, 1), (6, 71, 2), (8, 72, 1.5), (9.5, 74, .5), (10, 76, 2),
+                (12, 79, 1), (13, 76, 1), (14, 74, 2)],
+        arp={1: 1, 2: 2, 3: 2}, drums="lofi"),
+    "epic": dict(
+        prog=dict(piano=48, strings=52, pizz=45, bass=43, horn=61, pad=48, cello=42, celesta=8, harp=46),
+        chords=[(38, [50, 53, 57, 62, 65]), (34, [46, 50, 53, 58, 62]), (41, [53, 57, 60, 65, 69]), (36, [48, 52, 55, 60, 64])],
+        melody=[(0, 74, 1.5), (1.5, 76, .5), (2, 77, 2), (4, 76, 1), (5, 74, 1), (6, 72, 2), (8, 74, 1.5), (9.5, 77, .5), (10, 81, 2),
+                (12, 79, 1), (13, 77, 1), (14, 76, 2)],
+        arp={1: 4, 2: 4, 3: 4}, drums="epic"),
+}
+_st = STYLES.get(STYLE, {})
+PROG.update(_st.get("prog", {}))
+CHORDS = _st.get("chords", CHORDS)
+MELODY = _st.get("melody", MELODY)
+ARP = _st.get("arp", {1: 2, 2: 2, 3: 4})
+DRUMS = _st.get("drums", "cinematic")
 
 bounds = [0.0] + cuts + [dur]
 sections = list(zip(bounds[:-1], bounds[1:]))
@@ -98,7 +136,7 @@ for bi in range(bars):
         N(t0 + 2 * BEAT, BEAT * 2, "piano", ch[3] + 24, 46)
     else:
         arp = [ch[0] + 12, ch[2] + 12, ch[3] + 12, ch[4] + 12, ch[2] + 24, ch[4] + 12, ch[3] + 12, ch[2] + 12]
-        step = BEAT / 2 if e < 3 else BEAT / 4
+        step = BEAT / ARP.get(e, 2)
         for k in range(int(BAR / step)):
             v = 58 + (10 if k % 4 == 0 else 0) + 4 * e
             N(t0 + k * step, step * 1.6, "piano", arp[k % len(arp)], v)
@@ -125,7 +163,7 @@ for bi in range(bars):
         for n in ch[1:3]:
             N(t0, BAR, "horn", n, 52)
 
-# ---------------- Percussion (dezent) ----------------
+# ---------------- Percussion (je Stil) ----------------
 beats = int(dur / BEAT)
 for b in range(beats):
     t = b * BEAT
@@ -134,17 +172,55 @@ for b in range(beats):
     i, sa, _ = sec_of(t + 0.01)
     e = energy(i)
     local = int(round((t - sa) / BEAT))
-    if e >= 1:
-        if local % 2 == 0:
-            N(t, 0.1, "drums", 36, 88 if e >= 2 else 70)  # Kick
+    if e == 0:
+        if t > 1:
+            N(t + BEAT / 2, 0.05, "drums", 70 if DRUMS != "maqsum" else 54, 30)
+        continue
+    if DRUMS == "pop":  # Four-on-the-floor
+        N(t, 0.1, "drums", 36, 100)
         if local % 2 == 1:
-            N(t, 0.1, "drums", 39 if e >= 2 else 37, 62)  # Clap / Rim
-        N(t + BEAT / 2, 0.05, "drums", 42, 46)  # Hi-Hat
+            N(t, 0.1, "drums", 39, 80)
+            N(t, 0.1, "drums", 38, 50)
+        N(t + BEAT / 2, 0.1, "drums", 46, 52)
         if e >= 2:
-            N(t + BEAT / 4, 0.05, "drums", 70, 40)  # Shaker
+            for q in (0.25, 0.75):
+                N(t + q * BEAT, 0.05, "drums", 42, 42)
+    elif DRUMS == "maqsum":  # Dum-Tak: D T . T | D . T .
+        slots = {0: ("d", "t"), 1: (None, "t"), 2: ("d", None), 3: ("t", None)}[local % 4]
+        for k, kind in enumerate(slots):
+            tt = t + k * BEAT / 2
+            if kind == "d":
+                N(tt, 0.1, "drums", 64, 96)
+                N(tt, 0.1, "drums", 36, 60)
+            elif kind == "t":
+                N(tt, 0.1, "drums", 63, 84)
+                N(tt, 0.05, "drums", 37, 40)
+        N(t + BEAT / 2, 0.05, "drums", 54, 34 + 10 * e)
+        if e >= 2:
+            N(t + BEAT / 4, 0.05, "drums", 60, 40)
+    elif DRUMS == "lofi":  # Halbtempo, weich
+        if local % 4 == 0 or (local % 4 == 1 and b % 8 == 5):
+            N(t + (BEAT / 2 if local % 4 == 1 else 0), 0.1, "drums", 36, 72)
+        if local % 4 == 2:
+            N(t, 0.1, "drums", 38, 60)
+        N(t, 0.05, "drums", 42, 36)
+        N(t + BEAT * 0.58, 0.05, "drums", 42, 28)  # leichter Swing
+    elif DRUMS == "epic":  # Taiko + große Trommeln
+        N(t, 0.2, "drums", 41 if local % 2 == 0 else 45, 96 if local % 2 == 0 else 74)
+        if local % 4 == 0:
+            N(t, 0.2, "drums", 36, 110)
+        if e >= 2:
+            N(t + BEAT / 2, 0.1, "drums", 43, 70)
+            N(t + 3 * BEAT / 4, 0.1, "drums", 43, 60)
+    else:  # cinematic
+        if local % 2 == 0:
+            N(t, 0.1, "drums", 36, 88 if e >= 2 else 70)
+        if local % 2 == 1:
+            N(t, 0.1, "drums", 39 if e >= 2 else 37, 62)
+        N(t + BEAT / 2, 0.05, "drums", 42, 46)
+        if e >= 2:
+            N(t + BEAT / 4, 0.05, "drums", 70, 40)
             N(t + 3 * BEAT / 4, 0.05, "drums", 70, 34)
-    elif t > 1:
-        N(t + BEAT / 2, 0.05, "drums", 70, 30)
 
 # ---------------- Übergänge ----------------
 for c in cuts:
@@ -163,11 +239,12 @@ for c in cuts:
     N(c, 2.0, "harp", chord_at(c)[1][0] + 24, 70)
 # Schluss
 end = dur - 1.8
-for n in [36, 48, 55, 59, 62, 64, 71]:
+_r, _c = CHORDS[0]
+for n in [_r, _r + 12] + _c + [_c[-1] + 12]:
     N(end, 1.8, "strings", n + 12, 80)
     N(end, 1.8, "piano", n + 12, 70)
 N(end, 1.8, "drums", 49, 90)
-N(end, 1.6, "timp", 36, 100)
+N(end, 1.6, "timp", _r, 100)
 
 # ---------------- Interaktive Bedien-Klänge (im Akkord) ----------------
 for ev in events:
