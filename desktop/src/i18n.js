@@ -730,9 +730,9 @@ Object.assign(window.NJ_I18N.ar, {
   share_msg: 'جرّب NJ Video – تنزيل الفيديو والصوت بسهولة، مجاني وبدون إعلانات:', copy_link: 'نسخ الرابط', open_site: 'فتح الموقع',
   stats_title: 'ساعدنا بإحصاء مجهول؟', stats_desc: 'نعدّ فقط عدد الأجهزة التي تستخدم البرنامج – بدون اسم أو رقم أو أي معرّف أو أي معلومات عن الفيديوهات. يمكنك إيقافه في أي وقت من الإعدادات.',
   stats_yes: 'نعم، أوافق', stats_no: 'لا، شكرًا', stats_setting: 'إحصاء مجهول', stats_setting_desc: 'عدّ الأجهزة فقط – بدون أي بيانات شخصية',
-  wn_sub: 'الإصدار 1.7.1:',
-  whats_new_body: '• شعار جديد لـ NJ Video: تصميم زجاجي ذهبي بزر تنزيل واضح\n• من 1.7: إضافة للمتصفح (Chrome و Edge) – فيديو أو صوت فقط بضغطة من الزر الأيمن',
-  whats_new_hl: '🧩|إضافة المتصفح|Chrome و Edge\n🖱️|الزر الأيمن|فيديو أو صوت فقط\n⚡|بضغطة واحدة|يفتح البرنامج ويبدأ التنزيل',
+  wn_sub: 'الإصدار 1.8.0:',
+  whats_new_body: '• اختصار جديد في كل ويندوز: Ctrl+Shift+D ينزّل الرابط المنسوخ فيديو، وCtrl+Shift+M صوتاً\n• يعمل حتى لو كان البرنامج مصغّراً بجانب الساعة\n• شعار جديد بتصميم زجاجي ذهبي',
+  whats_new_hl: '⌨️|Ctrl+Shift+D|فيديو من أي مكان\n🎵|Ctrl+Shift+M|صوت فقط\n✨|شعار جديد|زجاج ذهبي',
 });
 Object.assign(window.NJ_I18N.de, {
   err_network: 'Keine Internetverbindung', err_network_fix: 'Verbindung prüfen und mit ▶ erneut versuchen.',
@@ -758,9 +758,9 @@ Object.assign(window.NJ_I18N.de, {
   share_msg: 'Probier NJ Video – Videos und Audio einfach herunterladen, kostenlos und ohne Werbung:', copy_link: 'Link kopieren', open_site: 'Website öffnen',
   stats_title: 'Anonyme Zählung erlauben?', stats_desc: 'Gezählt wird nur, wie viele Geräte das Programm nutzen – ohne Namen, Nummern, Kennungen oder Angaben zu Videos. Jederzeit in den Einstellungen abschaltbar.',
   stats_yes: 'Ja, gern', stats_no: 'Nein, danke', stats_setting: 'Anonyme Zählung', stats_setting_desc: 'Nur Geräte zählen – keine persönlichen Daten',
-  wn_sub: 'Version 1.7.1:',
-  whats_new_body: '• Neues NJ-Video-Logo: goldenes Glas-Design mit klarem Download-Knopf\n• Aus 1.7: Browser-Erweiterung für Chrome und Edge – Video oder nur Audio per Rechtsklick',
-  whats_new_hl: '🧩|Browser-Erweiterung|Chrome und Edge\n🖱️|Rechtsklick|Video oder nur Audio\n⚡|Ein Klick|Öffnet das Programm und lädt sofort',
+  wn_sub: 'Version 1.8.0:',
+  whats_new_body: '• Neues Tastenkürzel überall in Windows: Strg+Umschalt+D lädt den kopierten Link als Video, Strg+Umschalt+M als Audio\n• Funktioniert auch, wenn das Programm neben der Uhr minimiert ist\n• Neues Logo im goldenen Glas-Design',
+  whats_new_hl: '⌨️|Strg+Umschalt+D|Video von überall\n🎵|Strg+Umschalt+M|Nur Audio\n✨|Neues Logo|Goldenes Glas',
 });
 Object.assign(window.NJ_I18N.en, {
   err_network: 'No internet connection', err_network_fix: 'Check your connection and press ▶ to retry.',
@@ -786,7 +786,55 @@ Object.assign(window.NJ_I18N.en, {
   share_msg: 'Try NJ Video – download video and audio easily, free and without ads:', copy_link: 'Copy link', open_site: 'Open website',
   stats_title: 'Allow anonymous counting?', stats_desc: 'We only count how many devices use the program – no names, numbers, identifiers or information about videos. You can turn it off any time in the settings.',
   stats_yes: 'Yes, sure', stats_no: 'No, thanks', stats_setting: 'Anonymous counting', stats_setting_desc: 'Counts devices only – no personal data',
-  wn_sub: 'Version 1.7.1:',
-  whats_new_body: '• New NJ Video logo: golden glass design with a clear download button\n• From 1.7: browser extension for Chrome and Edge – video or audio only from the right-click menu',
-  whats_new_hl: '🧩|Browser extension|Chrome and Edge\n🖱️|Right-click|Video or audio only\n⚡|One click|Opens the program and downloads right away',
+  wn_sub: 'Version 1.8.0:',
+  whats_new_body: '• New shortcut anywhere in Windows: Ctrl+Shift+D downloads the copied link as video, Ctrl+Shift+M as audio\n• Works even when the program is minimized next to the clock\n• New logo in a golden glass design',
+  whats_new_hl: '⌨️|Ctrl+Shift+D|Video from anywhere\n🎵|Ctrl+Shift+M|Audio only\n✨|New logo|Golden glass',
+});
+
+// 1.9: Liedtext im Player, Abgleichen & laden
+Object.assign(window.NJ_I18N.ar, {
+  lyr_title: 'الكلمات', lyr_loading: 'جارٍ البحث عن الكلمات…', lyr_synced: 'متزامنة مع الأغنية – اضغط سطراً للانتقال إليه', lyr_plain: 'الكلمات (غير متزامنة)', lyr_none: 'لم نجد كلمات لهذه الأغنية',
+  match_loading: 'نقرأ اسم الأغنية…', match_d: 'من {s} – سننزّلها صوتاً MP3 من يوتيوب', match_go: 'طابق ونزّل', match_fail: 'تعذّرت قراءة الأغنية', match_fail_d: 'انسخ رابط الأغنية نفسها (وليس القائمة) أو ابحث بالاسم',
+});
+Object.assign(window.NJ_I18N.de, {
+  lyr_title: 'Liedtext', lyr_loading: 'Suche Liedtext…', lyr_synced: 'Synchron zum Lied – Zeile anklicken, um dorthin zu springen', lyr_plain: 'Liedtext (nicht synchron)', lyr_none: 'Kein Liedtext gefunden',
+  match_loading: 'Lese den Liednamen…', match_d: 'Von {s} – wird als MP3 von YouTube geladen', match_go: 'Abgleichen & laden', match_fail: 'Lied konnte nicht gelesen werden', match_fail_d: 'Kopiere den Link des Liedes selbst (nicht der Liste) oder suche nach dem Namen',
+});
+Object.assign(window.NJ_I18N.en, {
+  lyr_title: 'Lyrics', lyr_loading: 'Looking for lyrics…', lyr_synced: 'Synced with the song – click a line to jump there', lyr_plain: 'Lyrics (not synced)', lyr_none: 'No lyrics found for this song',
+  match_loading: 'Reading the song name…', match_d: 'From {s} – will be downloaded as MP3 from YouTube', match_go: 'Match & download', match_fail: 'Couldn’t read the song', match_fail_d: 'Copy the link of the song itself (not the playlist) or search by name',
+});
+
+// 1.9.0 – Was ist neu
+Object.assign(window.NJ_I18N.ar, {
+  wn_sub: 'الإصدار 1.9.0:',
+  whats_new_body: '• 🎤 كلمات الأغاني في المشغّل: متزامنة وتتلوّن مع الأغنية، واضغط سطراً للانتقال إليه\n• 🎯 «طابق ونزّل»: الصق رابط أغنية من سبوتيفاي أو ديزر أو أنغامي أو آبل ميوزك، فيجدها البرنامج وينزّلها MP3\n• ملف ‎.lrc بجانب الأغنية يُستخدم تلقائياً',
+  whats_new_hl: '🎤|الكلمات|متزامنة مع الأغنية\n🎯|طابق ونزّل|سبوتيفاي · أنغامي · ديزر\n🔒|خصوصية|كل شيء على جهازك',
+});
+Object.assign(window.NJ_I18N.de, {
+  wn_sub: 'Version 1.9.0:',
+  whats_new_body: '• 🎤 Liedtext im Player: synchron, die aktuelle Zeile leuchtet – Zeile anklicken, um dorthin zu springen\n• 🎯 „Abgleichen & laden“: Link eines Liedes von Spotify, Deezer, Anghami oder Apple Music einfügen – das Programm findet es und lädt es als MP3\n• Eine .lrc-Datei neben dem Lied wird automatisch verwendet',
+  whats_new_hl: '🎤|Liedtext|Synchron zum Lied\n🎯|Abgleichen & laden|Spotify · Anghami · Deezer\n🔒|Datenschutz|Alles bleibt auf deinem PC',
+});
+Object.assign(window.NJ_I18N.en, {
+  wn_sub: 'Version 1.9.0:',
+  whats_new_body: '• 🎤 Lyrics in the player: synced, the current line lights up – click a line to jump there\n• 🎯 “Match & download”: paste a song link from Spotify, Deezer, Anghami or Apple Music – the program finds it and downloads it as MP3\n• A .lrc file next to the song is used automatically',
+  whats_new_hl: '🎤|Lyrics|Synced with the song\n🎯|Match & download|Spotify · Anghami · Deezer\n🔒|Privacy|Everything stays on your PC',
+});
+
+// 1.10.0 – NJ Signature Edition
+Object.assign(window.NJ_I18N.ar, {
+  wn_sub: 'الإصدار 1.10.0:',
+  whats_new_body: '• ✨ تصميم NJ Signature الجديد، مثل تطبيق أندرويد 4.5\n• 🌙 وضع داكن أرقى: أزرق ليلي عميق مع ذهبي شمبانيا\n• ☀️ وضع فاتح بزجاج أوضح ونصوص أسهل للقراءة\n• الأزرار الذهبية بنص كحلي لقراءة أوضح',
+  whats_new_hl: '✨|تصميم جديد|NJ Signature\n🌙|الوضع الداكن|كحلي وذهبي\n☀️|الوضع الفاتح|زجاج أوضح',
+});
+Object.assign(window.NJ_I18N.de, {
+  wn_sub: 'Version 1.10.0:',
+  whats_new_body: '• ✨ Neues Design „NJ Signature“ – wie die Android-App 4.5\n• 🌙 Edlerer dunkler Modus: tiefes Nachtblau mit Champagner-Gold\n• ☀️ Heller Modus mit klarerem Glas und besser lesbaren Texten\n• Goldene Schaltflächen mit dunkelblauer Schrift für besseren Kontrast',
+  whats_new_hl: '✨|Neues Design|NJ Signature\n🌙|Dunkler Modus|Nachtblau & Gold\n☀️|Heller Modus|Klareres Glas',
+});
+Object.assign(window.NJ_I18N.en, {
+  wn_sub: 'Version 1.10.0:',
+  whats_new_body: '• ✨ New “NJ Signature” design – like the Android app 4.5\n• 🌙 A more elegant dark mode: deep night blue with champagne gold\n• ☀️ Light mode with clearer glass and easier-to-read text\n• Gold buttons with navy text for better contrast',
+  whats_new_hl: '✨|New design|NJ Signature\n🌙|Dark mode|Night blue & gold\n☀️|Light mode|Clearer glass',
 });

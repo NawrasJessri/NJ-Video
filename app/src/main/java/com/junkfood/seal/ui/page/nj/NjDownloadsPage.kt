@@ -1,5 +1,8 @@
 package com.junkfood.seal.ui.page.nj
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.material.icons.automirrored.outlined.PlaylistAdd
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import android.content.Intent
@@ -292,6 +295,12 @@ private fun NjTaskItem(
                             modifier = Modifier.fillMaxSize(),
                             contentScale = ContentScale.Crop,
                         )
+                    // 4.2.0: „Weiterschauen“ – gesehener Anteil als Balken unten im Vorschaubild
+                    val watched = (ds as? DownloadState.Completed)?.filePath?.let { remember(it) { NjWatched.progress(it) } }
+                    if (watched != null)
+                        Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(4.dp).background(Color.Black.copy(alpha = .45f))) {
+                            Box(Modifier.fillMaxWidth(watched).height(4.dp).background(Color(0xFFFF4D4D)))
+                        }
                 }
                 Column(Modifier.weight(1f)) {
                     Text(
@@ -349,6 +358,12 @@ private fun NjTaskItem(
                             }
                             TaskButton(Icons.Outlined.Share, R.string.share, GlassTint.Violet) {
                                 onShare(path)
+                            }
+                            // 3.6.0: Audio direkt in „قوائمي“ legen
+                            if (isAudioFile(path)) {
+                                var addList by remember { mutableStateOf(false) }
+                                TaskButton(Icons.AutoMirrored.Outlined.PlaylistAdd, R.string.nj_add_to_playlist, GlassTint.Teal) { addList = true }
+                                if (addList) NjAddToListSheet(listOf(path)) { addList = false }
                             }
                         }
                     }

@@ -1,0 +1,6 @@
+• Music player with synced lyrics and karaoke
+• New "My lists" tab for playlists
+• Background playback, equalizer, driving mode and Android Auto
+• Player widget
+• Match & download from Spotify, Anghami and Apple Music
+• Instagram highlights with "Save all"

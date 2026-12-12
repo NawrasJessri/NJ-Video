@@ -136,7 +136,7 @@ object NjWidgetState {
         )
 
     /** Texte in der App-Sprache (falls in NJ Video gewählt), sonst in der Gerätesprache. */
-    private fun localized(context: Context): Context {
+    fun localized(context: Context): Context {
         val locale = runCatching {
             if (android.os.Build.VERSION.SDK_INT >= 33)
                 context.getSystemService(android.app.LocaleManager::class.java)?.applicationLocales?.get(0)
@@ -283,6 +283,17 @@ open class NjPasteActivity : Activity() {
             }
             !PreferenceUtil.isNetworkAvailableForDownload() -> {
                 toast(R.string.nj_widget_no_wifi)
+                close()
+            }
+            // 3.6.0: Spotify/Anghami … → in der App abgleichen (Auswahl der passenden Version)
+            com.junkfood.seal.ui.page.nj.NjMatch.isMatchLink(urls.first()) -> {
+                startActivity(
+                    Intent(this, MainActivity::class.java)
+                        .setAction(Intent.ACTION_SEND)
+                        .setType("text/plain")
+                        .putExtra(Intent.EXTRA_TEXT, urls.first())
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                )
                 close()
             }
             else -> {

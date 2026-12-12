@@ -1,0 +1,1 @@
+• Widget-Fix: Ein Tipp lädt den kopierten Link sofort, auch bei geschlossener App

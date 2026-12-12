@@ -26,7 +26,7 @@ val baseVersionName = currentVersion.name
 val currentVersionCode = currentVersion.code.toInt()
 
 android {
-    compileSdk = 35
+    compileSdk = 36
 
     if (keystorePropertiesFile.exists()) {
         val keystoreProperties = Properties()
@@ -46,8 +46,8 @@ android {
     defaultConfig {
         applicationId = "com.nawrasjessri.njvideo"
         minSdk = 24
-        targetSdk = 35
-        versionCode = 304_010_400
+        targetSdk = 36
+        versionCode = 407_020_400
         check(versionCode == currentVersionCode)
 
         versionName = baseVersionName
@@ -192,6 +192,7 @@ dependencies {
 
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.ui)
+    implementation(libs.androidx.media3.session)
     implementation(libs.androidx.work)
     implementation(libs.androidx.media3.transformer)
     implementation(libs.androidx.media3.effect)

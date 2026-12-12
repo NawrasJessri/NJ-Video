@@ -1,0 +1,126 @@
+package com.junkfood.seal.ui.page.nj
+
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.GraphicEq
+import androidx.compose.material.icons.outlined.Mosque
+import androidx.compose.material.icons.outlined.SurroundSound
+import androidx.compose.material.icons.outlined.VolumeUp
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.junkfood.seal.App
+import com.junkfood.seal.R
+import com.junkfood.seal.ui.component.NjAvatar
+import com.junkfood.seal.ui.glass.GlassCard
+import com.junkfood.seal.ui.glass.GlassIcon
+import com.junkfood.seal.ui.glass.GlassPalette
+import com.junkfood.seal.ui.glass.GlassRow
+import com.junkfood.seal.ui.glass.GlassTint
+import com.junkfood.seal.ui.glass.LocalGlassColors
+
+/** 4.3.0 – Einstellungen nach Entwurf „أ“: Profilkarte, Suche, 8 Bereiche mit Zustandszeile; jeder Bereich hat eine eigene Seite. */
+
+/** Glaskarte als Gruppe für Zeilen. */
+@Composable
+fun NjSetCard(content: @Composable ColumnScope.() -> Unit) {
+    GlassCard(Modifier.fillMaxWidth()) { Column(Modifier.padding(6.dp), content = content) }
+}
+
+/** Zeile eines Bereichs: farbiges Glas-Symbol, Titel, aktueller Zustand, Pfeil. */
+@Composable
+fun NjCatRow(icon: ImageVector, tint: GlassTint, title: Int, summary: String, onOpen: (Int) -> Unit) {
+    val c = LocalGlassColors.current
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable { onOpen(title) }.padding(horizontal = 10.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        GlassIcon(icon, tint, size = 40.dp)
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(title), color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text(summary, color = c.inkSoft, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = c.inkSoft)
+    }
+}
+
+/** Kopf einer Bereichsseite mit Zurück-Pfeil. */
+@Composable
+fun NjCatHeader(title: Int, onBack: () -> Unit) {
+    val c = LocalGlassColors.current
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), tint = c.ink) }
+        Text(stringResource(title), color = c.ink, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+    }
+}
+
+/** Profilkarte: Foto, eigener Name (änderbar), Version und Update-Zustand. */
+@Composable
+fun NjProfileCard(updateAvailable: Boolean) {
+    val c = LocalGlassColors.current
+    var name by remember { mutableStateOf(NjGreeting.name()) }
+    var ask by remember { mutableStateOf(false) }
+    GlassCard(Modifier.fillMaxWidth(), onClick = { ask = true }) {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            NjAvatar(size = 56.dp, modifier = Modifier.border(2.dp, GlassPalette.Gold, CircleShape))
+            Column(Modifier.weight(1f)) {
+                Text(name.ifEmpty { stringResource(R.string.app_name) }, color = c.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(
+                    "v" + runCatching { App.packageInfo.versionName }.getOrDefault("") + " · " +
+                        stringResource(if (updateAvailable) R.string.nj_sum_update_avail else R.string.nj_sum_uptodate),
+                    color = if (updateAvailable) GlassPalette.Gold else c.inkSoft, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold,
+                )
+            }
+            Text("✏️ " + stringResource(R.string.nj_edit_name), color = GlassPalette.Teal, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+    if (ask) NjNameDialog(onDismiss = { ask = false }) { name = NjGreeting.name(); ask = false }
+}
+
+/** Bereich „الصوت والموسيقى“: Klang, Equalizer, Videoton, Gebetszeit. */
+@Composable
+fun NjSoundRows() {
+    var sound by remember { mutableStateOf(false) }
+    var eq by remember { mutableStateOf(false) }
+    var boost by remember { mutableStateOf(NjVideoBoost.enabled()) }
+    var prayer by remember { mutableStateOf(NjPrayer.enabled()) }
+    GlassRow(Icons.Outlined.SurroundSound, GlassTint.Teal, stringResource(R.string.nj_snd_title), subtitle = stringResource(R.string.nj_snd_sub)) { sound = true }
+    GlassRow(Icons.Outlined.GraphicEq, GlassTint.Violet, stringResource(R.string.nj_eq), subtitle = stringResource(R.string.nj_eq_desc)) { eq = true }
+    GlassRow(Icons.Outlined.VolumeUp, GlassTint.Gold, stringResource(R.string.nj_boost), subtitle = stringResource(R.string.nj_boost_desc), checked = boost) {
+        boost = !boost
+        NjVideoBoost.setEnabled(boost)
+    }
+    GlassRow(Icons.Outlined.Mosque, GlassTint.Green, stringResource(R.string.nj_prayer_duck), subtitle = stringResource(R.string.nj_prayer_duck_sub), checked = prayer) {
+        prayer = !prayer
+        NjPrayer.setEnabled(prayer)
+    }
+    if (sound) NjSoundSheet(onDismiss = { sound = false }, onOpenEq = { sound = false; eq = true })
+    if (eq) NjEqSheet { eq = false }
+}

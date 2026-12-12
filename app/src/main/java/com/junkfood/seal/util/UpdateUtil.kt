@@ -40,13 +40,28 @@ object UpdateUtil {
     private const val TAG = "UpdateUtil"
 
     private val client = OkHttpClient()
+    private val downloadClient by lazy {
+        OkHttpClient.Builder().readTimeout(60, java.util.concurrent.TimeUnit.SECONDS).followRedirects(true).followSslRedirects(true).build()
+    }
+
+    /** Ersatzweg: die neueste APK im Browser laden (Android installiert sie nach dem Antippen). */
+    const val DIRECT_APK = "https://github.com/NawrasJessri/NJ-Video/releases/latest/download/NJ-Video.apk"
+
+    fun openInBrowser(context: Context = App.context) =
+        runCatching {
+            context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(DIRECT_APK)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
     private val requestForLatestRelease =
         Request.Builder()
             .url("https://api.github.com/repos/${OWNER}/${REPO}/releases/latest")
             .build()
 
     private val requestForReleases =
-        Request.Builder().url("https://api.github.com/repos/${OWNER}/${REPO}/releases").build()
+        Request.Builder()
+            .url("https://api.github.com/repos/${OWNER}/${REPO}/releases?per_page=30")
+            .header("User-Agent", "NJ-Video-Updater")
+            .header("Accept", "application/vnd.github+json")
+            .build()
 
     private const val ytdlpNightlyBuildRelease =
         "https://api.github.com/repos/yt-dlp/yt-dlp-nightly-builds/releases/latest"
@@ -61,9 +76,15 @@ object UpdateUtil {
                     else -> YoutubeDL.UpdateChannel.STABLE
                 }
 
-            YoutubeDL.getInstance()
-                .updateYoutubeDL(appContext = context, updateChannel = channel)
+            // 4.2.0: Sicherung vor dem Update – startet die neue Version nicht (abgebrochener Download), alte zurück
+            val backup = com.junkfood.seal.ui.page.nj.NjYtdlpGuard.backup(context)
+            runCatching { YoutubeDL.getInstance().updateYoutubeDL(appContext = context, updateChannel = channel) }
+                .getOrElse { e ->
+                    com.junkfood.seal.ui.page.nj.NjYtdlpGuard.restoreIfBroken(context, backup)
+                    throw e
+                }
                 .also {
+                    if (it == YoutubeDL.UpdateStatus.DONE) com.junkfood.seal.ui.page.nj.NjYtdlpGuard.restoreIfBroken(context, backup)
                     if (it == YoutubeDL.UpdateStatus.DONE) {
                         YoutubeDL.getInstance().version(context)?.let {
                             PreferenceUtil.encodeString(YT_DLP_VERSION, it)
@@ -75,8 +96,10 @@ object UpdateUtil {
         }
 
     private fun getLatestRelease(): Release =
-        client.newCall(requestForReleases).execute().body.use {
-            val releaseList = jsonFormat.decodeFromString<List<Release>>(it.string())
+        client.newCall(requestForReleases).execute().use { response ->
+            // 4.5.1: GitHub-API-Fehler (z. B. Limit 60 Anfragen/Stunde pro IP bei Mobilfunk) nicht als „aktuell“ werten
+            if (!response.isSuccessful) throw Exception("HTTP ${response.code}")
+            val releaseList = jsonFormat.decodeFromString<List<Release>>(response.body.string())
             val stable = UPDATE_CHANNEL.getInt() == STABLE
             val latestRelease =
                 releaseList
@@ -85,9 +108,40 @@ object UpdateUtil {
             latestRelease
         }
 
+    private val noRedirectClient by lazy { OkHttpClient.Builder().followRedirects(false).followSslRedirects(false).build() }
+
+    /**
+     * 4.5.1: Ersatzweg ohne GitHub-API (kein Anfrage-Limit): github.com/…/releases/latest leitet auf
+     * …/releases/tag/vX.Y.Z weiter – daraus die Version, die APK über den festen Link [DIRECT_APK].
+     */
+    internal fun latestFromWeb(): Release {
+        val request =
+            Request.Builder()
+                .url("https://github.com/${OWNER}/${REPO}/releases/latest")
+                .header("User-Agent", "NJ-Video-Updater")
+                .build()
+        val location = noRedirectClient.newCall(request).execute().use { it.header("Location") }
+        return releaseFromTagUrl(location) ?: throw Exception("no release redirect")
+    }
+
+    internal fun releaseFromTagUrl(location: String?): Release? {
+        val tag = location?.substringAfter("/releases/tag/", "")?.substringBefore('?')?.trim().orEmpty()
+        if (tag.toVersion() == EMPTY_VERSION) return null
+        return Release(
+            htmlUrl = location,
+            tagName = tag,
+            name = tag,
+            assets = listOf(AssetsItem(name = "NJ-Video.apk", browserDownloadUrl = DIRECT_APK)),
+        )
+    }
+
+    /** Wirft eine Ausnahme, wenn weder die API noch der Ersatzweg erreichbar ist (nicht „aktuell“ melden). */
     fun checkForUpdate(context: Context = App.context): Release? {
         val currentVersion = context.getCurrentVersion()
-        val latestRelease = getLatestRelease()
+        val latestRelease =
+            runCatching { getLatestRelease() }
+                .recoverCatching { latestFromWeb() }
+                .getOrThrow()
         val latestVersion = latestRelease.name.toVersion()
         return if (currentVersion < latestVersion) latestRelease else null
     }
@@ -161,21 +215,21 @@ object UpdateUtil {
             val abiList = Build.SUPPORTED_ABIS
             val preferredArch = abiList.firstOrNull() ?: return@withContext emptyFlow()
 
+            // 4.3.4: passende Architektur, sonst NJ-Video.apk bzw. universal (früher: nichts passierte)
+            val assets = release.assets.orEmpty().filter { it.name.orEmpty().endsWith(".apk") }
             val targetUrl =
-                release.assets
-                    ?.find {
-                        return@find it.name?.contains(preferredArch) ?: false
-                    }
-                    ?.browserDownloadUrl ?: return@withContext emptyFlow()
-            val request = Request.Builder().url(targetUrl).build()
-            try {
-                val response = client.newCall(request).execute()
-                val responseBody = response.body
-                return@withContext responseBody.downloadFileWithProgress(context.getLatestApk())
-            } catch (e: Exception) {
-                e.printStackTrace()
+                (assets.find { it.name.orEmpty().contains(preferredArch) }
+                        ?: assets.find { it.name == "NJ-Video.apk" }
+                        ?: assets.find { it.name.orEmpty().contains("universal") })
+                    ?.browserDownloadUrl
+                    ?: throw Exception("no apk asset")
+            val request = Request.Builder().url(targetUrl).header("User-Agent", "NJ-Video-Updater").build()
+            val response = downloadClient.newCall(request).execute()
+            if (!response.isSuccessful) {
+                response.close()
+                throw Exception("HTTP ${response.code}")
             }
-            emptyFlow()
+            response.body.downloadFileWithProgress(context.getLatestApk())
         }
 
     private fun ResponseBody.downloadFileWithProgress(saveFile: File): Flow<DownloadStatus> =
@@ -201,16 +255,16 @@ object UpdateUtil {
                                 outputStream.channel
                                 outputStream.write(data, 0, bytes)
                                 progressBytes += bytes
-                                emit(
-                                    DownloadStatus.Progress(
-                                        percent = ((progressBytes * 100) / totalBytes).toInt()
-                                    )
-                                )
+                                // Größe unbekannt (-1): Fortschritt grob schätzen statt abzubrechen
+                                val percent =
+                                    if (totalBytes > 0) ((progressBytes * 100) / totalBytes).toInt()
+                                    else (progressBytes / (500 * 1024)).toInt().coerceAtMost(99)
+                                emit(DownloadStatus.Progress(percent = percent.coerceIn(0, 100)))
                             }
 
                             when {
-                                progressBytes < totalBytes -> throw Exception("missing bytes")
-                                progressBytes > totalBytes -> throw Exception("too many bytes")
+                                totalBytes > 0 && progressBytes < totalBytes -> throw Exception("missing bytes")
+                                progressBytes < 1_000_000 -> throw Exception("file too small")
                                 else -> deleteFile = false
                             }
                         }

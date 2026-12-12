@@ -40,6 +40,7 @@ class NjStatusTabsShotTest {
     private val lightBg = Brush.linearGradient(listOf(Color(0xFFE3ECFA), Color(0xFFF3E9DA), Color(0xFFCDEDE6)))
 
     private fun shot(name: String, content: @androidx.compose.runtime.Composable () -> Unit) {
+        NjShotLang.apply()
         ActivityScenario.launch(ComponentActivity::class.java).use { sc ->
             sc.onActivity { a -> a.setContentView(ComposeView(a).apply { setContent(content) }) }
             Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
@@ -47,7 +48,7 @@ class NjStatusTabsShotTest {
                 val v = a.window.decorView
                 val bmp = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888)
                 v.draw(Canvas(bmp))
-                File("build/nj-shots").apply { mkdirs() }.resolve(name).outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                File("build/nj-shots").apply { mkdirs() }.resolve(NjShotLang.n(name)).outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
             }
         }
     }

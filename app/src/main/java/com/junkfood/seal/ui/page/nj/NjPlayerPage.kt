@@ -1,5 +1,6 @@
 package com.junkfood.seal.ui.page.nj
 
+import kotlinx.coroutines.launch
 import android.net.Uri
 import android.view.ViewGroup
 import androidx.compose.foundation.background
@@ -22,6 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Forward10
+import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.outlined.Loop
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.Pause
@@ -62,6 +64,10 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
+import androidx.compose.material.icons.outlined.Fullscreen
+import androidx.compose.material.icons.outlined.PictureInPictureAlt
+import androidx.compose.material.icons.outlined.ClosedCaption
+import androidx.compose.runtime.mutableIntStateOf
 import com.junkfood.seal.R
 import com.junkfood.seal.ui.glass.GlassCard
 import com.junkfood.seal.ui.glass.GlassIcon
@@ -75,11 +81,22 @@ val NjSpeeds = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
 
 fun isAudioFile(path: String): Boolean =
     path.substringAfterLast('.', "").lowercase() in
-        setOf("mp3", "m4a", "opus", "ogg", "aac", "flac", "wav", "webm_audio")
+        setOf("mp3", "m4a", "m4b", "opus", "ogg", "oga", "aac", "flac", "wav", "wma", "amr", "aif", "aiff", "mka", "weba", "webm_audio")
 
 /** Interner Player mit Geschwindigkeit und Wiederholung. */
 @Composable
 fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
+    // 3.6.0: Audio läuft im neuen Musik-Player (Hintergrund, Liedtext, Karaoke, Listen)
+    if (isAudioFile(path)) {
+        NjMusicPlayerPage(path, title, onBack)
+        return
+    }
+    // 4.1.0: Video als Ton im Hintergrund weiterhören (Bildschirm aus) – übergibt an NjMusicService
+    var listenOnly by androidx.compose.runtime.saveable.rememberSaveable(path) { mutableStateOf(false) }
+    if (listenOnly) {
+        NjMusicPlayerPage(path, title, onBack)
+        return
+    }
     val c = LocalGlassColors.current
     val context = LocalContext.current
     val audio = remember(path) { isAudioFile(path) }
@@ -132,9 +149,43 @@ fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
             val b = pointB
             if (a != null && b != null && b > a && position >= b) player.seekTo(a)
             if (++tick % 40 == 0) NjResume.save(path, position, player.duration)
+            if (tick % 40 == 0 && duration > 60_000 && position > duration * 9 / 10) NjLessons.markDone(path)
             if (tick == 24) resumedHint = false
             delay(if (a != null && b != null) 80 else 125)
         }
+    }
+
+    // 4.0: Bild-im-Bild, Vollbild, Gesten, Untertitel-Stil
+    val activity = context.njActivity()
+    val inPip = rememberInPip()
+    var full by remember { mutableStateOf(false) }
+    var subSize by remember { mutableIntStateOf(NjSubStyle.size) }
+    var subBox by remember { mutableStateOf(NjSubStyle.box) }
+    var subOn by remember { mutableStateOf(NjSubStyle.on) }
+    var hasSubs by remember { mutableStateOf(false) }
+    DisposableEffect(player) {
+        NjSubStyle.select(player, subOn)
+        val l =
+            object : Player.Listener {
+                override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
+                    hasSubs = NjSubStyle.hasText(player)
+                }
+            }
+        player.addListener(l)
+        onDispose {
+            player.removeListener(l)
+            NjPip.autoEnter(activity, player, false)
+        }
+    }
+    LaunchedEffect(playing) { NjPip.autoEnter(activity, player, playing && !audio) }
+    if (inPip) {
+        NjVideoSurface(player, Modifier.fillMaxSize(), gestures = false, subSize = subSize, subBox = subBox)
+        return
+    }
+    if (full) {
+        androidx.activity.compose.BackHandler { full = false }
+        NjVideoFullscreen(player, title) { full = false }
+        return
     }
 
     Column(
@@ -182,24 +233,72 @@ fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
                     Icon(Icons.Outlined.MusicNote, null, tint = Color.White, modifier = Modifier.size(80.dp))
                 }
             } else {
-                AndroidView(
-                    factory = {
-                        PlayerView(it).apply {
-                            useController = false
-                            this.player = player
-                            layoutParams =
-                                ViewGroup.LayoutParams(
-                                    ViewGroup.LayoutParams.MATCH_PARENT,
-                                    ViewGroup.LayoutParams.MATCH_PARENT,
-                                )
-                        }
-                    },
-                    modifier = Modifier.fillMaxSize().clickable {
-                        if (player.isPlaying) player.pause() else player.play()
-                    },
-                )
+                NjVideoSurface(player, Modifier.fillMaxSize(), subSize = subSize, subBox = subBox)
             }
         }
+
+        if (!audio)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                NjVideoChip(Icons.Outlined.Fullscreen, stringResource(R.string.nj_fullscreen), Modifier.weight(1f)) { full = true }
+                if (NjPip.supported)
+                    NjVideoChip(Icons.Outlined.PictureInPictureAlt, stringResource(R.string.nj_pip), Modifier.weight(1f)) {
+                        NjPip.enter(activity, player)
+                    }
+            }
+        if (!audio)
+            NjVideoChip(Icons.Outlined.Headphones, stringResource(R.string.nj_listen_bg), Modifier.fillMaxWidth()) {
+                val pos = player.currentPosition
+                player.pause()
+                NjMusic.play(context, listOf(NjTrack(path, title)), 0, startMs = pos)
+                com.junkfood.seal.util.ToastUtil.makeToast(R.string.nj_listen_bg_toast)
+                listenOnly = true
+            }
+        // 4.2.0: leise Videos lauter, MP3 daraus machen, Vorschaubild in voller Auflösung speichern
+        val scope42 = androidx.compose.runtime.rememberCoroutineScope()
+        var boostOn by remember { mutableStateOf(NjVideoBoost.enabled()) }
+        var lufs by remember(path) { mutableStateOf<Float?>(NjLoudness.get(path)) }
+        val enhancer = remember(player) { NjVideoBoost.create(player.audioSessionId) }
+        DisposableEffect(enhancer) { onDispose { runCatching { enhancer?.release() } } }
+        LaunchedEffect(path) {
+            if (lufs == null && !path.startsWith("content://")) lufs = NjLoudness.measure(context, path)
+        }
+        LaunchedEffect(lufs, boostOn, enhancer) { NjVideoBoost.apply(enhancer, lufs, boostOn) }
+        var mp3Progress by remember { mutableStateOf<Float?>(null) }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val gain = NjVideoBoost.gainMb(lufs) / 100
+            NjVideoChip(
+                Icons.Outlined.Headphones,
+                if (boostOn && gain > 0) stringResource(R.string.nj_boost_on, gain) else stringResource(R.string.nj_boost),
+                Modifier.weight(1f),
+            ) {
+                boostOn = !boostOn
+                NjVideoBoost.setEnabled(boostOn)
+            }
+            NjVideoChip(Icons.Outlined.MusicNote, stringResource(R.string.nj_save_cover), Modifier.weight(1f)) {
+                scope42.launch {
+                    val info = runCatching { com.junkfood.seal.util.DatabaseUtil.getHistoryList().firstOrNull { it.videoPath == path } }.getOrNull()
+                    val ok = NjCoverSave.fromFile(context, path, title, info?.thumbnailUrl.orEmpty(), info?.videoUrl.orEmpty())
+                    com.junkfood.seal.util.ToastUtil.makeToast(if (ok) R.string.nj_save_cover_ok else R.string.nj_save_cover_fail)
+                }
+            }
+        }
+        if (!audio)
+            NjVideoChip(
+                Icons.Outlined.MusicNote,
+                mp3Progress?.let { stringResource(R.string.nj_make_mp3_busy, (it * 100).toInt()) } ?: stringResource(R.string.nj_make_mp3),
+                Modifier.fillMaxWidth(),
+            ) {
+                if (mp3Progress != null) return@NjVideoChip
+                mp3Progress = 0f
+                scope42.launch {
+                    val out = NjToMp3.convert(context, path, title) { p -> mp3Progress = p }
+                    mp3Progress = null
+                    if (out != null) com.junkfood.seal.util.ToastUtil.makeToast(context.getString(R.string.nj_make_mp3_ok, out.name))
+                    else com.junkfood.seal.util.ToastUtil.makeToast(R.string.nj_make_mp3_fail)
+                }
+            }
+        if (!audio)
+            Text("💡 " + stringResource(R.string.nj_gesture_hint), color = c.inkSoft, fontSize = 12.sp, lineHeight = 18.sp)
 
         GlassCard(Modifier.fillMaxWidth(), strong = true) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -297,6 +396,26 @@ fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
 
         // „Hör das Video auf Arabisch“ (3.2.0) – nur bei Videos
         if (!audio) NjDubCard(player, path)
+
+        if (!audio && hasSubs)
+            NjSubCard(
+                on = subOn,
+                size = subSize,
+                box = subBox,
+                onOn = {
+                    subOn = it
+                    NjSubStyle.on = it
+                    NjSubStyle.select(player, it)
+                },
+                onSize = {
+                    subSize = it
+                    NjSubStyle.size = it
+                },
+                onBox = {
+                    subBox = it
+                    NjSubStyle.box = it
+                },
+            )
 
         // A–B-Wiederholung
         GlassCard(Modifier.fillMaxWidth()) {
@@ -417,6 +536,63 @@ object NjResume {
     fun save(path: String, pos: Long, duration: Long) {
         val k = key(path)
         val keep = pos > 5_000 && (duration <= 0 || pos < duration - 5_000)
-        com.junkfood.seal.util.PreferenceUtil.run { k.updateLong(if (keep) pos else 0L) }
+        runCatching { com.junkfood.seal.util.PreferenceUtil.run { k.updateLong(if (keep) pos else 0L) } }
+        NjWatched.saveDuration(path, duration)
+    }
+}
+
+@Composable
+private fun NjVideoChip(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, modifier: Modifier, onClick: () -> Unit) {
+    val c = LocalGlassColors.current
+    GlassCard(modifier, shape = RoundedCornerShape(16.dp), onClick = onClick) {
+        Row(
+            Modifier.padding(horizontal = 12.dp, vertical = 11.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(icon, null, tint = GlassPalette.Gold, modifier = Modifier.size(22.dp))
+            Text(label, color = c.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+@Composable
+private fun NjSubCard(on: Boolean, size: Int, box: Boolean, onOn: (Boolean) -> Unit, onSize: (Int) -> Unit, onBox: (Boolean) -> Unit) {
+    val c = LocalGlassColors.current
+    GlassCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                GlassIcon(Icons.Outlined.ClosedCaption, if (on) GlassTint.Teal else GlassTint.Slate, size = 36.dp)
+                Text(stringResource(R.string.nj_sub_style), color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                androidx.compose.material3.Switch(checked = on, onCheckedChange = onOn)
+            }
+            if (on) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(R.string.nj_sub_small, R.string.nj_sub_medium, R.string.nj_sub_large).forEachIndexed { i, r ->
+                        SubChip(stringResource(r), size == i, Modifier.weight(1f)) { onSize(i) }
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    SubChip(stringResource(R.string.nj_sub_outline), !box, Modifier.weight(1f)) { onBox(false) }
+                    SubChip(stringResource(R.string.nj_sub_box), box, Modifier.weight(1f)) { onBox(true) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SubChip(label: String, sel: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val c = LocalGlassColors.current
+    Box(
+        modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(if (sel) GlassPalette.Gold.copy(alpha = .25f) else c.chip)
+            .border(1.5.dp, if (sel) GlassPalette.Gold else Color.Transparent, RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick)
+            .padding(vertical = 10.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, color = c.ink, fontSize = 13.5.sp, fontWeight = FontWeight.Bold, maxLines = 1)
     }
 }

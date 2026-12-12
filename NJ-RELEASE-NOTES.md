@@ -1,3 +1,242 @@
+## NJ Video 4.7.2
+
+- Begrüßung abgeschnitten („ساء الخير“ statt „مساء الخير“, Nutzer-Screenshot): `NjAutoText` mit `softWrap = false` – auf manchen Geräten war die Box schmaler als die arabische Zeile, der Anfang wurde rechts abgeschnitten. Jetzt Umbruch + Zeilenzahl als Überlauf-Signal, Begrüßung notfalls zweizeilig (`fallbackLines = 2`). Test `NjAutoTextShotTest`
+
+## NJ Video 4.7.1
+
+- Begrüßung am Tag (11–16 Uhr): „نهارك سعيد“ statt „طاب يومك“ (Wunsch des Nutzers)
+
+## NJ Video 4.7.0
+
+**Wetter in der Himmelskarte** (Nutzer wählte Entwurf „أ“: Wetter an der Stelle der Sonne, „mit feiner Begrüßung passend zu Zeit und Zustand“)
+
+- `NjWeather.kt`: Open-Meteo (kostenlos, ohne Schlüssel/Konto), Standort per `ACCESS_COARSE_LOCATION` (auf 0,1° ≈ 10 km gerundet), Ortsname über Android-Geocoder, Zwischenspeicher 30 Min. (offline letzter Stand), WMO-Codes → `Kind` (klar, leicht bewölkt, bewölkt, Nebel, Niesel, Regen, Schnee, Gewitter)
+- `NjSkyCard`: Wetterfeld (Temperatur groß, Zustand · Ort) mit eigenem Canvas `NjWxArt` – Sonne/Mond, Wolken, fallende Tropfen, Schneeflocken, Blitz, Nebelstreifen; Himmel wird bei trübem Wetter grauer (`njSkyColors`); Wolken nie mehr über dem Text
+- Feine Zeile unter der Begrüßung nach Zeit + Wetter (`NjWeather.mood`, 17 Texte), Begrüßungen „نهارك سعيد“ (ab 4.7.1) / „طابت ليلتك“
+- Chip „📍 أظهر الطقس“ fragt einmal nach dem Standort (lange drücken = ausblenden), Antippen des Wetters → nächste 5 Stunden, Höchst/Tiefst, Quelle, „Wetter ausblenden“; Schalter in Einstellungen → Erscheinungsbild
+- Datenschutzseite: Berechtigung + Open-Meteo ergänzt. Test `Nj470Test`
+
+## NJ Video 4.6.0
+
+**Himmelskarte** (Nutzer wählte Entwurf „أ · بطاقة السماء“ + alle vier Zusätze; Begrüßung stand unten)
+
+- `NjSky.kt`: `NjSkyCard` ganz oben (ersetzt Kopfzeile + `NjGreetingBar` unten): Verlauf nach Tageszeit (`NjSkyPhase` Morgenröte/Tag/Abendrot/Nacht), pulsierende Sonne + ziehende Wolken bzw. Mond + funkelnde Sterne (Canvas, Endlos-Animation), Datum oder Anlass, Foto öffnet „Über“
+- Chips nur bei Bedarf: kopierter Link (golden, antippen = einfügen, lange drücken = ausblenden – ersetzt die alte Hinweis-Karte), laufende Downloads, fehlgeschlagene → alle neu starten (`DownloaderV2.restart`), Name eintragen, „Deine Woche“
+- Antippen → `NjWeekDialog` (Wochenrückblick jederzeit) mit Sprung zum Jahresrückblick
+- `NjShortcutPrefs` + `NjShortcutPicker`: bis zu 4 Abkürzungen aus 10 wählbar (lange drücken oder „✏️ تخصيص“), `NjTileGrid(onLongClick)`
+- `NjAutoText`: Kachelnamen werden verkleinert statt abgeschnitten („الاستو…“)
+- `NjTitle.clean`: Zähler wie „540K views · 12K reactions |“ aus Titeln (Startseite, Verlauf)
+- Test `Nj460Test`
+
+## NJ Video 4.5.2
+
+**Letzte Zeilen unter der Leiste** (Nutzer-Screenshots: Einstellungen „حول ومساعدة“, Meine Dateien, Werkzeuge abgeschnitten)
+
+- `AppEntry`: Abstand unten fest 100 dp (166 mit Mini-Player) berücksichtigte weder die Navigationsleiste des Systems (3 Tasten) noch große Schrift. Jetzt wird die schwebende Leiste gemessen (`onSizeChanged`) → Abstand = echte Höhe + 20 dp (mindestens wie bisher)
+
+## NJ Video 4.5.1
+
+**Update-Suche repariert** (Nutzer: Suche nach Update in der App zeigt nichts an)
+
+- `UpdateUtil.checkForUpdate`: Jeder Fehler der GitHub-API (z. B. Limit 60 Anfragen/Stunde pro IP – bei Mobilfunk mit geteilter IP schnell erreicht, oder HTTP-Fehlerseite) wurde still als „neueste Version“ gemeldet. Jetzt: Antwortcode geprüft, User-Agent gesetzt, Ersatzweg `latestFromWeb()` über die Weiterleitung `github.com/…/releases/latest` → `/releases/tag/vX.Y.Z` (ohne API-Limit), APK über den festen Link
+- Scheitern beide Wege: Hinweis `nj_update_check_failed` + neueste APK im Browser (`njShowUpdateResult`) statt „لديك أحدث إصدار“
+- Test: `Nj451Test` (Version aus Weiterleitung)
+
+## NJ Video 4.5.0
+
+**NJ Signature Edition** (Vorschläge aus ChatGPT, vom Nutzer gewählt: hell = „ج“ Glas verbessert, dunkel = „أ“ Signature Dark; neue untere Leiste)
+
+- Untere Leiste: الرئيسية · ملفاتي · الأدوات · موسيقاي · الإعدادات. Neuer Tab „الأدوات“ (`NjToolsPage`, Route `NJ_TOOLS`): Aus Apps speichern (Status, Facebook-/Instagram-Storys, Abgleich), Erstellen (Studio, Musik), Ordnen & schützen (Tresor, Favoriten, Aufräumen, Speicher). Status-Seite bleibt erreichbar (Werkzeuge, Startseite, Widget, Benachrichtigung) – jetzt mit Zurück-Taste
+- Startseite: Foto 52 dp öffnet „Über“, „تطوير نورس جسري“; Link einfügen zuerst; Abkürzungen (Status, Storys, Studio, Tresor) + „كل الأدوات“; Begrüßung nach unten zu „لك“; zuletzt geladen mit Dauer
+- Signature Dark: tiefes Marineblau `#0B1526`/`#13284A` + Champagner-Gold `#F2C66D` statt Violett; hell: kräftigeres Glas (70 %), dunklerer Zweittext
+- Kontrast: Text/Symbole auf goldenen Knöpfen marineblau statt weiß (WCAG)
+- Vorschau: `NjHome43ShotTest` (home45/tools45/settings45, hell/dunkel, ar/de/en)
+
+## NJ Video 4.4.0
+
+**Downloads als Kacheln + Telegram-Kanäle** (Nutzer wählte Entwurf „أ“ mit Sortieren und Mehrfachauswahl; Fehlerbericht `t.me/Marodeutsch/10794` → „فشل التنزيل“)
+
+- Verlauf (`NjHistoryPage`, `NjHistoryGrid.kt`): Raster mit 2 Spalten (große Vorschau, aus der Datei falls keine Online-Vorschau, Dauer, Typ 🎬/🎵/📚, Weiterschauen-Balken, Menü ⋮), Umschalter Raster/Liste (gemerkt)
+- Sortieren: neueste, älteste, größte, Name, meist gespielt (`NjSort`, gemerkt)
+- Mehrfachauswahl: lange drücken → mehrere wählen → alle auswählen, gemeinsam teilen (`ACTION_SEND_MULTIPLE`) oder löschen; Zurück beendet die Auswahl. `GlassCard(onLongClick)`
+- Telegram (`NjRescue`): scheitert yt-dlp, liest NJ Video die öffentliche Einbettungsseite des Beitrags (`t.me/Kanal/Nr?embed=1`) – Video, Fotos und Sprachnachrichten/Audios (Endung nach Inhalt), sonst unsichtbarer Browser. Private Kanäle (`/c/…`) oder zu große Dateien → verständliche Meldung `NjError.Telegram` mit Lösung
+- Qualitäten ergänzt: 480p, 2K (1440p) und 4K (2160p) neben 360/720/1080 (`NjQuality`, zwei Reihen im Qualitätsblatt)
+- Audio-Erkennung vereinheitlicht (`AUDIO_REGEX`, `isAudioFile`): auch OGG/OGA (Telegram-Sprachnachrichten), FLAC, WAV, WMA, AMR, AIFF, M4B, MKA, WEBA – vorher erschienen sie als Video
+- Tests: `NjRescueTest` (Telegram, Audio-Erkennung, Sortierung), Vorschau `NjHistoryShotTest`
+
+## NJ Video 4.3.4
+
+**In-App-Update repariert** (Nutzer: „يتوفر تحديث“ wird angezeigt, aber es aktualisiert nicht)
+
+- `AppUpdater`: Installation wurde aus einem Hintergrund-Thread über einen ActivityResult-Launcher gestartet und scheiterte still → jetzt auf dem Hauptthread; fehlt die Erlaubnis „Unbekannte Apps installieren“, öffnet sich die Einstellung mit Hinweis und die Installation startet nach der Rückkehr
+- `UpdateUtil.downloadApk`: Antwort wird geprüft, unbekannte Dateigröße (-1) bricht nicht mehr ab, Ersatz-Asset `NJ-Video.apk`/universal, eigener Client mit 60 s Timeout
+- Scheitert etwas, lädt der Browser die neueste APK (`UpdateUtil.openInBrowser`, fester Link) – nie mehr „passiert nichts“
+
+## NJ Video 4.3.3
+
+**Threads/Instagram: unsichtbarer Browser als zweite Rettung** (Nutzer: Threads-Link scheitert weiterhin)
+
+- `NjWebGrab` (NjRescue.kt): findet das direkte Lesen kein Video, öffnet NJ Video den Beitrag in einem unsichtbaren WebView (Desktop-Chrome-UA, JS, Weiterleitungen wie `/share/…`, Cookies) und liest `<video>`-Adresse, og:video bzw. die geladenen CDN-Videos (`NjFbMedia.classify`); bei reinen Bild-Beiträgen große Bilder. Max. 25 s
+- Laden der Medien mit den Cookies des Browsers
+
+## NJ Video 4.3.2
+
+**Instagram- und Threads-Links laden zuverlässig** (Fehlerbericht des Nutzers: „غير مدعوم“ bei Threads, „فشل التنزيل“ bei Instagram-Beiträgen)
+
+- `NjRescue.kt`: Scheitert yt-dlp bei Instagram oder Threads, lädt NJ Video die Medien selbst – Instagram über API (mit Anmeldung aus dem Story-Browser), GraphQL, Embed-Seite und Beitragsseite; Threads über die Beitragsseite (Teilen-Links `/share/…` werden aufgelöst). Videos → `Video/Instagram|Threads`, bei „Audio“ als MP3, Bilder/Karussells → „Bilder/NJ Video“
+- Eingebunden in `DownloaderV2` (Infos lesen + Laden), Aufgabe wird als fertig markiert, Benachrichtigung zum Öffnen
+- Ist der Nutzer im Story-Browser bei Instagram angemeldet, nutzt yt-dlp diese Anmeldung automatisch (`--cookies`, nur instagram.com)
+- Tests: `NjRescueTest`; Erklärvideo mit Installation und erstem Start
+
+## NJ Video 4.3.1
+
+**Story-Browser und Komfort** (vom Nutzer gewählt: alle 8 Vorschläge)
+
+- Facebook-Storys: Story-Liste (`/stories/`) per `FIT_JS` in zwei Spalten in Bildschirmbreite (Computer-Version zeigte abgeschnittene Reihen); läuft per MutationObserver weiter, Story-Ansicht unverändert. Instagram-Browser bekommt dasselbe Skript (dort ist die Story-Leiste rund und scrollbar – nichts abgeschnitten)
+- Bleibt die Liste trotzdem abgeschnitten (`CUT_JS`), einmalig automatisch zur Handy-Version mit Hinweis
+- „Alle Storys dieser Person laden“ (`grabAll`): speichert bis zu 30 Storys nacheinander, `NEXT_JS` (Knopf „Weiter“, Pfeiltaste, Tippen rechts), Abbruch bei anderer Person, doppelter Story oder „Stopp“
+- Zähler „✓ N gespeichert“ mit „Anzeigen“ → Downloads (`NjBus.openDownloads`)
+- Mehrere kopierte Links: Hinweis „N Links gefunden“ fügt alle ein (`nj_clipboard_found_many`)
+- `NjAutoUpdate.afterAppUpdate`: erster Start nach einem Update → yt-dlp still aktualisieren (nach `YoutubeDL.init`)
+- Texte: „بضغطة زر“ / „with one click“ / „mit einem Klick“
+- Tests: `Nj431Test`; Videos jetzt 1080p
+
+## NJ Video 4.3.0
+
+**Neue Ordnung für Startseite und Einstellungen** (vom Nutzer gewählt: Entwurf „أ“ für beide, Abschnittsname „أدواتك الذكية“)
+
+- Startseite (`NjHome43.kt`): Begrüßung → Link einfügen → Downloads (`NjLiveProgress` + `NjRecentStrip`, letzte 3 Dateien, „عرض الكل“) → „أدواتك الذكية“ (Raster 3×2: Status, Storys, Finden & laden, Meine Musik, Studio, Tresor) → „لك“
+- Studio (`NjStudioPicker`): geladene Datei wählen → bekanntes Werkzeugblatt (MP3, Schneiden, Klingelton …)
+- „Weitere Optionen“ ersetzt durch den Link „تنزيل متقدّم“
+- Einstellungen (`NjSettings43.kt`): Profilkarte (Foto, Name änderbar, Version, Update-Zustand), Suche, 8 Bereiche mit Zustandszeile und eigener Seite; neuer Bereich „Klang & Musik“ (Klang, Equalizer, Videoton, Gebetszeit); Suche springt in den Bereich
+- Fehlerbehebungen: Lied des Tages nur echte Lieder (`NjDaySong.isSong`, bereinigter Titel), Wochenrückblick ohne Nullwerte, „لك“ nur mit sichtbaren Karten
+- Tests: `Nj420Test` erweitert, Vorschau `NjHome43ShotTest`
+
+## NJ Video 4.2.0
+
+**Großes Musik- und Komfort-Update** (vom Nutzer gewählt: Entwürfe 1, 2, 10 · Praktisch 1, 3, 5 · alle 10 Fehlerbehebungen · Bedienung 2, 3, 5, 6, 8, 9 · Persönlich 1, 2, 6, 7, 9, 10 · Extras 1, 2, 3, 5, 6, 8)
+
+**Musik**
+- `NjStream.kt`: „Vor dem Laden anhören“ (Suche, Abgleichen, Smart-Karte) – Titel `njstream:<url>`, yt-dlp löst die Audioadresse erst beim Abspielen auf (`ResolvingDataSource`, 2 h Cache, erneuter Versuch bei abgelaufener Adresse); „أعجبتني، نزّلها“ im Player
+- `NjRadio`: Radio aus einem Lied (YouTube-Mix `RD<id>`, ohne Seed und > 15 Min.), „Radio laden“ legt eine Liste an und lädt nummeriert (`NjAutoList`)
+- `NjSound.kt`/`NjSoundUi.kt`: Lautheit messen (ffmpeg ebur128, Cache `nj_loudness.json`) → Ziel −14 LUFS; `DynamicsProcessing` (5-Band-EQ, Kompressor, Begrenzer), Klangarten Normal/Klar/Bass/Kino, Nachtmodus, Raumklang über den System-Spatializer (Dolby Atmos bei Samsung u. a.) bzw. `Virtualizer`
+- Lückenlos + weiche Übergänge (Ausblenden/Einblenden, nicht zwischen Titeln desselben Albums – `NjAlbum`); echtes überlappendes Überblenden mit zwei Playern ist nicht umgesetzt
+- Stille am Anfang/Ende entfernen (`silenceremove` als ffmpeg-Nachbearbeitung)
+
+**Praktisch & Extras**
+- Unterordner automatisch (Musik nach Künstler, Video nach Webseite, `NJ_SMART_SUBFOLDERS`, nicht bei eigener Vorlage mit „/“ und Playlists)
+- `NjExtras42.kt`: MP3 aus Video (Standbild als Cover, in den Verlauf), Cover in HD speichern (eingebettet, maxresdefault), leise Videos lauter (`LoudnessEnhancer`, Ziel −16 LUFS, max. +12 dB), Speicherwarnung (< 1 GB, Karte + Hinweis beim Download-Start), „Weiterschauen“-Balken auf Download-Karten (`NjWatched`), Startanimation < 1 s (`NjSplash`)
+- Klingelton und Cover speichern im Werkzeugblatt des Musik-Players
+
+**Bedienung & Persönlich**
+- Fortschritt live auf der Startseite (`NjLiveProgress`), kein Sprung mehr zu Downloads; Ladeplatzhalter (Shimmer); Cover „fliegt“ herein (Feder-Animation), Doppeltipp = Lieblingslied mit Herz; Mini-Player nach oben wischen; Farben des Mini-Players folgen dem Cover; kluges Zurück (Eingabe leeren, zweimal zum Verlassen)
+- `NjPersonal.kt`: Lied des Tages, Wochenrückblick am Freitag, „Willkommen zurück“ nach ≥ 7 Tagen, Musik zur Gebetszeit leiser (MWL, Ort aus der Zeitzone, aus = Standard), Name in Benachrichtigungen (`NjGreeting.personal`)
+
+**Fehlerbehebungen**
+- SD-Karte (Medien zuerst verschieben), Hilfe für Hintergrundbetrieb je Hersteller (`NjBackgroundHelp`), Listen bis 500 Titel (3 parallel), `--trim-filenames 90`, Schutz vor doppeltem Tippen (`isDuplicateTap`), yt-dlp-Sicherung + Wiederherstellung (`NjYtdlpGuard`), Coil-Bildspeicher begrenzt (RGB565 bei wenig RAM), AutoMirrored-Symbole für RTL, Fehlerprotokoll im Problembericht (`NjErrorLog`)
+- Android 14 „Teilzugriff auf Medien“: betrifft die App nicht (keine READ_MEDIA-Berechtigung, Status über SAF)
+- Tests `Nj420Test`
+
+## NJ Video 4.1.2
+
+**Fehlerbehebung** (Meldung des Nutzers: Anghami-Playlist wurde nach dem Playlist-Namen gesucht)
+- Anghami liefert für Playlists kein schema.org-`track` → Rückfall auf `og:title` („… playlist | Play on Anghami“) als einzelnes Lied
+- Neu in `NjMatch.generic`: Listen-Seiten erkennen (`isListPage`: /playlist/, /album/, og:type, Titel) und Lieder lesen über `listFrom` (App-Zustand `application/json` inkl. Angular-`&q;`, Lied-Links `/song/…` + `/artist/…`, `music:song`-Angaben), bei Anghami zusätzlich die öffentliche Web-Schnittstelle
+- Keine Lieder lesbar → leere Liste mit eigener Meldung (`nj_match_list_unreadable`) statt Suche nach dem Listennamen; `cleanName` entfernt „playlist | Play“
+- Test `NjMatchTest.anghamiPlaylist`
+
+## NJ Video 4.1.1
+
+**Fehlerbehebung** (Meldung des Nutzers: kein Abspielen nach dem Download)
+- „Sauberes MP3“ kürzt den Titel (`--replace-in-metadata`, z. B. „| …“, „(Official Video)“) → die Suche nach dem Originaltitel in `FileUtil.scanFileToMediaLibraryPostDownload` fand die Datei nicht → `Completed(null)`, kein Abspielen-Knopf, kein Eintrag im Verlauf/„قوائمي“
+- Neu: `FileUtil.snapshot` vor dem Download + `newFilesPostDownload` als Ersatz (neue Dateien ohne Vorschaubild/Untertitel/Teil-Dateien, bei mehreren bevorzugt die zum Titel passende)
+- Test `NjFindFileTest`
+
+## NJ Video 4.1.0
+
+**Neu: Mit ausgeschaltetem Bildschirm hören** (vom Nutzer aus der Ideenliste gewählt)
+- Video-Player: Knopf „Mit ausgeschaltetem Bildschirm hören“ übergibt das Video an `NjMusicService` (ab aktueller Stelle), der Video-Player wird freigegeben und der Musik-Player öffnet sich (Sperrbildschirm-/Benachrichtigungs-Steuerung, Schlaf-Timer, Tempo)
+- Kein Umwandeln in MP3 nötig
+
+## NJ Video 4.0.0
+
+**Großes Update – „fehlerfrei, poliert, startklar“** (Wunsch des Nutzers: alles umsetzen, was für 4.0 vorgeschlagen wurde)
+
+**Phase 1 – Prüfen & reparieren**
+- Code-Prüfung von `ui/page/nj`: 10 Fehler behoben (Abschnitt-Regler, Listen laden im Player, abgelaufener Schlaf-Timer, Liedende bei Wiederholung, Statistik bei Wiederholung, smarte Listen aktualisieren sich, Restzeit tickt, Lieblingslieder-Name je Sprache, Abschnitt auch bei mehreren Links, Statistik räumt gelöschte Dateien auf)
+- Zurück-Taste im Story-Browser (`OnBackPressedCallback` statt `onBackPressed`, nötig mit `enableOnBackInvokedCallback`)
+- `compileSdk`/`targetSdk` 36 (Android 16); alle 15 Berechtigungen geprüft und auf der Datenschutzseite erklärt
+- **„Problem melden“** (`NjReport.kt`): Über-Seite und Absturzbildschirm – Gerät, Version, letzte 3 Fehler; der Nutzer sendet selbst
+
+**Phase 2 – Feinschliff**
+- Seal-Seiten (erweiterte Einstellungen, Formate, Netzwerk, Verlauf klassisch) im Glas-Design (`NjSealSkin`)
+- **Suche in den Einstellungen** (`njSettingsIndex`, springt zum Abschnitt oder öffnet die Seal-Seite)
+- **Einführung** mit 3 Seiten bei der Erstinstallation (`NjOnboarding.kt`, statt „Was ist neu“)
+- Letzte 5 unübersetzte Seal-Texte übersetzt; Prüfung großer Schrift und Hell/Dunkel per Screenshot-Test `NjPolishShotTest`
+
+**Neue Funktionen**
+- **Video-Player** (`NjVideoPlus.kt`): Vollbild (Querformat bei breiten Videos), Bild-im-Bild (Knopf + automatisch ab Android 12), Doppeltipp ±10 s, Wischen rechts Lautstärke / links Helligkeit, Zoom mit zwei Fingern, Untertitel ein/aus, Größe, Umriss oder dunkler Kasten
+- **Lernmodus** (`NjLessons.kt`): Filter „Lernen“ im Verlauf, Kurse je Kanal mit Fortschritt und „Weiterlernen“ (gesehen = über 90 %)
+- **Dein Jahr mit NJ Video** (`NjRecap.kt`): nur lokal; Karte unter „قوائمي“ im Dezember/Januar, Eintrag in den Einstellungen; Teilen als Text
+- **Sicherung** enthält jetzt Musiklisten, Hör-Statistik und weitere Einstellungen (Version 2, abwärtskompatibel)
+- Datenschutzseite `docs/privacy.html` (ar/de/en) + Eintrag in der App
+
+## NJ Video 3.7.0
+
+**Neu** (Wunsch des Nutzers – Ideen 1, 2, 3, 4 und 7 aus der Ideenliste; Gestaltung im bestehenden Glas-Design)
+- **❤️ Lieblingslieder** (`NjFavSongs`, feste Liste `fav`): Herz im Player (Feder-Animation), Kachel in Rosé mit Herz unter „قوائمي“, auch in Android Auto
+- **✨ Intelligente Listen** (`NjSmart`): Meistgehört (ab 2× gehört), Neu hinzugefügt (50 neueste), Länger nicht gehört (> 30 Tage bzw. nie, ohne die 10 neuesten); Hör-Statistik `NjPlays` (filesDir/nj_plays.json, zählt ab 30 s Hören); drei Farbkacheln unter „قوائمي“ und Ordner in Android Auto
+- **🌙 Schlaf-Timer** (`NjSleep`): 15/30/45/60 Min. oder Liedende (`MEDIA_ITEM_TRANSITION_REASON_AUTO` → anhalten); letzte 12 s werden leise; Pille mit Restzeit im Player
+- **🎶 Sanfter Übergang** (`NjFade`): Aus/3/6/10 s, Ende aus- und Anfang einblenden (weiche Kurve, im Dienst-Ticker alle 200 ms) – kein echtes Überblenden zweier Lieder (bräuchte zwei Player)
+- **✂️ Abschnitt wählen** (`NjClipPicker.kt`): Vorschaubild, Bereichsregler über die Videolänge (yt-dlp-Infos), Länge des Abschnitts, ±5-s-Tasten, Eingabe von Hand; jetzt auch für Audio (`enqueueAudio(…, clip)`)
+- Idee 5 (Lied erkennen wie Shazam) noch offen: braucht einen Erkennungsdienst mit Schlüssel (ShazamKit/ACRCloud/AudD) – Entscheidung des Nutzers
+
+## NJ Video 3.6.3
+
+**Verbessert – „Abgleichen & laden“** (Wunsch des Nutzers)
+- **Besser lesen**: zweiter Versuch mit Vorschau-Abrufer-Kennung (`facebookexternalhit`) für Seiten, die sonst nur eine leere App liefern; `<title>`-Rückfall; Titel-Muster „… by … on Apple Music“, „استمع إلى … من … على أنغامي“, „- Single/EP“; `music:duration`
+- **Apple Music**: Link auf ein Lied im Album (`?i=`) lädt nur dieses Lied statt des ganzen Albums
+- **Genauer suchen**: unter 70 % zweite Suche („Titel Künstler audio“), Ergebnisse zusammengeführt
+- **Quadratisches Album-Cover**: YouTube-Vorschaubild mittig zugeschnitten (`NjSmartDl.SQUARE_COVER`, lokal mit yt-dlp + FFmpeg geprüft); Cover/Metadaten bei Abgleich immer, auch wenn „Sauberes MP3“ aus ist
+- **Unsicherer Treffer** (< 60 %): Hinweis und andere Versionen gleich geöffnet
+- **Listen**: Lied antippen → andere Version wählen; schon Geladenes wird übersprungen (auch beim Einzellied)
+- **Lesen fehlgeschlagen**: „Erneut versuchen“ oder Liednamen eingeben („Künstler - Titel“) → normaler Abgleich
+
+## NJ Video 3.6.2
+
+**Behoben**
+- **Absturz bei Anghami-/Spotify-Links** (Meldung des Nutzers, Android 17): Android (ICU-Regex) kennt den Schalter `(?U)` nicht → `PatternSyntaxException` beim Laden von `NjMatch` → Startseite stürzte ab, sobald ein Musik-Link erkannt wurde. Wortgrenzen jetzt mit `(?<![\p{L}\p{N}])…(?![\p{L}\p{N}])`; Test `noJavaOnlyRegexFlags` verhindert `(?U)` künftig
+
+## NJ Video 3.6.1
+
+**Behoben**
+- **Widget lädt sofort, auch bei geschlossener App**: Beim Kaltstart über Widget/Teilen/Kachel gab es keine Compose-Oberfläche, die Snapshot-Änderungen meldet – der Download-Planer (`snapshotFlow` in `DownloaderV2`) bekam nach dem Lesen der Video-Infos nichts mehr mit und der Download blieb stehen, bis die App geöffnet wurde. Neu: `NjSnapshotWake` meldet Änderungen selbst (Test `NjSnapshotWakeTest`)
+
+## NJ Video 3.6.0
+
+**Neu** (Phase 2 + 3 der 17 Ideen – Entwürfe vom Nutzer an Claude delegiert)
+- **Musik-Player** (`NjMusicPlayer.kt`, Entwurf 1أ): Liedtext läuft synchron mit (LRCLIB bzw. `.lrc` neben der Datei, Zwischenspeicher), Zeile antippen springt dorthin; Umschalter Liedtext/Cover; Farbverlauf aus dem Cover; Tempo und A–B-Schleife
+- **Karaoke** (Entwurf ج): Wörter färben sich golden im Takt, nächste Zeile darunter
+- **Wiedergabe im Hintergrund** (`NjMusicService`, media3 `MediaLibraryService`): Steuerung in der Benachrichtigung, Mini-Player über der unteren Leiste, letzte Warteschlange wird wiederhergestellt
+- **Tab „Meine Listen“** (`NjLibraryPage.kt`, 5. Taste der unteren Leiste): alle Audiodateien, eigene Wiedergabelisten (anlegen, umbenennen, löschen, Lieder hinzufügen/verschieben); in Downloads „Zur Liste hinzufügen“
+- **Equalizer** (`NjEq`): Normal, Bass, klare Stimme, Höhen, Auto, Eigene – abschaltbar
+- **Fahrmodus** mit großen Knöpfen (Bildschirm bleibt an) und **Android Auto** (Bibliothek: alle Lieder + Listen)
+- **Player-Widget** 4×2 (`nj_wg_player.xml`, Entwurf 5أ): Cover, Titel, aktuelle Liedzeile, Zurück/Abspielen/Weiter
+- **Abgleichen & laden** (`NjMatch.kt`, Entwürfe 3أ + 3ج): Link aus Spotify, Anghami, Apple Music, Deezer, Tidal … → Titel/Künstler/Dauer lesen → passende öffentliche Version suchen (Bewertung Titel/Künstler/Dauer) → MP3 mit Cover und Metadaten; ganze Listen mit „Alle laden“ und Nummerierung
+- **Instagram-Highlights** (`NjIgHighlights.kt`, Entwurf 4أ): im Instagram-Browser „⭐ Highlights“ → Konto, Story-Blasen, Raster, einzeln oder „Alle speichern“
+
+## NJ Video 3.5.0
+
+**Neu** (Phase 1 der 17 Ideen – Entwürfe vom Nutzer an Claude delegiert: „wähle das Edelste, Modernste, Praktischste“)
+- **Suchen und laden ohne Link** (`NjSearch.kt`, Entwurf 2أ): Text ohne Link im Eingabefeld → YouTube-Suche per yt-dlp (`ytsearch12:`), Ergebnisliste mit Bild, Dauer, Kanal und Knöpfen 🎬 Video / 🎵 Audio; letzte Suchen als Chips; Tastatur mit Suchtaste
+- **📱 Bereit für WhatsApp** (`NjDownloads.enqueueWhatsApp`): Sortierung `res:720,vcodec:h264,acodec:aac,ext:mp4:m4a`
+- **🚗 Fürs Auto & Hören** (`enqueueListen`): MP3 ~128 kbit/s im Unterordner „NJ Listen“
+- **🔎 Alle Videos dieser Seite** (`NjPageVideos.kt`): nur für normale Webseiten; Liste mit Häkchen, „Alle auswählen“
+- **Sauberes MP3** (`NjSmartDl`): Cover einbetten, Metadaten, Titel ohne „(Official Video)“/„[HD]“/„| Lyrics“, „Künstler - Titel“ aufgeteilt
+- **Nummerierung** von Playlists: `%(playlist_index)02d - ` (nur bei Playlist-Einträgen)
+- **Automatisch fortsetzen**: `--retries/--fragment-retries 10`, bei Netzfehler Warten auf Netz und Neustart (max. 5×); Formatfehler → einmal `-f b/bv*+ba`; sonst Selbstheilung aus 3.4.0
+- Einstellungen: drei neue Schalter (Sauberes MP3, Playlists nummerieren, Automatisch fortsetzen)
+
 ## NJ Video 3.4.2
 
 **Neu** (Wunsch des Nutzers – aus ChatGPT-Entwürfen Nr. 6 → Variante ohne Flagge, „1“ gewählt)

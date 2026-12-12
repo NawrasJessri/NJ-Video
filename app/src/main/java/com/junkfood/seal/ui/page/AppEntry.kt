@@ -18,6 +18,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -40,6 +41,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Headphones
+import androidx.compose.material.icons.outlined.HomeRepairService
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.LibraryMusic
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.StarOutline
 import com.junkfood.seal.App
@@ -108,7 +114,7 @@ import org.koin.androidx.compose.koinViewModel
 private const val TAG = "HomeEntry"
 
 private val TopDestinations =
-    listOf(Route.HOME, Route.NJ_DOWNLOADS, Route.NJ_STATUS, Route.NJ_SETTINGS)
+    listOf(Route.HOME, Route.NJ_DOWNLOADS, Route.NJ_TOOLS, Route.NJ_LIBRARY, Route.NJ_SETTINGS)
 
 @Composable
 fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
@@ -161,15 +167,19 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
             GlassNavItem(Route.HOME, stringResource(R.string.nj_tab_home), Icons.Outlined.Home),
             GlassNavItem(
                 Route.NJ_DOWNLOADS,
-                stringResource(R.string.nj_tab_downloads),
-                Icons.Outlined.Download,
+                stringResource(R.string.nj_tab_myfiles),
+                Icons.Outlined.Folder,
             ),
             GlassNavItem(
-                Route.NJ_STATUS,
-                stringResource(R.string.nj_tab_status),
-                Icons.Outlined.ChatBubbleOutline,
+                Route.NJ_TOOLS,
+                stringResource(R.string.nj_tab_tools),
+                Icons.Outlined.HomeRepairService,
             ),
-
+            GlassNavItem(
+                Route.NJ_LIBRARY,
+                stringResource(R.string.nj_tile_music),
+                Icons.Outlined.Headphones,
+            ),
             GlassNavItem(
                 Route.NJ_SETTINGS,
                 stringResource(R.string.nj_tab_settings),
@@ -177,7 +187,14 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
             ),
         )
     val showBar = currentRoute == null || navItems.any { it.route == currentRoute }
-    val barPadding = 100.dp
+    val musicNow by com.junkfood.seal.ui.page.nj.NjMusic.now.collectAsStateWithLifecycle()
+    val showMini = showBar && musicNow != null
+    // 4.5.2: Abstand nach der echten Höhe der schwebenden Leiste (inkl. Navigationsleiste des Systems,
+    // großer Schrift und Mini-Player) – vorher fest 100 dp, letzte Zeilen lagen unter der Leiste.
+    val barDensity = androidx.compose.ui.platform.LocalDensity.current
+    var barHeightPx by remember { mutableStateOf(0) }
+    val measuredBar = with(barDensity) { barHeightPx.toDp() }
+    val barPadding = maxOf(if (showMini) 166.dp else 100.dp, measuredBar + 20.dp)
 
     val navigateTab: (String) -> Unit = { route ->
         if (currentRoute != route) {
@@ -192,7 +209,7 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
     val openStatus by NjBus.openStatus.collectAsStateWithLifecycle()
     LaunchedEffect(openStatus) {
         if (openStatus) {
-            navigateTab(Route.NJ_STATUS)
+            navController.navigate(Route.NJ_STATUS) { launchSingleTop = true }
             NjBus.openStatus.value = false
         }
     }
@@ -208,6 +225,17 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
         NjBus.playerItem.value = path to title
         navController.navigate(Route.NJ_PLAYER) { launchSingleTop = true }
     }
+    // 3.6.0 Musik: Verbindung zum Dienst (zeigt den Mini-Player beim Weiterhören)
+    LaunchedEffect(Unit) { com.junkfood.seal.ui.page.nj.NjMusic.with(context) }
+    val openMusic by NjBus.openMusic.collectAsStateWithLifecycle()
+    LaunchedEffect(openMusic) {
+        if (openMusic) {
+            NjBus.openMusic.value = false
+            com.junkfood.seal.ui.page.nj.NjMusic.with(context) { c ->
+                c.currentMediaItem?.let { openPlayer(it.mediaId, it.mediaMetadata.title?.toString().orEmpty()) }
+            }
+        }
+    }
 
     GlassBackground {
         NavHost(
@@ -220,6 +248,7 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
                     dialogViewModel = dialogViewModel,
                     onOpenDownloads = { navigateTab(Route.NJ_DOWNLOADS) },
                     bottomPadding = barPadding,
+                    onOpenRoute = { navController.navigate(it) { launchSingleTop = true } },
                 )
             }
             animatedComposable(Route.NJ_DOWNLOADS) {
@@ -231,10 +260,17 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
                 )
             }
             animatedComposable(Route.NJ_STATUS) {
-                com.junkfood.seal.ui.page.nj.NjStatusPage(bottomPadding = barPadding)
+                com.junkfood.seal.ui.page.nj.NjStatusPage(bottomPadding = 24.dp, onBack = onNavigateBack)
+            }
+            animatedComposable(Route.NJ_TOOLS) {
+                com.junkfood.seal.ui.page.nj.NjToolsPage(bottomPadding = barPadding, onOpenRoute = { navController.navigate(it) { launchSingleTop = true } })
+            }
+            animatedComposable(Route.NJ_LIBRARY) {
+                com.junkfood.seal.ui.page.nj.NjLibraryPage(bottomPadding = barPadding, onOpenPlayer = openPlayer, onOpenRecap = { navController.navigate(Route.NJ_RECAP) })
             }
             animatedComposable(Route.NJ_VAULT) { com.junkfood.seal.ui.page.nj.NjVaultPage(onBack = onNavigateBack) }
             animatedComposable(Route.NJ_CLEAN) { com.junkfood.seal.ui.page.nj.NjCleanPage(onBack = onNavigateBack) }
+            animatedComposable(Route.NJ_RECAP) { com.junkfood.seal.ui.page.nj.NjRecapPage(onBack = onNavigateBack) }
             animatedComposable(Route.NJ_FAVORITES) {
                 NjFavoritesPage(
                     bottomPadding = 24.dp,
@@ -263,6 +299,8 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
                     onOpenStorage = { navController.navigate(Route.NJ_STORAGE) },
                     onOpenVault = { navController.navigate(Route.NJ_VAULT) },
                     onOpenClean = { navController.navigate(Route.NJ_CLEAN) },
+                    onOpenRoute = { navController.navigate(it) },
+                    onOpenRecap = { navController.navigate(Route.NJ_RECAP) },
                 )
             }
             animatedComposable(Route.NJ_HISTORY) {
@@ -281,7 +319,7 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
             animatedComposable(Route.CLASSIC_HOME) {
                 DownloadPageV2(dialogViewModel = dialogViewModel, onMenuOpen = onNavigateBack)
             }
-            animatedComposable(Route.DOWNLOADS) { VideoListPage { onNavigateBack() } }
+            animatedComposable(Route.DOWNLOADS) { com.junkfood.seal.ui.glass.NjSealSkin { VideoListPage { onNavigateBack() } } }
             animatedComposableVariant(Route.TASK_LIST) {
                 TaskListPage(
                     onNavigateBack = onNavigateBack,
@@ -313,11 +351,27 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
             enter = slideInVertically { it } + fadeIn(),
             exit = slideOutVertically { it } + fadeOut(),
         ) {
-            GlassBottomBar(items = navItems, currentRoute = currentRoute, onSelect = navigateTab)
+            Column(modifier = Modifier.onSizeChanged { barHeightPx = it.height }) {
+                if (showMini) com.junkfood.seal.ui.page.nj.NjMiniPlayer(onOpen = openPlayer)
+                GlassBottomBar(items = navItems, currentRoute = currentRoute, onSelect = navigateTab)
+            }
         }
 
         AppUpdater()
         YtdlpUpdater()
+        // 4.2.0: Kluges Zurück – auf der Startseite zweimal tippen zum Verlassen
+        val ctxBack = androidx.compose.ui.platform.LocalContext.current
+        var lastBack by remember { mutableStateOf(0L) }
+        BackHandler(enabled = currentRoute == Route.HOME) {
+            val now = System.currentTimeMillis()
+            if (now - lastBack < 2000) (ctxBack as? android.app.Activity)?.moveTaskToBack(true)
+            else {
+                lastBack = now
+                android.widget.Toast.makeText(ctxBack, R.string.nj_back_again, android.widget.Toast.LENGTH_SHORT).show()
+            }
+        }
+        // 4.2.0: kurze Startanimation (nur beim Kaltstart, unter 1 s)
+        com.junkfood.seal.ui.page.nj.NjSplash()
 
         // Kindermodus: eigene, einfache Oberfläche ohne Einstellungen
         val kids by NjKids.enabled.collectAsStateWithLifecycle()
@@ -357,7 +411,20 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
         if (!disclaimerOk) {
             BackHandler {}
             com.junkfood.seal.ui.page.nj.NjInAppLanguage {
-                com.junkfood.seal.ui.page.nj.NjConsentScreen(onAccept = { NjDisclaimer.accept() })
+                com.junkfood.seal.ui.page.nj.NjConsentScreen(onAccept = {
+                    // 4.0: Erstinstallation → Einführung statt „Was ist neu“
+                    NjWhatsNew.markSeen(App.packageInfo.versionName.toString())
+                    com.junkfood.seal.ui.page.nj.NjOnboarding.pending.value = true
+                    NjDisclaimer.accept()
+                })
+            }
+        }
+
+        val onboarding by com.junkfood.seal.ui.page.nj.NjOnboarding.pending.collectAsStateWithLifecycle()
+        if (disclaimerOk && onboarding) {
+            BackHandler { com.junkfood.seal.ui.page.nj.NjOnboarding.done() }
+            com.junkfood.seal.ui.page.nj.NjInAppLanguage {
+                com.junkfood.seal.ui.page.nj.NjOnboardingScreen(onDone = { com.junkfood.seal.ui.page.nj.NjOnboarding.done() })
             }
         }
 
@@ -396,7 +463,7 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
         }
 
         // Anonyme Zählung (3.1.0): einmal fragen – nicht in derselben Sitzung wie „Was ist neu“
-        val hadWhatsNew = remember(disclaimerOk) { showWhatsNew }
+        val hadWhatsNew = remember(disclaimerOk) { showWhatsNew || com.junkfood.seal.ui.page.nj.NjOnboarding.pending.value }
         var askStats by remember { mutableStateOf(com.junkfood.seal.ui.page.nj.NjStats.choice() == 0) }
         LaunchedEffect(Unit) { com.junkfood.seal.ui.page.nj.NjStats.ping() }
         if (askStats && settled && disclaimerOk && !hadWhatsNew && !showWhatsNew && !kids && (!NjLock.lockEnabled() || unlockedNow))
@@ -433,24 +500,24 @@ fun NavGraphBuilder.settingsGraph(
     cookiesViewModel: CookiesViewModel,
 ) {
     navigation(startDestination = Route.SETTINGS_PAGE, route = Route.SETTINGS) {
-        animatedComposable(Route.DOWNLOAD_DIRECTORY) {
+        glassComposable(Route.DOWNLOAD_DIRECTORY) {
             DownloadDirectoryPreferences(onNavigateBack)
         }
-        animatedComposable(Route.SETTINGS_PAGE) {
+        glassComposable(Route.SETTINGS_PAGE) {
             SettingsPage(onNavigateBack = onNavigateBack, onNavigateTo = onNavigateTo)
         }
-        animatedComposable(Route.GENERAL_DOWNLOAD_PREFERENCES) {
+        glassComposable(Route.GENERAL_DOWNLOAD_PREFERENCES) {
             GeneralDownloadPreferences(onNavigateBack = { onNavigateBack() }) {
                 onNavigateTo(Route.TEMPLATE)
             }
         }
-        animatedComposable(Route.DOWNLOAD_FORMAT) {
+        glassComposable(Route.DOWNLOAD_FORMAT) {
             DownloadFormatPreferences(onNavigateBack = onNavigateBack) {
                 onNavigateTo(Route.SUBTITLE_PREFERENCES)
             }
         }
-        animatedComposable(Route.SUBTITLE_PREFERENCES) { SubtitlePreference { onNavigateBack() } }
-        animatedComposable(Route.ABOUT) {
+        glassComposable(Route.SUBTITLE_PREFERENCES) { SubtitlePreference { onNavigateBack() } }
+        glassComposable(Route.ABOUT) {
             AboutPage(
                 onNavigateBack = onNavigateBack,
                 onNavigateToCreditsPage = { onNavigateTo(Route.CREDITS) },
@@ -458,37 +525,37 @@ fun NavGraphBuilder.settingsGraph(
                 onNavigateToDonatePage = { onNavigateTo(Route.DONATE) },
             )
         }
-        animatedComposable(Route.DONATE) { SponsorsPage(onNavigateBack) }
-        animatedComposable(Route.CREDITS) { CreditsPage(onNavigateBack) }
-        animatedComposable(Route.AUTO_UPDATE) { UpdatePage(onNavigateBack) }
-        animatedComposable(Route.APPEARANCE) {
+        glassComposable(Route.DONATE) { SponsorsPage(onNavigateBack) }
+        glassComposable(Route.CREDITS) { CreditsPage(onNavigateBack) }
+        glassComposable(Route.AUTO_UPDATE) { UpdatePage(onNavigateBack) }
+        glassComposable(Route.APPEARANCE) {
             AppearancePreferences(onNavigateBack = onNavigateBack, onNavigateTo = onNavigateTo)
         }
-        animatedComposable(Route.INTERACTION) { InteractionPreferencePage(onBack = onNavigateBack) }
-        animatedComposable(Route.LANGUAGES) { LanguagePage { onNavigateBack() } }
-        animatedComposable(Route.DOWNLOAD_DIRECTORY) {
+        glassComposable(Route.INTERACTION) { InteractionPreferencePage(onBack = onNavigateBack) }
+        glassComposable(Route.LANGUAGES) { LanguagePage { onNavigateBack() } }
+        glassComposable(Route.DOWNLOAD_DIRECTORY) {
             DownloadDirectoryPreferences { onNavigateBack() }
         }
-        animatedComposable(Route.TEMPLATE) {
+        glassComposable(Route.TEMPLATE) {
             TemplateListPage(onNavigateBack = onNavigateBack) {
                 onNavigateTo(Route.TEMPLATE_EDIT id it)
             }
         }
-        animatedComposable(
+        glassComposable(
             Route.TEMPLATE_EDIT arg Route.TEMPLATE_ID,
             arguments = listOf(navArgument(Route.TEMPLATE_ID) { type = NavType.IntType }),
         ) {
             TemplateEditPage(onNavigateBack, it.arguments?.getInt(Route.TEMPLATE_ID) ?: -1)
         }
-        animatedComposable(Route.DARK_THEME) { DarkThemePreferences { onNavigateBack() } }
-        animatedComposable(Route.NETWORK_PREFERENCES) {
+        glassComposable(Route.DARK_THEME) { DarkThemePreferences { onNavigateBack() } }
+        glassComposable(Route.NETWORK_PREFERENCES) {
             NetworkPreferences(
                 navigateToCookieProfilePage = { onNavigateTo(Route.COOKIE_PROFILE) }
             ) {
                 onNavigateBack()
             }
         }
-        animatedComposable(Route.COOKIE_PROFILE) {
+        glassComposable(Route.COOKIE_PROFILE) {
             CookieProfilePage(
                 cookiesViewModel = cookiesViewModel,
                 navigateToCookieGeneratorPage = { onNavigateTo(Route.COOKIE_GENERATOR_WEBVIEW) },
@@ -502,8 +569,15 @@ fun NavGraphBuilder.settingsGraph(
                 CookieManager.getInstance().flush()
             }
         }
-        animatedComposable(Route.TROUBLESHOOTING) {
+        glassComposable(Route.TROUBLESHOOTING) {
             TroubleShootingPage(onNavigateTo = onNavigateTo, onBack = onNavigateBack)
         }
     }
 }
+
+/** 4.0: Seal-Seiten im Glas-Design (Hintergrund + durchsichtige Flächen). */
+private fun NavGraphBuilder.glassComposable(
+    route: String,
+    arguments: List<androidx.navigation.NamedNavArgument> = emptyList(),
+    content: @Composable androidx.compose.animation.AnimatedVisibilityScope.(androidx.navigation.NavBackStackEntry) -> Unit,
+) = animatedComposable(route, arguments) { entry -> com.junkfood.seal.ui.glass.NjSealSkin { content(entry) } }

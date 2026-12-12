@@ -39,6 +39,8 @@
       cleanDelete: (paths, recycle) => invoke('nj_clean_delete', { paths, recycle }),
       installUpdate: (url) => invoke('nj_install_update', { url }),
       subs: (path, url, lang) => invoke('nj_subs', { path, url, lang }),
+      match: (url) => invoke('nj_match', { url }),
+      lyrics: (path, title, artist, duration) => invoke('nj_lyrics', { path, title, artist, duration: Math.round(duration || 0) }),
       fileSrc: (p) => T.core.convertFileSrc(p),
       notify: async (title, body) => {
         try {
@@ -92,6 +94,8 @@
     cleanDelete: async (p) => ({ freed: 470e6, count: p.length }),
     installUpdate: noop,
     subs: async () => 'WEBVTT\n\n00:00:00.500 --> 00:00:03.000\nمرحبًا بكم في درس اليوم.\n\n00:00:03.500 --> 00:00:07.000\nسنتعلم الأفعال المنفصلة.\n',
+    match: async () => { await new Promise((r) => setTimeout(r, 600)); return { service: 'Spotify', title: 'Kifak Inta', artist: 'Fairuz', duration: 0 }; },
+    lyrics: async () => '[00:00.50]هذا سطر تجريبي أول\n[00:04.00]والسطر الثاني يتلوّن مع الأغنية\n[00:08.00]ثم يأتي السطر الثالث\n[00:12.00]وهكذا حتى النهاية\n',
     fileSrc: (p) => p,
     notify: noop,
   };

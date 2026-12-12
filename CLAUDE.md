@@ -27,7 +27,7 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
    Logo „NJ Video“ – **keine Berufsbezeichnung** → Link kopieren aus YouTube/Facebook und einfügen →
    Teilen an NJ Video → Video oder nur Audio (MP3) + Qualität → Widget: Laden mit einem Tipp → WhatsApp-Status speichern →
    Downloads → Neu in dieser Version → Abschluss). Kein „للعائلة“ / „für die Familie“ im Video (Wunsch des Nutzers).
-3. `node tools/promo-video/render.js NJ-Video-<version>-Erklaervideo.mp4` (Versionsnummer wird automatisch eingesetzt).
+3. `node tools/promo-video/render.js NJ-Video-<version>-Erklaervideo.mp4` (Versionsnummer wird automatisch eingesetzt; Ton entsteht automatisch, siehe „Bewegung und Ton“).
 
 ## Windows-Version (`desktop/`, Tauri 2)
 - Oberfläche: `desktop/src` (HTML/CSS/JS, Sprachen ar/de/en in `i18n.js`), Logik: `desktop/src-tauri/src/main.rs` (yt-dlp + FFmpeg).
@@ -39,6 +39,9 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 - Vorschau ohne Windows: `desktop/src/index.html` im Browser öffnen (Simulationsmodus in `bridge.js`).
 
 ## Website (GitHub Pages)
+- **Regel des Nutzers:** Bei jedem Update Website (Funktionen, Bilder, Texte ar/de/en) und QR-Codes mitziehen
+  (QR `docs/assets/qr.png` + `nj_qr_site.png` zeigen fest auf https://nawrasjessri.github.io/NJ-Video/ – nur prüfen) und dem Nutzer am Ende
+  den direkten Download-Link zum Kopieren geben: https://github.com/NawrasJessri/NJ-Video/releases/latest/download/NJ-Video.apk
 - Quelle: `docs/index.html` (ar/de/en, Glas-Design) mit Bildern in `docs/assets/`.
 - Pages veröffentlicht derzeit aus dem Hauptordner: nach jeder Änderung `python3 tools/site/sync_root.py` ausführen
   (erzeugt `index.html` im Hauptordner). Adresse: https://nawrasjessri.github.io/NJ-Video/
@@ -46,21 +49,33 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 ## Entfernt (2.8.1 / Windows 1.3.1, auf Wunsch des Nutzers)
 - Handy ↔ PC-Verbindung und Hörbibliothek wurden wieder entfernt – nicht erneut vorschlagen.
 - Erhalten: Klingelton-Werkstatt (`NjRingtone.kt`).
+- 4.1.0 (nie veröffentlicht): „Lied erkennen“ mit AudD wieder entfernt – brauchte einen API-Schlüssel. **Regel des Nutzers: nur Funktionen, die sofort für alle ohne eigene Einrichtung (Schlüssel, Konto, Token) funktionieren.** Lied erkennen/Shazam nicht erneut vorschlagen.
 - 3.0.2 / Windows 1.5.1: Status-Studio (Vorlagen für Anlässe) und Text-Sticker entfernt – Nutzer: Design, Bedienung, Ergebnis und Idee gefallen nicht. Nicht erneut vorschlagen.
 
 ## Widget-Video („Schnellster Weg“)
 - `tools/promo-video/widget.html` (45 s, ar/de): Widget hinzufügen → Link kopieren → „الصق ونزّل“ tippen → lädt automatisch (Ring) → Benachrichtigung → Zusammenfassung → Abschluss.
-  `python3 tools/promo-video/music_trailer.py m.wav 45 --cuts=4.5,13,19,31,38 --minor=21.1,27.2`,
-  dann `node tools/promo-video/render.js NJ-Video-Widget-Schnellster-Weg.mp4 --html=widget.html --audio=m.wav [--lang=de]`.
+  `node tools/promo-video/render.js NJ-Video-Widget-Schnellster-Weg.mp4 --html=widget.html [--lang=de]` (Motion + interaktiver Ton automatisch).
 
 ## Anleitungs-Videos WhatsApp-Status / Facebook-Stories (je 45 s, ar/de)
 - `tools/promo-video/status.html`: Status in WhatsApp ansehen → einmalig Ordnerzugriff → ⬇ / „حفظ الكل“ → automatisch sichern → Zusammenfassung.
   Musik: `music_trailer.py m.wav 45 --cuts=4.5,11,19,28,35,38.9 --minor=12.4,22.6,25.1,29.4`.
 - `tools/promo-video/fbstory.html`: „قصص فيسبوك“ öffnen → Anmelden (echter Screenshot `shots/ar|de_fb_intro.png` aus `NjFbLayoutTest`) →
   Story-Liste → „⬇ نزّل هذه القصة“. Musik: `--cuts=4.5,11,19,27,35,38.9 --minor=13.4,23.8,30.2`.
-- Rendern: `node tools/promo-video/render.js <out>.mp4 --html=status.html|fbstory.html --audio=m.wav [--lang=de]`.
+- Rendern: `node tools/promo-video/render.js <out>.mp4 --html=status.html|fbstory.html [--lang=de]` (seit 4.2.0 Motion + interaktiver Ton automatisch; die music_trailer-Werte oben nur noch für `--audio`).
 
-## Musik für Videos
+## Bewegung und Ton für Videos (seit 4.2.0, Wunsch des Nutzers: modernste Motion + interaktiver Ton)
+- `tools/promo-video/motion.js` (in video/widget/status/fbstory.html, `NJMotion.init()` vor dem Pausieren): Szenenwechsel mit Licht-Wischer + Zoom/Unschärfe,
+  Wort-für-Wort-Typografie, Wellen beim Antippen, Glanz auf Glas, schwebende Lichtpunkte, Filmkorn/Vignette, 3D-Schweben des Handys.
+  Liefert `window.SFX` (Ereignisse aus allen CSS-Animationen: tap, pop, whoosh, swipe, sheet, ding, focus, rise/success, transition).
+- `render.js` **ohne `--audio`** erzeugt automatisch den interaktiven Ton mit `sound.py` (120 BPM, jede Szene beginnt auf dem Taktschlag,
+  Riser + Wirbel vor jedem Wechsel, Impact darauf, Klang für jede Bewegung, Musik weicht den Klängen aus). Das ist jetzt der Standard –
+  `--audio=…` (music_trailer.py) nur noch auf ausdrücklichen Wunsch. Szenenzeiten in Vielfachen von 0,5 s halten (Taktraster).
+- Musik seit 4.2.0 standardmäßig `score.py` (Wunsch: „edlere Musik“): echte Instrumente (Klavier, Streicher, Pizzicato, Harfe, Celesta, Pauken)
+  über FluidSynth + FluidR3_GM, Bedien-Klänge spielen Töne aus dem aktuellen Akkord (Antippen = Celesta, Pop = Marimba, Hinweis = Glockenspiel,
+  Erfolg = Harfe). Vorher in jedem neuen Container: `apt-get install -y fluidsynth fluid-soundfont-gm` und `pip install mido pedalboard`
+  (sonst fällt render.js automatisch auf die Synthese zurück). `--music=synth` erzwingt die alte Synthese.
+
+## Musik für Videos (älter)
 - Standard seit 3.3.4: spannende Trailer-Musik passend zu den Szenenwechseln:
   `python3 tools/promo-video/music_trailer.py musik.wav 60 --cuts=4.5,20.5,27.5,34.5,41,46,52.5 --minor=8.54,12.73,16.93`
   (Whoosh vor, Impact/Braam auf jedem Wechsel; bei geänderten Szenenzeiten die Werte anpassen), dann `render.js … --audio=musik.wav`.
@@ -132,5 +147,101 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 
 - 3.4.2: Widget-Fix – `NjPasteActivity` schließt erst, wenn `App.isServiceRunning` (Android 12+ verbietet FGS-Start aus dem Hintergrund); `DownloadService.startForeground` in runCatching; `NjLaterWorker` wartet bis Downloads fertig.
 
+## Seit 3.5.0 / Windows 1.8.0 (17 Ideen, Phase 1)
+- Entwürfe der 17 Ideen: Nutzer hat die Wahl an Claude delegiert → 1أ(+ج Karaoke), 2أ, 3أ(+ج für Listen), 4أ, 5أ, untere Leiste mit 5. Taste „قوائمي“.
+- `NjSmartDl.kt` (Hook in `DownloadUtil` + `DownloaderV2.onFailure`): sauberes MP3, Nummerierung, Fortsetzen nach Netzabbruch, Ausweichformat.
+- `NjSearch.kt` (Suche im Startfeld), `NjPageVideos.kt`, `NjDownloads.enqueueWhatsApp/enqueueListen`.
+- Windows: `register_hotkeys` in main.rs (Strg+Umschalt+D/M).
+
+## Seit 3.6.0 (Phase 2 + 3)
+- `NjMusic.kt`: `NjLibrary` (Audios aus der DB), `NjPlaylists` (filesDir/nj_playlists.json), `NjEq`, `NjMusicService` (media3 `MediaLibraryService`, Android Auto über `automotive_app_desc.xml`), Client `NjMusic`, Player-Widget `NjPlayerWidget(Provider)` (`nj_wg_player.xml`; in RemoteViews kein einfaches `View`).
+- `NjLyrics.kt` (LRCLIB + `.lrc`, Cache filesDir/lyrics), `NjMusicPlayer.kt` (Player 1أ, Karaoke, Fahrmodus, Mini-Player, Debug `NjMusicDebug` für Tests), `NjLibraryPage.kt` (Tab „قوائمي“ = `nj_tab_mylists`, Route `NJ_LIBRARY`).
+- `NjMatch.kt` (Spotify-Embed `__NEXT_DATA__`, Deezer-API, JSON-LD/og; Treffer-Bewertung; Künstler per `NjSmartDl.matchArtist`), `NjIgHighlights.kt` (Instagram-Web-API mit Cookies aus dem Story-Browser).
+- 3.6.1: `NjSnapshotWake` (DownloaderV2.kt) – ohne Compose-UI meldet niemand Snapshot-Änderungen → Download blieb beim Widget-Kaltstart nach „Infos lesen“ stehen. Nicht entfernen.
+- 3.6.2: Kein `(?U)` in Regex – Android/ICU stürzt ab (Robolectric merkt es nicht); stattdessen `(?<![\p{L}\p{N}])`.
+- 3.6.3: Abgleich – `PREVIEW_UA`-Zweitversuch, `splitTitle`, Apple `?i=` (`trackId`), Zweitsuche < 70 %, `SQUARE_COVER` (nur für `NjSmartDl.matched`), `MatchManual` (Eingabe von Hand).
+- Vorschau: `NjMusicShotTest`; Tests `NjMatchTest`, `NjIgTest`. Netzfunktionen (LRCLIB, Spotify, Instagram, Android Auto) nur auf dem Gerät prüfbar.
+
+## Seit 3.7.0
+- `NjMusicPlus.kt`: `NjSleep`, `NjFade`, `NjPlays` (filesDir/nj_plays.json), `NjFavSongs` (Liste `fav` – Name `NjFavorites` ist schon für Video-Favoriten vergeben!), `NjSmart` (3 Listen, IDs `__smart_*__`, in Android Auto unter `nj_smart:`).
+  Lautstärke/Timer/Statistik laufen im Ticker von `NjMusicService` (200 ms).
+- `NjClipPicker.kt`: Abschnitt wählen im Qualitätsblatt (Video + Audio, nur bei einem Link).
+
+## Seit 4.0.0 / Windows 1.9.0
+- `targetSdk`/`compileSdk` 36 (`android.suppressUnsupportedCompileSdk=36` in gradle.properties, AGP 8.7.2); MainActivity: `supportsPictureInPicture`, `configChanges` inkl. screenSize.
+- `NjReport.kt` („Problem melden“, auch im Absturzbildschirm), `NjOnboarding.kt` (3 Seiten, nur Erstinstallation), `NjSealSkin` (Glass.kt) für alle Seal-Seiten (`glassComposable` in AppEntry), Einstellungssuche `njSettingsIndex`.
+- `NjVideoPlus.kt` (Vollbild, Bild-im-Bild, Gesten, `NjSubStyle`), `NjLessons.kt` (Filter „Lernen“, Kurse, `nj_done_*`), `NjRecap.kt` (Jahresrückblick, nur lokal), Sicherung v2 mit Musiklisten/Statistik.
+- Datenschutz: `docs/privacy.html` (sync_root kopiert sie), Tester-Liste `tools/stores/testers-ar.md`. Screenshot-Test `NjPolishShotTest` (Seal-Seiten selbst brauchen MMKV → im Test nachgebaut).
+- Windows 1.9: `nj_match`/`nj_lyrics` (extra.rs, Test `song_parsing`), Liedtext-Karte im Player, Musik-Links auf der Smart-Karte.
+
+## Seit 4.1.0
+- „Mit ausgeschaltetem Bildschirm hören“ (NjPlayerPage, `listenOnly`): Video → `NjMusic.play(NjTrack(path), startMs)` → `NjMusicPlayerPage`. Einzige gewählte Idee aus der Liste vom Dezember 2026 (Kanal folgen, Kapitel, Lesezeichen usw. nicht gewählt).
+
+- 4.1.2: Playlist-Links (Anghami u. a.) – `NjMatch.isListPage`/`listFrom`/`songsIn` lesen die Lieder der Liste; nie nach dem Listennamen suchen (leere Liste + Meldung). Anghami ist in der Sandbox nicht erreichbar.
+- 4.1.1: Datei nach Download wiederfinden, wenn der Titel bereinigt wurde (`FileUtil.snapshot`/`newFilesPostDownload`, DownloadUtil `njBefore`) – sonst fehlt der Abspielen-Knopf.
+
 ## Neue App-Ideen
 - Ausgewählte Ideen für eigene, neue Apps: `tools/ideen/neue-apps.md` – erst nach Einzelbesprechung beginnen.
+
+## Seit 4.2.0
+- `NjStream.kt` (Anhören vor dem Laden `njstream:`, `NjRadio`, `NjAutoList`), `NjSound.kt`/`NjSoundUi.kt` (Lautheit, DynamicsProcessing, Raumklang, Klangblatt + Radioblatt), `NjEase.kt` (Shimmer, `NjLiveProgress`).
+- `NjExtras42.kt` (MP3 aus Video, Cover HD, `NjVideoBoost`, `NjStorage`, `NjSplash`, `NjWatched`), `NjPersonal.kt` (Lied des Tages, Wochenrückblick, Willkommen zurück, `NjPrayer` Gebetszeit leiser – Standard aus).
+- `NjYtdlpGuard` (NjAuto.kt), `NjBackgroundHelp` (NjQuick.kt), `NjErrorLog` (NjReport.kt), Unterordner `NjSmartDl.subfolder`. Kein echtes Überblenden mit zwei Playern (nur Aus-/Einblenden). Tests `Nj420Test`.
+
+## Seit 4.3.0
+- Startseite nach Entwurf „أ“ (`NjHome43.kt`): Begrüßung → Link einfügen → Downloads (Fortschritt + letzte 3) → „أدواتك الذكية“ (Name vom Nutzer gewählt; Raster 3×2 `njSmartTiles` – neue Funktionen hier als Kachel) → „لك“ (`NjPersonalCards`, nur sichtbare Karten).
+  „Weitere Optionen“ ersetzt durch kleinen Link „تنزيل متقدّم“. Lied des Tages nur echte Lieder (`NjDaySong.isSong/clean`), Wochenrückblick ohne Nullwerte.
+- Einstellungen nach Entwurf „أ“ (`NjSettings43.kt`): Profilkarte, Suche, 8 Bereiche (`nj_cat_*`) mit Zustandszeile, jeder Bereich eigene Seite (`cat`, Zurück-Taste). Vorschau: `NjHome43ShotTest`.
+- Musik für das große Erklärvideo (ohne Sprecher, Text + Musik, 16:9 und 9:16): Nutzer wählte Stil 6 = elektronisch (`--music=synth`). Musikstile in `score.py --style=cinematic|pop|arabic|lofi|epic`.
+- Großes Erklärvideo (alle Funktionen, ~146 s): `tools/promo-video/full.html` mit Bildern in `shots/full/`;
+  `node tools/promo-video/render.js <out>.mp4 --html=full.html --music=synth [--w=1280 --h=720]` (9:16 bzw. 16:9).
+  Fassungen `--lang=de` (Bilder `shots/full_de/`) und `--lang=uk` (Ukrainisch, Bilder `shots/full_en/` – die App hat keine ukrainische Oberfläche, zeigt dort Englisch; Schrift Inter, da Cairo kein Kyrillisch hat).
+  Fassung `--lang=en` ebenfalls (Bilder `shots/full_en/`). Texte in `TR` in full.html.
+- **Name in nicht-arabischen Fassungen (de/en/uk – Videos, Website, Designs) immer „Nawras Jessri“, nie Arabisch** (Wunsch des Nutzers). In video/widget/status/fbstory.html über `DE`-Wörterbuch, Website: `name2` in de/en leer.
+  Deutsche/englische Screenshots: Tests mit `+en`-Varianten bzw. `NJ_SHOT_LANG=de|en ./gradlew … --tests "*NjMusicShotTest*" …` (Helfer `NjShotLang`, Präfix `de_`/`en_`).
+- **Kommunikation mit dem Nutzer ausschließlich auf Arabisch** (ausdrücklicher Wunsch, Dezember 2026).
+- Website seit 4.3.0 im dunklen Aurora-Design „أ“ mit Videokarte aus „ج“ (vom Nutzer gewählt): Hero mit 3 Handys (`assets/s_*.jpg`), Videokarte
+  (`assets/NJ-Video-Guide-16x9.mp4` + `-9x16.mp4`, Poster `guide-poster.jpg` – Ausnahme von „mp4 nicht committen“, komprimiert crf 30), Bento-Karten, „Alle Funktionen“ zum Aufklappen.
+  Neue Funktionen als Karte im `#feat`-Raster (neueste zuerst, Badge `new`). Bei neuem Erklärvideo die Web-Fassungen neu komprimieren.
+- Website seit Dezember 2026 (v2) nach Entwurf „أ“: schwarz mit Goldschein + feinem Raster, großes Medaillenfoto in der Mitte (`assets/medal.webp` aus `photo_hq.png`, damit die Burg gut sichtbar ist),
+  darunter „فكرة وتطوير“ + Name, Überschrift „نزّل أي فيديو بضغطة زر واحدة“ („بلمسة“ gefällt dem Nutzer nicht – en „with one click“, de „mit einem Klick“). Handybilder je Sprache `s_*-de/-en.jpg`. `sync_root.py` schreibt auch `srcset` um.
+- Erklärvideo-Intro (full.html, vom Nutzer gewählt: Variante 4): zuerst „الشرح الكامل للتطبيق“ → „NJ Video“ → Foto mit goldenem Lichtring + Funken → „فكرة وتطوير“ + Name (öffnet sich aus der Mitte mit Lichtblitz). Nicht mit dem Namen beginnen.
+- Videos werden seit Dezember 2026 in 1080p gerendert (`render.js` Standard `--scale=1.5`, crf 17); Bilder in `shots/full*/` in 1080 px Breite.
+
+## Seit 4.3.2
+- `NjRescue.kt`: Instagram/Threads-Rettung, wenn yt-dlp scheitert (in `DownloaderV2.njRescue`); Instagram-Anmeldung des Story-Browsers geht automatisch an yt-dlp (`addCookies`). Netzwerk nur auf dem Gerät prüfbar (Freigabe von threads.com/instagram.com in der Umgebung wurde abgelehnt). Test `NjRescueTest`.
+- 4.3.3: `NjWebGrab` – unsichtbarer WebView als zweite Rettung (Video aus `<video>`/og:video/CDN-Anfragen).
+- Großes Erklärvideo `full.html` beginnt nach dem Intro mit „ابدأ هنا“: Installation (QR → Laden → Erlauben → Öffnen) und erster Start (`shots/full*/onboard.jpg`).
+
+- 4.3.4: In-App-Update – Installation auf dem Hauptthread (nicht über ActivityResult-Launcher aus IO), Größe -1 erlaubt, Ersatz `UpdateUtil.openInBrowser` (fester APK-Link). Alte Versionen (≤ 4.3.3) müssen einmal per Link aktualisiert werden.
+
+## Seit 4.4.0
+- Verlauf nach Entwurf „أ“ (`NjHistoryGrid.kt`): Raster 2 Spalten/Liste (`NjHistoryPrefs`), `NjSort` (neueste, älteste, größte, Name, meist gespielt), Mehrfachauswahl (lange drücken → teilen `njShareMany`/löschen), `GlassCard(onLongClick)`, Vorschau aus der Datei `NjLocalThumb`. Vorschau-Test `NjHistoryShotTest`.
+- Telegram in `NjRescue` (`tgPost`, Einbettungsseite `?embed=1`, Audio per `sniffAudio`); private/zu große Beiträge → `NjError.Telegram` über `NjRescue.explain`. t.me ist in der Sandbox nicht erreichbar.
+
+## Seit 4.5.0 (NJ Signature Edition)
+- Vorschläge aus ChatGPT (Master-Prompt des Nutzers, Prompt-Datei `tools/ideen/chatgpt-prompt-identitaet.md`): Nutzer wählte hell = „ج“ (Glas verbessert), dunkel = „أ“ Signature Dark (`#0B1526`/`#13284A`, Champagner `#F2C66D`), neue Leiste الرئيسية · ملفاتي · الأدوات · موسيقاي · الإعدادات.
+- Tab „الأدوات“ `NjToolsPage.kt` (Route `NJ_TOOLS`, `NjTileGrid`), Status nur noch als Seite mit Zurück-Taste (`NjStatusPage(onBack)`), Startseite: `NjHomeShortcuts` (4) + „كل الأدوات“, Begrüßung unten.
+- `GlassPrimaryButton`: auf Gold marineblauer Text (WCAG), im Dunkeln Champagner-Gold/helleres Blau. Vorschau `NjHome43ShotTest` (home45/tools45).
+- Offen aus dem ChatGPT-Plan (nicht umgesetzt, erst nach Rückfrage): Easy Mode, A–B-Wiederholung, Reduzierte Bewegung, anpassbare Abkürzungen.
+- Website + Windows 1.10.0 ebenfalls Signature: Website dunkel Nachtblau/Champagner (Standard), hell Glas „ج“ – folgt `prefers-color-scheme`, Knopf 🌙/☀️ in der Kopfzeile (`data-theme`, localStorage `nj_site_theme`); Farben nur über Variablen in `:root`. Windows: `:root.dark`-Token in `style.css`, Gold mit marineblauer Schrift (`--onGold`), kein Violett.
+
+- 4.5.1: Update-Suche – API-Fehler (Limit 60/h pro IP) wurden als „aktuell“ gemeldet; jetzt Ersatzweg `UpdateUtil.latestFromWeb()` (Weiterleitung `releases/latest` → Tag) und bei Fehlschlag `njShowUpdateResult` → Hinweis + APK im Browser. Test `Nj451Test`.
+- 4.5.2: `barPadding` in AppEntry = gemessene Höhe der Leiste (+ Mini-Player) + 20 dp – nie wieder fester Wert (letzte Zeilen lagen unter der Leiste bei 3-Tasten-Navigation/großer Schrift).
+- Windows-CI: Runner ohne `unzip` (Server 2025) → `7z x`.
+
+## Seit 4.6.0
+- Startseite oben `NjSkyCard` (NjSky.kt, Entwurf „أ“ vom Nutzer): Himmel nach Tageszeit, Chips (kopierter Link ersetzt alte Hinweis-Karte, laufend, fehlgeschlagen → alle erneut, Name, Woche), Antippen → `NjWeekDialog`. Begrüßung nicht wieder nach unten verschieben.
+- `NjShortcutPrefs`/`NjShortcutPicker` (4 aus 10), `NjAutoText` für Kachelnamen, `NjTitle.clean` für Titel mit Zählern. Test `Nj460Test`.
+
+## Seit 4.7.0
+- Wetter in der Himmelskarte (`NjWeather.kt`, Entwurf „أ“): Open-Meteo ohne Schlüssel, `ACCESS_COARSE_LOCATION` nur nach Chip „📍 أظهر الطقس“, Zustand `nj_wx` (""/on/off), Cache `nj_wx_cache` 30 Min.,
+  `NjWeather.mood` = feine Zeile nach Zeit + Wetter, `NjWxArt` zeichnet das Wetter nur im eigenen Feld (nie über dem Text), Vorschau über `NjWeather.forced`. Datenschutzseite nennt Open-Meteo.
+- 4.7.2: Bei arabischem Text **nie `softWrap = false`** für schrumpfende Texte – schnitt auf Geräten den Wortanfang ab („ساء الخير“). `NjAutoText` nutzt Umbruch + `lineCount` (Test `NjAutoTextShotTest`).
+
+## Seit 4.3.1
+- Story-Browser (`NjFbStories.kt`): `FIT_JS` ordnet die Story-Liste `/stories/` in zwei Spalten in Bildschirmbreite (Computer-Version schnitt Reihen ab), `CUT_JS` → einmalig automatisch zur Handy-Version,
+  „Alle Storys dieser Person laden“ (`grabAll`, `NEXT_JS`, max. 30, Abbruch bei anderer Person `njStoryOwner`), Zähler „✓ N gespeichert“ → Downloads. Nur auf dem Gerät prüfbar.
+- Mehrere kopierte Links im Hinweis (`nj_clipboard_found_many`), `NjAutoUpdate.afterAppUpdate` (yt-dlp nach App-Update). Wortwahl: „بضغطة زر“ / „with one click“ / „mit einem Klick“ (nicht „بلمسة“/„Tipp“). Test `Nj431Test`.
+- Videos: in DE-Fassungen `.name` nur bei arabischem Text auf rtl setzen (sonst „Jessri Nawras“); `motion.js` setzt `dir` je nach Schrift. Intro von video.html: Erklärung → NJ Video → Foto → „فكرة وتطوير“ → Name.
+

@@ -9,6 +9,7 @@ import androidx.compose.material.icons.outlined.ClosedCaption
 import androidx.compose.material.icons.outlined.ContentCut
 import androidx.compose.material.icons.outlined.PlaylistPlay
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material.icons.outlined.SignalCellularAlt
 import androidx.compose.material3.AlertDialog
@@ -19,7 +20,6 @@ import com.junkfood.seal.util.NOTIFICATION
 import com.junkfood.seal.util.PreferenceUtil
 import com.junkfood.seal.util.PreferenceUtil.getBoolean
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -44,7 +44,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ContentPaste
-import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.Image
@@ -73,7 +72,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -116,6 +114,7 @@ fun NjHomePage(
     downloader: DownloaderV2 = koinInject(),
     initialText: String = "",
     hostDialogs: Boolean = true,
+    onOpenRoute: (String) -> Unit = {},
 ) {
     val c = LocalGlassColors.current
     val context = LocalContext.current
@@ -124,9 +123,11 @@ fun NjHomePage(
     val scope = rememberCoroutineScope()
 
     var text by rememberSaveable { mutableStateOf(initialText) }
+    // 4.2.0: „Kluges Zurück“ – erst das Eingabefeld leeren, dann erst die App verlassen
+    androidx.activity.compose.BackHandler(enabled = text.isNotEmpty()) { text = "" }
+    var searchNow by remember { mutableStateOf(0) }
     var clipboardUrl by remember { mutableStateOf<String?>(null) }
     var dismissedClip by rememberSaveable { mutableStateOf("") }
-    var showMore by rememberSaveable { mutableStateOf(false) }
     var showQuality by remember { mutableStateOf(false) }
     var sheetAudio by remember { mutableStateOf(false) }
     var fromShare by remember { mutableStateOf(false) }
@@ -167,9 +168,10 @@ fun NjHomePage(
             .filter { it }
             .collect {
                 val clip = runCatching { clipboard.getText()?.text }.getOrNull().orEmpty()
-                val url = findURLsFromString(clip, firstMatchOnly = true).firstOrNull()
+                // 4.3.1: mehrere kopierte Links auf einmal übernehmen
+                val found = findURLsFromString(clip).distinct().filter { !text.contains(it) }
                 clipboardUrl =
-                    url?.takeIf { it != dismissedClip && !text.contains(it) }
+                    found.takeIf { it.isNotEmpty() }?.joinToString("\n")?.takeIf { it != dismissedClip }
             }
     }
 
@@ -192,31 +194,24 @@ fun NjHomePage(
                 .padding(top = 10.dp, bottom = bottomPadding + 12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        // Kopfzeile: Foto, Name, Update-Hinweis
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            NjAvatar(
-                size = 46.dp,
-                modifier = Modifier.border(2.dp, GlassPalette.Gold, RoundedCornerShape(50)),
-            )
-            Spacer(Modifier.size(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    stringResource(R.string.app_name),
-                    color = c.ink,
-                    fontSize = 21.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                )
-                Text(
-                    stringResource(R.string.nj_author),
-                    color = c.inkSoft,
-                    fontSize = 12.5.sp,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
-        }
+        // 4.6.0 (Entwurf „أ · بطاقة السماء“): Begrüßung oben – Foto, Tageszeit-Himmel, kluge Chips
+        NjSkyCard(
+            downloader = downloader,
+            clipboardUrl = clipboardUrl,
+            onPasteClip = {
+                clipboardUrl?.let { text = it }
+                fromShare = false
+                clipboardUrl = null
+            },
+            onDismissClip = {
+                dismissedClip = clipboardUrl.orEmpty()
+                clipboardUrl = null
+            },
+            onOpenDownloads = onOpenDownloads,
+            onOpenRoute = onOpenRoute,
+        )
 
-        // 3.4.0: Begrüßung + Anlass
-        NjGreetingBar()
+        // 3.4.0: Begrüßung + Anlass – seit 4.5.0 weiter unten (Signature Edition: Link einfügen zuerst)
 
         // Hinweis auf neue Version
         AnimatedVisibility(
@@ -289,18 +284,19 @@ fun NjHomePage(
                         },
                         modifier = Modifier.weight(1f),
                         placeholder = {
-                            Text("https://…", color = c.inkSoft, fontSize = 16.sp)
+                            Text(stringResource(R.string.nj_paste_or_search), color = c.inkSoft, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         },
                         textStyle =
                             TextStyle(
                                 color = c.ink,
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                textDirection = TextDirection.Ltr,
+                                textDirection = if (urls.isEmpty() && text.isNotEmpty()) TextDirection.Content else TextDirection.Ltr,
                             ),
                         maxLines = 3,
                         keyboardOptions =
-                            KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
+                            KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Search),
+                        keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { searchNow++ }),
                         colors =
                             TextFieldDefaults.colors(
                                 focusedContainerColor = Color.Transparent,
@@ -330,7 +326,7 @@ fun NjHomePage(
                 }
 
                 AnimatedVisibility(
-                    visible = clipboardUrl != null,
+                    visible = false, // 4.6.0: als goldener Chip in der Himmelskarte
                     enter = fadeIn() + expandVertically(),
                     exit = fadeOut() + shrinkVertically(),
                 ) {
@@ -349,14 +345,16 @@ fun NjHomePage(
                     ) {
                         GlassDot(GlassPalette.Teal)
                         Column(Modifier.weight(1f)) {
+                            val clipCount = clipboardUrl.orEmpty().lines().count { it.isNotBlank() }
                             Text(
-                                stringResource(R.string.nj_clipboard_found),
+                                if (clipCount > 1) stringResource(R.string.nj_clipboard_found_many, clipCount)
+                                else stringResource(R.string.nj_clipboard_found),
                                 color = c.ink,
                                 fontSize = 13.5.sp,
                                 fontWeight = FontWeight.Bold,
                             )
                             Text(
-                                clipboardUrl.orEmpty(),
+                                clipboardUrl.orEmpty().lines().first() + if (clipCount > 1) "  (+${clipCount - 1})" else "",
                                 color = c.inkSoft,
                                 fontSize = 11.5.sp,
                                 maxLines = 1,
@@ -386,9 +384,53 @@ fun NjHomePage(
             }
         }
 
+        // 3.5.0: Suchen und laden ohne Link (Entwurf أ)
+        val isQuery = NjSearch.isQuery(text, urls.isNotEmpty())
+        var searchHits by remember { mutableStateOf<List<NjSearch.Hit>>(emptyList()) }
+        var searchLoading by remember { mutableStateOf(false) }
+        var searchError by remember { mutableStateOf(false) }
+        LaunchedEffect(text, searchNow) {
+            if (!NjSearch.isQuery(text, urls.isNotEmpty())) { searchHits = emptyList(); searchError = false; return@LaunchedEffect }
+            kotlinx.coroutines.delay(if (searchNow > 0) 0 else 900)
+            searchLoading = true
+            searchError = false
+            val q = text
+            val r = withContext(Dispatchers.IO) { runCatching { NjSearch.search(q) } }
+            searchLoading = false
+            searchHits = r.getOrDefault(emptyList())
+            searchError = r.isFailure
+            if (r.isSuccess && searchHits.isNotEmpty()) NjSearch.remember(q)
+        }
+        if (isQuery || searchLoading)
+            NjSearchResults(
+                loading = searchLoading,
+                error = searchError,
+                hits = searchHits,
+                onVideo = { h ->
+                    text = h.url
+                    sheetAudio = false
+                    showQuality = true
+                },
+                onAudio = { h ->
+                    guarded {
+                        NjDownloads.enqueueAudio(downloader, listOf(h.url))
+                        ToastUtil.makeToast(context.getString(R.string.nj_added_to_queue))
+                        text = ""
+                    }
+                },
+            )
+        else if (text.isEmpty())
+            NjRecentSearches { text = it }
+
         // Ein klarer Download-Weg (3.1.0): Mit Link → ein Vorschlag + eine Taste, sonst Video/Audio
         val smart = NjSmartLink.of(urls)
-        if (smart == NjSmartLink.FbStory || smart == NjSmartLink.IgStory) {
+        if (smart == NjSmartLink.Match) {
+            // 3.6.0: Spotify/Anghami/Apple Music … → passende öffentliche Version finden
+            NjMatchCard(urls.first(), downloader) {
+                text = ""
+                onOpenDownloads()
+            }
+        } else if (smart == NjSmartLink.FbStory || smart == NjSmartLink.IgStory) {
             // 3.3.0: Facebook-Stories → eingebauter Browser
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
@@ -453,6 +495,21 @@ fun NjHomePage(
                             )
                         }
                     }
+                // 3.5.0: Voreinstellungen „Jahiz li-WhatsApp“ / „Lis-sayyara wal-istimaa“
+                var preset by remember(audioPick) { mutableStateOf(false) }
+                if (smart != NjSmartLink.Playlist)
+                    Text(
+                        (if (preset) "✓ " else "") + stringResource(if (audioPick) R.string.nj_preset_listen else R.string.nj_preset_whatsapp),
+                        color = if (preset) Color.White else c.ink,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp,
+                        modifier = Modifier.clip(RoundedCornerShape(14.dp))
+                            .background(if (preset) (if (audioPick) GlassPalette.Gold else Color(0xFF25A24A)) else c.chip)
+                            .clickable { preset = !preset }
+                            .padding(horizontal = 12.dp, vertical = 7.dp),
+                    )
+                if (preset)
+                    Text(stringResource(if (audioPick) R.string.nj_preset_listen_desc else R.string.nj_preset_whatsapp_desc), color = c.inkSoft, fontSize = 12.sp)
                 if (habit != null && habit == audioPick)
                     Text("🧠 " + stringResource(if (habit) R.string.nj_habit_audio else R.string.nj_habit_video), color = c.inkSoft, fontSize = 12.sp)
                 if (metered && !audioPick && smart != NjSmartLink.Playlist)
@@ -472,6 +529,36 @@ fun NjHomePage(
                         }.padding(horizontal = 8.dp, vertical = 6.dp),
                     )
                 }
+                // 3.5.0: alle Videos einer normalen Webseite
+                var showPage by remember { mutableStateOf(false) }
+                if (smart != NjSmartLink.Playlist && urls.size == 1 && NjPageVideos.offerFor(urls.first()))
+                    Text(
+                        "🔎 " + stringResource(R.string.nj_page_videos),
+                        color = GlassPalette.Teal,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp,
+                        modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { showPage = true }.padding(horizontal = 8.dp, vertical = 4.dp),
+                    )
+                if (showPage)
+                    NjPageVideosDialog(urls.first(), audioPick, onDismiss = { showPage = false }) { picked ->
+                        showPage = false
+                        guarded {
+                            if (audioPick) NjDownloads.enqueueAudio(downloader, picked)
+                            else NjDownloads.enqueueVideo(downloader, picked, q, subs, rememberQuality = false)
+                            ToastUtil.makeToast(context.getString(R.string.nj_added_to_queue))
+                            text = ""
+                            onOpenDownloads()
+                        }
+                    }
+                // 4.2.0: vor dem Laden anhören
+                if (smart != NjSmartLink.Playlist && urls.size == 1)
+                    Text(
+                        "▶ " + stringResource(R.string.nj_listen_first),
+                        color = GlassPalette.Gold,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp,
+                        modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { njListen(context, urls.first(), "") }.padding(horizontal = 8.dp, vertical = 4.dp),
+                    )
                 if (smart != NjSmartLink.Playlist)
                     Text(
                         "⏰ " + stringResource(R.string.nj_later_btn),
@@ -501,11 +588,14 @@ fun NjHomePage(
                     }
                     val go = {
                         guarded {
-                            if (audioPick) NjDownloads.enqueueAudio(downloader, list)
-                            else NjDownloads.enqueueVideo(downloader, list, q, subs, rememberQuality = false)
+                            when {
+                                audioPick && preset -> NjDownloads.enqueueListen(downloader, list)
+                                audioPick -> NjDownloads.enqueueAudio(downloader, list)
+                                preset -> NjDownloads.enqueueWhatsApp(downloader, list)
+                                else -> NjDownloads.enqueueVideo(downloader, list, q, subs, rememberQuality = false)
+                            }
                             ToastUtil.makeToast(context.getString(R.string.nj_added_to_queue))
                             text = ""
-                            onOpenDownloads()
                         }
                     }
                     // „Schon geladen?“ (3.2.0)
@@ -573,59 +663,29 @@ fun NjHomePage(
             }
         }
 
-        // Weitere Optionen erst nach Antippen
-        val arrow by animateFloatAsState(if (showMore) 180f else 0f, label = "arrow")
-        Row(
-            Modifier.fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
-                .clickable { showMore = !showMore }
-                .padding(8.dp),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                stringResource(R.string.nj_more_options),
-                color = c.inkSoft,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-            )
-            Icon(Icons.Outlined.ExpandMore, null, tint = c.inkSoft, modifier = Modifier.rotate(arrow))
-        }
-        AnimatedVisibility(
-            visible = showMore,
-            enter = fadeIn() + expandVertically(),
-            exit = fadeOut() + shrinkVertically(),
-        ) {
-            GlassCard(
-                modifier = Modifier.fillMaxWidth(),
-                onClick = {
-                    dialogViewModel.postAction(
-                        DownloadDialogViewModel.Action.ShowSheet(urls.ifEmpty { null })
-                    )
-                },
-            ) {
-                Row(
-                    Modifier.padding(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    GlassIcon(Icons.Outlined.Tune, GlassTint.Violet, size = 40.dp)
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            stringResource(R.string.nj_advanced_download),
-                            color = c.ink,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        Text(
-                            stringResource(R.string.nj_advanced_download_desc),
-                            color = c.inkSoft,
-                            fontSize = 12.5.sp,
-                        )
-                    }
-                }
-            }
-        }
+        // 4.3.0: erweiterter Download (früher unter „Weitere Optionen“) als kleiner Link
+        Text(
+            "⚙  " + stringResource(R.string.nj_advanced_download),
+            color = c.inkSoft,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.align(Alignment.CenterHorizontally).clip(RoundedCornerShape(12.dp))
+                .clickable { dialogViewModel.postAction(DownloadDialogViewModel.Action.ShowSheet(urls.ifEmpty { null })) }
+                .padding(horizontal = 12.dp, vertical = 4.dp),
+        )
+
+        // 4.3.0 (Entwurf أ): Downloads – Fortschritt + zuletzt geladen
+        NjHomeTitle(stringResource(R.string.nj_tab_downloads), stringResource(R.string.nj_see_all), onOpenDownloads)
+        NjStorageCard { onOpenRoute(com.junkfood.seal.ui.common.Route.NJ_CLEAN) }
+        NjLiveProgress(downloader, onOpenDownloads)
+        NjRecentStrip()
+
+        // 4.5.0: Abkürzungen – alle Werkzeuge im Tab „الأدوات“
+        NjHomeTitle(stringResource(R.string.nj_shortcuts), stringResource(R.string.nj_all_tools)) { onOpenRoute(com.junkfood.seal.ui.common.Route.NJ_TOOLS) }
+        NjHomeShortcuts(onOpenRoute)
+
+        // 4.3.0: „لك“ – Begrüßung, Willkommen zurück, Wochenrückblick, Lied des Tages
+        NjPersonalCards()
         Spacer(Modifier.height(4.dp))
     }
 
@@ -694,16 +754,19 @@ fun NjHomePage(
                     }
                 if (!sheetAudio && dataSaver)
                     Text("📶 " + stringResource(R.string.nj_data_saver_hint), color = GlassPalette.Teal, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
-                if (!sheetAudio) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    NjQuality.entries.forEach { q ->
+                if (!sheetAudio) NjQuality.entries.chunked(3).forEach { rowQ -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    rowQ.forEach { q ->
                         GlassChoice(
                             title = q.label,
                             subtitle =
                                 stringResource(
                                     when (q) {
                                         NjQuality.Q360 -> R.string.nj_q_small
+                                        NjQuality.Q480 -> R.string.nj_q_saver
                                         NjQuality.Q720 -> R.string.nj_q_good
                                         NjQuality.Q1080 -> R.string.nj_q_best
+                                        NjQuality.Q1440 -> R.string.nj_q_2k
+                                        NjQuality.Q2160 -> R.string.nj_q_4k
                                     }
                                 ),
                             selected = quality == q,
@@ -712,7 +775,7 @@ fun NjHomePage(
                             quality = q
                         }
                     }
-                }
+                } }
                 if (!sheetAudio) GlassRow(
                     icon = Icons.Outlined.ClosedCaption,
                     tint = GlassTint.Violet,
@@ -723,7 +786,7 @@ fun NjHomePage(
                 ) {
                     subtitles = !subtitles
                 }
-                if (!sheetAudio && !(hasPlaylist && wholePlaylist)) GlassRow(
+                if (!(hasPlaylist && wholePlaylist)) GlassRow(
                     icon = Icons.Outlined.ContentCut,
                     tint = GlassTint.Rose,
                     title = stringResource(R.string.nj_clip),
@@ -733,37 +796,20 @@ fun NjHomePage(
                 ) {
                     clipOn = !clipOn
                 }
-                AnimatedVisibility(visible = clipOn && !sheetAudio && !(hasPlaylist && wholePlaylist)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        listOf(
-                                Triple(R.string.nj_clip_from, clipFrom) { v: String -> clipFrom = v },
-                                Triple(R.string.nj_clip_to, clipTo) { v: String -> clipTo = v },
-                            )
-                            .forEach { (label, value, set) ->
-                                OutlinedTextField(
-                                    value = value,
-                                    onValueChange = { set(it.filter { ch -> ch.isDigit() || ch == ':' }.take(8)) },
-                                    label = { Text(stringResource(label)) },
-                                    placeholder = { Text("1:30") },
-                                    singleLine = true,
-                                    isError = clipOn && parseTime(value) == null && value.isNotEmpty(),
-                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                    textStyle = TextStyle(color = c.ink, fontSize = 18.sp, textDirection = TextDirection.Ltr),
-                                    modifier = Modifier.weight(1f),
-                                )
-                            }
-                    }
+                AnimatedVisibility(visible = clipOn && !(hasPlaylist && wholePlaylist)) {
+                    // mehrere Links: gleicher Abschnitt für alle, ohne Längen-Abfrage
+                    NjClipPicker(urls.first(), clipFrom, clipTo, onFrom = { clipFrom = it }, onTo = { clipTo = it }, preview = if (urls.size > 1) 0 to null else null)
                 }
                 GlassPrimaryButton(
                     text = stringResource(R.string.nj_start_download),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    if (!clipValid && !sheetAudio && !(hasPlaylist && wholePlaylist)) {
+                    if (!clipValid && !(hasPlaylist && wholePlaylist)) {
                         ToastUtil.makeToast(context.getString(R.string.nj_clip_invalid))
                         return@GlassPrimaryButton
                     }
                     val clip =
-                        if (clipOn && !sheetAudio && !(hasPlaylist && wholePlaylist))
+                        if (clipOn && !(hasPlaylist && wholePlaylist))
                             com.junkfood.seal.util.VideoClip(clipStart!!, clipEnd!!)
                         else null
                     val audioMode = sheetAudio
@@ -772,7 +818,7 @@ fun NjHomePage(
                     val start = {
                         val singles = if (playlistMode) list.filterNot(::isPlaylistUrl) else list
                         if (singles.isNotEmpty()) {
-                            if (audioMode) NjDownloads.enqueueAudio(downloader, singles)
+                            if (audioMode) NjDownloads.enqueueAudio(downloader, singles, clip)
                             else NjDownloads.enqueueVideo(downloader, singles, quality, subtitles, clip, rememberQuality = !(dataSaver && quality == NjQuality.Q360))
                         }
                         if (playlistMode) {
@@ -863,6 +909,7 @@ enum class NjSmartLink(val emoji: String, val title: Int, val sub: Int) {
     Post("🖼️", R.string.nj_smart_post, R.string.nj_smart_post_sub),
     FbStory("📖", R.string.nj_smart_fbstory, R.string.nj_smart_fbstory_sub),
     IgStory("📸", R.string.nj_smart_igstory, R.string.nj_smart_fbstory_sub),
+    Match("🎯", R.string.nj_match_title, R.string.nj_match_note),
     Video("🎬", R.string.nj_smart_video, R.string.nj_smart_video_sub);
 
     companion object {
@@ -872,6 +919,7 @@ enum class NjSmartLink(val emoji: String, val title: Int, val sub: Int) {
         fun of(urls: List<String>): NjSmartLink? {
             val u = urls.firstOrNull() ?: return null
             return when {
+                NjMatch.isMatchLink(u) -> Match
                 urls.any(::isPlaylistUrl) -> Playlist
                 u.contains("facebook.com/stories", ignoreCase = true) || u.contains("facebook.com/story.php", ignoreCase = true) -> FbStory
                 u.contains("instagram.com/stories/", ignoreCase = true) -> IgStory

@@ -31,6 +31,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Close
@@ -209,7 +210,7 @@ object NjStatuses {
 }
 
 @Composable
-fun NjStatusPage(bottomPadding: androidx.compose.ui.unit.Dp) {
+fun NjStatusPage(bottomPadding: androidx.compose.ui.unit.Dp, onBack: (() -> Unit)? = null) {
     val context = LocalContext.current
     val c = LocalGlassColors.current
     val scope = rememberCoroutineScope()
@@ -268,6 +269,14 @@ fun NjStatusPage(bottomPadding: androidx.compose.ui.unit.Dp) {
         ) {
             item(span = { GridItemSpan(3) }) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (onBack != null)
+                        androidx.compose.material3.IconButton(onClick = onBack) {
+                            androidx.compose.material3.Icon(
+                                Icons.AutoMirrored.Outlined.ArrowBack,
+                                stringResource(R.string.back),
+                                tint = c.ink,
+                            )
+                        }
                     GlassIcon(Icons.Outlined.ChatBubbleOutline, GlassTint.Green)
                     Column(Modifier.weight(1f)) {
                         GlassPageTitle(stringResource(R.string.nj_status_page))

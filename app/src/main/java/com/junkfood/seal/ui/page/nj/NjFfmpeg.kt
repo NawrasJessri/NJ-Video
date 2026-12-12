@@ -43,6 +43,7 @@ object NjFfmpeg {
         context: Context,
         args: List<String>,
         totalMs: Long,
+        lines: MutableList<String>? = null,
         onProgress: (Float) -> Unit = {},
     ): Boolean =
         withContext(Dispatchers.IO) {
@@ -75,6 +76,7 @@ object NjFfmpeg {
                             val line = buf.toString()
                             buf.clear()
                             if (line.isBlank()) continue
+                            lines?.add(line)
                             tail.addLast(line)
                             if (tail.size > 12) tail.removeFirst()
                             timeRe.find(line)?.let { m ->

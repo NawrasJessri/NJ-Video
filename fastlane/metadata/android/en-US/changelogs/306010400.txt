@@ -1,0 +1,1 @@
+• Widget fix: one tap downloads the copied link right away, even when the app is closed

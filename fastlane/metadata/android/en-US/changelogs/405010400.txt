@@ -1,0 +1,2 @@
+• Update check fixed: no more false “latest version” message when GitHub can’t be reached; second way via the release page
+• If the check fails, the latest APK is downloaded in the browser

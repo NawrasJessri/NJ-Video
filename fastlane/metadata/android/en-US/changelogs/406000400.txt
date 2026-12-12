@@ -1,0 +1,4 @@
+• Sky card at the top of the home page: greeting by time of day, moving sun/moon, smart chips (copied link, downloads, retry failed)
+• Tap the greeting for your week
+• Choose your own shortcuts
+• Names no longer cut off, cleaner titles

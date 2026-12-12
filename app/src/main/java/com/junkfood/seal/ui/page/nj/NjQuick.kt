@@ -207,3 +207,86 @@ object NjBatteryGuard {
     private fun charging(c: Context): Boolean =
         (c.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager)?.isCharging ?: false
 }
+
+/**
+ * 4.2.0: Manche Hersteller beenden Apps im Hintergrund (Xiaomi, Huawei, Oppo …) – dann bleiben „Später laden“,
+ * automatisches Status-Sichern und Downloads stehen. Schritte je Hersteller + direkter Sprung zur richtigen Einstellung.
+ */
+object NjBackgroundHelp {
+    enum class Brand { Xiaomi, Huawei, Oppo, Vivo, Samsung, OnePlus, Other }
+
+    fun brand(m: String = Build.MANUFACTURER.lowercase()): Brand =
+        when {
+            m.contains("xiaomi") || m.contains("redmi") || m.contains("poco") -> Brand.Xiaomi
+            m.contains("huawei") || m.contains("honor") -> Brand.Huawei
+            m.contains("oppo") || m.contains("realme") -> Brand.Oppo
+            m.contains("vivo") || m.contains("iqoo") -> Brand.Vivo
+            m.contains("samsung") -> Brand.Samsung
+            m.contains("oneplus") -> Brand.OnePlus
+            else -> Brand.Other
+        }
+
+    fun brandName(): String = Build.MANUFACTURER.replaceFirstChar { it.uppercase() }
+
+    fun steps(b: Brand = brand()): Int =
+        when (b) {
+            Brand.Xiaomi -> R.string.nj_bg_xiaomi
+            Brand.Huawei -> R.string.nj_bg_huawei
+            Brand.Oppo, Brand.OnePlus -> R.string.nj_bg_oppo
+            Brand.Vivo -> R.string.nj_bg_vivo
+            Brand.Samsung -> R.string.nj_bg_samsung
+            Brand.Other -> R.string.nj_bg_other
+        }
+
+    /** Bekannte Autostart-Seiten der Hersteller (werden der Reihe nach probiert). */
+    private val autostart =
+        listOf(
+            "com.miui.securitycenter" to "com.miui.permcenter.autostart.AutoStartManagementActivity",
+            "com.huawei.systemmanager" to "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity",
+            "com.huawei.systemmanager" to "com.huawei.systemmanager.optimize.process.ProtectActivity",
+            "com.hihonor.systemmanager" to "com.hihonor.systemmanager.startupmgr.ui.StartupNormalAppListActivity",
+            "com.coloros.safecenter" to "com.coloros.safecenter.permission.startup.StartupAppListActivity",
+            "com.oplus.safecenter" to "com.oplus.safecenter.permission.startup.StartupAppListActivity",
+            "com.vivo.permissionmanager" to "com.vivo.permissionmanager.activity.BgStartUpManagerActivity",
+            "com.iqoo.secure" to "com.iqoo.secure.ui.phoneoptimize.BgStartUpManager",
+        )
+
+    /** Öffnet die passende Einstellung: Autostart des Herstellers → Akku-Optimierung → App-Infos. */
+    fun open(context: Context) {
+        for ((pkg, cls) in autostart) {
+            val i = Intent().setClassName(pkg, cls).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (runCatching { context.startActivity(i) }.isSuccess) return
+        }
+        if (!NjStatusAuto.batteryOk(context)) {
+            NjStatusAuto.requestBattery(context)
+            return
+        }
+        runCatching {
+            context.startActivity(
+                Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + context.packageName))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        }
+    }
+}
+
+@androidx.compose.runtime.Composable
+fun NjBackgroundHelpDialog(onDismiss: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.nj_bg_title)) },
+        text = {
+            androidx.compose.material3.Text(
+                androidx.compose.ui.res.stringResource(NjBackgroundHelp.steps()) + "\n\n" + androidx.compose.ui.res.stringResource(R.string.nj_bg_why)
+            )
+        },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = {
+                NjBackgroundHelp.open(context)
+                onDismiss()
+            }) { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.nj_bg_open)) }
+        },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.close)) } },
+    )
+}

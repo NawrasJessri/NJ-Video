@@ -1,0 +1,3 @@
+• Fixed: Threads links now download
+• Fixed: Instagram posts and reels that failed are downloaded automatically via a backup method
+• Photos and multi-media posts are saved too

@@ -156,7 +156,7 @@ object DownloadUtil {
                     applyFormatSorter(this@with, toFormatSorter())
                     if (cookies) {
                         enableCookies(userAgentString)
-                    }
+                    } else com.junkfood.seal.ui.page.nj.NjRescue.addCookies(this, url)
                     if (proxy) {
                         enableProxy(proxyUrl)
                     }
@@ -679,6 +679,7 @@ object DownloadUtil {
                 }
             val request = YoutubeDLRequest(url)
             val pathBuilder = StringBuilder()
+            var njBefore: Set<String>? = null
             val outputBuilder = StringBuilder()
 
             request
@@ -687,7 +688,7 @@ object DownloadUtil {
                     //                addOption("-v")
                     if (cookies) {
                         enableCookies(userAgentString)
-                    }
+                    } else com.junkfood.seal.ui.page.nj.NjRescue.addCookies(this, url)
                     if (restrictFilenames) {
                         addOption("--restrict-filenames")
                     }
@@ -751,6 +752,8 @@ object DownloadUtil {
                     if (sponsorBlock) {
                         addOption("--sponsorblock-remove", sponsorBlockCategory)
                     }
+                    // NJ 3.5.0: sauberes MP3, stabiles Laden, Ausweichformat
+                    com.junkfood.seal.ui.page.nj.NjSmartDl.addOptions(this, taskId, extractAudio, newTitle)
 
                     if (createThumbnail) {
                         addOption("--write-thumbnail")
@@ -759,6 +762,15 @@ object DownloadUtil {
                     if (subdirectoryExtractor) {
                         pathBuilder.append("/${videoInfo.extractorKey}")
                     }
+                    // 4.2.0: Unterordner – Musik nach Künstler, Videos nach Webseite
+                    else if (!privateDirectory)
+                        com.junkfood.seal.ui.page.nj.NjSmartDl.subfolder(
+                            audio = extractAudio || videoInfo.vcodec == "none",
+                            title = newTitle.ifEmpty { videoInfo.title },
+                            uploader = videoInfo.channel ?: videoInfo.uploader.orEmpty(),
+                            site = videoInfo.extractorKey,
+                            template = if (playlistItem != 0 && downloadPlaylist) "/" else outputTemplate,
+                        )?.let { pathBuilder.append("/").append(it) }
 
                     if (sdcard) {
                         addOption("-P", context.getSdcardTempDir(videoInfo.id).absolutePath)
@@ -792,11 +804,18 @@ object DownloadUtil {
                             OUTPUT_TEMPLATE_CLIPS
                         }
 
-                    addOption("-o", outputBuilder.append(output).toString())
+                    addOption(
+                        "-o",
+                        outputBuilder
+                            .append(com.junkfood.seal.ui.page.nj.NjSmartDl.outputPrefix(if (playlistItem != 0 && downloadPlaylist) playlistUrl else "", splitByChapter || videoClips.isNotEmpty()))
+                            .append(output)
+                            .toString(),
+                    )
 
                     for (s in request.buildCommand()) Log.d(TAG, s)
                 }
                 .runCatching {
+                    if (!sdcard) njBefore = FileUtil.snapshot(pathBuilder.toString())
                     YoutubeDL.getInstance()
                         .execute(request = this, processId = taskId, callback = progressCallback)
                 }
@@ -812,6 +831,7 @@ object DownloadUtil {
                             videoInfo = videoInfo,
                             downloadPath = pathBuilder.toString(),
                             sdcardUri = sdcardUri,
+                            before = njBefore,
                         )
                     } else Result.failure(th)
                 }
@@ -820,6 +840,7 @@ object DownloadUtil {
                 videoInfo = videoInfo,
                 downloadPath = pathBuilder.toString(),
                 sdcardUri = sdcardUri,
+                before = njBefore,
             )
         }
     }
@@ -829,6 +850,7 @@ object DownloadUtil {
         videoInfo: VideoInfo,
         downloadPath: String,
         sdcardUri: String,
+        before: Set<String>? = null,
     ): Result<List<String>> =
         preferences.run {
             val fileName =
@@ -858,6 +880,7 @@ object DownloadUtil {
                         title = fileName,
                         downloadDir = downloadPath,
                     )
+                    .ifEmpty { before?.let { FileUtil.newFilesPostDownload(downloadPath, it, fileName) } ?: emptyList() }
                     .run {
                         if (privateMode) Result.success(emptyList())
                         else
@@ -870,7 +893,7 @@ object DownloadUtil {
                             )
                     }
             }
-        }
+        }.also { r -> com.junkfood.seal.ui.page.nj.NjAutoList.onDownloaded(preferences.newTitle, r.getOrNull().orEmpty()) }
 
     @CheckResult
     fun executeCustomCommandTask(

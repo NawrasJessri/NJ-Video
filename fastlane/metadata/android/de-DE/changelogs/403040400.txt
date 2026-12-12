@@ -1,0 +1,1 @@
+• Behoben: Der Knopf „Aktualisieren“ in der App lädt und installiert jetzt wirklich – mit automatischem Ersatzweg über den Browser

@@ -180,10 +180,18 @@ class NjFbStoriesActivity : ComponentActivity() {
     private val progress = mutableStateOf(0)
     private val pageError = mutableStateOf<String?>(null)
     private val desktop = mutableStateOf(false)
+    /** 4.3.1: Zähler der in dieser Sitzung gespeicherten Storys + „Alle laden“ */
+    private val savedCount = mutableStateOf(0)
+    private val allRunning = mutableStateOf(false)
+    private val pageUrl = mutableStateOf("")
+    private var autoSwitched = false
+    private var autoMsg = false
     private val seen = java.util.Collections.synchronizedList(mutableListOf<NjFbMedia.Media>())
     private var lastPage = ""
     private var wanted: String? = null
     private var introView: android.view.View? = null
+    private var frameView: android.widget.FrameLayout? = null
+    private var igSheet: android.view.View? = null
     /** 3.4.0: gleicher Browser für Instagram-Stories */
     private var ig = false
 
@@ -198,6 +206,7 @@ class NjFbStoriesActivity : ComponentActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        onBackPressedDispatcher.addCallback(this, backCallback)
         ig = intent.getBooleanExtra(EXTRA_IG, false)
         wanted = intent.getStringExtra(EXTRA_URL)?.takeIf { it.contains(if (ig) "instagram.com" else "facebook.com") }
         desktop.value = NjFbLogin.desktop()
@@ -242,6 +251,7 @@ class NjFbStoriesActivity : ComponentActivity() {
 
             override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
                 if (url != lastPage) { lastPage = url; synchronized(seen) { seen.clear() } }
+                pageUrl.value = url
             }
 
             override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) { message.value = null; pageError.value = null }
@@ -252,6 +262,15 @@ class NjFbStoriesActivity : ComponentActivity() {
                 loggedIn.value = siteLoggedIn()
                 // Gerade angemeldet → direkt zur Liste der Stories (bzw. zum geteilten Story-Link)
                 if (!was && loggedIn.value) view.post { view.loadUrl(afterLoginUrl()) }
+                // Story-Liste an die Bildschirmbreite anpassen (Computer-Version zeigt sonst abgeschnittene Reihen)
+                view.evaluateJavascript(FIT_JS, null)
+                if (autoMsg) { autoMsg = false; message.value = getString(R.string.nj_fb_auto_mobile) }
+                // Bleiben Storys trotzdem abgeschnitten → einmalig automatisch zur Handy-Version (4.3.1)
+                if (desktop.value && !ig && !autoSwitched) view.postDelayed({
+                    if (!isFinishing && desktop.value && !autoSwitched) view.evaluateJavascript(CUT_JS) { r ->
+                        if (r == "true" && desktop.value && !autoSwitched) { autoSwitched = true; autoMsg = true; switchDesktop() }
+                    }
+                }, 3500)
             }
 
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: android.webkit.WebResourceError) {
@@ -283,6 +302,7 @@ class NjFbStoriesActivity : ComponentActivity() {
         root.addView(web, android.widget.LinearLayout.LayoutParams(wrap, 0, 1f))
         root.addView(compose { FbFooter() }, android.widget.LinearLayout.LayoutParams(wrap, wrapC))
         frame.addView(root, android.widget.FrameLayout.LayoutParams(wrap, wrap))
+        frameView = frame
         // Startbildschirm mit 3 Schritten, solange nicht angemeldet (3.3.4)
         if (!loggedIn.value && savedInstanceState == null) {
             introView = compose { FbIntro() }
@@ -372,8 +392,35 @@ class NjFbStoriesActivity : ComponentActivity() {
     }
 
     @Deprecated("Deprecated in Java")
-    override fun onBackPressed() {
-        if (web.canGoBack()) web.goBack() else @Suppress("DEPRECATION") super.onBackPressed()
+    /** 3.6.0: Highlights + „Alle speichern“ für das Konto der aktuellen Seite (Entwurf 4أ). */
+    private fun openIgProfile() {
+        val frame = frameView ?: return
+        if (igSheet != null) return
+        val user = NjIg.usernameFrom(web.url)
+        igSheet = androidx.compose.ui.platform.ComposeView(this).apply {
+            setContent { NjIgProfileSheet(user) { closeIgProfile() } }
+        }
+        frame.addView(igSheet, android.widget.FrameLayout.LayoutParams(android.widget.FrameLayout.LayoutParams.MATCH_PARENT, android.widget.FrameLayout.LayoutParams.MATCH_PARENT))
+    }
+
+    private fun closeIgProfile() {
+        igSheet?.let { frameView?.removeView(it) }
+        igSheet = null
+    }
+
+    /** 4.0: Zurück über den Dispatcher – onBackPressed() wird mit enableOnBackInvokedCallback nicht mehr aufgerufen. */
+    private val backCallback = object : androidx.activity.OnBackPressedCallback(true) {
+        override fun handleOnBackPressed() {
+            if (igSheet != null) {
+                closeIgProfile()
+                return
+            }
+            if (::web.isInitialized && web.canGoBack()) web.goBack()
+            else {
+                isEnabled = false
+                onBackPressedDispatcher.onBackPressed()
+            }
+        }
     }
 
     override fun onPause() { super.onPause(); CookieManager.getInstance().flush() }
@@ -446,6 +493,15 @@ class NjFbStoriesActivity : ComponentActivity() {
                 Text(it, color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center,
                     modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(Color(0xE6141A26)).padding(horizontal = 14.dp, vertical = 8.dp))
             }
+            if (savedCount.value > 0)
+                Row(
+                    Modifier.clip(RoundedCornerShape(18.dp)).background(Color(0x2648D6C5)).padding(start = 14.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text(stringResource(R.string.nj_fb_saved_count, savedCount.value), color = Color(0xFF7CEBDD), fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                    Text(stringResource(R.string.nj_fb_open_saved), color = navy, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp,
+                        modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(Color(0xFF48D6C5)).clickable { openSaved() }.padding(horizontal = 12.dp, vertical = 5.dp))
+                }
             Row(
                 Modifier.clip(RoundedCornerShape(26.dp))
                     .background(Brush.linearGradient(listOf(Color(0xFFF6CF72), Color(0xFFD48A1C))))
@@ -457,8 +513,65 @@ class NjFbStoriesActivity : ComponentActivity() {
                 if (busy.value) CircularProgressIndicator(Modifier.size(20.dp), color = navy, strokeWidth = 2.dp)
                 Text(stringResource(R.string.nj_fb_download), color = navy, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
             }
+            if (allRunning.value)
+                Text("■ " + stringResource(R.string.nj_fb_stop), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp,
+                    modifier = Modifier.clip(RoundedCornerShape(22.dp)).background(Color(0x40FF6B6B)).clickable { allRunning.value = false }.padding(horizontal = 18.dp, vertical = 9.dp))
+            else if (njStoryOwner(pageUrl.value) != null)
+                Text(stringResource(R.string.nj_fb_save_all), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp,
+                    modifier = Modifier.clip(RoundedCornerShape(22.dp)).background(Color(0x33FFFFFF)).clickable(enabled = !busy.value) { grabAll() }.padding(horizontal = 18.dp, vertical = 9.dp))
+            if (ig)
+                Text(
+                    "⭐ " + stringResource(R.string.nj_ig_hl_btn),
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp,
+                    modifier = Modifier.clip(RoundedCornerShape(22.dp)).background(Color(0x33FFFFFF)).clickable { openIgProfile() }.padding(horizontal = 18.dp, vertical = 10.dp),
+                )
             Text(desk, color = Color(0xFFC7D2E6), fontSize = 12.sp, modifier = Modifier.clickable { switchDesktop() }.padding(4.dp))
         }
+    }
+
+    private suspend fun js(code: String): String =
+        kotlinx.coroutines.suspendCancellableCoroutine { c -> web.evaluateJavascript(code) { c.resumeWith(Result.success(it ?: "")) } }
+
+    /** 4.3.1: Alle Storys der geöffneten Person nacheinander speichern (höchstens 30, Abbruch bei anderer Person). */
+    private fun grabAll() {
+        if (busy.value) return
+        val owner = njStoryOwner(web.url) ?: return grab()
+        busy.value = true
+        allRunning.value = true
+        lifecycleScope.launch {
+            val done = mutableSetOf<String>()
+            var saved = 0
+            var repeats = 0
+            for (i in 1..30) {
+                if (!allRunning.value || isFinishing) break
+                kotlinx.coroutines.delay(1800)
+                if (njStoryOwner(web.url) != owner) break
+                val res = js(PAGE_JS)
+                val arr = runCatching { JSONArray(JSONObject("{\"a\":$res}").getString("a")) }.getOrNull()
+                val media = NjFbMedia.pick(arr?.optString(0), arr?.optString(1), synchronized(seen) { seen.toList() })
+                val key = media.firstOrNull()?.url
+                if (key == null || key in done) { if (++repeats >= 2) break }
+                else {
+                    repeats = 0
+                    done += key
+                    message.value = getString(R.string.nj_fb_saving_all, saved + 1)
+                    if (NjFbSaver.save(this@NjFbStoriesActivity, media, web.url.orEmpty())) { saved++; savedCount.value++ }
+                }
+                js(NEXT_JS)
+            }
+            message.value = getString(R.string.nj_fb_all_done, saved)
+            allRunning.value = false
+            busy.value = false
+        }
+    }
+
+    /** Gespeicherte Storys zeigen: App öffnen, Seite „Downloads“. */
+    private fun openSaved() {
+        NjBus.openDownloads.value = true
+        startActivity(Intent(this, com.junkfood.seal.MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+        finish()
     }
 
     private fun grab() {
@@ -469,6 +582,7 @@ class NjFbStoriesActivity : ComponentActivity() {
             lifecycleScope.launch {
                 message.value = if (media.isEmpty()) getString(R.string.nj_fb_none)
                 else NjFbSaver.save(this@NjFbStoriesActivity, media, web.url.orEmpty()).let { ok ->
+                    if (ok) savedCount.value++
                     getString(if (ok) str(R.string.nj_fb_saved, R.string.nj_ig_saved) else R.string.nj_fb_failed)
                 }
                 busy.value = false
@@ -478,6 +592,50 @@ class NjFbStoriesActivity : ComponentActivity() {
 }
 
 private val navy = Color(0xFF0B1D36)
+
+/** Besitzer der gerade gezeigten Story: Facebook /stories/<bucket>/…, Instagram /stories/<name>/… */
+internal fun njStoryOwner(url: String?): String? =
+    url?.let { Regex("/stories/([^/?#]+)").find(it)?.groupValues?.get(1) }?.takeIf { it.isNotBlank() && it != "highlights" }
+
+/** true, wenn auf der Story-Liste noch Karten über den Bildschirmrand hinausragen. */
+internal const val CUT_JS =
+    """(function(){if(!/^\/stories\/?$/.test(location.pathname))return false;var W=document.documentElement.clientWidth,n=0;
+document.querySelectorAll('div').forEach(function(k){var r=k.getBoundingClientRect();if(r.width>60&&r.height>r.width*1.2&&r.height<innerHeight&&r.top<innerHeight*1.5&&k.querySelector('img,video')&&(r.left<-8||r.right>W+8))n++});
+return n>=2})()"""
+
+/** Zur nächsten Story: Knopf „Weiter“ (aria-label), sonst Pfeiltaste, sonst Tippen auf den rechten Rand. */
+internal const val NEXT_JS =
+    """(function(){var re=/^(next|next card|weiter|nächste|التالي|التالية|suivant|siguiente|ileri|далі)/i,b=null;
+document.querySelectorAll('[aria-label]').forEach(function(e){var l=(e.getAttribute('aria-label')||'').trim();var r=e.getBoundingClientRect();if(!b&&re.test(l)&&r.width>0&&r.height>0)b=e});
+if(b){b.click();return 'button'}
+var ev=new KeyboardEvent('keydown',{key:'ArrowRight',code:'ArrowRight',keyCode:39,which:39,bubbles:true});document.dispatchEvent(ev);(document.activeElement||document.body).dispatchEvent(ev);
+var x=innerWidth*0.9,y=innerHeight*0.5,t=document.elementFromPoint(x,y);if(t){['pointerdown','mousedown','pointerup','mouseup','click'].forEach(function(n){t.dispatchEvent(new MouseEvent(n,{bubbles:true,clientX:x,clientY:y}))})}
+return 'key'})()"""
+
+/**
+ * Ordnet die Story-Liste (nur /stories/) in zwei Spalten in Bildschirmbreite an. Facebook zeigt in der
+ * Computer-Version breite Reihen, die auf dem Handy links und rechts abgeschnitten werden. Läuft dauerhaft
+ * (MutationObserver), weil Facebook die Liste nachlädt; die Story-Ansicht selbst bleibt unverändert.
+ */
+internal const val FIT_JS =
+    """(function(){if(window.__njFit)return;window.__njFit=1;
+function list(){return /^\/stories\/?$/.test(location.pathname)||/^\/stories\/?$/.test(location.pathname.replace(/^\/[a-z]{2}_[A-Z]{2}/,''))}
+function card(k){var r=k.getBoundingClientRect();return r.width>50&&r.height>r.width*1.2&&!!k.querySelector('img,video,image,[style*="background-image"]')}
+function fix(){if(!list())return;var W=document.documentElement.clientWidth;
+document.querySelectorAll('div,ul').forEach(function(d){if(d.__nj)return;var ks=d.children;if(ks.length<3)return;
+var cs=getComputedStyle(d),r=d.getBoundingClientRect();var over=d.scrollWidth>d.clientWidth+4||r.left<-4||r.right>W+4;if(!over)return;
+var g=cs.display.indexOf('grid')>=0,f=cs.display.indexOf('flex')>=0&&cs.flexDirection.indexOf('row')==0;if(!g&&!f)return;
+var c=[];for(var i=0;i<ks.length;i++)if(card(ks[i]))c.push(ks[i]);if(c.length<3||c.length<ks.length*.6)return;
+d.__nj=1;var gap=10,w=Math.floor((W-3*gap)/2);var rs=[];for(var q=0;q<ks.length;q++){var kr=ks[q].getBoundingClientRect();rs.push(kr.width>0?Math.max(1.2,Math.min(2,kr.height/kr.width)):1.6)}
+d.style.cssText+=';display:grid!important;grid-template-columns:repeat(2,'+w+'px)!important;grid-auto-flow:row!important;grid-template-rows:none!important;grid-auto-rows:auto!important;gap:'+gap+'px!important;justify-content:center!important;width:'+W+'px!important;max-width:'+W+'px!important;transform:none!important;margin:0!important;left:auto!important;right:auto!important;position:relative!important;overflow:visible!important;height:auto!important';
+for(var j=0;j<ks.length;j++){var k=ks[j];k.style.cssText+=';height:'+Math.round(w*rs[j])+'px!important;width:'+w+'px!important;min-width:0!important;max-width:none!important;flex:none!important;transform:none!important;margin:0!important;position:relative!important;left:auto!important;right:auto!important;grid-column:auto!important;grid-row:auto!important'}
+var p=d.parentElement,n=0;while(p&&p!==document.body&&n<8){var pr=p.getBoundingClientRect();p.style.setProperty('overflow','visible','important');p.style.setProperty('height','auto','important');p.style.setProperty('max-height','none','important');if(pr.width>W||pr.left<0){p.style.setProperty('width',W+'px','important');p.style.setProperty('max-width',W+'px','important');p.style.setProperty('transform','none','important');p.style.setProperty('margin-left','0','important');p.style.setProperty('margin-right','0','important')}p=p.parentElement;n++}
+});
+document.querySelectorAll('[aria-label]').forEach(function(b){var l=(b.getAttribute('aria-label')||'').toLowerCase();if(b.__nj||!list())return;if(/next|previous|weiter|zurück|التالي|السابق/.test(l)&&b.getBoundingClientRect().width<80){b.style.setProperty('display','none','important')}});
+}
+var t=0;new MutationObserver(function(){clearTimeout(t);t=setTimeout(fix,250)}).observe(document.documentElement,{childList:true,subtree:true});
+addEventListener('resize',function(){document.querySelectorAll('[style]').forEach(function(e){if(e.__nj)e.__nj=0});fix()});
+setTimeout(fix,300);setTimeout(fix,1500);fix();})();"""
 
 private const val PAGE_JS =
     """(function(){function vis(e){var r=e.getBoundingClientRect();return r.width>80&&r.height>80&&r.bottom>0&&r.right>0&&r.top<innerHeight&&r.left<innerWidth?r.width*r.height:0}

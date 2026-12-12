@@ -1,0 +1,1 @@
+• Weitere Verbesserung für Threads- und Instagram-Links: Klappt der erste Weg nicht, öffnet die App den Beitrag in einem unsichtbaren Browser und speichert das Video daraus

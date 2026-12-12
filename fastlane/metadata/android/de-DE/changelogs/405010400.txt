@@ -1,0 +1,2 @@
+• Update-Suche repariert: keine falsche Meldung „neueste Version“ mehr, wenn GitHub nicht erreichbar ist; zweiter Weg über die Release-Seite
+• Schlägt die Suche fehl, wird die neueste APK im Browser geladen

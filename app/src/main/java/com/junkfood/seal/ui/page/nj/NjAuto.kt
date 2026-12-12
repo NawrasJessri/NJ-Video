@@ -50,6 +50,26 @@ object NjAutoUpdate {
         )
     }
 
+    private const val APP_VER = "nj_ytdlp_app_ver"
+
+    /**
+     * 4.3.1: Erster Start nach einem App-Update → yt-dlp sofort still prüfen/aktualisieren (jedes Netz),
+     * damit der erste Download nach dem Update nicht an einem veralteten Werkzeug scheitert.
+     */
+    fun afterAppUpdate(context: Context) {
+        if (!enabled()) return
+        val code = runCatching {
+            val pi = context.packageManager.getPackageInfo(context.packageName, 0)
+            if (android.os.Build.VERSION.SDK_INT >= 28) pi.longVersionCode else @Suppress("DEPRECATION") pi.versionCode.toLong()
+        }.getOrNull() ?: return
+        val last = APP_VER.getLong(0L)
+        if (last == code) return
+        scope.launch {
+            // 0 = Erstinstallation: auch dann prüfen; erst nach erfolgreichem Lauf merken
+            if (updateNow(force = true)) APP_VER.updateLong(code)
+        }
+    }
+
     /** Aktualisiert höchstens einmal pro Stunde (mehrere Fehler gleichzeitig → ein Update). */
     suspend fun updateNow(force: Boolean = false): Boolean = mutex.withLock {
         val now = System.currentTimeMillis()
@@ -235,4 +255,35 @@ object NjHabits {
             else -> null
         }
     }.getOrNull()
+}
+
+/** 4.2.0: yt-dlp-Update absichern – bei kaputter neuer Version (Netzabbruch) die vorherige wiederherstellen. */
+object NjYtdlpGuard {
+    private fun current(context: Context): java.io.File? =
+        java.io.File(context.noBackupFilesDir, "youtubedl-android").takeIf { it.exists() }
+            ?.walkTopDown()?.maxDepth(4)?.firstOrNull { it.isFile && it.name == "yt-dlp" }
+
+    fun backup(context: Context): java.io.File? =
+        runCatching {
+                val f = current(context) ?: return null
+                val b = java.io.File(context.filesDir, "nj_ytdlp_backup")
+                f.copyTo(b, overwrite = true)
+                b
+            }
+            .getOrNull()
+
+    /** Startet yt-dlp noch? (`--version`) */
+    fun works(): Boolean =
+        runCatching {
+                val r = com.yausername.youtubedl_android.YoutubeDLRequest(emptyList<String>())
+                r.addOption("--version")
+                com.yausername.youtubedl_android.YoutubeDL.getInstance().execute(r, "nj_version_check").out.trim().matches(Regex("""\d{4}\.\d{2}\.\d{2}.*"""))
+            }
+            .getOrDefault(false)
+
+    fun restoreIfBroken(context: Context, backup: java.io.File?) {
+        backup ?: return
+        if (works()) return
+        runCatching { current(context)?.let { backup.copyTo(it, overwrite = true) } }
+    }
 }

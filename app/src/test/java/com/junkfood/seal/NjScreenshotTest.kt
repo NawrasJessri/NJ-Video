@@ -1,5 +1,6 @@
 package com.junkfood.seal
 
+import androidx.compose.material.icons.outlined.LibraryMusic
 import android.app.Application
 import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Box
@@ -119,6 +120,7 @@ class NjScreenshotTest {
                                 GlassNavItem(Route.HOME, stringResource(R.string.nj_tab_home), Icons.Outlined.Home),
                                 GlassNavItem(Route.NJ_DOWNLOADS, stringResource(R.string.nj_tab_downloads), Icons.Outlined.Download),
                                 GlassNavItem(Route.NJ_STATUS, stringResource(R.string.nj_tab_status), Icons.Outlined.ChatBubbleOutline),
+                                GlassNavItem(Route.NJ_LIBRARY, stringResource(R.string.nj_tab_mylists), Icons.Outlined.LibraryMusic),
                                 GlassNavItem(Route.NJ_SETTINGS, stringResource(R.string.nj_tab_settings), Icons.Outlined.Settings),
                             ),
                         currentRoute = tab,
@@ -212,6 +214,8 @@ class NjScreenshotTest {
 
     @Test @Config(qualifiers = "+de") fun german() = shots("de")
 
+    @Test @Config(qualifiers = "+en") fun english() = shots("en")
+
 }
 
 class NjTestApp : Application() {
@@ -229,7 +233,7 @@ class NjTestApp : Application() {
 
 /** Zeigt in Screenshots „NJ Video“ statt des Debug-Namens. */
 @Suppress("DEPRECATION")
-private class ReleaseNameContext(base: android.content.Context) : android.content.ContextWrapper(base) {
+internal class ReleaseNameContext(base: android.content.Context) : android.content.ContextWrapper(base) {
     private val res =
         object : android.content.res.Resources(base.resources.assets, base.resources.displayMetrics, base.resources.configuration) {
             override fun getString(id: Int): String =

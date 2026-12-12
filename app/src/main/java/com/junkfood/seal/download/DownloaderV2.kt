@@ -99,6 +99,9 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
     private val snapshotFlow = snapshotFlow { taskStateMap.toMap() }
 
     init {
+        // 3.6.1: Ohne Compose-Oberfläche (Start über Widget/Teilen) Snapshot-Änderungen selbst melden,
+        // sonst bleibt der Download nach dem Lesen der Infos stehen.
+        NjSnapshotWake.start()
         scope.launch(Dispatchers.Default) {
             snapshotFlow
                 .onEach { doYourWork() }
@@ -157,7 +160,25 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
         return taskStateMap
     }
 
+    /** 4.2.0: zweimal schnell auf „Laden“ getippt → nur ein Download (gleicher Link + gleiche Einstellungen). */
+    private val recent = mutableMapOf<String, Long>()
+
+    internal fun isDuplicateTap(task: Task, now: Long = System.currentTimeMillis()): Boolean {
+        val key = task.id
+        synchronized(recent) {
+            recent.entries.removeAll { now - it.value > 4000 }
+            if (recent.containsKey(key)) return true
+            recent[key] = now
+        }
+        return taskStateMap.any { (t, st) ->
+            t.id == task.id &&
+                (st.downloadState is Idle || st.downloadState is Running || st.downloadState is FetchingInfo || st.downloadState is ReadyWithInfo)
+        }
+    }
+
     override fun enqueue(task: Task) {
+        if (isDuplicateTap(task)) return
+        com.junkfood.seal.ui.page.nj.NjStorage.warnOnce()
         taskStateMap +=
             task to Task.State(Idle, null, Task.ViewState(url = task.url, title = task.url))
     }
@@ -215,6 +236,31 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
     private val Task.notificationId: Int
         get() = id.hashCode()
 
+    /** 4.3.2: Rettung für Instagram/Threads/Telegram (NjRescue). true = Datei gespeichert, Aufgabe abgeschlossen. */
+    private suspend fun Task.njRescue(): Boolean {
+        if (!com.junkfood.seal.ui.page.nj.NjRescue.handles(url)) return false
+        val saved =
+            try {
+                com.junkfood.seal.ui.page.nj.NjRescue.download(appContext, url, preferences.extractAudio)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                Log.w("NjRescue", "rescue failed", e)
+                null
+            } ?: return false
+        viewState = viewState.copy(title = saved.title, uploader = saved.site, extractorKey = saved.site)
+        downloadState = Completed(saved.path)
+        runCatching { com.junkfood.seal.NjWidgetState.done(appContext, id, saved.path, saved.title) }
+        runCatching { com.junkfood.seal.ui.page.nj.NjQuick.onCompleted(appContext, url, saved.path, saved.title) }
+        NotificationUtil.finishNotification(
+            notificationId,
+            title = saved.title,
+            text = appContext.getString(R.string.download_finish_notification),
+            intent = FileUtil.createIntentForOpeningFile(saved.path)?.let { PendingIntent.getActivity(appContext, 0, it, PendingIntent.FLAG_IMMUTABLE) },
+        )
+        return true
+    }
+
     /** Processes pending tasks, prioritizing downloads. */
     private fun doYourWork() {
         if (taskStateMap.countRunning() >= MAX_CONCURRENCY) return
@@ -266,8 +312,10 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
                         if (throwable is YoutubeDL.CanceledException) {
                             return@onFailure
                         }
-                        task.downloadState = Error(throwable = throwable, action = FetchInfo)
-                        com.junkfood.seal.ui.page.nj.NjAutoUpdate.heal(id, throwable) { task.restartImpl() }
+                        // 4.3.2: Instagram/Threads selbst laden, wenn yt-dlp scheitert
+                        if (task.njRescue()) return@onFailure
+                        task.downloadState = Error(throwable = com.junkfood.seal.ui.page.nj.NjRescue.explain(url, throwable), action = FetchInfo)
+                        com.junkfood.seal.ui.page.nj.NjSmartDl.onFailure(id, throwable) { task.restartImpl() }
                         NotificationUtil.notifyError(
                             title = viewState.title,
                             textId = R.string.download_error_msg,
@@ -348,8 +396,9 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
                         if (throwable is YoutubeDL.CanceledException) {
                             return@onFailure
                         }
-                        downloadState = Error(throwable = throwable, action = Download)
-                        com.junkfood.seal.ui.page.nj.NjAutoUpdate.heal(id, throwable) { restartImpl() }
+                        if (njRescue()) return@onFailure
+                        downloadState = Error(throwable = com.junkfood.seal.ui.page.nj.NjRescue.explain(url, throwable), action = Download)
+                        com.junkfood.seal.ui.page.nj.NjSmartDl.onFailure(id, throwable) { restartImpl() }
                         NotificationUtil.notifyError(
                             title = viewState.title,
                             textId = R.string.fetch_info_error_msg,
@@ -441,7 +490,7 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
                             return@onFailure
                         }
                         downloadState = Error(throwable = throwable, action = Download)
-                        com.junkfood.seal.ui.page.nj.NjAutoUpdate.heal(id, throwable) { restartImpl() }
+                        com.junkfood.seal.ui.page.nj.NjSmartDl.onFailure(id, throwable) { restartImpl() }
                         NotificationUtil.notifyError(
                             title = viewState.title,
                             textId = R.string.fetch_info_error_msg,
@@ -463,5 +512,27 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
                     }
             }
             .also { downloadState = Running(job = it, taskId = id) }
+    }
+}
+
+/**
+ * Wie Composes GlobalSnapshotManager, aber unabhängig von einer Oberfläche: meldet Schreibvorgänge im
+ * globalen Snapshot, damit `snapshotFlow`-Beobachter (Download-Planer) auch ohne offene App reagieren.
+ */
+object NjSnapshotWake {
+    private val started = java.util.concurrent.atomic.AtomicBoolean(false)
+    private val pending = java.util.concurrent.atomic.AtomicBoolean(false)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    fun start() {
+        if (!started.compareAndSet(false, true)) return
+        androidx.compose.runtime.snapshots.Snapshot.registerGlobalWriteObserver {
+            if (pending.compareAndSet(false, true)) {
+                scope.launch {
+                    pending.set(false)
+                    androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
+                }
+            }
+        }
     }
 }

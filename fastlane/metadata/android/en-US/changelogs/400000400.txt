@@ -1,0 +1,6 @@
+• New video player: full screen, picture-in-picture and gestures
+• Lessons mode with “Continue”
+• Your year with NJ Video
+• Search in settings, unified design
+• Introduction for new users and “Report a problem”
+• Ready for Android 16
