@@ -1,3 +1,13 @@
+## NJ Video 4.5.0
+
+**NJ Signature Edition** (Vorschläge aus ChatGPT, vom Nutzer gewählt: hell = „ج“ Glas verbessert, dunkel = „أ“ Signature Dark; neue untere Leiste)
+
+- Untere Leiste: الرئيسية · ملفاتي · الأدوات · موسيقاي · الإعدادات. Neuer Tab „الأدوات“ (`NjToolsPage`, Route `NJ_TOOLS`): Aus Apps speichern (Status, Facebook-/Instagram-Storys, Abgleich), Erstellen (Studio, Musik), Ordnen & schützen (Tresor, Favoriten, Aufräumen, Speicher). Status-Seite bleibt erreichbar (Werkzeuge, Startseite, Widget, Benachrichtigung) – jetzt mit Zurück-Taste
+- Startseite: Foto 52 dp öffnet „Über“, „تطوير نورس جسري“; Link einfügen zuerst; Abkürzungen (Status, Storys, Studio, Tresor) + „كل الأدوات“; Begrüßung nach unten zu „لك“; zuletzt geladen mit Dauer
+- Signature Dark: tiefes Marineblau `#0B1526`/`#13284A` + Champagner-Gold `#F2C66D` statt Violett; hell: kräftigeres Glas (70 %), dunklerer Zweittext
+- Kontrast: Text/Symbole auf goldenen Knöpfen marineblau statt weiß (WCAG)
+- Vorschau: `NjHome43ShotTest` (home45/tools45/settings45, hell/dunkel, ar/de/en)
+
 ## NJ Video 4.4.0
 
 **Downloads als Kacheln + Telegram-Kanäle** (Nutzer wählte Entwurf „أ“ mit Sortieren und Mehrfachauswahl; Fehlerbericht `t.me/Marodeutsch/10794` → „فشل التنزيل“)

@@ -219,6 +219,12 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 - Verlauf nach Entwurf „أ“ (`NjHistoryGrid.kt`): Raster 2 Spalten/Liste (`NjHistoryPrefs`), `NjSort` (neueste, älteste, größte, Name, meist gespielt), Mehrfachauswahl (lange drücken → teilen `njShareMany`/löschen), `GlassCard(onLongClick)`, Vorschau aus der Datei `NjLocalThumb`. Vorschau-Test `NjHistoryShotTest`.
 - Telegram in `NjRescue` (`tgPost`, Einbettungsseite `?embed=1`, Audio per `sniffAudio`); private/zu große Beiträge → `NjError.Telegram` über `NjRescue.explain`. t.me ist in der Sandbox nicht erreichbar.
 
+## Seit 4.5.0 (NJ Signature Edition)
+- Vorschläge aus ChatGPT (Master-Prompt des Nutzers, Prompt-Datei `tools/ideen/chatgpt-prompt-identitaet.md`): Nutzer wählte hell = „ج“ (Glas verbessert), dunkel = „أ“ Signature Dark (`#0B1526`/`#13284A`, Champagner `#F2C66D`), neue Leiste الرئيسية · ملفاتي · الأدوات · موسيقاي · الإعدادات.
+- Tab „الأدوات“ `NjToolsPage.kt` (Route `NJ_TOOLS`, `NjTileGrid`), Status nur noch als Seite mit Zurück-Taste (`NjStatusPage(onBack)`), Startseite: `NjHomeShortcuts` (4) + „كل الأدوات“, Begrüßung unten.
+- `GlassPrimaryButton`: auf Gold marineblauer Text (WCAG), im Dunkeln Champagner-Gold/helleres Blau. Vorschau `NjHome43ShotTest` (home45/tools45).
+- Offen aus dem ChatGPT-Plan (nicht umgesetzt, erst nach Rückfrage): Easy Mode, A–B-Wiederholung, Reduzierte Bewegung, anpassbare Abkürzungen, Website/Windows-Angleichung.
+
 ## Seit 4.3.1
 - Story-Browser (`NjFbStories.kt`): `FIT_JS` ordnet die Story-Liste `/stories/` in zwei Spalten in Bildschirmbreite (Computer-Version schnitt Reihen ab), `CUT_JS` → einmalig automatisch zur Handy-Version,
   „Alle Storys dieser Person laden“ (`grabAll`, `NEXT_JS`, max. 30, Abbruch bei anderer Person `njStoryOwner`), Zähler „✓ N gespeichert“ → Downloads. Nur auf dem Gerät prüfbar.

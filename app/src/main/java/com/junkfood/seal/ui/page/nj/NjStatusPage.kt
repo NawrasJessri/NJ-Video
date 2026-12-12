@@ -31,6 +31,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Close
@@ -271,7 +272,7 @@ fun NjStatusPage(bottomPadding: androidx.compose.ui.unit.Dp, onBack: (() -> Unit
                     if (onBack != null)
                         androidx.compose.material3.IconButton(onClick = onBack) {
                             androidx.compose.material3.Icon(
-                                androidx.compose.material.icons.Icons.AutoMirrored.Outlined.ArrowBack,
+                                Icons.AutoMirrored.Outlined.ArrowBack,
                                 stringResource(R.string.back),
                                 tint = c.ink,
                             )

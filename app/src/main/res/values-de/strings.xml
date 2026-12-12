@@ -605,7 +605,7 @@
     <string name="nj_backup_restored">Wiederhergestellt (%1$d neue Einträge)</string>
     <string name="nj_backup_failed">Sicherungsdatei konnte nicht verarbeitet werden</string>
     <string name="nj_whats_new_title">Neu in Version %1$s</string>
-    <string name="nj_whats_new_body">• 🟦 Downloads als Kacheln: große Vorschaubilder mit Dauer, Umschalter zwischen Kacheln und Liste\n• ↕️ Sortieren nach neuesten, ältesten, Größe, Name oder meist gespielt\n• ☑️ Lange drücken, mehrere Dateien wählen und mit einem Klick gemeinsam teilen oder löschen\n• ✈️ Beiträge aus öffentlichen Telegram-Kanälen laden: Video, Fotos und Sprachnachrichten – mit klarer Erklärung bei privaten Kanälen\n• 🎞️ Neue Qualitäten: 480p, 2K und 4K</string>
+    <string name="nj_whats_new_body">• ✨ Neues Design „NJ Signature“: helles Glas, klarer lesbar – dunkler Modus in tiefem Marineblau mit Champagner-Gold\n• 🧭 Neue Leiste: Start · Meine Dateien · Werkzeuge · Meine Musik · Einstellungen\n• 🧰 Seite „Werkzeuge“: Status, Facebook- und Instagram-Storys, Abgleich, Studio, Tresor, Favoriten, Aufräumen\n• 🏠 Einfachere Startseite: zuerst Link einfügen, dann Schnellzugriff; mein Foto öffnet „Über die App“\n• 🔤 Bessere Lesbarkeit und stärkerer Kontrast auf goldenen Knöpfen</string>
     <string name="nj_whats_new_greeting">Mit herzlichen Grüßen vom Entwickler</string>
     <string name="nj_whats_new_ok">Los geht\'s</string>
     <string name="nj_about_dev">Idee &amp; Entwicklung</string>
@@ -1376,10 +1376,10 @@
     <string name="nj_tab_tools">Werkzeuge</string>
     <string name="nj_tools_sub">Alles, was du nach dem Laden brauchst</string>
     <string name="nj_tools_save">Aus Apps speichern</string>
-    <string name="nj_tools_make">Erstellen & bearbeiten</string>
-    <string name="nj_tools_keep">Ordnen & schützen</string>
+    <string name="nj_tools_make">Erstellen &amp; bearbeiten</string>
+    <string name="nj_tools_keep">Ordnen &amp; schützen</string>
     <string name="nj_tools_fb_sub">Facebook-Storys</string>
-    <string name="nj_tools_ig_sub">Storys & Highlights</string>
+    <string name="nj_tools_ig_sub">Storys &amp; Highlights</string>
     <string name="nj_tools_fav_sub">Deine gespeicherten Listen</string>
     <string name="nj_tools_clean_sub">Sicher Platz schaffen</string>
     <string name="nj_tools_storage_sub">Belegter und freier Speicher</string>

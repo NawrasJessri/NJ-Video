@@ -65,6 +65,8 @@ import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.unit.Dp
+import androidx.compose.foundation.layout.fillMaxSize
+import com.junkfood.seal.ui.glass.LocalGlassColors
 
 /**
  * 4.5.0 „NJ Signature Edition“ – Tab „الأدوات“ (Vorschlag aus ChatGPT, vom Nutzer gewählt):
@@ -110,11 +112,11 @@ fun NjToolsPage(bottomPadding: Dp, onOpenRoute: (String) -> Unit) {
             Text(stringResource(R.string.nj_tools_sub), color = c.inkSoft, fontSize = 14.sp)
         }
         NjHomeTitle(stringResource(R.string.nj_tools_save))
-        NjTileGrid(save)
+        NjTileGrid(save, columns = 2)
         NjHomeTitle(stringResource(R.string.nj_tools_make))
-        NjTileGrid(make)
+        NjTileGrid(make, columns = 2)
         NjHomeTitle(stringResource(R.string.nj_tools_keep))
-        NjTileGrid(keep)
+        NjTileGrid(keep, columns = 2)
     }
     if (studio) NjStudioPicker { studio = false }
 }
