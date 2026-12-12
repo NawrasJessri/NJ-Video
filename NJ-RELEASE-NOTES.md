@@ -6,6 +6,8 @@
 - Sortieren: neueste, älteste, größte, Name, meist gespielt (`NjSort`, gemerkt)
 - Mehrfachauswahl: lange drücken → mehrere wählen → alle auswählen, gemeinsam teilen (`ACTION_SEND_MULTIPLE`) oder löschen; Zurück beendet die Auswahl. `GlassCard(onLongClick)`
 - Telegram (`NjRescue`): scheitert yt-dlp, liest NJ Video die öffentliche Einbettungsseite des Beitrags (`t.me/Kanal/Nr?embed=1`) – Video, Fotos und Sprachnachrichten/Audios (Endung nach Inhalt), sonst unsichtbarer Browser. Private Kanäle (`/c/…`) oder zu große Dateien → verständliche Meldung `NjError.Telegram` mit Lösung
+- Qualitäten ergänzt: 480p, 2K (1440p) und 4K (2160p) neben 360/720/1080 (`NjQuality`, zwei Reihen im Qualitätsblatt)
+- Audio-Erkennung vereinheitlicht (`AUDIO_REGEX`, `isAudioFile`): auch OGG/OGA (Telegram-Sprachnachrichten), FLAC, WAV, WMA, AMR, AIFF, M4B, MKA, WEBA – vorher erschienen sie als Video
 - Tests: `NjRescueTest` (Telegram, Audio-Erkennung, Sortierung), Vorschau `NjHistoryShotTest`
 
 ## NJ Video 4.3.4

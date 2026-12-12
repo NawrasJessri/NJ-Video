@@ -763,16 +763,19 @@ fun NjHomePage(
                     }
                 if (!sheetAudio && dataSaver)
                     Text("📶 " + stringResource(R.string.nj_data_saver_hint), color = GlassPalette.Teal, fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
-                if (!sheetAudio) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    NjQuality.entries.forEach { q ->
+                if (!sheetAudio) NjQuality.entries.chunked(3).forEach { rowQ -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    rowQ.forEach { q ->
                         GlassChoice(
                             title = q.label,
                             subtitle =
                                 stringResource(
                                     when (q) {
                                         NjQuality.Q360 -> R.string.nj_q_small
+                                        NjQuality.Q480 -> R.string.nj_q_saver
                                         NjQuality.Q720 -> R.string.nj_q_good
                                         NjQuality.Q1080 -> R.string.nj_q_best
+                                        NjQuality.Q1440 -> R.string.nj_q_2k
+                                        NjQuality.Q2160 -> R.string.nj_q_4k
                                     }
                                 ),
                             selected = quality == q,
@@ -781,7 +784,7 @@ fun NjHomePage(
                             quality = q
                         }
                     }
-                }
+                } }
                 if (!sheetAudio) GlassRow(
                     icon = Icons.Outlined.ClosedCaption,
                     tint = GlassTint.Violet,

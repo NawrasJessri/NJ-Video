@@ -19,7 +19,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** 4.4.0: Vorschau des Download-Verlaufs als Raster und Liste (build/nj-shots/*_history_*.png). */
+/** 4.4.0: Vorschau des Download-Verlaufs als Raster und Liste (build/nj-shots, Dateien mit history im Namen). */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(application = NjTestApp::class, sdk = [34], qualifiers = "w400dp-h860dp-xxhdpi")

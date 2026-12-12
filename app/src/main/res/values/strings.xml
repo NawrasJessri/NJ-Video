@@ -615,7 +615,7 @@
     <string name="nj_backup_restored">Restored (%1$d new entries)</string>
     <string name="nj_backup_failed">Backup file could not be processed</string>
     <string name="nj_whats_new_title">What\'s new in version %1$s</string>
-    <string name="nj_whats_new_body">• 🟦 Downloads as tiles: big thumbnails with duration, switch between tiles and list\n• ↕️ Sort by newest, oldest, size, name or most played\n• ☑️ Long-press to select several files, then share or delete them together with one click\n• ✈️ Save posts from public Telegram channels: video, photos and voice messages – with a clear explanation for private channels</string>
+    <string name="nj_whats_new_body">• 🟦 Downloads as tiles: big thumbnails with duration, switch between tiles and list\n• ↕️ Sort by newest, oldest, size, name or most played\n• ☑️ Long-press to select several files, then share or delete them together with one click\n• ✈️ Save posts from public Telegram channels: video, photos and voice messages – with a clear explanation for private channels\n• 🎞️ New qualities: 480p, 2K and 4K</string>
     <string name="nj_whats_new_greeting">Best regards from the developer</string>
     <string name="nj_whats_new_ok">Let\'s go</string>
     <string name="nj_about_dev">Idea &amp; development</string>
@@ -1374,4 +1374,7 @@
     <string name="nj_items_n">%1$d items</string>
     <string name="nj_more_actions">More actions</string>
     <string name="nj_select">Select</string>
+    <string name="nj_q_saver">saver</string>
+    <string name="nj_q_2k">very sharp</string>
+    <string name="nj_q_4k">ultra</string>
 </resources>

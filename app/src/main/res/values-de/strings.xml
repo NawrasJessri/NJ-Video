@@ -605,7 +605,7 @@
     <string name="nj_backup_restored">Wiederhergestellt (%1$d neue Einträge)</string>
     <string name="nj_backup_failed">Sicherungsdatei konnte nicht verarbeitet werden</string>
     <string name="nj_whats_new_title">Neu in Version %1$s</string>
-    <string name="nj_whats_new_body">• 🟦 Downloads als Kacheln: große Vorschaubilder mit Dauer, Umschalter zwischen Kacheln und Liste\n• ↕️ Sortieren nach neuesten, ältesten, Größe, Name oder meist gespielt\n• ☑️ Lange drücken, mehrere Dateien wählen und mit einem Klick gemeinsam teilen oder löschen\n• ✈️ Beiträge aus öffentlichen Telegram-Kanälen laden: Video, Fotos und Sprachnachrichten – mit klarer Erklärung bei privaten Kanälen</string>
+    <string name="nj_whats_new_body">• 🟦 Downloads als Kacheln: große Vorschaubilder mit Dauer, Umschalter zwischen Kacheln und Liste\n• ↕️ Sortieren nach neuesten, ältesten, Größe, Name oder meist gespielt\n• ☑️ Lange drücken, mehrere Dateien wählen und mit einem Klick gemeinsam teilen oder löschen\n• ✈️ Beiträge aus öffentlichen Telegram-Kanälen laden: Video, Fotos und Sprachnachrichten – mit klarer Erklärung bei privaten Kanälen\n• 🎞️ Neue Qualitäten: 480p, 2K und 4K</string>
     <string name="nj_whats_new_greeting">Mit herzlichen Grüßen vom Entwickler</string>
     <string name="nj_whats_new_ok">Los geht\'s</string>
     <string name="nj_about_dev">Idee &amp; Entwicklung</string>
@@ -1369,4 +1369,7 @@
     <string name="nj_items_n">%1$d Einträge</string>
     <string name="nj_more_actions">Weitere Aktionen</string>
     <string name="nj_select">Auswählen</string>
+    <string name="nj_q_saver">sparsam</string>
+    <string name="nj_q_2k">sehr scharf</string>
+    <string name="nj_q_4k">ultra</string>
 </resources>

@@ -81,7 +81,7 @@ val NjSpeeds = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
 
 fun isAudioFile(path: String): Boolean =
     path.substringAfterLast('.', "").lowercase() in
-        setOf("mp3", "m4a", "opus", "ogg", "aac", "flac", "wav", "webm_audio")
+        setOf("mp3", "m4a", "m4b", "opus", "ogg", "oga", "aac", "flac", "wav", "wma", "amr", "aif", "aiff", "mka", "weba", "webm_audio")
 
 /** Interner Player mit Geschwindigkeit und Wiederholung. */
 @Composable

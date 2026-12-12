@@ -64,8 +64,11 @@ const val NJ_SUBTITLE_LANGS = "ar,de,ar-orig,de-orig"
 /** Qualitätsstufen der Schnellauswahl; Codes entsprechen VIDEO_QUALITY in den Einstellungen. */
 enum class NjQuality(val label: String, val code: Int) {
     Q360("360p", 6),
+    Q480("480p", 5),
     Q720("720p", 4),
-    Q1080("1080p", 3);
+    Q1080("1080p", 3),
+    Q1440("2K", 2),
+    Q2160("4K", 1);
 
     companion object {
         fun last(): NjQuality = entries.firstOrNull { it.code == NJ_LAST_QUALITY.getInt(4) } ?: Q720
