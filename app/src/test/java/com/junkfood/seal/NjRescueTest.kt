@@ -48,4 +48,55 @@ class NjRescueTest {
         assertTrue(c.contains("\tsessionid\tabc"))
         assertTrue(c.contains("\tcsrftoken\tdef"))
     }
+
+    @Test
+    fun telegram() {
+        assertTrue(NjRescue.handles("https://t.me/Marodeutsch/10794"))
+        assertEquals("Marodeutsch" to "10794", NjRescue.tgPost("https://t.me/Marodeutsch/10794"))
+        assertEquals("Marodeutsch" to "10794", NjRescue.tgPost("https://t.me/s/Marodeutsch/10794?single"))
+        assertEquals(null, NjRescue.tgPost("https://t.me/c/1234567/89"))
+        assertEquals(null, NjRescue.tgPost("https://t.me/Marodeutsch"))
+        val html =
+            """<div class="tgme_widget_message_photo_wrap blured" style="width:800px;background-image:url('https://cdn4.telesco.pe/file/p1.jpg')"></div>""" +
+                """<video src="https://cdn4.telesco.pe/file/v1.mp4?token=a&amp;b=2" class="tgme_widget_message_video js-message_video" width="100%"></video>""" +
+                """<audio src="https://cdn4.telesco.pe/file/voice.ogg" class="tgme_widget_message_voice js-message_voice"></audio>"""
+        val f = NjRescue.parseTelegram(html)
+        assertEquals(listOf("https://cdn4.telesco.pe/file/v1.mp4?token=a&b=2", "https://cdn4.telesco.pe/file/voice.ogg"), f.videos)
+        assertEquals(listOf("https://cdn4.telesco.pe/file/p1.jpg"), f.images)
+        assertTrue(NjRescue.tgTooBig("""<div class="message_media_not_supported">Media is too big</div>"""))
+        // private Links bekommen eine verständliche Erklärung
+        val e = NjRescue.explain("https://t.me/c/1234567/89", RuntimeException("x"))
+        assertEquals(NjRescue.TG_MARK, e.message)
+        val keep = RuntimeException("y")
+        assertTrue(NjRescue.explain("https://youtube.com/watch?v=1", keep) === keep)
+    }
+
+    @Test
+    fun sniffsAudio() {
+        val f = java.io.File.createTempFile("nj", ".bin")
+        f.writeBytes("OggS".toByteArray() + ByteArray(20))
+        assertEquals("ogg", NjRescue.sniffAudio(f))
+        f.writeBytes("ID3".toByteArray() + ByteArray(20))
+        assertEquals("mp3", NjRescue.sniffAudio(f))
+        f.writeBytes(byteArrayOf(0, 0, 0, 0x18) + "ftypmp42".toByteArray() + ByteArray(20))
+        assertEquals(null, NjRescue.sniffAudio(f))
+        f.delete()
+    }
+
+    @Test
+    fun sorting() {
+        fun i(id: Int, t: String, p: String) =
+            com.junkfood.seal.database.objects.DownloadedVideoInfo(id, t, "a", "u", "", p)
+        val l = listOf(i(1, "beta", "/1"), i(2, "Alpha", "/2"), i(3, "gamma", "/3"))
+        val S = com.junkfood.seal.ui.page.nj.NjSort
+        assertEquals(listOf(3, 2, 1), S.apply(l, S.Newest).map { it.id })
+        assertEquals(listOf(1, 2, 3), S.apply(l, S.Oldest).map { it.id })
+        assertEquals(listOf(2, 1, 3), S.apply(l, S.Name).map { it.id })
+        val sizes = mapOf("/1" to 5L, "/2" to 50L, "/3" to 1L)
+        assertEquals(listOf(2, 1, 3), S.apply(l, S.Largest, size = { sizes[it]!! }).map { it.id })
+        val plays = mapOf("/1" to 9, "/2" to 0, "/3" to 2)
+        assertEquals(listOf(1, 3, 2), S.apply(l, S.MostPlayed, plays = { plays[it]!! }).map { it.id })
+        assertEquals("3:07", com.junkfood.seal.ui.page.nj.NjLocalThumb.format(187_000))
+        assertEquals("1:02:05", com.junkfood.seal.ui.page.nj.NjLocalThumb.format(3_725_000))
+    }
 }

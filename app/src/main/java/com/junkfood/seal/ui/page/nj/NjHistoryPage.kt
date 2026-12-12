@@ -16,8 +16,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material.icons.automirrored.outlined.Sort
+import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.outlined.SelectAll
+import androidx.compose.material.icons.outlined.ViewAgenda
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -90,26 +103,35 @@ fun formatSize(bytes: Long): String =
         else -> "–"
     }
 
-/** Download-Verlauf mit Suche und Filter Video/Audio. */
+/** Download-Verlauf: Raster oder Liste, Suche, Filter, Sortierung und Mehrfachauswahl (4.4.0). */
 @Composable
 fun NjHistoryPage(
     onBack: () -> Unit,
     onPlay: (DownloadedVideoInfo) -> Unit,
     onOpenClassic: () -> Unit,
     trailing: @Composable RowScope.(DownloadedVideoInfo) -> Unit = { NjFavoriteStar(it) },
+    initial: List<DownloadedVideoInfo>? = null,
 ) {
     val c = LocalGlassColors.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val all by DatabaseUtil.getDownloadHistoryFlow().collectAsState(initial = emptyList())
+    val flow = remember(initial) { if (initial != null) kotlinx.coroutines.flow.flowOf(initial) else DatabaseUtil.getDownloadHistoryFlow() }
+    val all by flow.collectAsState(initial = initial ?: emptyList())
     var query by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf(NjMediaFilter.All) }
-    var toDelete by remember { mutableStateOf<DownloadedVideoInfo?>(null) }
+    var grid by rememberSaveable { mutableStateOf(NjHistoryPrefs.grid()) }
+    var sort by rememberSaveable { mutableStateOf(NjHistoryPrefs.sort()) }
+    var selected by remember { mutableStateOf(setOf<Int>()) }
+    val selecting = selected.isNotEmpty()
+    var toDelete by remember { mutableStateOf<List<DownloadedVideoInfo>?>(null) }
     var toCompress by remember { mutableStateOf<DownloadedVideoInfo?>(null) }
+    var sortMenu by remember { mutableStateOf(false) }
+
+    BackHandler(enabled = selecting) { selected = emptySet() }
 
     val list =
-        remember(all, query, filter) {
-            all.reversed().filter { info ->
+        remember(all, query, filter, sort) {
+            NjSort.apply(all, sort).filter { info ->
                 (query.isBlank() ||
                     info.videoTitle.contains(query, ignoreCase = true) ||
                     info.videoAuthor.contains(query, ignoreCase = true)) &&
@@ -121,24 +143,74 @@ fun NjHistoryPage(
                     }
             }
         }
+    // Auswahl bereinigen, wenn Einträge verschwinden
+    val ids = remember(all) { all.map { it.id }.toSet() }
+    if (selected.any { it !in ids }) selected = selected.filter { it in ids }.toSet()
 
-    LazyColumn(
-        Modifier.fillMaxSize().statusBarsPadding(),
+    fun toggle(info: DownloadedVideoInfo) {
+        selected = if (info.id in selected) selected - info.id else selected + info.id
+    }
+
+    fun share(info: DownloadedVideoInfo) {
+        FileUtil.createIntentForSharingFile(info.videoPath)?.let {
+            context.startActivity(Intent.createChooser(it, context.getString(R.string.share)))
+        }
+    }
+
+    val full: (LazyGridItemSpanScope.() -> GridItemSpan) = { GridItemSpan(maxLineSpan) }
+
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(2),
+        modifier = Modifier.fillMaxSize().statusBarsPadding(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 30.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), tint = c.ink)
+        item(span = full, key = "top") {
+            if (selecting)
+                GlassCard(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), strong = true) {
+                    Row(Modifier.padding(horizontal = 4.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = { selected = emptySet() }) {
+                            Icon(Icons.Rounded.Close, stringResource(R.string.cancel), tint = c.ink)
+                        }
+                        Text(
+                            stringResource(R.string.nj_selected_n, selected.size),
+                            color = c.ink,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 16.sp,
+                            modifier = Modifier.weight(1f),
+                            maxLines = 1,
+                        )
+                        IconButton(
+                            onClick = {
+                                val v = list.map { it.id }.toSet()
+                                selected = if (selected.containsAll(v)) emptySet() else selected + v
+                            }
+                        ) {
+                            Icon(Icons.Outlined.SelectAll, stringResource(R.string.select_all), tint = c.ink)
+                        }
+                        SmallIconButton(Icons.Outlined.Share, GlassTint.Violet, R.string.share) {
+                            njShareMany(context, all.filter { it.id in selected })
+                        }
+                        Spacer(Modifier.width(6.dp))
+                        SmallIconButton(Icons.Outlined.DeleteOutline, GlassTint.Rose, R.string.delete) {
+                            toDelete = all.filter { it.id in selected }
+                        }
+                        Spacer(Modifier.width(6.dp))
+                    }
                 }
-                GlassPageTitle(stringResource(R.string.nj_history), Modifier.weight(1f))
-                IconButton(onClick = onOpenClassic) {
-                    Icon(Icons.Outlined.ViewList, stringResource(R.string.nj_classic_view), tint = c.inkSoft)
+            else
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), tint = c.ink)
+                    }
+                    GlassPageTitle(stringResource(R.string.nj_history), Modifier.weight(1f))
+                    IconButton(onClick = onOpenClassic) {
+                        Icon(Icons.Outlined.ViewList, stringResource(R.string.nj_classic_view), tint = c.inkSoft)
+                    }
                 }
-            }
         }
-        item {
+        item(span = full, key = "search") {
             GlassCard(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
                 Row(Modifier.padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Outlined.Search, null, tint = c.inkSoft)
@@ -165,7 +237,7 @@ fun NjHistoryPage(
                 }
             }
         }
-        item {
+        item(span = full, key = "filters") {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 NjMediaFilter.entries.forEach { f ->
                     val sel = f == filter
@@ -195,16 +267,75 @@ fun NjHistoryPage(
                 }
             }
         }
+        if (filter != NjMediaFilter.Lessons && all.isNotEmpty())
+            item(span = full, key = "tools") {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box {
+                        Row(
+                            Modifier.clip(RoundedCornerShape(14.dp))
+                                .background(c.chip)
+                                .clickable { sortMenu = true }
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(Icons.AutoMirrored.Outlined.Sort, null, tint = c.ink, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(stringResource(sort.label), color = c.ink, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1)
+                        }
+                        DropdownMenu(expanded = sortMenu, onDismissRequest = { sortMenu = false }) {
+                            NjSort.entries.forEach { s ->
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(s.label), fontWeight = if (s == sort) FontWeight.ExtraBold else null) },
+                                    leadingIcon = { if (s == sort) Icon(Icons.Rounded.Check, null) },
+                                    onClick = {
+                                        sort = s
+                                        NjHistoryPrefs.setSort(s)
+                                        sortMenu = false
+                                    },
+                                )
+                            }
+                        }
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        stringResource(R.string.nj_items_n, list.size),
+                        color = c.inkSoft,
+                        fontSize = 12.sp,
+                        modifier = Modifier.padding(horizontal = 8.dp),
+                    )
+                    Row(Modifier.clip(RoundedCornerShape(14.dp)).background(c.chip).padding(3.dp)) {
+                        listOf(true to Icons.Outlined.GridView, false to Icons.Outlined.ViewAgenda).forEach { (g, icon) ->
+                            val on = grid == g
+                            Box(
+                                Modifier.clip(RoundedCornerShape(11.dp))
+                                    .background(if (on) GlassPalette.Navy else Color.Transparent)
+                                    .clickable {
+                                        grid = g
+                                        NjHistoryPrefs.setGrid(g)
+                                    }
+                                    .padding(horizontal = 10.dp, vertical = 5.dp)
+                            ) {
+                                Icon(
+                                    icon,
+                                    stringResource(if (g) R.string.nj_view_grid else R.string.nj_view_list),
+                                    tint = if (on) Color.White else c.inkSoft,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         if (filter == NjMediaFilter.Lessons) {
             val courses = NjLessons.courses(all)
-            items(courses, key = { "course_" + it.name }) { NjCourseCard(it, onPlay) }
+            items(courses, key = { "course_" + it.name }, span = { GridItemSpan(maxLineSpan) }) { NjCourseCard(it, onPlay) }
             if (list.isEmpty())
-                item {
+                item(span = full) {
                     Text(stringResource(R.string.nj_lessons_hint), color = c.inkSoft, fontSize = 14.sp, modifier = Modifier.fillMaxWidth().padding(20.dp))
                 }
         }
         if (list.isEmpty() && filter != NjMediaFilter.Lessons)
-            item {
+            item(span = full) {
                 Text(
                     stringResource(if (all.isEmpty()) R.string.nj_downloads_empty else R.string.nj_no_results),
                     color = c.inkSoft,
@@ -212,38 +343,56 @@ fun NjHistoryPage(
                     modifier = Modifier.fillMaxWidth().padding(24.dp),
                 )
             }
-        items(list, key = { it.id }) { info ->
-            NjMediaItem(
-                info = info,
-                onClick = { onPlay(info) },
-            ) {
-                trailing(info)
-                SmallIconButton(Icons.Outlined.AutoFixHigh, GlassTint.Gold, R.string.nj_tools) {
-                    toCompress = info
-                }
-                SmallIconButton(Icons.Outlined.Share, GlassTint.Violet, R.string.share) {
-                    FileUtil.createIntentForSharingFile(info.videoPath)?.let {
-                        context.startActivity(Intent.createChooser(it, context.getString(R.string.share)))
+        if (grid)
+            items(list, key = { it.id }) { info ->
+                NjGridCard(
+                    info = info,
+                    selecting = selecting,
+                    selected = info.id in selected,
+                    onClick = { if (selecting) toggle(info) else onPlay(info) },
+                    onLongClick = { toggle(info) },
+                    onTools = { toCompress = info },
+                    onShare = { share(info) },
+                    onDelete = { toDelete = listOf(info) },
+                )
+            }
+        else
+            items(list, key = { it.id }, span = { GridItemSpan(maxLineSpan) }) { info ->
+                NjMediaItem(
+                    info = info,
+                    onClick = { if (selecting) toggle(info) else onPlay(info) },
+                    onLongClick = { toggle(info) },
+                    selecting = selecting,
+                    selected = info.id in selected,
+                ) {
+                    if (!selecting) {
+                        trailing(info)
+                        SmallIconButton(Icons.Outlined.AutoFixHigh, GlassTint.Gold, R.string.nj_tools) {
+                            toCompress = info
+                        }
+                        SmallIconButton(Icons.Outlined.Share, GlassTint.Violet, R.string.share) { share(info) }
+                        SmallIconButton(Icons.Outlined.DeleteOutline, GlassTint.Rose, R.string.delete) {
+                            toDelete = listOf(info)
+                        }
                     }
                 }
-                SmallIconButton(Icons.Outlined.DeleteOutline, GlassTint.Rose, R.string.delete) {
-                    toDelete = info
-                }
             }
-        }
     }
 
     toCompress?.let { info -> NjToolsSheet(info = info, onDismiss = { toCompress = null }, onPlay = { onPlay(info) }) }
 
-    toDelete?.let { info ->
+    toDelete?.let { items ->
         NjDeleteDialog(
-            title = info.videoTitle,
+            title =
+                if (items.size == 1) items.first().videoTitle
+                else stringResource(R.string.nj_items_n, items.size),
             onDismiss = { toDelete = null },
         ) { deleteFile ->
             scope.launch {
-                DatabaseUtil.deleteInfoList(listOf(info), deleteFile = deleteFile)
-                NjFavorites.removeEverywhere(info.id)
+                DatabaseUtil.deleteInfoList(items, deleteFile = deleteFile)
+                items.forEach { NjFavorites.removeEverywhere(it.id) }
             }
+            selected = selected - items.map { it.id }.toSet()
             toDelete = null
         }
     }
@@ -291,12 +440,21 @@ fun SmallIconButton(
 fun NjMediaItem(
     info: DownloadedVideoInfo,
     onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
+    selecting: Boolean = false,
+    selected: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val c = LocalGlassColors.current
     val audio = info.isAudio()
     val size = remember(info.videoPath) { runCatching { File(info.videoPath).length() }.getOrDefault(0L) }
-    GlassCard(Modifier.fillMaxWidth().animateContentSize(), onClick = onClick) {
+    GlassCard(
+        Modifier.fillMaxWidth()
+            .animateContentSize()
+            .then(if (selected) Modifier.border(2.dp, GlassPalette.Gold, RoundedCornerShape(24.dp)) else Modifier),
+        onClick = onClick,
+        onLongClick = onLongClick,
+    ) {
       Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -322,6 +480,7 @@ fun NjMediaItem(
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop,
                     )
+                if (selecting) NjSelectMark(selected)
             }
             Column(Modifier.weight(1f)) {
                 Text(

@@ -1,0 +1,2 @@
+• Downloads als Kacheln mit Sortieren und Mehrfachauswahl zum gemeinsamen Teilen oder Löschen
+• Beiträge aus öffentlichen Telegram-Kanälen laden (Video, Fotos, Sprachnachrichten)

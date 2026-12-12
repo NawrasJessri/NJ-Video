@@ -11,6 +11,7 @@ enum class NjError(val reason: Int, val fix: Int, val canUpdateTool: Boolean = f
     Removed(R.string.nj_err_removed, R.string.nj_fix_removed),
     Geo(R.string.nj_err_geo, R.string.nj_fix_geo),
     Unsupported(R.string.nj_err_unsupported, R.string.nj_fix_unsupported),
+    Telegram(R.string.nj_err_telegram, R.string.nj_fix_telegram),
     Storage(R.string.nj_err_storage, R.string.nj_fix_storage),
     Permission(R.string.nj_err_permission, R.string.nj_fix_permission),
     Outdated(R.string.nj_err_outdated, R.string.nj_fix_outdated, true),
@@ -29,6 +30,7 @@ enum class NjError(val reason: Int, val fix: Int, val canUpdateTool: Boolean = f
             }.lowercase()
             fun has(vararg k: String) = k.any { m.contains(it) }
             return when {
+                has(NjRescue.TG_MARK) -> Telegram
                 has("unknownhost", "unable to resolve host", "network is unreachable", "timed out", "timeout",
                     "connection reset", "connection refused", "failed to establish", "no address associated",
                     "temporary failure in name resolution", "getaddrinfo") -> Network

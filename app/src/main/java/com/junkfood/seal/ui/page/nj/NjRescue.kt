@@ -34,7 +34,51 @@ object NjRescue {
 
     fun isThreads(url: String) = Regex("""(?i)^https?://([a-z0-9-]+\.)*threads\.(net|com)/""").containsMatchIn(url.trim())
 
-    fun handles(url: String) = isInstagram(url) || isThreads(url)
+    fun isTelegram(url: String) = Regex("""(?i)^https?://(www\.)?(t|telegram)\.me/""").containsMatchIn(url.trim())
+
+    fun handles(url: String) = isInstagram(url) || isThreads(url) || isTelegram(url)
+
+    /** 4.4.0: t.me/Kanal/123 (auch /s/ und ?single) → Kanal + Beitragsnummer; private Links /c/… liefern null. */
+    fun tgPost(url: String): Pair<String, String>? =
+        Regex("""(?i)(?:t|telegram)\.me/(?:s/)?([A-Za-z0-9_]{3,})/(\d+)""").find(url)?.let { m ->
+            m.groupValues[1].takeIf { !it.equals("c", true) && !it.equals("s", true) }?.let { it to m.groupValues[2] }
+        }
+
+    /** Telegram-Beiträge, die wir nicht laden können (zu groß für die Vorschau, geschützt, privat). */
+    private val tgBlocked = java.util.Collections.synchronizedSet(mutableSetOf<String>())
+
+    /** Fehler mit verständlicher Ursache versehen (wird in NjError erkannt). */
+    fun explain(url: String, t: Throwable): Throwable =
+        if (isTelegram(url) && (tgBlocked.contains(url) || tgPost(url) == null)) Exception(TG_MARK, t) else t
+
+    const val TG_MARK = "nj_telegram_restricted"
+
+    /** Medien aus der öffentlichen Einbettungs-Seite eines Kanal-Beitrags. */
+    fun parseTelegram(html: String): Found {
+        val t = html.replace("&amp;", "&")
+        val videos =
+            (Regex("""<video[^>]+src="(https://[^"]+)"""").findAll(t) + Regex("""<audio[^>]+src="(https://[^"]+)"""").findAll(t))
+                .map { it.groupValues[1] }
+                .distinct()
+                .toList()
+        val images = Regex("""tgme_widget_message_photo_wrap[^>]*background-image:url\('(https://[^']+)'\)""").findAll(t).map { it.groupValues[1] }.distinct().toList()
+        return Found(videos.take(10), images.take(10), null)
+    }
+
+    fun tgTooBig(html: String) =
+        html.contains("message_media_not_supported") || html.contains("Media is too big", true) || html.contains("tgme_widget_message_video_player not_supported")
+
+    fun findTelegram(url: String): Found? {
+        val (ch, id) = tgPost(url) ?: return null
+        val embed = "https://t.me/$ch/$id?embed=1&mode=tme"
+        val html = get(embed)?.second ?: return null
+        val f = parseTelegram(html).copy(author = ch)
+        if (f.videos.isEmpty() && f.images.isEmpty() || f.videos.isEmpty() && tgTooBig(html)) {
+            if (tgTooBig(html) || html.contains("tgme_widget_message_error")) tgBlocked += url
+            return f.takeIf { it.images.isNotEmpty() && !tgTooBig(html) }
+        }
+        return f
+    }
 
     fun igCode(url: String): String? = Regex("""instagram\.com/(?:[^/?#]+/)?(?:p|reels?|tv)/([A-Za-z0-9_-]+)""").find(url)?.groupValues?.get(1)
 
@@ -165,18 +209,34 @@ object NjRescue {
 
     data class Saved(val path: String, val title: String, val site: String)
 
+    /** Erkennt reine Audiodateien am Dateianfang (für Telegram-Sprachnachrichten). */
+    fun sniffAudio(f: File): String? =
+        runCatching {
+                val b = ByteArray(12)
+                val n = f.inputStream().use { it.read(b) }
+                if (n < 4) null
+                else if (String(b, 0, 4, Charsets.ISO_8859_1) == "OggS") "ogg"
+                else if (String(b, 0, 3, Charsets.ISO_8859_1) == "ID3" || (b[0] == 0xFF.toByte() && (b[1].toInt() and 0xE0) == 0xE0)) "mp3"
+                else if (n >= 12 && String(b, 4, 4, Charsets.ISO_8859_1) == "ftyp" && String(b, 8, 3, Charsets.ISO_8859_1) == "M4A") "m4a"
+                else null
+            }
+            .getOrNull()
+
     /** Versucht den Link selbst zu laden. Ergebnis: erste gespeicherte Datei oder null. */
     suspend fun download(context: Context, url: String, audio: Boolean): Saved? =
         withContext(Dispatchers.IO) {
             val ig = isInstagram(url)
-            val site = if (ig) "Instagram" else "Threads"
+            val tg = isTelegram(url)
+            val site = if (ig) "Instagram" else if (tg) "Telegram" else "Threads"
             // 1) direkt lesen, 2) unsichtbarer Browser (echte Seite mit JS, Weiterleitungen, Anmeldung)
-            val direct = runCatching { if (ig) findInstagram(url) else findThreads(url) }.getOrNull()
+            val direct = runCatching { if (ig) findInstagram(url) else if (tg) findTelegram(url) else findThreads(url) }.getOrNull()
             val found =
                 if (direct != null && direct.videos.isNotEmpty()) direct
-                else NjWebGrab.find(context, url)?.takeIf { it.videos.isNotEmpty() || direct == null } ?: direct
+                else if (tg && (tgPost(url) == null || tgBlocked.contains(url))) direct
+                else NjWebGrab.find(context, tgPost(url)?.let { (c, i) -> if (tg) "https://t.me/$c/$i?embed=1&mode=tme" else null } ?: url)
+                    ?.takeIf { it.videos.isNotEmpty() || direct == null }?.let { if (tg) it.copy(author = tgPost(url)?.first) else it } ?: direct
             found ?: return@withContext null
-            val referer = if (ig) "https://www.instagram.com/" else "https://www.threads.com/"
+            val referer = if (ig) "https://www.instagram.com/" else if (tg) "https://t.me/" else "https://www.threads.com/"
             val stamp = java.text.SimpleDateFormat("yyyy-MM-dd HH.mm.ss", java.util.Locale.US).format(java.util.Date())
             val title = listOfNotNull(site, found.author?.let { "@$it" }, stamp).joinToString(" ")
             var first: String? = null
@@ -187,7 +247,13 @@ object NjRescue {
                     val mp4 = File(dir, "$name.mp4")
                     if (!fetch(v, referer, mp4) && !fetch(v, referer, mp4, NjWebGrab.UA)) { mp4.delete(); return@forEachIndexed }
                     var out = mp4
-                    if (audio) {
+                    // Telegram-Sprachnachrichten/Audios: echte Endung nach Inhalt (OggS / ID3)
+                    sniffAudio(mp4)?.let { ext ->
+                        val adir = File(App.audioDownloadDir, site).apply { mkdirs() }
+                        val a = File(adir, "$name.$ext")
+                        if (mp4.renameTo(a) || runCatching { mp4.copyTo(a, true); mp4.delete() }.isSuccess) out = a
+                    }
+                    if (audio && out == mp4) {
                         val adir = File(App.audioDownloadDir, site).apply { mkdirs() }
                         val mp3 = File(adir, "$name.mp3")
                         if (NjFfmpeg.run(context, listOf("-i", mp4.absolutePath, "-vn", "-c:a", "libmp3lame", "-q:a", "2", mp3.absolutePath), NjFfmpeg.durationMs(mp4.absolutePath)) && mp3.length() > 1000) {

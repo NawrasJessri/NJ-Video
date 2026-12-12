@@ -615,7 +615,7 @@
     <string name="nj_backup_restored">Restored (%1$d new entries)</string>
     <string name="nj_backup_failed">Backup file could not be processed</string>
     <string name="nj_whats_new_title">What\'s new in version %1$s</string>
-    <string name="nj_whats_new_body">• 🔄 In-app update fixed: when «Update available» appears, it now really downloads and installs\n• 🛡️ If your phone needs permission to install updates, the setting opens with an explanation – installation starts when you come back\n• 🌐 If anything fails, the update downloads automatically in your browser – the button never does nothing again\n• 🧵 Threads and Instagram links: an invisible browser saves the video if the first method fails</string>
+    <string name="nj_whats_new_body">• 🟦 Downloads as tiles: big thumbnails with duration, switch between tiles and list\n• ↕️ Sort by newest, oldest, size, name or most played\n• ☑️ Long-press to select several files, then share or delete them together with one click\n• ✈️ Save posts from public Telegram channels: video, photos and voice messages – with a clear explanation for private channels</string>
     <string name="nj_whats_new_greeting">Best regards from the developer</string>
     <string name="nj_whats_new_ok">Let\'s go</string>
     <string name="nj_about_dev">Idea &amp; development</string>
@@ -1361,4 +1361,17 @@
     <string name="nj_boost_desc">Makes quiet videos louder automatically</string>
     <string name="nj_update_allow_install">Allow NJ Video to install updates, then come back – the installation starts automatically.</string>
     <string name="nj_update_via_browser">The update will now download in your browser – tap the file when it is done to install it.</string>
+    <string name="nj_err_telegram">Telegram does not allow this post to be downloaded.</string>
+    <string name="nj_fix_telegram">Only posts from public channels whose video Telegram shows in the web preview can be saved. Very large videos, protected channels (saving disabled) and private links (t.me/c/…) only open in the Telegram app – there, use «Save to gallery».</string>
+    <string name="nj_sort_newest">Newest first</string>
+    <string name="nj_sort_oldest">Oldest first</string>
+    <string name="nj_sort_largest">Largest first</string>
+    <string name="nj_sort_name">By name</string>
+    <string name="nj_sort_played">Most played</string>
+    <string name="nj_view_grid">Grid</string>
+    <string name="nj_view_list">List</string>
+    <string name="nj_selected_n">%1$d selected</string>
+    <string name="nj_items_n">%1$d items</string>
+    <string name="nj_more_actions">More actions</string>
+    <string name="nj_select">Select</string>
 </resources>

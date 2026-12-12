@@ -1,3 +1,13 @@
+## NJ Video 4.4.0
+
+**Downloads als Kacheln + Telegram-Kanäle** (Nutzer wählte Entwurf „أ“ mit Sortieren und Mehrfachauswahl; Fehlerbericht `t.me/Marodeutsch/10794` → „فشل التنزيل“)
+
+- Verlauf (`NjHistoryPage`, `NjHistoryGrid.kt`): Raster mit 2 Spalten (große Vorschau, aus der Datei falls keine Online-Vorschau, Dauer, Typ 🎬/🎵/📚, Weiterschauen-Balken, Menü ⋮), Umschalter Raster/Liste (gemerkt)
+- Sortieren: neueste, älteste, größte, Name, meist gespielt (`NjSort`, gemerkt)
+- Mehrfachauswahl: lange drücken → mehrere wählen → alle auswählen, gemeinsam teilen (`ACTION_SEND_MULTIPLE`) oder löschen; Zurück beendet die Auswahl. `GlassCard(onLongClick)`
+- Telegram (`NjRescue`): scheitert yt-dlp, liest NJ Video die öffentliche Einbettungsseite des Beitrags (`t.me/Kanal/Nr?embed=1`) – Video, Fotos und Sprachnachrichten/Audios (Endung nach Inhalt), sonst unsichtbarer Browser. Private Kanäle (`/c/…`) oder zu große Dateien → verständliche Meldung `NjError.Telegram` mit Lösung
+- Tests: `NjRescueTest` (Telegram, Audio-Erkennung, Sortierung), Vorschau `NjHistoryShotTest`
+
 ## NJ Video 4.3.4
 
 **In-App-Update repariert** (Nutzer: „يتوفر تحديث“ wird angezeigt, aber es aktualisiert nicht)

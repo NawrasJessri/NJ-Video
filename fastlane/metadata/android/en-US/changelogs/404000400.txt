@@ -1,0 +1,2 @@
+• Downloads as tiles with sorting and multi-select to share or delete together
+• Save posts from public Telegram channels (video, photos, voice messages)

@@ -605,7 +605,7 @@
     <string name="nj_backup_restored">Wiederhergestellt (%1$d neue Einträge)</string>
     <string name="nj_backup_failed">Sicherungsdatei konnte nicht verarbeitet werden</string>
     <string name="nj_whats_new_title">Neu in Version %1$s</string>
-    <string name="nj_whats_new_body">• 🔄 In-App-Update repariert: Bei „Update verfügbar“ wird jetzt wirklich geladen und installiert\n• 🛡️ Braucht das Handy die Erlaubnis zum Installieren, öffnet sich die Einstellung mit Erklärung – nach der Rückkehr startet die Installation\n• 🌐 Klappt etwas nicht, lädt der Browser das Update automatisch – der Knopf bleibt nie mehr ohne Reaktion\n• 🧵 Threads- und Instagram-Links: Ein unsichtbarer Browser speichert das Video, wenn der erste Weg scheitert</string>
+    <string name="nj_whats_new_body">• 🟦 Downloads als Kacheln: große Vorschaubilder mit Dauer, Umschalter zwischen Kacheln und Liste\n• ↕️ Sortieren nach neuesten, ältesten, Größe, Name oder meist gespielt\n• ☑️ Lange drücken, mehrere Dateien wählen und mit einem Klick gemeinsam teilen oder löschen\n• ✈️ Beiträge aus öffentlichen Telegram-Kanälen laden: Video, Fotos und Sprachnachrichten – mit klarer Erklärung bei privaten Kanälen</string>
     <string name="nj_whats_new_greeting">Mit herzlichen Grüßen vom Entwickler</string>
     <string name="nj_whats_new_ok">Los geht\'s</string>
     <string name="nj_about_dev">Idee &amp; Entwicklung</string>
@@ -1356,4 +1356,17 @@
     <string name="nj_boost_desc">Macht leise Videos automatisch lauter</string>
     <string name="nj_update_allow_install">Erlaube NJ Video, Updates zu installieren, und kehre dann zurück – die Installation startet automatisch.</string>
     <string name="nj_update_via_browser">Das Update wird jetzt im Browser geladen – tippe danach auf die Datei, um es zu installieren.</string>
+    <string name="nj_err_telegram">Telegram erlaubt das Laden dieses Beitrags nicht.</string>
+    <string name="nj_fix_telegram">Speichern lassen sich nur Beiträge öffentlicher Kanäle, deren Video Telegram in der Web-Vorschau zeigt. Sehr große Videos, geschützte Kanäle (Speichern gesperrt) und private Links (t.me/c/…) öffnen sich nur in der Telegram-App – dort „In Galerie speichern“ nutzen.</string>
+    <string name="nj_sort_newest">Neueste zuerst</string>
+    <string name="nj_sort_oldest">Älteste zuerst</string>
+    <string name="nj_sort_largest">Größte zuerst</string>
+    <string name="nj_sort_name">Nach Name</string>
+    <string name="nj_sort_played">Meist gespielt</string>
+    <string name="nj_view_grid">Raster</string>
+    <string name="nj_view_list">Liste</string>
+    <string name="nj_selected_n">%1$d ausgewählt</string>
+    <string name="nj_items_n">%1$d Einträge</string>
+    <string name="nj_more_actions">Weitere Aktionen</string>
+    <string name="nj_select">Auswählen</string>
 </resources>

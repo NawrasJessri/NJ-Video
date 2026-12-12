@@ -236,7 +236,7 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
     private val Task.notificationId: Int
         get() = id.hashCode()
 
-    /** 4.3.2: Rettung für Instagram/Threads (NjRescue). true = Datei gespeichert, Aufgabe abgeschlossen. */
+    /** 4.3.2: Rettung für Instagram/Threads/Telegram (NjRescue). true = Datei gespeichert, Aufgabe abgeschlossen. */
     private suspend fun Task.njRescue(): Boolean {
         if (!com.junkfood.seal.ui.page.nj.NjRescue.handles(url)) return false
         val saved =
@@ -314,7 +314,7 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
                         }
                         // 4.3.2: Instagram/Threads selbst laden, wenn yt-dlp scheitert
                         if (task.njRescue()) return@onFailure
-                        task.downloadState = Error(throwable = throwable, action = FetchInfo)
+                        task.downloadState = Error(throwable = com.junkfood.seal.ui.page.nj.NjRescue.explain(url, throwable), action = FetchInfo)
                         com.junkfood.seal.ui.page.nj.NjSmartDl.onFailure(id, throwable) { task.restartImpl() }
                         NotificationUtil.notifyError(
                             title = viewState.title,
@@ -397,7 +397,7 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
                             return@onFailure
                         }
                         if (njRescue()) return@onFailure
-                        downloadState = Error(throwable = throwable, action = Download)
+                        downloadState = Error(throwable = com.junkfood.seal.ui.page.nj.NjRescue.explain(url, throwable), action = Download)
                         com.junkfood.seal.ui.page.nj.NjSmartDl.onFailure(id, throwable) { restartImpl() }
                         NotificationUtil.notifyError(
                             title = viewState.title,

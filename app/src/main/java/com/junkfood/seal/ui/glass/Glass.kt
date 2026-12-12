@@ -7,6 +7,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -189,6 +190,7 @@ fun GlassCard(
     shape: Shape = RoundedCornerShape(24.dp),
     strong: Boolean = false,
     onClick: (() -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val c = LocalGlassColors.current
@@ -210,7 +212,19 @@ fun GlassCard(
                 .background(if (strong) c.glassStrong else c.glass)
                 .border(1.dp, c.stroke, shape)
                 .then(
-                    if (onClick != null)
+                    if (onLongClick != null)
+                        Modifier.combinedClickable(
+                            interactionSource = interaction,
+                            indication = null,
+                            onLongClick = {
+                                view.slightHapticFeedback()
+                                onLongClick()
+                            },
+                        ) {
+                            view.slightHapticFeedback()
+                            onClick?.invoke()
+                        }
+                    else if (onClick != null)
                         Modifier.clickable(interactionSource = interaction, indication = null) {
                             view.slightHapticFeedback()
                             onClick()
