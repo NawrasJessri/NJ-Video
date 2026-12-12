@@ -5,6 +5,7 @@ on:
     branches: [ main ]
     paths-ignore:
       - 'tools/**'
+      - '.claude/**'
       - 'CLAUDE.md'
       - 'NJ-README.md'
       - 'desktop/**'
