@@ -616,11 +616,7 @@
     <string name="nj_backup_restored">تمت الاستعادة (%1$d إدخال جديد)</string>
     <string name="nj_backup_failed">تعذّرت معالجة ملف النسخة الاحتياطية</string>
     <string name="nj_whats_new_title">الجديد في الإصدار %1$s</string>
-    <string name="nj_whats_new_body">• 🌅 بطاقة السماء الجديدة في أعلى الرئيسية: تحية بحسب وقت اليوم مع شمس أو قمر متحرك، وتاريخ اليوم، واقتراحات ذكية (رابط منسوخ، تنزيلات جارية، تنزيلات فاشلة ← أعد المحاولة للكل، المناسبات)
-• 🗓 اضغط على التحية لترى ملخّص أسبوعك
-• ✏️ اختر اختصارات الرئيسية بنفسك (ضغطة طويلة أو «تخصيص»)
-• 🔤 الأسماء لم تعد تُقصّ (مثل «الاستوديو»)
-• 🧹 عناوين أنظف بلا «540K views · …»</string>
+    <string name="nj_whats_new_body">• 🌦️ الطقس في بطاقة السماء: درجة الحرارة وحالة السماء في منطقتك مع مطر وثلج وغيوم متحركة – اضغط «📍 أظهر الطقس» مرة واحدة، مجاناً وبلا حساب\n• ✨ تحية راقية تناسب الوقت والطقس، مثل «السماء تمطر… لا تنسَ مظلّتك ☂️»\n• 🕐 اضغط على الطقس لترى الساعات القادمة والعظمى والصغرى\n• 🔒 يُستخدم موقعك التقريبي فقط (نحو 10 كم)، ويمكن إيقاف الطقس من الإعدادات\n• 🛠️ الغيوم لم تعد تمرّ فوق النص</string>
     <string name="nj_whats_new_greeting">مع تحيات المطوّر</string>
     <string name="nj_whats_new_ok">لنبدأ</string>
     <string name="nj_about_dev">فكرة وتطوير</string>
@@ -1030,9 +1026,9 @@
     <string name="nj_habit_video">من هذا الموقع تنزّل عادةً الفيديو</string>
     <string name="nj_net_mobile_hint">باقة الهاتف ← %1$s لتوفير الباقة (وعلى الواي فاي جودتك المعتادة)</string>
     <string name="nj_greet_morning">صباح الخير</string>
-    <string name="nj_greet_day">أهلاً بك</string>
+    <string name="nj_greet_day">طاب يومك</string>
     <string name="nj_greet_evening">مساء الخير</string>
-    <string name="nj_greet_night">ليلة سعيدة</string>
+    <string name="nj_greet_night">طابت ليلتك</string>
     <string name="nj_greet_name">\u0020يا %1$s</string>
     <string name="nj_greet_add_name">اسمك</string>
     <string name="nj_greet_name_title">بماذا نناديك؟</string>
@@ -1418,4 +1414,36 @@
     <string name="nj_shortcuts_edit">✏️ تخصيص</string>
     <string name="nj_shortcuts_pick">اختر حتى 4 اختصارات</string>
     <string name="nj_shortcuts_pick_desc">تظهر في الصفحة الرئيسية. اضغط مطوّلاً على أي اختصار لتغييرها.</string>
+    <string name="nj_wx_enable">📍 أظهر الطقس</string>
+    <string name="nj_wx_denied">لم يُسمح بالموقع – يمكنك تفعيل الطقس لاحقاً من الإعدادات</string>
+    <string name="nj_wx_no_loc">تعذّر تحديد موقعك – شغّل الموقع في هاتفك</string>
+    <string name="nj_wx_minmax">العظمى %1$d° · الصغرى %2$d°</string>
+    <string name="nj_wx_hide">إخفاء الطقس</string>
+    <string name="nj_wx_source">الطقس من Open-Meteo · يُستخدم موقعك التقريبي فقط (نحو 10 كم)</string>
+    <string name="nj_wx_setting">الطقس في التحية</string>
+    <string name="nj_wx_setting_desc">درجة الحرارة وحالة السماء في منطقتك – مجاناً وبلا حساب</string>
+    <string name="nj_wx_clear">صافٍ</string>
+    <string name="nj_wx_partly">غائم جزئياً</string>
+    <string name="nj_wx_cloudy">غائم</string>
+    <string name="nj_wx_fog">ضباب</string>
+    <string name="nj_wx_drizzle">رذاذ</string>
+    <string name="nj_wx_rain">مطر</string>
+    <string name="nj_wx_snow">ثلج</string>
+    <string name="nj_wx_storm">عاصفة رعدية</string>
+    <string name="nj_mood_morning">بدايةٌ جديدة… أسعد الله صباحك</string>
+    <string name="nj_mood_day">نتمنى لك يوماً هادئاً وطيباً</string>
+    <string name="nj_mood_evening">أمسيةٌ هادئة بانتظارك</string>
+    <string name="nj_mood_night">ختامٌ هادئ ليومك… طابت ليلتك</string>
+    <string name="nj_mood_clear_morning">صباحٌ مشرق… والشمس إلى جانبك</string>
+    <string name="nj_mood_clear_day">سماءٌ صافية ويومٌ جميل ينتظرك</string>
+    <string name="nj_mood_clear_night">ليلةٌ صافية… والنجوم تتلألأ لك</string>
+    <string name="nj_mood_cloudy">غيومٌ هادئة في الخارج… ويومك أجمل</string>
+    <string name="nj_mood_cloudy_night">ليلةٌ غائمة هادئة… وقتٌ للراحة</string>
+    <string name="nj_mood_rain">السماء تمطر… لا تنسَ مظلّتك ☂️</string>
+    <string name="nj_mood_rain_night">صوت المطر وكوبٌ دافئ… أمسيةٌ جميلة</string>
+    <string name="nj_mood_snow">الثلج يتساقط… دفّئ نفسك واستمتع بالجمال ❄️</string>
+    <string name="nj_mood_storm">عاصفةٌ في الخارج… ابقَ بأمان</string>
+    <string name="nj_mood_fog">ضبابٌ في الخارج… تمهّل في طريقك</string>
+    <string name="nj_mood_cold">يومٌ بارد… دفّئ نفسك جيداً 🧣</string>
+    <string name="nj_mood_hot">يومٌ حار… لا تنسَ شرب الماء 💧</string>
 </resources>

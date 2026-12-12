@@ -615,11 +615,7 @@
     <string name="nj_backup_restored">Restored (%1$d new entries)</string>
     <string name="nj_backup_failed">Backup file could not be processed</string>
     <string name="nj_whats_new_title">What\'s new in version %1$s</string>
-    <string name="nj_whats_new_body">• 🌅 New sky card at the top of the home page: greeting by time of day with a moving sun or moon, today’s date and smart chips (copied link, downloads in progress, failed downloads → retry all, occasions)
-• 🗓 Tap the greeting to see your week
-• ✏️ Choose your own home shortcuts (long-press or “Customize”)
-• 🔤 Names no longer cut off (e.g. “Studio”)
-• 🧹 Cleaner titles – no more “540K views · …”</string>
+    <string name="nj_whats_new_body">• 🌦️ Weather in the sky card: temperature and sky for your area with animated rain, snow and clouds – tap “📍 Show weather” once, free and without an account\n• ✨ An elegant greeting that fits the time and weather, e.g. “Rain outside – take your umbrella ☂️”\n• 🕐 Tap the weather to see the next hours plus high and low\n• 🔒 Only your approximate location (about 10 km) is used; turn the weather off in Settings\n• 🛠️ Clouds no longer drift over the text</string>
     <string name="nj_whats_new_greeting">Best regards from the developer</string>
     <string name="nj_whats_new_ok">Let\'s go</string>
     <string name="nj_about_dev">Idea &amp; development</string>
@@ -1029,9 +1025,9 @@
     <string name="nj_habit_video">You usually take video from this site</string>
     <string name="nj_net_mobile_hint">Mobile data → %1$s to save data (Wi-Fi uses your quality)</string>
     <string name="nj_greet_morning">Good morning</string>
-    <string name="nj_greet_day">Hello</string>
+    <string name="nj_greet_day">Good afternoon</string>
     <string name="nj_greet_evening">Good evening</string>
-    <string name="nj_greet_night">Good night</string>
+    <string name="nj_greet_night">Good evening</string>
     <string name="nj_greet_name">, %1$s</string>
     <string name="nj_greet_add_name">Your name</string>
     <string name="nj_greet_name_title">What should we call you?</string>
@@ -1408,4 +1404,36 @@
     <string name="nj_shortcuts_edit">✏️ Customize</string>
     <string name="nj_shortcuts_pick">Choose up to 4 shortcuts</string>
     <string name="nj_shortcuts_pick_desc">They appear on the home page. Long-press any shortcut to change them.</string>
+    <string name="nj_wx_enable">📍 Show weather</string>
+    <string name="nj_wx_denied">Location not allowed – you can turn on the weather later in Settings</string>
+    <string name="nj_wx_no_loc">Could not find your location – turn on location on your phone</string>
+    <string name="nj_wx_minmax">High %1$d° · Low %2$d°</string>
+    <string name="nj_wx_hide">Hide weather</string>
+    <string name="nj_wx_source">Weather by Open-Meteo · only your approximate location (about 10 km) is used</string>
+    <string name="nj_wx_setting">Weather in the greeting</string>
+    <string name="nj_wx_setting_desc">Temperature and sky for your area – free, no account</string>
+    <string name="nj_wx_clear">Clear</string>
+    <string name="nj_wx_partly">Partly cloudy</string>
+    <string name="nj_wx_cloudy">Cloudy</string>
+    <string name="nj_wx_fog">Foggy</string>
+    <string name="nj_wx_drizzle">Drizzle</string>
+    <string name="nj_wx_rain">Rain</string>
+    <string name="nj_wx_snow">Snow</string>
+    <string name="nj_wx_storm">Thunderstorm</string>
+    <string name="nj_mood_morning">A fresh start – may your day be light and kind</string>
+    <string name="nj_mood_day">Wishing you a calm and pleasant day</string>
+    <string name="nj_mood_evening">A quiet evening is waiting for you</string>
+    <string name="nj_mood_night">A peaceful close to your day</string>
+    <string name="nj_mood_clear_morning">A bright morning – the sun is on your side</string>
+    <string name="nj_mood_clear_day">Clear skies and a beautiful day ahead</string>
+    <string name="nj_mood_clear_night">A clear night – the stars are out for you</string>
+    <string name="nj_mood_cloudy">Soft clouds outside – make your day brighter</string>
+    <string name="nj_mood_cloudy_night">A calm, cloudy night – time to unwind</string>
+    <string name="nj_mood_rain">Rain outside – take your umbrella ☂️</string>
+    <string name="nj_mood_rain_night">The sound of rain and a warm drink – enjoy the evening</string>
+    <string name="nj_mood_snow">Snow is falling – stay warm and cosy ❄️</string>
+    <string name="nj_mood_storm">Stormy weather – stay safe indoors</string>
+    <string name="nj_mood_fog">Misty outside – take it slow on the road</string>
+    <string name="nj_mood_cold">A cold day – wrap up warm 🧣</string>
+    <string name="nj_mood_hot">A hot day – don’t forget to drink water 💧</string>
 </resources>

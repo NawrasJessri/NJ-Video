@@ -116,6 +116,12 @@ class NjHome43ShotTest {
         FileOutputStream(File(dir, "$name.png")).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
+    private fun njWx(code: Int, city: String) =
+        com.junkfood.seal.ui.page.nj.NjWeather.Wx(
+            temp = if (code == 1) 8 else 5, code = code, day = true, max = 10, min = 3, city = city, time = 0L,
+            hours = listOf(15 to 9, 16 to 8, 17 to 7, 18 to 6, 19 to 5).map { (h, t) -> com.junkfood.seal.ui.page.nj.NjWeather.Hour(h, t, code, h < 17) },
+        )
+
     private fun shots(prefix: String) {
         val page = androidx.compose.runtime.mutableIntStateOf(0)
         val dark = androidx.compose.runtime.mutableStateOf(false)
@@ -171,6 +177,7 @@ class NjHome43ShotTest {
             val mode = if (d) "dark" else "light"
             for ((i, name) in listOf("home45", "settings45", "tools45").withIndex()) {
                 rule.runOnUiThread {
+                    com.junkfood.seal.ui.page.nj.NjWeather.forced = njWx(if (d) 61 else 1, if (prefix == "ar") "كوبلنز" else "Koblenz")
                     dark.value = d
                     page.intValue = i
                 }

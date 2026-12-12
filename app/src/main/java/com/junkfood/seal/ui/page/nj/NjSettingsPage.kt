@@ -1,6 +1,7 @@
 package com.junkfood.seal.ui.page.nj
 
 import androidx.compose.material.icons.outlined.Celebration
+import androidx.compose.material.icons.outlined.WbSunny
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
@@ -385,6 +386,15 @@ fun NjSettingsPage(
                     subtitle = stringResource(R.string.nj_occ_setting_desc),
                     checked = occOn,
                     onClick = { occOn = !occOn; NjOccasion.setEnabled(occOn) },
+                )
+                var wxOn by remember { mutableStateOf(NjWeather.state() == "on") }
+                GlassRow(
+                    icon = Icons.Outlined.WbSunny,
+                    tint = GlassTint.Gold,
+                    title = stringResource(R.string.nj_wx_setting),
+                    subtitle = stringResource(R.string.nj_wx_setting_desc),
+                    checked = wxOn,
+                    onClick = { wxOn = !wxOn; NjWeather.setState(if (wxOn) "on" else "off") },
                 )
                 }
                 R.string.nj_cat_quick -> NjSetCard {

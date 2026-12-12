@@ -605,11 +605,7 @@
     <string name="nj_backup_restored">Wiederhergestellt (%1$d neue Einträge)</string>
     <string name="nj_backup_failed">Sicherungsdatei konnte nicht verarbeitet werden</string>
     <string name="nj_whats_new_title">Neu in Version %1$s</string>
-    <string name="nj_whats_new_body">• 🌅 Neue Himmelskarte oben auf der Startseite: Begrüßung nach Tageszeit mit bewegter Sonne oder Mond, heutiges Datum und kluge Hinweise (kopierter Link, laufende Downloads, fehlgeschlagene → alle erneut, Anlässe)
-• 🗓 Begrüßung antippen zeigt deine Woche
-• ✏️ Abkürzungen der Startseite selbst wählen (lange drücken oder „Anpassen“)
-• 🔤 Namen werden nicht mehr abgeschnitten (z. B. „Studio“)
-• 🧹 Saubere Titel – kein „540K views · …“ mehr</string>
+    <string name="nj_whats_new_body">• 🌦️ Wetter in der Himmelskarte: Temperatur und Himmel deiner Gegend mit bewegtem Regen, Schnee und Wolken – einmal „📍 Wetter anzeigen“ tippen, kostenlos und ohne Konto\n• ✨ Feine Begrüßung passend zu Zeit und Wetter, z. B. „Draußen regnet es – denk an den Schirm ☂️“\n• 🕐 Wetter antippen: die nächsten Stunden, Höchst- und Tiefstwert\n• 🔒 Nur dein ungefährer Standort (ca. 10 km) wird verwendet, Wetter in den Einstellungen abschaltbar\n• 🛠️ Wolken ziehen nicht mehr über den Text</string>
     <string name="nj_whats_new_greeting">Mit herzlichen Grüßen vom Entwickler</string>
     <string name="nj_whats_new_ok">Los geht\'s</string>
     <string name="nj_about_dev">Idee &amp; Entwicklung</string>
@@ -1019,9 +1015,9 @@
     <string name="nj_habit_video">Von dieser Seite lädst du meist Video</string>
     <string name="nj_net_mobile_hint">Mobile Daten → %1$s zum Sparen (im WLAN deine Qualität)</string>
     <string name="nj_greet_morning">Guten Morgen</string>
-    <string name="nj_greet_day">Hallo</string>
+    <string name="nj_greet_day">Guten Tag</string>
     <string name="nj_greet_evening">Guten Abend</string>
-    <string name="nj_greet_night">Gute Nacht</string>
+    <string name="nj_greet_night">Schönen Abend</string>
     <string name="nj_greet_name">, %1$s</string>
     <string name="nj_greet_add_name">Dein Name</string>
     <string name="nj_greet_name_title">Wie dürfen wir dich nennen?</string>
@@ -1403,4 +1399,36 @@
     <string name="nj_shortcuts_edit">✏️ Anpassen</string>
     <string name="nj_shortcuts_pick">Bis zu 4 Abkürzungen wählen</string>
     <string name="nj_shortcuts_pick_desc">Sie erscheinen auf der Startseite. Lange auf eine Abkürzung drücken, um sie zu ändern.</string>
+    <string name="nj_wx_enable">📍 Wetter anzeigen</string>
+    <string name="nj_wx_denied">Standort nicht erlaubt – du kannst das Wetter später in den Einstellungen einschalten</string>
+    <string name="nj_wx_no_loc">Standort nicht gefunden – schalte den Standort am Handy ein</string>
+    <string name="nj_wx_minmax">Höchst %1$d° · Tiefst %2$d°</string>
+    <string name="nj_wx_hide">Wetter ausblenden</string>
+    <string name="nj_wx_source">Wetter von Open-Meteo · nur dein ungefährer Standort (ca. 10 km) wird verwendet</string>
+    <string name="nj_wx_setting">Wetter in der Begrüßung</string>
+    <string name="nj_wx_setting_desc">Temperatur und Himmel für deine Gegend – kostenlos, ohne Konto</string>
+    <string name="nj_wx_clear">Klar</string>
+    <string name="nj_wx_partly">Leicht bewölkt</string>
+    <string name="nj_wx_cloudy">Bewölkt</string>
+    <string name="nj_wx_fog">Nebel</string>
+    <string name="nj_wx_drizzle">Nieselregen</string>
+    <string name="nj_wx_rain">Regen</string>
+    <string name="nj_wx_snow">Schnee</string>
+    <string name="nj_wx_storm">Gewitter</string>
+    <string name="nj_mood_morning">Ein frischer Start – auf einen leichten, schönen Tag</string>
+    <string name="nj_mood_day">Wir wünschen dir einen ruhigen, angenehmen Tag</string>
+    <string name="nj_mood_evening">Ein ruhiger Abend wartet auf dich</string>
+    <string name="nj_mood_night">Ein friedlicher Ausklang deines Tages</string>
+    <string name="nj_mood_clear_morning">Ein strahlender Morgen – die Sonne ist auf deiner Seite</string>
+    <string name="nj_mood_clear_day">Klarer Himmel und ein schöner Tag vor dir</string>
+    <string name="nj_mood_clear_night">Eine klare Nacht – die Sterne leuchten für dich</string>
+    <string name="nj_mood_cloudy">Sanfte Wolken draußen – mach deinen Tag heller</string>
+    <string name="nj_mood_cloudy_night">Eine ruhige, bewölkte Nacht – Zeit zum Entspannen</string>
+    <string name="nj_mood_rain">Draußen regnet es – denk an den Schirm ☂️</string>
+    <string name="nj_mood_rain_night">Regenrauschen und ein warmes Getränk – genieße den Abend</string>
+    <string name="nj_mood_snow">Es schneit – bleib warm und mach es dir gemütlich ❄️</string>
+    <string name="nj_mood_storm">Gewitter draußen – bleib sicher drinnen</string>
+    <string name="nj_mood_fog">Nebel draußen – fahr vorsichtig</string>
+    <string name="nj_mood_cold">Ein kalter Tag – zieh dich warm an 🧣</string>
+    <string name="nj_mood_hot">Ein heißer Tag – vergiss nicht, genug zu trinken 💧</string>
 </resources>

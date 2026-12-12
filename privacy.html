@@ -97,8 +97,9 @@ const P = [
   ['WRITE_SETTINGS', 'p_settings'],
   ['READ_CONTACTS · WRITE_CONTACTS', 'p_contacts'],
   ['USE_BIOMETRIC', 'p_bio'],
+  ['ACCESS_COARSE_LOCATION', 'p_loc'],
 ];
-const NET = ['n_sites', 'n_ytdlp', 'n_update', 'n_lyrics', 'n_match', 'n_fb', 'n_stats'];
+const NET = ['n_sites', 'n_ytdlp', 'n_update', 'n_lyrics', 'n_match', 'n_fb', 'n_wx', 'n_stats'];
 const T = {
   ar: {
     dir: 'rtl', title: 'الخصوصية في NJ Video', updated: 'آخر تحديث: ديسمبر 2026 · ينطبق على تطبيق الأندرويد (4.0) وبرنامج ويندوز',
@@ -114,6 +115,8 @@ const T = {
     n_fb: 'قصص فيسبوك وإنستغرام|تسجّل الدخول في متصفح داخل التطبيق مباشرة لدى فيسبوك/إنستغرام. لا نرى كلمة المرور ولا نحفظها؛ الجلسة تبقى على جهازك.',
     n_stats: 'العدّ المجهول (اختياري)|فقط إذا وافقت: يُرسل رقم عدّاد بلا اسم ولا معرّف إلى خدمة Abacus لمعرفة عدد الأجهزة. يمكن إيقافه في الإعدادات.',
     h_perm: 'لماذا يطلب التطبيق كل إذن؟',
+    n_wx: 'الطقس في التحية (اختياري)|فقط إن فعّلته: يُرسل موقعك التقريبي (مقرّباً إلى نحو 10 كم) إلى Open-Meteo (open-meteo.com) لعرض درجة الحرارة. لا يُحفظ موقعك ولا يُرسل لأي جهة أخرى.',
+    p_loc: 'الموقع التقريبي فقط – لعرض الطقس في التحية إن فعّلته. يمكن رفضه أو إيقافه من الإعدادات.',
     p_net: 'لتنزيل الفيديوهات والصوت، ومعرفة إن كنت على الواي فاي (للتنزيل لاحقاً وتوفير البيانات).',
     p_notif: 'لعرض تقدّم التنزيل وإشعار «انتهى التنزيل».',
     p_fgs: 'ليستمر التنزيل والموسيقى عند إغلاق الشاشة، وللفقاعة العائمة.',
@@ -146,6 +149,8 @@ const T = {
     n_fb: 'Facebook- und Instagram-Storys|Du meldest dich in einem Browser in der App direkt bei Facebook/Instagram an. Wir sehen und speichern dein Passwort nicht; die Sitzung bleibt auf deinem Gerät.',
     n_stats: 'Anonyme Zählung (freiwillig)|Nur mit deiner Zustimmung: ein Zählerwert ohne Namen oder Kennung geht an den Dienst Abacus, um die Zahl der Geräte zu kennen. In den Einstellungen abschaltbar.',
     h_perm: 'Wozu dient jede Berechtigung?',
+    n_wx: 'Wetter in der Begrüßung (optional)|Nur wenn du es einschaltest: dein ungefährer Standort (auf ca. 10 km gerundet) geht an Open-Meteo (open-meteo.com), um die Temperatur anzuzeigen. Der Standort wird nicht gespeichert und an niemanden sonst gesendet.',
+    p_loc: 'Nur ungefährer Standort – für das Wetter in der Begrüßung, wenn du es einschaltest. Ablehnen oder in den Einstellungen ausschalten möglich.',
     p_net: 'Videos und Audio laden und erkennen, ob WLAN verfügbar ist (für „Später laden“ und Datensparen).',
     p_notif: 'Fortschritt und „Download fertig“ anzeigen.',
     p_fgs: 'Damit Downloads und Musik bei ausgeschaltetem Bildschirm weiterlaufen, und für die schwebende Blase.',
@@ -178,6 +183,8 @@ const T = {
     n_fb: 'Facebook and Instagram stories|You sign in directly with Facebook/Instagram in a browser inside the app. We never see or store your password; the session stays on your device.',
     n_stats: 'Anonymous counting (optional)|Only if you agree: a counter value without name or identifier is sent to the Abacus service to know the number of devices. Can be turned off in settings.',
     h_perm: 'Why does the app ask for each permission?',
+    n_wx: 'Weather in the greeting (optional)|Only if you turn it on: your approximate location (rounded to about 10 km) is sent to Open-Meteo (open-meteo.com) to show the temperature. Your location is not stored or sent to anyone else.',
+    p_loc: 'Approximate location only – to show the weather in the greeting if you turn it on. You can refuse it or turn it off in Settings.',
     p_net: 'To download video and audio, and to know whether you are on Wi-Fi (for “download later” and data saving).',
     p_notif: 'To show progress and “download finished”.',
     p_fgs: 'So downloads and music keep running with the screen off, and for the floating bubble.',

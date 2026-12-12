@@ -234,6 +234,10 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 - Startseite oben `NjSkyCard` (NjSky.kt, Entwurf „أ“ vom Nutzer): Himmel nach Tageszeit, Chips (kopierter Link ersetzt alte Hinweis-Karte, laufend, fehlgeschlagen → alle erneut, Name, Woche), Antippen → `NjWeekDialog`. Begrüßung nicht wieder nach unten verschieben.
 - `NjShortcutPrefs`/`NjShortcutPicker` (4 aus 10), `NjAutoText` für Kachelnamen, `NjTitle.clean` für Titel mit Zählern. Test `Nj460Test`.
 
+## Seit 4.7.0
+- Wetter in der Himmelskarte (`NjWeather.kt`, Entwurf „أ“): Open-Meteo ohne Schlüssel, `ACCESS_COARSE_LOCATION` nur nach Chip „📍 أظهر الطقس“, Zustand `nj_wx` (""/on/off), Cache `nj_wx_cache` 30 Min.,
+  `NjWeather.mood` = feine Zeile nach Zeit + Wetter, `NjWxArt` zeichnet das Wetter nur im eigenen Feld (nie über dem Text), Vorschau über `NjWeather.forced`. Datenschutzseite nennt Open-Meteo.
+
 ## Seit 4.3.1
 - Story-Browser (`NjFbStories.kt`): `FIT_JS` ordnet die Story-Liste `/stories/` in zwei Spalten in Bildschirmbreite (Computer-Version schnitt Reihen ab), `CUT_JS` → einmalig automatisch zur Handy-Version,
   „Alle Storys dieser Person laden“ (`grabAll`, `NEXT_JS`, max. 30, Abbruch bei anderer Person `njStoryOwner`), Zähler „✓ N gespeichert“ → Downloads. Nur auf dem Gerät prüfbar.
