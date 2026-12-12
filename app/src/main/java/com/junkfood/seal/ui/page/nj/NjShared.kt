@@ -187,13 +187,27 @@ object NjDownloads {
 /** Sucht auf GitHub nach einer neuen Version und öffnet ggf. den Update-Dialog. */
 fun njCheckForUpdate(context: android.content.Context, scope: kotlinx.coroutines.CoroutineScope) {
     scope.launch {
-        val release =
-            withContext(Dispatchers.IO) { runCatching { UpdateUtil.checkForUpdate() }.getOrNull() }
-        if (release != null) {
-            NjBus.availableRelease.value = release
-            NjBus.showUpdateDialog.value = true
-        } else ToastUtil.makeToast(context.getString(com.junkfood.seal.R.string.nj_up_to_date))
+        val result = withContext(Dispatchers.IO) { runCatching { UpdateUtil.checkForUpdate() } }
+        njShowUpdateResult(context, result)
     }
+}
+
+/**
+ * 4.5.1: Ergebnis der Update-Suche anzeigen. Früher wurde jeder Netzfehler als „neueste Version“ gemeldet –
+ * jetzt Hinweis + Download der neuesten APK über den festen Link im Browser.
+ */
+fun njShowUpdateResult(context: android.content.Context, result: Result<UpdateUtil.Release?>) {
+    result
+        .onSuccess { release ->
+            if (release != null) {
+                NjBus.availableRelease.value = release
+                NjBus.showUpdateDialog.value = true
+            } else ToastUtil.makeToast(context.getString(com.junkfood.seal.R.string.nj_up_to_date))
+        }
+        .onFailure {
+            ToastUtil.makeToast(context.getString(com.junkfood.seal.R.string.nj_update_check_failed))
+            UpdateUtil.openInBrowser(context)
+        }
 }
 
 /** „1:30“, „90“ oder „1:02:03“ → Sekunden; null bei ungültiger Eingabe. */

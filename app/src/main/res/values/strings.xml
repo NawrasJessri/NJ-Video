@@ -615,7 +615,9 @@
     <string name="nj_backup_restored">Restored (%1$d new entries)</string>
     <string name="nj_backup_failed">Backup file could not be processed</string>
     <string name="nj_whats_new_title">What\'s new in version %1$s</string>
-    <string name="nj_whats_new_body">• ✨ New “NJ Signature” design: clearer light glass and a dark mode in deep navy with champagne gold\n• 🧭 New bar: Home · My files · Tools · My music · Settings\n• 🧰 “Tools” page: status, Facebook and Instagram stories, match, studio, vault, favorites, clean-up\n• 🏠 Simpler home: paste the link first, then shortcuts; my photo opens “About”\n• 🔤 Better readability and stronger contrast on gold buttons</string>
+    <string name="nj_whats_new_body">• 🔄 Update check fixed: if GitHub can’t be reached, the app now tries a second way – it no longer says “latest version” by mistake
+• If the check fails, the latest version is downloaded directly in the browser
+• Still includes the new “NJ Signature” design from 4.5</string>
     <string name="nj_whats_new_greeting">Best regards from the developer</string>
     <string name="nj_whats_new_ok">Let\'s go</string>
     <string name="nj_about_dev">Idea &amp; development</string>
@@ -1391,4 +1393,5 @@
     <string name="nj_shortcuts">Shortcuts</string>
     <string name="nj_all_tools">All tools</string>
     <string name="nj_vault_short">Vault</string>
+    <string name="nj_update_check_failed">Couldn’t check for updates – opening the download of the latest version</string>
 </resources>

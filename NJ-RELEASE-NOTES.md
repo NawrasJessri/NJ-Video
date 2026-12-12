@@ -1,3 +1,11 @@
+## NJ Video 4.5.1
+
+**Update-Suche repariert** (Nutzer: Suche nach Update in der App zeigt nichts an)
+
+- `UpdateUtil.checkForUpdate`: Jeder Fehler der GitHub-API (z. B. Limit 60 Anfragen/Stunde pro IP – bei Mobilfunk mit geteilter IP schnell erreicht, oder HTTP-Fehlerseite) wurde still als „neueste Version“ gemeldet. Jetzt: Antwortcode geprüft, User-Agent gesetzt, Ersatzweg `latestFromWeb()` über die Weiterleitung `github.com/…/releases/latest` → `/releases/tag/vX.Y.Z` (ohne API-Limit), APK über den festen Link
+- Scheitern beide Wege: Hinweis `nj_update_check_failed` + neueste APK im Browser (`njShowUpdateResult`) statt „لديك أحدث إصدار“
+- Test: `Nj451Test` (Version aus Weiterleitung)
+
 ## NJ Video 4.5.0
 
 **NJ Signature Edition** (Vorschläge aus ChatGPT, vom Nutzer gewählt: hell = „ج“ Glas verbessert, dunkel = „أ“ Signature Dark; neue untere Leiste)

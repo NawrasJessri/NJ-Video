@@ -616,7 +616,9 @@
     <string name="nj_backup_restored">تمت الاستعادة (%1$d إدخال جديد)</string>
     <string name="nj_backup_failed">تعذّرت معالجة ملف النسخة الاحتياطية</string>
     <string name="nj_whats_new_title">الجديد في الإصدار %1$s</string>
-    <string name="nj_whats_new_body">• ✨ تصميم جديد «NJ Signature»: الوضع العادي زجاجي أوضح، والوضع الداكن كحلي عميق مع ذهبي شمبانيا\n• 🧭 شريط سفلي جديد: الرئيسية · ملفاتي · الأدوات · موسيقاي · الإعدادات\n• 🧰 صفحة «الأدوات» تجمع الحالات وقصص فيسبوك وإنستغرام والمطابقة والاستوديو والخزنة والمفضلة والتنظيف\n• 🏠 الرئيسية أبسط: الصق الرابط أولاً، ثم اختصارات سريعة، وصورتي تفتح «حول التطبيق»\n• 🔤 نصوص أوضح وتباين أقوى على الأزرار الذهبية</string>
+    <string name="nj_whats_new_body">• 🔄 إصلاح فحص التحديث: إذا تعذّر الوصول إلى GitHub يجرّب التطبيق طريقاً ثانياً، ولم يعد يقول «لديك أحدث إصدار» بالخطأ
+• إذا فشل الفحص تُنزَّل أحدث نسخة مباشرة عبر المتصفح
+• مع تصميم «NJ Signature» الجديد من الإصدار 4.5</string>
     <string name="nj_whats_new_greeting">مع تحيات المطوّر</string>
     <string name="nj_whats_new_ok">لنبدأ</string>
     <string name="nj_about_dev">فكرة وتطوير</string>
@@ -1401,4 +1403,5 @@
     <string name="nj_shortcuts">اختصارات</string>
     <string name="nj_all_tools">كل الأدوات</string>
     <string name="nj_vault_short">الخزنة</string>
+    <string name="nj_update_check_failed">تعذّر فحص التحديث – سيتم تنزيل أحدث نسخة عبر المتصفح</string>
 </resources>

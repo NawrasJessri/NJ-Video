@@ -605,7 +605,9 @@
     <string name="nj_backup_restored">Wiederhergestellt (%1$d neue Einträge)</string>
     <string name="nj_backup_failed">Sicherungsdatei konnte nicht verarbeitet werden</string>
     <string name="nj_whats_new_title">Neu in Version %1$s</string>
-    <string name="nj_whats_new_body">• ✨ Neues Design „NJ Signature“: helles Glas, klarer lesbar – dunkler Modus in tiefem Marineblau mit Champagner-Gold\n• 🧭 Neue Leiste: Start · Meine Dateien · Werkzeuge · Meine Musik · Einstellungen\n• 🧰 Seite „Werkzeuge“: Status, Facebook- und Instagram-Storys, Abgleich, Studio, Tresor, Favoriten, Aufräumen\n• 🏠 Einfachere Startseite: zuerst Link einfügen, dann Schnellzugriff; mein Foto öffnet „Über die App“\n• 🔤 Bessere Lesbarkeit und stärkerer Kontrast auf goldenen Knöpfen</string>
+    <string name="nj_whats_new_body">• 🔄 Update-Suche repariert: Ist GitHub nicht erreichbar, nutzt die App einen zweiten Weg – keine falsche Meldung „neueste Version“ mehr
+• Schlägt die Suche fehl, wird die neueste Version direkt im Browser geladen
+• Enthält weiterhin das neue Design „NJ Signature“ aus 4.5</string>
     <string name="nj_whats_new_greeting">Mit herzlichen Grüßen vom Entwickler</string>
     <string name="nj_whats_new_ok">Los geht\'s</string>
     <string name="nj_about_dev">Idee &amp; Entwicklung</string>
@@ -1386,4 +1388,5 @@
     <string name="nj_shortcuts">Schnellzugriff</string>
     <string name="nj_all_tools">Alle Werkzeuge</string>
     <string name="nj_vault_short">Tresor</string>
+    <string name="nj_update_check_failed">Update-Suche fehlgeschlagen – die neueste Version wird im Browser geladen</string>
 </resources>

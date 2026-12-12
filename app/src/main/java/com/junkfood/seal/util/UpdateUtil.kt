@@ -57,7 +57,11 @@ object UpdateUtil {
             .build()
 
     private val requestForReleases =
-        Request.Builder().url("https://api.github.com/repos/${OWNER}/${REPO}/releases").build()
+        Request.Builder()
+            .url("https://api.github.com/repos/${OWNER}/${REPO}/releases?per_page=30")
+            .header("User-Agent", "NJ-Video-Updater")
+            .header("Accept", "application/vnd.github+json")
+            .build()
 
     private const val ytdlpNightlyBuildRelease =
         "https://api.github.com/repos/yt-dlp/yt-dlp-nightly-builds/releases/latest"
@@ -92,8 +96,10 @@ object UpdateUtil {
         }
 
     private fun getLatestRelease(): Release =
-        client.newCall(requestForReleases).execute().body.use {
-            val releaseList = jsonFormat.decodeFromString<List<Release>>(it.string())
+        client.newCall(requestForReleases).execute().use { response ->
+            // 4.5.1: GitHub-API-Fehler (z. B. Limit 60 Anfragen/Stunde pro IP bei Mobilfunk) nicht als „aktuell“ werten
+            if (!response.isSuccessful) throw Exception("HTTP ${response.code}")
+            val releaseList = jsonFormat.decodeFromString<List<Release>>(response.body.string())
             val stable = UPDATE_CHANNEL.getInt() == STABLE
             val latestRelease =
                 releaseList
@@ -102,9 +108,40 @@ object UpdateUtil {
             latestRelease
         }
 
+    private val noRedirectClient by lazy { OkHttpClient.Builder().followRedirects(false).followSslRedirects(false).build() }
+
+    /**
+     * 4.5.1: Ersatzweg ohne GitHub-API (kein Anfrage-Limit): github.com/…/releases/latest leitet auf
+     * …/releases/tag/vX.Y.Z weiter – daraus die Version, die APK über den festen Link [DIRECT_APK].
+     */
+    internal fun latestFromWeb(): Release {
+        val request =
+            Request.Builder()
+                .url("https://github.com/${OWNER}/${REPO}/releases/latest")
+                .header("User-Agent", "NJ-Video-Updater")
+                .build()
+        val location = noRedirectClient.newCall(request).execute().use { it.header("Location") }
+        return releaseFromTagUrl(location) ?: throw Exception("no release redirect")
+    }
+
+    internal fun releaseFromTagUrl(location: String?): Release? {
+        val tag = location?.substringAfter("/releases/tag/", "")?.substringBefore('?')?.trim().orEmpty()
+        if (tag.toVersion() == EMPTY_VERSION) return null
+        return Release(
+            htmlUrl = location,
+            tagName = tag,
+            name = tag,
+            assets = listOf(AssetsItem(name = "NJ-Video.apk", browserDownloadUrl = DIRECT_APK)),
+        )
+    }
+
+    /** Wirft eine Ausnahme, wenn weder die API noch der Ersatzweg erreichbar ist (nicht „aktuell“ melden). */
     fun checkForUpdate(context: Context = App.context): Release? {
         val currentVersion = context.getCurrentVersion()
-        val latestRelease = getLatestRelease()
+        val latestRelease =
+            runCatching { getLatestRelease() }
+                .recoverCatching { latestFromWeb() }
+                .getOrThrow()
         val latestVersion = latestRelease.name.toVersion()
         return if (currentVersion < latestVersion) latestRelease else null
     }

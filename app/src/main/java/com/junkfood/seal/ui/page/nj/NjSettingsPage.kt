@@ -553,15 +553,12 @@ fun NjSettingsPage(
                     if (busy) return@GlassRow
                     busy = true
                     scope.launch {
-                        val release =
+                        val result =
                             withContext(Dispatchers.IO) {
-                                runCatching { UpdateUtil.checkForUpdate() }.getOrNull()
+                                runCatching { UpdateUtil.checkForUpdate() }
                             }
                         busy = false
-                        if (release != null) {
-                            NjBus.availableRelease.value = release
-                            NjBus.showUpdateDialog.value = true
-                        } else ToastUtil.makeToast(context.getString(R.string.nj_up_to_date))
+                        njShowUpdateResult(context, result)
                     }
                 }
                 GlassRow(
