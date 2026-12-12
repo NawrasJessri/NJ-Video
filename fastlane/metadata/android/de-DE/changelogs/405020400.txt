@@ -1,0 +1,1 @@
+• Die letzten Zeilen jeder Seite liegen nicht mehr unter der unteren Leiste (Abstand passt sich an Handy und Schriftgröße an)

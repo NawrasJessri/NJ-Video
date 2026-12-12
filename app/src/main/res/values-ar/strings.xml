@@ -616,9 +616,8 @@
     <string name="nj_backup_restored">تمت الاستعادة (%1$d إدخال جديد)</string>
     <string name="nj_backup_failed">تعذّرت معالجة ملف النسخة الاحتياطية</string>
     <string name="nj_whats_new_title">الجديد في الإصدار %1$s</string>
-    <string name="nj_whats_new_body">• 🔄 إصلاح فحص التحديث: إذا تعذّر الوصول إلى GitHub يجرّب التطبيق طريقاً ثانياً، ولم يعد يقول «لديك أحدث إصدار» بالخطأ
-• إذا فشل الفحص تُنزَّل أحدث نسخة مباشرة عبر المتصفح
-• مع تصميم «NJ Signature» الجديد من الإصدار 4.5</string>
+    <string name="nj_whats_new_body">• 📐 إصلاح: كانت السطور الأخيرة في الإعدادات وملفاتي والأدوات وموسيقاي تختفي خلف الشريط السفلي، والآن تتكيّف المسافة مع هاتفك وحجم الخط
+• 🔄 إصلاح فحص التحديث: لا رسالة خاطئة «لديك أحدث إصدار»، وإذا فشل الفحص تُنزَّل أحدث نسخة عبر المتصفح</string>
     <string name="nj_whats_new_greeting">مع تحيات المطوّر</string>
     <string name="nj_whats_new_ok">لنبدأ</string>
     <string name="nj_about_dev">فكرة وتطوير</string>

@@ -227,6 +227,7 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 - Website + Windows 1.10.0 ebenfalls Signature: Website dunkel Nachtblau/Champagner (Standard), hell Glas „ج“ – folgt `prefers-color-scheme`, Knopf 🌙/☀️ in der Kopfzeile (`data-theme`, localStorage `nj_site_theme`); Farben nur über Variablen in `:root`. Windows: `:root.dark`-Token in `style.css`, Gold mit marineblauer Schrift (`--onGold`), kein Violett.
 
 - 4.5.1: Update-Suche – API-Fehler (Limit 60/h pro IP) wurden als „aktuell“ gemeldet; jetzt Ersatzweg `UpdateUtil.latestFromWeb()` (Weiterleitung `releases/latest` → Tag) und bei Fehlschlag `njShowUpdateResult` → Hinweis + APK im Browser. Test `Nj451Test`.
+- 4.5.2: `barPadding` in AppEntry = gemessene Höhe der Leiste (+ Mini-Player) + 20 dp – nie wieder fester Wert (letzte Zeilen lagen unter der Leiste bei 3-Tasten-Navigation/großer Schrift).
 - Windows-CI: Runner ohne `unzip` (Server 2025) → `7z x`.
 
 ## Seit 4.3.1

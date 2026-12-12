@@ -1,3 +1,9 @@
+## NJ Video 4.5.2
+
+**Letzte Zeilen unter der Leiste** (Nutzer-Screenshots: Einstellungen „حول ومساعدة“, Meine Dateien, Werkzeuge abgeschnitten)
+
+- `AppEntry`: Abstand unten fest 100 dp (166 mit Mini-Player) berücksichtigte weder die Navigationsleiste des Systems (3 Tasten) noch große Schrift. Jetzt wird die schwebende Leiste gemessen (`onSizeChanged`) → Abstand = echte Höhe + 20 dp (mindestens wie bisher)
+
 ## NJ Video 4.5.1
 
 **Update-Suche repariert** (Nutzer: Suche nach Update in der App zeigt nichts an)

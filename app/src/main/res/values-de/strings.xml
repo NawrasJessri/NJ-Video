@@ -605,9 +605,8 @@
     <string name="nj_backup_restored">Wiederhergestellt (%1$d neue Einträge)</string>
     <string name="nj_backup_failed">Sicherungsdatei konnte nicht verarbeitet werden</string>
     <string name="nj_whats_new_title">Neu in Version %1$s</string>
-    <string name="nj_whats_new_body">• 🔄 Update-Suche repariert: Ist GitHub nicht erreichbar, nutzt die App einen zweiten Weg – keine falsche Meldung „neueste Version“ mehr
-• Schlägt die Suche fehl, wird die neueste Version direkt im Browser geladen
-• Enthält weiterhin das neue Design „NJ Signature“ aus 4.5</string>
+    <string name="nj_whats_new_body">• 📐 Behoben: Die letzten Zeilen in Einstellungen, Meine Dateien, Werkzeuge und Meine Musik lagen unter der unteren Leiste – der Abstand passt sich jetzt an Handy und Schriftgröße an
+• 🔄 Update-Suche repariert: keine falsche Meldung „neueste Version“ mehr; schlägt die Suche fehl, wird die neueste Version im Browser geladen</string>
     <string name="nj_whats_new_greeting">Mit herzlichen Grüßen vom Entwickler</string>
     <string name="nj_whats_new_ok">Los geht\'s</string>
     <string name="nj_about_dev">Idee &amp; Entwicklung</string>

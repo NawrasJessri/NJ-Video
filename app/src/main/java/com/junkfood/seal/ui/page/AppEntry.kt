@@ -18,6 +18,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -188,7 +189,12 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
     val showBar = currentRoute == null || navItems.any { it.route == currentRoute }
     val musicNow by com.junkfood.seal.ui.page.nj.NjMusic.now.collectAsStateWithLifecycle()
     val showMini = showBar && musicNow != null
-    val barPadding = if (showMini) 166.dp else 100.dp
+    // 4.5.2: Abstand nach der echten Höhe der schwebenden Leiste (inkl. Navigationsleiste des Systems,
+    // großer Schrift und Mini-Player) – vorher fest 100 dp, letzte Zeilen lagen unter der Leiste.
+    val barDensity = androidx.compose.ui.platform.LocalDensity.current
+    var barHeightPx by remember { mutableStateOf(0) }
+    val measuredBar = with(barDensity) { barHeightPx.toDp() }
+    val barPadding = maxOf(if (showMini) 166.dp else 100.dp, measuredBar + 20.dp)
 
     val navigateTab: (String) -> Unit = { route ->
         if (currentRoute != route) {
@@ -345,7 +351,7 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
             enter = slideInVertically { it } + fadeIn(),
             exit = slideOutVertically { it } + fadeOut(),
         ) {
-            Column {
+            Column(modifier = Modifier.onSizeChanged { barHeightPx = it.height }) {
                 if (showMini) com.junkfood.seal.ui.page.nj.NjMiniPlayer(onOpen = openPlayer)
                 GlassBottomBar(items = navItems, currentRoute = currentRoute, onSelect = navigateTab)
             }

@@ -615,9 +615,8 @@
     <string name="nj_backup_restored">Restored (%1$d new entries)</string>
     <string name="nj_backup_failed">Backup file could not be processed</string>
     <string name="nj_whats_new_title">What\'s new in version %1$s</string>
-    <string name="nj_whats_new_body">• 🔄 Update check fixed: if GitHub can’t be reached, the app now tries a second way – it no longer says “latest version” by mistake
-• If the check fails, the latest version is downloaded directly in the browser
-• Still includes the new “NJ Signature” design from 4.5</string>
+    <string name="nj_whats_new_body">• 📐 Fixed: the last rows of Settings, My files, Tools and My music were hidden behind the bottom bar – the space now adapts to your phone and font size
+• 🔄 Update check fixed: no more false “latest version” message; if the check fails, the latest version is downloaded in the browser</string>
     <string name="nj_whats_new_greeting">Best regards from the developer</string>
     <string name="nj_whats_new_ok">Let\'s go</string>
     <string name="nj_about_dev">Idea &amp; development</string>
