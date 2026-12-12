@@ -615,7 +615,7 @@
     <string name="nj_backup_restored">Restored (%1$d new entries)</string>
     <string name="nj_backup_failed">Backup file could not be processed</string>
     <string name="nj_whats_new_title">What\'s new in version %1$s</string>
-    <string name="nj_whats_new_body">• 🌦️ Weather in the sky card: temperature and sky for your area with animated rain, snow and clouds – tap “📍 Show weather” once, free and without an account\n• ✨ An elegant greeting that fits the time and weather, e.g. “Rain outside – take your umbrella ☂️”\n• 🕐 Tap the weather to see the next hours plus high and low\n• 🔒 Only your approximate location (about 10 km) is used; turn the weather off in Settings\n• 🛠️ Clouds no longer drift over the text</string>
+    <string name="nj_whats_new_body">• 🛠️ Fixed: the greeting is always shown in full (it was sometimes cut off)\n• 🌦️ Weather in the sky card: temperature and sky for your area with animated rain, snow and clouds – tap “📍 Show weather” once, free and without an account\n• ✨ An elegant greeting that fits the time and weather, e.g. “Rain outside – take your umbrella ☂️”\n• 🕐 Tap the weather to see the next hours plus high and low\n• 🔒 Only your approximate location (about 10 km) is used; turn the weather off in Settings\n• 🛠️ Clouds no longer drift over the text</string>
     <string name="nj_whats_new_greeting">Best regards from the developer</string>
     <string name="nj_whats_new_ok">Let\'s go</string>
     <string name="nj_about_dev">Idea &amp; development</string>

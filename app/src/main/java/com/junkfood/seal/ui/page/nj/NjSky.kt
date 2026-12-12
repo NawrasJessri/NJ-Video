@@ -136,19 +136,28 @@ fun NjAutoText(
     fontWeight: FontWeight = FontWeight.ExtraBold,
     textAlign: TextAlign? = null,
     minSize: TextUnit = 9.sp,
+    fallbackLines: Int = 1,
 ) {
     var size by remember(text, fontSize) { mutableStateOf(fontSize) }
+    var lines by remember(text, fontSize) { mutableStateOf(1) }
     Text(
         text,
         color = color,
         fontSize = size,
         fontWeight = fontWeight,
         textAlign = textAlign,
-        maxLines = 1,
-        softWrap = false,
+        maxLines = lines,
+        // 4.7.2: softWrap = false schnitt arabischen Text auf manchen Geräten am Anfang ab („ساء الخير“ statt „مساء الخير“):
+        // die Box war schmaler als die gezeichnete Zeile (Ligaturen/Gerätschrift). Mit Umbruch + einer Zeile bleibt der Text
+        // innerhalb der Box; passt er nicht, wird er umbrochen → Überlauf erkannt → kleinere Schrift.
+        softWrap = true,
         overflow = TextOverflow.Clip,
         modifier = modifier,
-        onTextLayout = { if (it.hasVisualOverflow && size.value > minSize.value) size = (size.value * 0.9f).sp },
+        onTextLayout = {
+            val tooBig = it.hasVisualOverflow || it.didOverflowWidth || it.lineCount > lines
+            if (tooBig && size.value > minSize.value) size = maxOf(minSize.value, size.value * 0.9f).sp
+            else if (tooBig && lines < fallbackLines) lines = fallbackLines
+        },
     )
 }
 
@@ -222,7 +231,7 @@ fun NjSkyCard(
                 )
                 Spacer(Modifier.size(12.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    NjAutoText(hello, Color.White, 22.sp, minSize = 14.sp)
+                    NjAutoText(hello, Color.White, 22.sp, minSize = 15.sp, fallbackLines = 2)
                     Text(
                         if (occasion != null) "${occasion.emoji}  ${stringResource(occasion.text)}" else mood,
                         color = Color.White.copy(alpha = .92f), fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, lineHeight = 18.sp,

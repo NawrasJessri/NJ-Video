@@ -1,3 +1,7 @@
+## NJ Video 4.7.2
+
+- Begrüßung abgeschnitten („ساء الخير“ statt „مساء الخير“, Nutzer-Screenshot): `NjAutoText` mit `softWrap = false` – auf manchen Geräten war die Box schmaler als die arabische Zeile, der Anfang wurde rechts abgeschnitten. Jetzt Umbruch + Zeilenzahl als Überlauf-Signal, Begrüßung notfalls zweizeilig (`fallbackLines = 2`). Test `NjAutoTextShotTest`
+
 ## NJ Video 4.7.1
 
 - Begrüßung am Tag (11–16 Uhr): „نهارك سعيد“ statt „طاب يومك“ (Wunsch des Nutzers)

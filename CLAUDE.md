@@ -237,6 +237,7 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 ## Seit 4.7.0
 - Wetter in der Himmelskarte (`NjWeather.kt`, Entwurf „أ“): Open-Meteo ohne Schlüssel, `ACCESS_COARSE_LOCATION` nur nach Chip „📍 أظهر الطقس“, Zustand `nj_wx` (""/on/off), Cache `nj_wx_cache` 30 Min.,
   `NjWeather.mood` = feine Zeile nach Zeit + Wetter, `NjWxArt` zeichnet das Wetter nur im eigenen Feld (nie über dem Text), Vorschau über `NjWeather.forced`. Datenschutzseite nennt Open-Meteo.
+- 4.7.2: Bei arabischem Text **nie `softWrap = false`** für schrumpfende Texte – schnitt auf Geräten den Wortanfang ab („ساء الخير“). `NjAutoText` nutzt Umbruch + `lineCount` (Test `NjAutoTextShotTest`).
 
 ## Seit 4.3.1
 - Story-Browser (`NjFbStories.kt`): `FIT_JS` ordnet die Story-Liste `/stories/` in zwei Spalten in Bildschirmbreite (Computer-Version schnitt Reihen ab), `CUT_JS` → einmalig automatisch zur Handy-Version,

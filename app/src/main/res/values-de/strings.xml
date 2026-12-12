@@ -605,7 +605,7 @@
     <string name="nj_backup_restored">Wiederhergestellt (%1$d neue Einträge)</string>
     <string name="nj_backup_failed">Sicherungsdatei konnte nicht verarbeitet werden</string>
     <string name="nj_whats_new_title">Neu in Version %1$s</string>
-    <string name="nj_whats_new_body">• 🌦️ Wetter in der Himmelskarte: Temperatur und Himmel deiner Gegend mit bewegtem Regen, Schnee und Wolken – einmal „📍 Wetter anzeigen“ tippen, kostenlos und ohne Konto\n• ✨ Feine Begrüßung passend zu Zeit und Wetter, z. B. „Draußen regnet es – denk an den Schirm ☂️“\n• 🕐 Wetter antippen: die nächsten Stunden, Höchst- und Tiefstwert\n• 🔒 Nur dein ungefährer Standort (ca. 10 km) wird verwendet, Wetter in den Einstellungen abschaltbar\n• 🛠️ Wolken ziehen nicht mehr über den Text</string>
+    <string name="nj_whats_new_body">• 🛠️ Behoben: Die Begrüßung wird immer vollständig angezeigt (wurde manchmal abgeschnitten)\n• 🌦️ Wetter in der Himmelskarte: Temperatur und Himmel deiner Gegend mit bewegtem Regen, Schnee und Wolken – einmal „📍 Wetter anzeigen“ tippen, kostenlos und ohne Konto\n• ✨ Feine Begrüßung passend zu Zeit und Wetter, z. B. „Draußen regnet es – denk an den Schirm ☂️“\n• 🕐 Wetter antippen: die nächsten Stunden, Höchst- und Tiefstwert\n• 🔒 Nur dein ungefährer Standort (ca. 10 km) wird verwendet, Wetter in den Einstellungen abschaltbar\n• 🛠️ Wolken ziehen nicht mehr über den Text</string>
     <string name="nj_whats_new_greeting">Mit herzlichen Grüßen vom Entwickler</string>
     <string name="nj_whats_new_ok">Los geht\'s</string>
     <string name="nj_about_dev">Idee &amp; Entwicklung</string>
