@@ -1,10 +1,14 @@
+## NJ Video 4.7.1
+
+- Begrüßung am Tag (11–16 Uhr): „نهارك سعيد“ statt „طاب يومك“ (Wunsch des Nutzers)
+
 ## NJ Video 4.7.0
 
 **Wetter in der Himmelskarte** (Nutzer wählte Entwurf „أ“: Wetter an der Stelle der Sonne, „mit feiner Begrüßung passend zu Zeit und Zustand“)
 
 - `NjWeather.kt`: Open-Meteo (kostenlos, ohne Schlüssel/Konto), Standort per `ACCESS_COARSE_LOCATION` (auf 0,1° ≈ 10 km gerundet), Ortsname über Android-Geocoder, Zwischenspeicher 30 Min. (offline letzter Stand), WMO-Codes → `Kind` (klar, leicht bewölkt, bewölkt, Nebel, Niesel, Regen, Schnee, Gewitter)
 - `NjSkyCard`: Wetterfeld (Temperatur groß, Zustand · Ort) mit eigenem Canvas `NjWxArt` – Sonne/Mond, Wolken, fallende Tropfen, Schneeflocken, Blitz, Nebelstreifen; Himmel wird bei trübem Wetter grauer (`njSkyColors`); Wolken nie mehr über dem Text
-- Feine Zeile unter der Begrüßung nach Zeit + Wetter (`NjWeather.mood`, 17 Texte), Begrüßungen „طاب يومك“ / „طابت ليلتك“
+- Feine Zeile unter der Begrüßung nach Zeit + Wetter (`NjWeather.mood`, 17 Texte), Begrüßungen „نهارك سعيد“ (ab 4.7.1) / „طابت ليلتك“
 - Chip „📍 أظهر الطقس“ fragt einmal nach dem Standort (lange drücken = ausblenden), Antippen des Wetters → nächste 5 Stunden, Höchst/Tiefst, Quelle, „Wetter ausblenden“; Schalter in Einstellungen → Erscheinungsbild
 - Datenschutzseite: Berechtigung + Open-Meteo ergänzt. Test `Nj470Test`
 
