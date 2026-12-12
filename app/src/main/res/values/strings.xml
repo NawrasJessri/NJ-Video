@@ -615,8 +615,11 @@
     <string name="nj_backup_restored">Restored (%1$d new entries)</string>
     <string name="nj_backup_failed">Backup file could not be processed</string>
     <string name="nj_whats_new_title">What\'s new in version %1$s</string>
-    <string name="nj_whats_new_body">• 📐 Fixed: the last rows of Settings, My files, Tools and My music were hidden behind the bottom bar – the space now adapts to your phone and font size
-• 🔄 Update check fixed: no more false “latest version” message; if the check fails, the latest version is downloaded in the browser</string>
+    <string name="nj_whats_new_body">• 🌅 New sky card at the top of the home page: greeting by time of day with a moving sun or moon, today’s date and smart chips (copied link, downloads in progress, failed downloads → retry all, occasions)
+• 🗓 Tap the greeting to see your week
+• ✏️ Choose your own home shortcuts (long-press or “Customize”)
+• 🔤 Names no longer cut off (e.g. “Studio”)
+• 🧹 Cleaner titles – no more “540K views · …”</string>
     <string name="nj_whats_new_greeting">Best regards from the developer</string>
     <string name="nj_whats_new_ok">Let\'s go</string>
     <string name="nj_about_dev">Idea &amp; development</string>
@@ -1393,4 +1396,16 @@
     <string name="nj_all_tools">All tools</string>
     <string name="nj_vault_short">Vault</string>
     <string name="nj_update_check_failed">Couldn’t check for updates – opening the download of the latest version</string>
+    <string name="nj_sky_clip">📋 Copied link – download now</string>
+    <string name="nj_sky_clip_many">📋 %1$d copied links – download them</string>
+    <string name="nj_sky_running">⬇ %1$d downloading</string>
+    <string name="nj_sky_failed">⚠️ %1$d failed – retry</string>
+    <string name="nj_sky_retried">Retrying %1$d downloads</string>
+    <string name="nj_sky_week">🗓 Your week</string>
+    <string name="nj_sky_name">✏️ Add your name</string>
+    <string name="nj_week_empty">Nothing downloaded or played this week yet – let\'s start! 🙂</string>
+    <string name="nj_week_year">Your whole year</string>
+    <string name="nj_shortcuts_edit">✏️ Customize</string>
+    <string name="nj_shortcuts_pick">Choose up to 4 shortcuts</string>
+    <string name="nj_shortcuts_pick_desc">They appear on the home page. Long-press any shortcut to change them.</string>
 </resources>

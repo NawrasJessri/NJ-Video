@@ -230,6 +230,10 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 - 4.5.2: `barPadding` in AppEntry = gemessene Höhe der Leiste (+ Mini-Player) + 20 dp – nie wieder fester Wert (letzte Zeilen lagen unter der Leiste bei 3-Tasten-Navigation/großer Schrift).
 - Windows-CI: Runner ohne `unzip` (Server 2025) → `7z x`.
 
+## Seit 4.6.0
+- Startseite oben `NjSkyCard` (NjSky.kt, Entwurf „أ“ vom Nutzer): Himmel nach Tageszeit, Chips (kopierter Link ersetzt alte Hinweis-Karte, laufend, fehlgeschlagen → alle erneut, Name, Woche), Antippen → `NjWeekDialog`. Begrüßung nicht wieder nach unten verschieben.
+- `NjShortcutPrefs`/`NjShortcutPicker` (4 aus 10), `NjAutoText` für Kachelnamen, `NjTitle.clean` für Titel mit Zählern. Test `Nj460Test`.
+
 ## Seit 4.3.1
 - Story-Browser (`NjFbStories.kt`): `FIT_JS` ordnet die Story-Liste `/stories/` in zwei Spalten in Bildschirmbreite (Computer-Version schnitt Reihen ab), `CUT_JS` → einmalig automatisch zur Handy-Version,
   „Alle Storys dieser Person laden“ (`grabAll`, `NEXT_JS`, max. 30, Abbruch bei anderer Person `njStoryOwner`), Zähler „✓ N gespeichert“ → Downloads. Nur auf dem Gerät prüfbar.

@@ -308,7 +308,7 @@ fun NjGridCard(
         }
         Column(Modifier.padding(start = 10.dp, end = 4.dp, bottom = 6.dp)) {
             Text(
-                info.videoTitle,
+                NjTitle.clean(info.videoTitle),
                 color = c.ink,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,

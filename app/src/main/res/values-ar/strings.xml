@@ -616,8 +616,11 @@
     <string name="nj_backup_restored">تمت الاستعادة (%1$d إدخال جديد)</string>
     <string name="nj_backup_failed">تعذّرت معالجة ملف النسخة الاحتياطية</string>
     <string name="nj_whats_new_title">الجديد في الإصدار %1$s</string>
-    <string name="nj_whats_new_body">• 📐 إصلاح: كانت السطور الأخيرة في الإعدادات وملفاتي والأدوات وموسيقاي تختفي خلف الشريط السفلي، والآن تتكيّف المسافة مع هاتفك وحجم الخط
-• 🔄 إصلاح فحص التحديث: لا رسالة خاطئة «لديك أحدث إصدار»، وإذا فشل الفحص تُنزَّل أحدث نسخة عبر المتصفح</string>
+    <string name="nj_whats_new_body">• 🌅 بطاقة السماء الجديدة في أعلى الرئيسية: تحية بحسب وقت اليوم مع شمس أو قمر متحرك، وتاريخ اليوم، واقتراحات ذكية (رابط منسوخ، تنزيلات جارية، تنزيلات فاشلة ← أعد المحاولة للكل، المناسبات)
+• 🗓 اضغط على التحية لترى ملخّص أسبوعك
+• ✏️ اختر اختصارات الرئيسية بنفسك (ضغطة طويلة أو «تخصيص»)
+• 🔤 الأسماء لم تعد تُقصّ (مثل «الاستوديو»)
+• 🧹 عناوين أنظف بلا «540K views · …»</string>
     <string name="nj_whats_new_greeting">مع تحيات المطوّر</string>
     <string name="nj_whats_new_ok">لنبدأ</string>
     <string name="nj_about_dev">فكرة وتطوير</string>
@@ -1403,4 +1406,16 @@
     <string name="nj_all_tools">كل الأدوات</string>
     <string name="nj_vault_short">الخزنة</string>
     <string name="nj_update_check_failed">تعذّر فحص التحديث – سيتم تنزيل أحدث نسخة عبر المتصفح</string>
+    <string name="nj_sky_clip">📋 رابط منسوخ – نزّله الآن</string>
+    <string name="nj_sky_clip_many">📋 %1$d روابط منسوخة – نزّلها</string>
+    <string name="nj_sky_running">⬇ %1$d قيد التنزيل</string>
+    <string name="nj_sky_failed">⚠️ %1$d فشل – أعد المحاولة</string>
+    <string name="nj_sky_retried">تُعاد محاولة %1$d تنزيل</string>
+    <string name="nj_sky_week">🗓 أسبوعك</string>
+    <string name="nj_sky_name">✏️ أضف اسمك</string>
+    <string name="nj_week_empty">لم تنزّل أو تستمع إلى شيء هذا الأسبوع بعد – لنبدأ! 🙂</string>
+    <string name="nj_week_year">سنتك كاملة</string>
+    <string name="nj_shortcuts_edit">✏️ تخصيص</string>
+    <string name="nj_shortcuts_pick">اختر حتى 4 اختصارات</string>
+    <string name="nj_shortcuts_pick_desc">تظهر في الصفحة الرئيسية. اضغط مطوّلاً على أي اختصار لتغييرها.</string>
 </resources>

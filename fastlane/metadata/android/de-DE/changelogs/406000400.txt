@@ -1,0 +1,4 @@
+• Himmelskarte oben auf der Startseite: Begrüßung nach Tageszeit, bewegte Sonne/Mond, kluge Hinweise (kopierter Link, Downloads, Fehlgeschlagene erneut)
+• Begrüßung antippen zeigt deine Woche
+• Abkürzungen selbst wählen
+• Namen nicht mehr abgeschnitten, saubere Titel

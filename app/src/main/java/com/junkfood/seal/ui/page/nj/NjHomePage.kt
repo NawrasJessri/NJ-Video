@@ -194,31 +194,22 @@ fun NjHomePage(
                 .padding(top = 10.dp, bottom = bottomPadding + 12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        // Kopfzeile: Foto, Name, Update-Hinweis
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            NjAvatar(
-                size = 52.dp,
-                modifier =
-                    Modifier.border(2.dp, GlassPalette.Gold, RoundedCornerShape(50))
-                        .clip(RoundedCornerShape(50))
-                        .clickable { onOpenRoute(com.junkfood.seal.ui.common.Route.NJ_ABOUT) },
-            )
-            Spacer(Modifier.size(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    stringResource(R.string.app_name),
-                    color = c.ink,
-                    fontSize = 21.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                )
-                Text(
-                    stringResource(R.string.nj_author),
-                    color = c.inkSoft,
-                    fontSize = 12.5.sp,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
-        }
+        // 4.6.0 (Entwurf „أ · بطاقة السماء“): Begrüßung oben – Foto, Tageszeit-Himmel, kluge Chips
+        NjSkyCard(
+            downloader = downloader,
+            clipboardUrl = clipboardUrl,
+            onPasteClip = {
+                clipboardUrl?.let { text = it }
+                fromShare = false
+                clipboardUrl = null
+            },
+            onDismissClip = {
+                dismissedClip = clipboardUrl.orEmpty()
+                clipboardUrl = null
+            },
+            onOpenDownloads = onOpenDownloads,
+            onOpenRoute = onOpenRoute,
+        )
 
         // 3.4.0: Begrüßung + Anlass – seit 4.5.0 weiter unten (Signature Edition: Link einfügen zuerst)
 
@@ -335,7 +326,7 @@ fun NjHomePage(
                 }
 
                 AnimatedVisibility(
-                    visible = clipboardUrl != null,
+                    visible = false, // 4.6.0: als goldener Chip in der Himmelskarte
                     enter = fadeIn() + expandVertically(),
                     exit = fadeOut() + shrinkVertically(),
                 ) {
@@ -694,7 +685,6 @@ fun NjHomePage(
         NjHomeShortcuts(onOpenRoute)
 
         // 4.3.0: „لك“ – Begrüßung, Willkommen zurück, Wochenrückblick, Lied des Tages
-        NjGreetingBar()
         NjPersonalCards()
         Spacer(Modifier.height(4.dp))
     }

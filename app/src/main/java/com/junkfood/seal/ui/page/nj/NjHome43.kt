@@ -112,7 +112,7 @@ fun NjRecentStrip() {
                         ) { Icon(Icons.Outlined.PlayArrow, null, tint = Color.White, modifier = Modifier.size(18.dp)) }
                     }
                     Text(
-                        info.videoTitle, color = c.ink, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
+                        NjTitle.clean(info.videoTitle), color = c.ink, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
                         overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 3.dp, vertical = 3.dp),
                     )
                 }
@@ -233,17 +233,17 @@ internal fun NjForYouTitle() = NjHomeTitle(stringResource(R.string.nj_for_you))
 /** 4.5.0: vier Abkürzungen auf der Startseite (Signature Edition) – alle weiteren im Tab „الأدوات“. */
 @Composable
 fun NjHomeShortcuts(onOpenRoute: (String) -> Unit) {
-    val context = LocalContext.current
     var studio by remember { mutableStateOf(false) }
-    val tiles =
-        remember {
-            listOf(
-                NjSmartTile(Icons.Outlined.ChatBubbleOutline, GlassTint.Green, R.string.nj_tab_status, R.string.nj_tile_status_sub) { onOpenRoute(Route.NJ_STATUS) },
-                NjSmartTile(Icons.Outlined.MenuBook, GlassTint.Violet, R.string.nj_tile_stories, R.string.nj_tile_stories_sub) { NjFbStoriesActivity.open(context) },
-                NjSmartTile(Icons.Outlined.MovieFilter, GlassTint.Gold, R.string.nj_tile_studio, R.string.nj_tile_studio_sub) { studio = true },
-                NjSmartTile(Icons.Outlined.Lock, GlassTint.Navy, R.string.nj_vault_short, R.string.nj_tile_vault_sub) { onOpenRoute(Route.NJ_VAULT) },
-            )
-        }
-    NjTileGrid(tiles, columns = 4)
+    var edit by remember { mutableStateOf(false) }
+    // 4.6.0: vom Nutzer wählbar (lange drücken oder „تخصيص“)
+    var ids by remember { mutableStateOf(NjShortcutPrefs.ids()) }
+    val pool = njShortcutPool(onOpenRoute) { studio = true }
+    NjTileGrid(ids.mapNotNull { pool[it] }, columns = 4, onLongClick = { edit = true })
+    Text(
+        stringResource(R.string.nj_shortcuts_edit),
+        color = GlassPalette.Teal, fontSize = 12.5.sp, fontWeight = FontWeight.Bold,
+        modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { edit = true }.padding(horizontal = 6.dp, vertical = 2.dp),
+    )
     if (studio) NjStudioPicker { studio = false }
+    if (edit) NjShortcutPicker(pool, onDismiss = { edit = false }) { ids = it; edit = false }
 }

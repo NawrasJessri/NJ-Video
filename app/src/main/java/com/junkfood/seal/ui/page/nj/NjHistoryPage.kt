@@ -484,7 +484,7 @@ fun NjMediaItem(
             }
             Column(Modifier.weight(1f)) {
                 Text(
-                    info.videoTitle,
+                    NjTitle.clean(info.videoTitle),
                     color = c.ink,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,

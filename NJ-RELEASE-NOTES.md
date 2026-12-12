@@ -1,3 +1,15 @@
+## NJ Video 4.6.0
+
+**Himmelskarte** (Nutzer wählte Entwurf „أ · بطاقة السماء“ + alle vier Zusätze; Begrüßung stand unten)
+
+- `NjSky.kt`: `NjSkyCard` ganz oben (ersetzt Kopfzeile + `NjGreetingBar` unten): Verlauf nach Tageszeit (`NjSkyPhase` Morgenröte/Tag/Abendrot/Nacht), pulsierende Sonne + ziehende Wolken bzw. Mond + funkelnde Sterne (Canvas, Endlos-Animation), Datum oder Anlass, Foto öffnet „Über“
+- Chips nur bei Bedarf: kopierter Link (golden, antippen = einfügen, lange drücken = ausblenden – ersetzt die alte Hinweis-Karte), laufende Downloads, fehlgeschlagene → alle neu starten (`DownloaderV2.restart`), Name eintragen, „Deine Woche“
+- Antippen → `NjWeekDialog` (Wochenrückblick jederzeit) mit Sprung zum Jahresrückblick
+- `NjShortcutPrefs` + `NjShortcutPicker`: bis zu 4 Abkürzungen aus 10 wählbar (lange drücken oder „✏️ تخصيص“), `NjTileGrid(onLongClick)`
+- `NjAutoText`: Kachelnamen werden verkleinert statt abgeschnitten („الاستو…“)
+- `NjTitle.clean`: Zähler wie „540K views · 12K reactions |“ aus Titeln (Startseite, Verlauf)
+- Test `Nj460Test`
+
 ## NJ Video 4.5.2
 
 **Letzte Zeilen unter der Leiste** (Nutzer-Screenshots: Einstellungen „حول ومساعدة“, Meine Dateien, Werkzeuge abgeschnitten)

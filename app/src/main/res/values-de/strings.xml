@@ -605,8 +605,11 @@
     <string name="nj_backup_restored">Wiederhergestellt (%1$d neue Einträge)</string>
     <string name="nj_backup_failed">Sicherungsdatei konnte nicht verarbeitet werden</string>
     <string name="nj_whats_new_title">Neu in Version %1$s</string>
-    <string name="nj_whats_new_body">• 📐 Behoben: Die letzten Zeilen in Einstellungen, Meine Dateien, Werkzeuge und Meine Musik lagen unter der unteren Leiste – der Abstand passt sich jetzt an Handy und Schriftgröße an
-• 🔄 Update-Suche repariert: keine falsche Meldung „neueste Version“ mehr; schlägt die Suche fehl, wird die neueste Version im Browser geladen</string>
+    <string name="nj_whats_new_body">• 🌅 Neue Himmelskarte oben auf der Startseite: Begrüßung nach Tageszeit mit bewegter Sonne oder Mond, heutiges Datum und kluge Hinweise (kopierter Link, laufende Downloads, fehlgeschlagene → alle erneut, Anlässe)
+• 🗓 Begrüßung antippen zeigt deine Woche
+• ✏️ Abkürzungen der Startseite selbst wählen (lange drücken oder „Anpassen“)
+• 🔤 Namen werden nicht mehr abgeschnitten (z. B. „Studio“)
+• 🧹 Saubere Titel – kein „540K views · …“ mehr</string>
     <string name="nj_whats_new_greeting">Mit herzlichen Grüßen vom Entwickler</string>
     <string name="nj_whats_new_ok">Los geht\'s</string>
     <string name="nj_about_dev">Idee &amp; Entwicklung</string>
@@ -1388,4 +1391,16 @@
     <string name="nj_all_tools">Alle Werkzeuge</string>
     <string name="nj_vault_short">Tresor</string>
     <string name="nj_update_check_failed">Update-Suche fehlgeschlagen – die neueste Version wird im Browser geladen</string>
+    <string name="nj_sky_clip">📋 Kopierter Link – jetzt laden</string>
+    <string name="nj_sky_clip_many">📋 %1$d kopierte Links – laden</string>
+    <string name="nj_sky_running">⬇ %1$d werden geladen</string>
+    <string name="nj_sky_failed">⚠️ %1$d fehlgeschlagen – erneut</string>
+    <string name="nj_sky_retried">%1$d Downloads werden erneut versucht</string>
+    <string name="nj_sky_week">🗓 Deine Woche</string>
+    <string name="nj_sky_name">✏️ Namen eintragen</string>
+    <string name="nj_week_empty">Diese Woche noch nichts geladen oder gehört – los geht\'s! 🙂</string>
+    <string name="nj_week_year">Dein ganzes Jahr</string>
+    <string name="nj_shortcuts_edit">✏️ Anpassen</string>
+    <string name="nj_shortcuts_pick">Bis zu 4 Abkürzungen wählen</string>
+    <string name="nj_shortcuts_pick_desc">Sie erscheinen auf der Startseite. Lange auf eine Abkürzung drücken, um sie zu ändern.</string>
 </resources>

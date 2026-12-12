@@ -123,23 +123,21 @@ fun NjToolsPage(bottomPadding: Dp, onOpenRoute: (String) -> Unit) {
 
 /** Kacheln im Raster (Standard 3 pro Reihe) – gemeinsam für Startseite und Werkzeuge. */
 @Composable
-fun NjTileGrid(tiles: List<NjSmartTile>, columns: Int = 3) {
+fun NjTileGrid(tiles: List<NjSmartTile>, columns: Int = 3, onLongClick: (() -> Unit)? = null) {
     val c = LocalGlassColors.current
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         tiles.chunked(columns).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 row.forEach { t ->
-                    GlassCard(Modifier.weight(1f), shape = RoundedCornerShape(22.dp), onClick = t.onClick) {
+                    GlassCard(Modifier.weight(1f), shape = RoundedCornerShape(22.dp), onClick = t.onClick, onLongClick = onLongClick) {
                         Column(
                             Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 12.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             GlassIcon(t.icon, t.tint, size = 42.dp)
-                            Text(
-                                stringResource(t.title), color = c.ink, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold,
-                                textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            )
+                            // 4.6.0: Schrift passt sich an, statt den Namen abzuschneiden („الاستو…“)
+                            NjAutoText(stringResource(t.title), c.ink, 13.sp, textAlign = TextAlign.Center, minSize = 9.sp)
                             if (columns <= 3)
                                 Text(
                                     stringResource(t.sub), color = c.inkSoft, fontSize = 10.5.sp, lineHeight = 13.sp,
