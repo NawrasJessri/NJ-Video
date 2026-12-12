@@ -5,6 +5,10 @@
 - Portable (ohne Installation, ZIP entpacken und „NJ Video.exe“ starten): https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Portable.zip
 - Browser-Erweiterung für Chrome/Edge: https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Browser-Extension.zip
 
+### Neu in 1.10
+- **NJ Signature Edition** (wie Android 4.5): dunkler Modus in Nachtblau `#0B1526`/`#13284A` mit Champagner-Gold `#F2C66D`, heller Modus mit klarerem Glas
+- Goldene Schaltflächen mit dunkelblauer Schrift (Kontrast nach WCAG), kein Violett mehr
+
 ### Neu in 1.9
 - **Liedtext im Player**: synchron (LRCLIB oder .lrc neben der Datei), aktuelle Zeile golden, Zeile anklicken springt dorthin (`nj_lyrics`)
 - **Abgleichen & laden**: Spotify-/Deezer-/Anghami-/Apple-Music-Link → Titel und Künstler lesen (`nj_match`, Deezer-API bzw. Seiten-Vorschau) → als MP3 von YouTube laden (`ytsearch1:`)

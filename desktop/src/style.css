@@ -1,16 +1,18 @@
-/* NJ Video für Windows – Glas-Design (wie die Android-App) */
+/* NJ Video für Windows – NJ Signature Edition (hell: Glas „ج“, dunkel: Signature Dark „أ“) */
 @font-face{font-family:Cairo;src:url(assets/cairo.ttf);font-weight:100 900}
 :root{
   --bg1:#dbe9ff;--bg2:#f7e7d2;--bg3:#cfeee9;
-  --glass:rgba(255,255,255,.58);--glass2:rgba(255,255,255,.82);--stroke:rgba(255,255,255,.85);
-  --ink:#12223b;--soft:#4f5d75;--chip:rgba(15,42,74,.07);--shadow:0 12px 32px rgba(15,42,74,.14);
+  --glass:rgba(255,255,255,.70);--glass2:rgba(255,255,255,.86);--stroke:rgba(255,255,255,.85);
+  --ink:#12223b;--soft:#475569;--chip:rgba(15,42,74,.07);--shadow:0 12px 32px rgba(15,42,74,.14);
   --gold:#d9a441;--teal:#2bb3a9;--navy:#0F2A4A;--side:rgba(255,255,255,.45);
+  --goldbg:linear-gradient(135deg,#f6cf72,#d9a441);--onGold:#0F2A4A;--primary:linear-gradient(135deg,#2f6fe0,#0F2A4A);
   color-scheme:light;
 }
 :root.dark{
-  --bg1:#0b1d36;--bg2:#1c1340;--bg3:#06343a;
-  --glass:rgba(255,255,255,.08);--glass2:rgba(27,38,64,.96);--stroke:rgba(255,255,255,.16);
-  --ink:#f1f4fa;--soft:#a9b6cc;--chip:rgba(255,255,255,.08);--shadow:0 12px 32px rgba(0,0,0,.45);--side:rgba(10,18,36,.45);
+  --bg1:#0B1526;--bg2:#13284A;--bg3:#0A1A2E;
+  --glass:rgba(20,36,58,.72);--glass2:rgba(26,44,70,.96);--stroke:rgba(255,255,255,.10);
+  --ink:#f1f4fa;--soft:#a9b6cc;--chip:rgba(255,255,255,.07);--shadow:0 14px 36px rgba(0,0,0,.55);--side:rgba(8,16,30,.55);
+  --gold:#F2C66D;--goldbg:linear-gradient(135deg,#F8DC98,#F2C66D);--primary:linear-gradient(135deg,#4A86F0,#1D4E9E);
   color-scheme:dark;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -20,7 +22,7 @@ body{font-family:Cairo,"Segoe UI",Tahoma,sans-serif;color:var(--ink);font-size:1
 body::before,body::after{content:"";position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0}
 body::before{width:420px;height:420px;background:#f3cf7a;opacity:.35;top:-140px;inset-inline-end:-120px}
 body::after{width:480px;height:480px;background:var(--teal);opacity:.28;bottom:-200px;inset-inline-start:120px}
-:root.dark body::before{opacity:.18}:root.dark body::after{opacity:.2}
+:root.dark body::before{background:#F2C66D;opacity:.10}:root.dark body::after{background:#2B6FD6;opacity:.16}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 input,textarea{font:inherit;color:inherit}
 svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -38,7 +40,7 @@ small{display:block;color:var(--soft);font-size:12.5px;font-weight:600}
 nav{display:flex;flex-direction:column;gap:6px}
 .nav{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:16px;font-weight:700;color:var(--soft);transition:.15s}
 .nav:hover{background:var(--chip);color:var(--ink)}
-.nav.on{background:linear-gradient(135deg,#f6cf72,#d48a1c);color:#fff;box-shadow:0 8px 18px rgba(212,138,28,.35)}
+.nav.on{background:var(--goldbg);color:var(--onGold);box-shadow:0 8px 18px rgba(217,164,65,.35)}
 .count{margin-inline-start:auto;background:var(--teal);color:#fff;border-radius:10px;font-size:12px;padding:0 8px}
 .dev{margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px;border-radius:18px;background:var(--chip)}
 .dev img{width:46px;height:46px;border-radius:50%;border:2px solid var(--gold);object-fit:cover}
@@ -62,7 +64,7 @@ h3{font-size:14px;color:var(--soft);font-weight:800;margin:18px 6px 8px}
 .gi.sm{width:38px;height:38px;border-radius:12px}.gi.sm svg{width:19px;height:19px}
 .gi.lg{width:64px;height:64px;border-radius:20px}.gi.lg svg{width:30px;height:30px}
 .g-blue{background:linear-gradient(145deg,#5aa9ff,#1f5fd1)}.g-gold{background:linear-gradient(145deg,#f6cf72,#d48a1c)}
-.g-teal{background:linear-gradient(145deg,#48d6c5,#128a86)}.g-violet{background:linear-gradient(145deg,#b49bff,#6a4fe0)}
+.g-teal{background:linear-gradient(145deg,#48d6c5,#128a86)}.g-violet{background:linear-gradient(145deg,#7fa6e6,#2d4f86)}
 .g-navy{background:linear-gradient(145deg,#4c74a8,#0F2A4A)}.g-rose{background:linear-gradient(145deg,#ff8fa8,#e0426b)}
 .g-slate{background:linear-gradient(145deg,#a3b0c4,#5c6b84)}
 
@@ -115,7 +117,7 @@ h3{font-size:14px;color:var(--soft);font-weight:800;margin:18px 6px 8px}
 .tabs{display:flex;gap:8px;margin-bottom:6px}
 .tabs button{flex:1;padding:9px;border-radius:14px;background:var(--chip);font-weight:800}
 .tabs button.on{background:var(--navy);color:#fff}
-:root.dark .tabs button.on{background:#f1f4fa;color:var(--navy)}
+:root.dark .tabs button.on{background:var(--gold);color:var(--navy)}
 
 /* Einstellungen */
 .cols{display:grid;grid-template-columns:1.2fr 1fr;gap:22px}
@@ -127,7 +129,7 @@ h3{font-size:14px;color:var(--soft);font-weight:800;margin:18px 6px 8px}
 .seg{display:flex;background:var(--chip);border-radius:12px;padding:3px;margin-inline-start:auto}
 .seg button{padding:5px 12px;border-radius:10px;font-weight:700;font-size:13.5px}
 .seg button.on{background:var(--navy);color:#fff}
-:root.dark .seg button.on{background:#f1f4fa;color:var(--navy)}
+:root.dark .seg button.on{background:var(--gold);color:var(--navy)}
 .sw{position:relative;display:inline-block;width:46px;height:26px;flex:none}
 .sw input{opacity:0;width:0;height:0}
 .sw i{position:absolute;inset:0;border-radius:26px;background:rgba(127,140,160,.4);transition:.2s}
@@ -153,7 +155,7 @@ h3{font-size:14px;color:var(--soft);font-weight:800;margin:18px 6px 8px}
 .choices button.on{border-color:var(--gold);background:rgba(217,164,65,.2)}
 .opt{background:var(--chip);cursor:pointer}
 .sheetBtns{display:flex;gap:10px}
-.primary{flex:1;padding:14px;border-radius:18px;color:#fff;font-weight:800;font-size:17px;background:linear-gradient(135deg,#2f6fe0,#0F2A4A);box-shadow:0 10px 20px rgba(15,42,74,.3)}
+.primary{flex:1;padding:14px;border-radius:18px;color:#fff;font-weight:800;font-size:17px;background:var(--primary);box-shadow:0 10px 20px rgba(15,42,74,.3)}
 .primary:hover{filter:brightness(1.08)}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:30;padding:10px 20px;border-radius:16px;background:var(--navy);color:#fff;font-weight:700;box-shadow:var(--shadow)}
 .greet{display:flex;align-items:center;gap:12px}
@@ -310,3 +312,11 @@ main{padding-bottom:110px}
 .lyrics p{margin:8px 0;font-size:17px;line-height:1.55;opacity:.45;transition:opacity .3s,transform .3s,color .3s;cursor:pointer}
 .lyrics p.on{opacity:1;font-weight:800;transform:scale(1.06);color:#D9A441}
 .lyrics.plain p{opacity:.9;cursor:default}
+
+/* NJ Signature Edition: auf Gold marineblauer Text (WCAG), dunkles Gold-Blau-Design */
+.big.g-gold{color:var(--onGold)}.big.g-gold small{color:rgba(15,42,74,.78)}
+.big.g-gold .bi{background:rgba(255,255,255,.35);border-color:rgba(255,255,255,.6)}
+:root.dark .big.g-gold{background:linear-gradient(145deg,#F8DC98,#E2AE4E)}
+:root.dark .big.g-blue{background:linear-gradient(145deg,#4A86F0,#1D4E9E)}
+:root.dark .dev{background:rgba(242,198,109,.08);border:1px solid rgba(242,198,109,.22)}
+:root.dark .glass{box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.06)}

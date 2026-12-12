@@ -821,3 +821,20 @@ Object.assign(window.NJ_I18N.en, {
   whats_new_body: '• 🎤 Lyrics in the player: synced, the current line lights up – click a line to jump there\n• 🎯 “Match & download”: paste a song link from Spotify, Deezer, Anghami or Apple Music – the program finds it and downloads it as MP3\n• A .lrc file next to the song is used automatically',
   whats_new_hl: '🎤|Lyrics|Synced with the song\n🎯|Match & download|Spotify · Anghami · Deezer\n🔒|Privacy|Everything stays on your PC',
 });
+
+// 1.10.0 – NJ Signature Edition
+Object.assign(window.NJ_I18N.ar, {
+  wn_sub: 'الإصدار 1.10.0:',
+  whats_new_body: '• ✨ تصميم NJ Signature الجديد، مثل تطبيق أندرويد 4.5\n• 🌙 وضع داكن أرقى: أزرق ليلي عميق مع ذهبي شمبانيا\n• ☀️ وضع فاتح بزجاج أوضح ونصوص أسهل للقراءة\n• الأزرار الذهبية بنص كحلي لقراءة أوضح',
+  whats_new_hl: '✨|تصميم جديد|NJ Signature\n🌙|الوضع الداكن|كحلي وذهبي\n☀️|الوضع الفاتح|زجاج أوضح',
+});
+Object.assign(window.NJ_I18N.de, {
+  wn_sub: 'Version 1.10.0:',
+  whats_new_body: '• ✨ Neues Design „NJ Signature“ – wie die Android-App 4.5\n• 🌙 Edlerer dunkler Modus: tiefes Nachtblau mit Champagner-Gold\n• ☀️ Heller Modus mit klarerem Glas und besser lesbaren Texten\n• Goldene Schaltflächen mit dunkelblauer Schrift für besseren Kontrast',
+  whats_new_hl: '✨|Neues Design|NJ Signature\n🌙|Dunkler Modus|Nachtblau & Gold\n☀️|Heller Modus|Klareres Glas',
+});
+Object.assign(window.NJ_I18N.en, {
+  wn_sub: 'Version 1.10.0:',
+  whats_new_body: '• ✨ New “NJ Signature” design – like the Android app 4.5\n• 🌙 A more elegant dark mode: deep night blue with champagne gold\n• ☀️ Light mode with clearer glass and easier-to-read text\n• Gold buttons with navy text for better contrast',
+  whats_new_hl: '✨|New design|NJ Signature\n🌙|Dark mode|Night blue & gold\n☀️|Light mode|Clearer glass',
+});

@@ -223,7 +223,8 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 - Vorschläge aus ChatGPT (Master-Prompt des Nutzers, Prompt-Datei `tools/ideen/chatgpt-prompt-identitaet.md`): Nutzer wählte hell = „ج“ (Glas verbessert), dunkel = „أ“ Signature Dark (`#0B1526`/`#13284A`, Champagner `#F2C66D`), neue Leiste الرئيسية · ملفاتي · الأدوات · موسيقاي · الإعدادات.
 - Tab „الأدوات“ `NjToolsPage.kt` (Route `NJ_TOOLS`, `NjTileGrid`), Status nur noch als Seite mit Zurück-Taste (`NjStatusPage(onBack)`), Startseite: `NjHomeShortcuts` (4) + „كل الأدوات“, Begrüßung unten.
 - `GlassPrimaryButton`: auf Gold marineblauer Text (WCAG), im Dunkeln Champagner-Gold/helleres Blau. Vorschau `NjHome43ShotTest` (home45/tools45).
-- Offen aus dem ChatGPT-Plan (nicht umgesetzt, erst nach Rückfrage): Easy Mode, A–B-Wiederholung, Reduzierte Bewegung, anpassbare Abkürzungen, Website/Windows-Angleichung.
+- Offen aus dem ChatGPT-Plan (nicht umgesetzt, erst nach Rückfrage): Easy Mode, A–B-Wiederholung, Reduzierte Bewegung, anpassbare Abkürzungen.
+- Website + Windows 1.10.0 ebenfalls Signature: Website dunkel Nachtblau/Champagner (Standard), hell Glas „ج“ – folgt `prefers-color-scheme`, Knopf 🌙/☀️ in der Kopfzeile (`data-theme`, localStorage `nj_site_theme`); Farben nur über Variablen in `:root`. Windows: `:root.dark`-Token in `style.css`, Gold mit marineblauer Schrift (`--onGold`), kein Violett.
 
 ## Seit 4.3.1
 - Story-Browser (`NjFbStories.kt`): `FIT_JS` ordnet die Story-Liste `/stories/` in zwei Spalten in Bildschirmbreite (Computer-Version schnitt Reihen ab), `CUT_JS` → einmalig automatisch zur Handy-Version,
