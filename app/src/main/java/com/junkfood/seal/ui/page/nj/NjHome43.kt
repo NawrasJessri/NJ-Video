@@ -105,7 +105,7 @@ fun NjRecentStrip() {
                     Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).clickable { NjBus.playerItem.value = info.videoPath to info.videoTitle },
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        NjThumb(info, Modifier.fillMaxWidth().height(62.dp))
+                        NjGridThumb(info)
                         Box(
                             Modifier.size(28.dp).clip(CircleShape).background(Color.Black.copy(alpha = .45f)),
                             contentAlignment = Alignment.Center,
@@ -228,3 +228,22 @@ internal fun njMatchFromClipboard(clip: String?, onLink: (String) -> Unit, conte
 /** Rahmen für „لك“ (Lied des Tages, Wochenrückblick, Willkommen zurück). */
 @Composable
 internal fun NjForYouTitle() = NjHomeTitle(stringResource(R.string.nj_for_you))
+
+
+/** 4.5.0: vier Abkürzungen auf der Startseite (Signature Edition) – alle weiteren im Tab „الأدوات“. */
+@Composable
+fun NjHomeShortcuts(onOpenRoute: (String) -> Unit) {
+    val context = LocalContext.current
+    var studio by remember { mutableStateOf(false) }
+    val tiles =
+        remember {
+            listOf(
+                NjSmartTile(Icons.Outlined.ChatBubbleOutline, GlassTint.Green, R.string.nj_tab_status, R.string.nj_tile_status_sub) { onOpenRoute(Route.NJ_STATUS) },
+                NjSmartTile(Icons.Outlined.MenuBook, GlassTint.Violet, R.string.nj_tile_stories, R.string.nj_tile_stories_sub) { NjFbStoriesActivity.open(context) },
+                NjSmartTile(Icons.Outlined.MovieFilter, GlassTint.Gold, R.string.nj_tile_studio, R.string.nj_tile_studio_sub) { studio = true },
+                NjSmartTile(Icons.Outlined.Lock, GlassTint.Navy, R.string.nj_vault_short, R.string.nj_tile_vault_sub) { onOpenRoute(Route.NJ_VAULT) },
+            )
+        }
+    NjTileGrid(tiles, columns = 4)
+    if (studio) NjStudioPicker { studio = false }
+}

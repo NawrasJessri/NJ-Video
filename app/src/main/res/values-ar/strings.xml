@@ -451,7 +451,7 @@
     <string name="issue_tracker">متتبع المشكلة</string>
     <string name="issue_tracker_hint">هل واجهت خطًأ؟ قبل الإبلاغ عن مشكلة جديدة، يرجى البحث في أداة تتبع المشاكل لدينا. لقد عولجت العديد من المشاكل الشائعة وتوثيقها بالفعل هناك.</string>
     <string name="media_info">معلومات الوسائط</string>
-    <string name="nj_author">إعداد: نورس جسري</string>
+    <string name="nj_author">تطوير نورس جسري</string>
     <string name="nj_hint">شارك رابط الفيديو مع NJ Video من أي تطبيق، أو الصقه هنا.</string>
     <string name="nj_tab_home">الرئيسية</string>
     <string name="nj_tab_downloads">التنزيلات</string>
@@ -1387,4 +1387,18 @@
     <string name="nj_q_saver">موفّر</string>
     <string name="nj_q_2k">دقة عالية جداً</string>
     <string name="nj_q_4k">أعلى دقة</string>
+    <string name="nj_tab_myfiles">ملفاتي</string>
+    <string name="nj_tab_tools">الأدوات</string>
+    <string name="nj_tools_sub">كل ما تحتاجه بعد التنزيل</string>
+    <string name="nj_tools_save">احفظ من التطبيقات</string>
+    <string name="nj_tools_make">اصنع وعدّل</string>
+    <string name="nj_tools_keep">نظّم واحمِ</string>
+    <string name="nj_tools_fb_sub">قصص فيسبوك</string>
+    <string name="nj_tools_ig_sub">القصص والمميزة</string>
+    <string name="nj_tools_fav_sub">قوائمك المحفوظة</string>
+    <string name="nj_tools_clean_sub">وفّر المساحة بأمان</string>
+    <string name="nj_tools_storage_sub">المستخدم والمتاح</string>
+    <string name="nj_shortcuts">اختصارات</string>
+    <string name="nj_all_tools">كل الأدوات</string>
+    <string name="nj_vault_short">الخزنة</string>
 </resources>

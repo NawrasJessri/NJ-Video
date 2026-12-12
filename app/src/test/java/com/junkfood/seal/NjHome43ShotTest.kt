@@ -17,6 +17,8 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.HomeRepairService
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.runtime.Composable
@@ -80,9 +82,9 @@ class NjHome43ShotTest {
                         items =
                             listOf(
                                 GlassNavItem(Route.HOME, stringResource(R.string.nj_tab_home), Icons.Outlined.Home),
-                                GlassNavItem(Route.NJ_DOWNLOADS, stringResource(R.string.nj_tab_downloads), Icons.Outlined.Download),
-                                GlassNavItem(Route.NJ_STATUS, stringResource(R.string.nj_tab_status), Icons.Outlined.ChatBubbleOutline),
-                                GlassNavItem(Route.NJ_LIBRARY, stringResource(R.string.nj_tab_mylists), Icons.Outlined.LibraryMusic),
+                                GlassNavItem(Route.NJ_DOWNLOADS, stringResource(R.string.nj_tab_myfiles), Icons.Outlined.Folder),
+                                GlassNavItem(Route.NJ_TOOLS, stringResource(R.string.nj_tab_tools), Icons.Outlined.HomeRepairService),
+                                GlassNavItem(Route.NJ_LIBRARY, stringResource(R.string.nj_tile_music), Icons.Outlined.Headphones),
                                 GlassNavItem(Route.NJ_SETTINGS, stringResource(R.string.nj_tab_settings), Icons.Outlined.Settings),
                             ),
                         currentRoute = tab,
@@ -157,6 +159,9 @@ class NjHome43ShotTest {
                             }
                         }
                     }
+                    2 -> Frame(dark.value, Route.NJ_TOOLS) {
+                        com.junkfood.seal.ui.page.nj.NjToolsPage(bottomPadding = 100.dp, onOpenRoute = {})
+                    }
                     else -> {}
                 }
             }
@@ -164,7 +169,7 @@ class NjHome43ShotTest {
         rule.mainClock.autoAdvance = false
         for (d in listOf(false, true)) {
             val mode = if (d) "dark" else "light"
-            for ((i, name) in listOf("home43", "settings43").withIndex()) {
+            for ((i, name) in listOf("home45", "settings45", "tools45").withIndex()) {
                 rule.runOnUiThread {
                     dark.value = d
                     page.intValue = i

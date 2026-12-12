@@ -40,6 +40,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Headphones
+import androidx.compose.material.icons.outlined.HomeRepairService
+import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.LibraryMusic
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.outlined.Settings
@@ -110,7 +113,7 @@ import org.koin.androidx.compose.koinViewModel
 private const val TAG = "HomeEntry"
 
 private val TopDestinations =
-    listOf(Route.HOME, Route.NJ_DOWNLOADS, Route.NJ_STATUS, Route.NJ_SETTINGS)
+    listOf(Route.HOME, Route.NJ_DOWNLOADS, Route.NJ_TOOLS, Route.NJ_LIBRARY, Route.NJ_SETTINGS)
 
 @Composable
 fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
@@ -163,19 +166,18 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
             GlassNavItem(Route.HOME, stringResource(R.string.nj_tab_home), Icons.Outlined.Home),
             GlassNavItem(
                 Route.NJ_DOWNLOADS,
-                stringResource(R.string.nj_tab_downloads),
-                Icons.Outlined.Download,
+                stringResource(R.string.nj_tab_myfiles),
+                Icons.Outlined.Folder,
             ),
             GlassNavItem(
-                Route.NJ_STATUS,
-                stringResource(R.string.nj_tab_status),
-                Icons.Outlined.ChatBubbleOutline,
+                Route.NJ_TOOLS,
+                stringResource(R.string.nj_tab_tools),
+                Icons.Outlined.HomeRepairService,
             ),
-
             GlassNavItem(
                 Route.NJ_LIBRARY,
-                stringResource(R.string.nj_tab_mylists),
-                Icons.Outlined.LibraryMusic,
+                stringResource(R.string.nj_tile_music),
+                Icons.Outlined.Headphones,
             ),
             GlassNavItem(
                 Route.NJ_SETTINGS,
@@ -201,7 +203,7 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
     val openStatus by NjBus.openStatus.collectAsStateWithLifecycle()
     LaunchedEffect(openStatus) {
         if (openStatus) {
-            navigateTab(Route.NJ_STATUS)
+            navController.navigate(Route.NJ_STATUS) { launchSingleTop = true }
             NjBus.openStatus.value = false
         }
     }
@@ -252,7 +254,10 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
                 )
             }
             animatedComposable(Route.NJ_STATUS) {
-                com.junkfood.seal.ui.page.nj.NjStatusPage(bottomPadding = barPadding)
+                com.junkfood.seal.ui.page.nj.NjStatusPage(bottomPadding = 24.dp, onBack = onNavigateBack)
+            }
+            animatedComposable(Route.NJ_TOOLS) {
+                com.junkfood.seal.ui.page.nj.NjToolsPage(bottomPadding = barPadding, onOpenRoute = { navController.navigate(it) { launchSingleTop = true } })
             }
             animatedComposable(Route.NJ_LIBRARY) {
                 com.junkfood.seal.ui.page.nj.NjLibraryPage(bottomPadding = barPadding, onOpenPlayer = openPlayer, onOpenRecap = { navController.navigate(Route.NJ_RECAP) })

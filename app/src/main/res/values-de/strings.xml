@@ -1372,4 +1372,18 @@
     <string name="nj_q_saver">sparsam</string>
     <string name="nj_q_2k">sehr scharf</string>
     <string name="nj_q_4k">ultra</string>
+    <string name="nj_tab_myfiles">Meine Dateien</string>
+    <string name="nj_tab_tools">Werkzeuge</string>
+    <string name="nj_tools_sub">Alles, was du nach dem Laden brauchst</string>
+    <string name="nj_tools_save">Aus Apps speichern</string>
+    <string name="nj_tools_make">Erstellen & bearbeiten</string>
+    <string name="nj_tools_keep">Ordnen & schützen</string>
+    <string name="nj_tools_fb_sub">Facebook-Storys</string>
+    <string name="nj_tools_ig_sub">Storys & Highlights</string>
+    <string name="nj_tools_fav_sub">Deine gespeicherten Listen</string>
+    <string name="nj_tools_clean_sub">Sicher Platz schaffen</string>
+    <string name="nj_tools_storage_sub">Belegter und freier Speicher</string>
+    <string name="nj_shortcuts">Schnellzugriff</string>
+    <string name="nj_all_tools">Alle Werkzeuge</string>
+    <string name="nj_vault_short">Tresor</string>
 </resources>

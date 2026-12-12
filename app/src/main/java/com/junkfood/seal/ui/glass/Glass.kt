@@ -85,28 +85,29 @@ object GlassPalette {
             bg1 = Color(0xFFDBE9FF),
             bg2 = Color(0xFFF7E7D2),
             bg3 = Color(0xFFCFEEE9),
-            glass = Color.White.copy(alpha = .58f),
-            glassStrong = Color.White.copy(alpha = .80f),
+            glass = Color.White.copy(alpha = .70f),
+            glassStrong = Color.White.copy(alpha = .86f),
             stroke = Color.White.copy(alpha = .80f),
             ink = Color(0xFF12223B),
-            inkSoft = Color(0xFF4F5D75),
+            inkSoft = Color(0xFF475569),
             chip = Color(0xFF0F2A4A).copy(alpha = .07f),
             shadow = Color(0xFF0F2A4A).copy(alpha = .22f),
         )
 
+    /** 4.5.0 „Signature Dark“ (Entwurf أ): tiefes Marineblau + Champagner-Gold, ohne Violett. */
     val Dark =
         GlassColors(
             isDark = true,
-            bg1 = Color(0xFF0B1D36),
-            bg2 = Color(0xFF1C1340),
-            bg3 = Color(0xFF06343A),
-            glass = Color.White.copy(alpha = .09f),
-            glassStrong = Color(0xFF1B2640).copy(alpha = .94f),
-            stroke = Color.White.copy(alpha = .16f),
+            bg1 = Color(0xFF0B1526),
+            bg2 = Color(0xFF13284A),
+            bg3 = Color(0xFF0A1A2E),
+            glass = Color(0xFF14243A).copy(alpha = .82f),
+            glassStrong = Color(0xFF1A2C46).copy(alpha = .96f),
+            stroke = Color.White.copy(alpha = .10f),
             ink = Color(0xFFF1F4FA),
             inkSoft = Color(0xFFA9B6CC),
-            chip = Color.White.copy(alpha = .08f),
-            shadow = Color.Black.copy(alpha = .5f),
+            chip = Color.White.copy(alpha = .07f),
+            shadow = Color.Black.copy(alpha = .55f),
         )
 }
 
@@ -357,20 +358,26 @@ fun GlassPrimaryButton(
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(if (pressed) .96f else 1f, label = "btnScale")
     val shape = RoundedCornerShape(20.dp)
+    val onTint = if (tint == GlassTint.Gold) GlassPalette.Navy else Color.White
     val label: @Composable (Modifier) -> Unit = { m ->
         // Immer einzeilig – bei wenig Platz/großer Systemschrift wird die Schrift kleiner statt Wörter zu zerreißen (3.3.5)
         androidx.compose.foundation.text.BasicText(
             text,
             modifier = m,
-            style = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = if (stacked) 16.sp else 18.sp, fontWeight = FontWeight.ExtraBold),
+            style = androidx.compose.ui.text.TextStyle(color = onTint, fontSize = if (stacked) 16.sp else 18.sp, fontWeight = FontWeight.ExtraBold),
             maxLines = 1,
             autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = if (stacked) 16.sp else 18.sp, stepSize = 0.5.sp),
         )
     }
     val view = LocalView.current
+    val dark = LocalGlassColors.current.isDark
     val brush =
-        if (tint == GlassTint.Navy) Brush.linearGradient(listOf(Color(0xFF2F6FE0), Color(0xFF0F2A4A)))
-        else Brush.linearGradient(listOf(tint.c1, tint.c2))
+        when {
+            tint == GlassTint.Navy && dark -> Brush.linearGradient(listOf(Color(0xFF4A86F0), Color(0xFF1D4E9E)))
+            tint == GlassTint.Navy -> Brush.linearGradient(listOf(Color(0xFF2F6FE0), Color(0xFF0F2A4A)))
+            tint == GlassTint.Gold && dark -> Brush.linearGradient(listOf(Color(0xFFF8DC98), Color(0xFFF2C66D)))
+            else -> Brush.linearGradient(listOf(tint.c1, tint.c2))
+        }
     val base =
         modifier
             .scale(scale)
@@ -387,7 +394,7 @@ fun GlassPrimaryButton(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             if (icon != null) {
-                Icon(icon, null, tint = Color.White, modifier = Modifier.size(24.dp))
+                Icon(icon, null, tint = onTint, modifier = Modifier.size(24.dp))
                 Spacer(Modifier.height(4.dp))
             }
             label(Modifier)
@@ -398,7 +405,7 @@ fun GlassPrimaryButton(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            Icon(icon, null, tint = Color.White, modifier = Modifier.size(22.dp))
+            Icon(icon, null, tint = onTint, modifier = Modifier.size(22.dp))
             Spacer(Modifier.width(6.dp))
         }
         label(Modifier.weight(1f, fill = false))

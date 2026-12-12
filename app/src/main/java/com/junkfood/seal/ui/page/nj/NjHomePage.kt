@@ -197,8 +197,11 @@ fun NjHomePage(
         // Kopfzeile: Foto, Name, Update-Hinweis
         Row(verticalAlignment = Alignment.CenterVertically) {
             NjAvatar(
-                size = 46.dp,
-                modifier = Modifier.border(2.dp, GlassPalette.Gold, RoundedCornerShape(50)),
+                size = 52.dp,
+                modifier =
+                    Modifier.border(2.dp, GlassPalette.Gold, RoundedCornerShape(50))
+                        .clip(RoundedCornerShape(50))
+                        .clickable { onOpenRoute(com.junkfood.seal.ui.common.Route.NJ_ABOUT) },
             )
             Spacer(Modifier.size(12.dp))
             Column(Modifier.weight(1f)) {
@@ -217,8 +220,7 @@ fun NjHomePage(
             }
         }
 
-        // 3.4.0: Begrüßung + Anlass
-        NjGreetingBar()
+        // 3.4.0: Begrüßung + Anlass – seit 4.5.0 weiter unten (Signature Edition: Link einfügen zuerst)
 
         // Hinweis auf neue Version
         AnimatedVisibility(
@@ -687,13 +689,12 @@ fun NjHomePage(
         NjLiveProgress(downloader, onOpenDownloads)
         NjRecentStrip()
 
-        // 4.3.0: „أدواتك الذكية“ – alle weiteren Funktionen an einem Ort
-        NjHomeTitle(stringResource(R.string.nj_smart_tools))
-        NjSmartTools(onOpenRoute = onOpenRoute, onMatch = {
-            njMatchFromClipboard(runCatching { clipboard.getText()?.text }.getOrNull(), { text = it; fromShare = false; clipboardUrl = null }, context)
-        })
+        // 4.5.0: Abkürzungen – alle Werkzeuge im Tab „الأدوات“
+        NjHomeTitle(stringResource(R.string.nj_shortcuts), stringResource(R.string.nj_all_tools)) { onOpenRoute(com.junkfood.seal.ui.common.Route.NJ_TOOLS) }
+        NjHomeShortcuts(onOpenRoute)
 
-        // 4.3.0: „لك“ – Willkommen zurück, Wochenrückblick, Lied des Tages
+        // 4.3.0: „لك“ – Begrüßung, Willkommen zurück, Wochenrückblick, Lied des Tages
+        NjGreetingBar()
         NjPersonalCards()
         Spacer(Modifier.height(4.dp))
     }

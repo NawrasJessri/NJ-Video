@@ -1377,4 +1377,18 @@
     <string name="nj_q_saver">saver</string>
     <string name="nj_q_2k">very sharp</string>
     <string name="nj_q_4k">ultra</string>
+    <string name="nj_tab_myfiles">My files</string>
+    <string name="nj_tab_tools">Tools</string>
+    <string name="nj_tools_sub">Everything you need after downloading</string>
+    <string name="nj_tools_save">Save from apps</string>
+    <string name="nj_tools_make">Create & edit</string>
+    <string name="nj_tools_keep">Organize & protect</string>
+    <string name="nj_tools_fb_sub">Facebook stories</string>
+    <string name="nj_tools_ig_sub">Stories & highlights</string>
+    <string name="nj_tools_fav_sub">Your saved lists</string>
+    <string name="nj_tools_clean_sub">Free up space safely</string>
+    <string name="nj_tools_storage_sub">Used and free space</string>
+    <string name="nj_shortcuts">Shortcuts</string>
+    <string name="nj_all_tools">All tools</string>
+    <string name="nj_vault_short">Vault</string>
 </resources>
