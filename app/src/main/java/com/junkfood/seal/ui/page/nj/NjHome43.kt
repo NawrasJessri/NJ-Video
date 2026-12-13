@@ -154,10 +154,7 @@ fun NjSmartTools(onOpenRoute: (String) -> Unit, onMatch: () -> Unit) {
                             verticalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             GlassIcon(t.icon, t.tint, size = 42.dp)
-                            Text(
-                                stringResource(t.title), color = c.ink, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold,
-                                textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            )
+                            NjAutoText(stringResource(t.title), c.ink, 13.sp, textAlign = TextAlign.Center, minSize = 8.sp, fallbackLines = 2)
                             Text(
                                 stringResource(t.sub), color = c.inkSoft, fontSize = 10.5.sp, lineHeight = 13.sp,
                                 textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,

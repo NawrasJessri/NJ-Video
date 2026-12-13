@@ -187,7 +187,8 @@ object NjWidgetState {
         } else {
             v.setViewVisibility(R.id.nj_widget_run, android.view.View.GONE)
             v.setViewVisibility(R.id.nj_widget_idle, android.view.View.VISIBLE)
-            v.setTextViewText(R.id.nj_widget_hint, l.getString(R.string.nj_wg_hint))
+            // 4.8.0: statt des Hinweises das Wetter (wenn eingeschaltet und bekannt)
+            v.setTextViewText(R.id.nj_widget_hint, com.junkfood.seal.ui.page.nj.NjWeather.widgetLine(l) ?: l.getString(R.string.nj_wg_hint))
         }
         return v
     }

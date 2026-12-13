@@ -212,6 +212,10 @@
         </receiver>
 
         <receiver
+            android:name=".ui.page.nj.NjWxAlertReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".NjWidgetProvider"
             android:exported="true"
             android:label="@string/nj_widget_title">

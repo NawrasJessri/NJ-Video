@@ -65,7 +65,7 @@ fun NjCatRow(icon: ImageVector, tint: GlassTint, title: Int, summary: String, on
         GlassIcon(icon, tint, size = 40.dp)
         Column(Modifier.weight(1f)) {
             Text(stringResource(title), color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-            Text(summary, color = c.inkSoft, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(summary, color = c.inkSoft, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 16.sp)
         }
         Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = c.inkSoft)
     }

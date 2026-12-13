@@ -204,6 +204,8 @@ fun NjSkyCard(
                 }
             } else ToastUtil.makeToast(context.getString(R.string.nj_wx_denied))
         }
+    var alertState by remember { mutableStateOf(NjWeather.alertState()) }
+    val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
     val (res, _) = remember { NjGreeting.partOfDay() }
     val hello = stringResource(res) + (if (name.isNotEmpty()) stringResource(R.string.nj_greet_name, name) else "")
     val shownWx = forced ?: if (wxOn) wx else null
@@ -235,9 +237,9 @@ fun NjSkyCard(
                     Text(
                         if (occasion != null) "${occasion.emoji}  ${stringResource(occasion.text)}" else mood,
                         color = Color.White.copy(alpha = .92f), fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, lineHeight = 18.sp,
-                        maxLines = 2, overflow = TextOverflow.Ellipsis,
+                        maxLines = 4, overflow = TextOverflow.Ellipsis,
                     )
-                    Text(date, color = Color.White.copy(alpha = .7f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    NjAutoText(date, Color.White.copy(alpha = .7f), 12.sp, minSize = 8.sp, fallbackLines = 2)
                 }
                 Spacer(Modifier.size(8.dp))
                 // Wetter (Entwurf „أ“): Himmel nach echtem Wetter, Temperatur groß, Zustand · Ort
@@ -250,8 +252,9 @@ fun NjSkyCard(
                     if (shownWx != null) {
                         Text("${shownWx.temp}°", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 32.sp)
                         NjAutoText(
-                            stringResource(shownWx.kind.label) + if (shownWx.city.isNotBlank()) " · ${shownWx.city}" else "",
-                            Color.White.copy(alpha = .88f), 11.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, minSize = 8.sp,
+                            stringResource(shownWx.kind.label) + (if (shownWx.city.isNotBlank()) " · ${shownWx.city}" else "") +
+                                (NjWeather.age(shownWx)?.let { " · $it" } ?: ""),
+                            Color.White.copy(alpha = .88f), 11.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, minSize = 8.sp, fallbackLines = 3,
                         )
                     }
                 }
@@ -273,6 +276,14 @@ fun NjSkyCard(
                 if (wxState != "off" && !wxOn)
                     NjSkyChip(stringResource(R.string.nj_wx_enable), onLongClick = { NjWeather.setState("off"); wxState = "off" }) {
                         permLauncher.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION))
+                    }
+                if (wxOn && forced == null && alertState == "")
+                    NjSkyChip(stringResource(R.string.nj_wxa_offer), onLongClick = { NjWeather.setAlert(context, false); alertState = "off" }) {
+                        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+                            androidx.core.content.ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                            notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        NjWeather.setAlert(context, true); alertState = "on"
+                        ToastUtil.makeToast(context.getString(R.string.nj_wxa_on, njAlertTime(NjWeather.alertMinutes())))
                     }
                 if (name.isEmpty()) NjSkyChip(stringResource(R.string.nj_sky_name)) { askName = true }
                 NjSkyChip(stringResource(R.string.nj_sky_week)) { week = true }
@@ -551,3 +562,6 @@ fun NjShortcutPicker(pool: Map<String, NjSmartTile>, onDismiss: () -> Unit, onSa
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
+
+/** „7:30“ aus Minuten seit Mitternacht. */
+fun njAlertTime(m: Int) = "%d:%02d".format(m / 60, m % 60)

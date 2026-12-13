@@ -12,7 +12,7 @@
   (in der Gerätesprache, mit Gruß des Entwicklers „نورس جسري“ / „Nawras Jessri“).
 - Berichte an den Nutzer auf Arabisch.
 - In **allen Designs** (Videos, Plakate, Beiträge) immer das Foto des Nutzers verwenden
-  (`tools/promo-video/photo_hq.png` bzw. `app/src/main/res/drawable-nodpi/nj_profile.png`), Name „نورس جسري“ / „Nawras Jessri“,
+  (`tools/promo-video/photo_hq.png` bzw. `app/src/main/res/drawable-nodpi/nj_profile.webp`), Name „نورس جسري“ / „Nawras Jessri“,
   **keine Berufsbezeichnung**. Weitere Fotos des Nutzers (dauerhaftes Referenzarchiv, frei für Designs zu bearbeiten):
   `tools/promo-video/photos/` (01 Medaille, 02 Plakat nur als Referenz – enthält Berufsbezeichnungen, nicht übernehmen,
   03–10 Alltagsfotos). Foto mit Kind wurde bewusst nicht gespeichert. Plakat: `node tools/promo-video/poster.js <datei>.png 4` (3840×4800).

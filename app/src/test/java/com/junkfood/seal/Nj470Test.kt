@@ -26,6 +26,7 @@ class Nj470Test {
         assertEquals(listOf(15, 16, 17, 18, 19), w.hours.map { it.hour })
         assertEquals(8, w.hours.first().temp)
         assertEquals(false, w.hours[2].day)
+        assertEquals(listOf(14, 15, 16, 17, 18, 19, 20), w.today.map { it.hour })
     }
 
     @Test

@@ -539,6 +539,8 @@ fun GlassBottomBar(
     modifier: Modifier = Modifier,
     onSelect: (String) -> Unit,
 ) {
+    val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+    val barScale = minOf(fontScale, 1.15f) / fontScale
     val c = rememberGlassColors()
     val shape = RoundedCornerShape(30.dp)
     val view = LocalView.current
@@ -596,14 +598,15 @@ fun GlassBottomBar(
                         modifier = Modifier.size(24.dp),
                     )
                 }
-                Text(
+                // 4.8.0: bei großer Schrift verkleinern statt „Meine …“ abzuschneiden
+                com.junkfood.seal.ui.page.nj.NjAutoText(
                     item.label,
-                    color = if (selected) c.ink else c.inkSoft,
-                    fontSize = if (items.size > 4) 10.5.sp else 11.5.sp,
+                    if (selected) c.ink else c.inkSoft,
+                    // Leiste wächst mit großer Schrift höchstens auf 115 % (wie Android-Systemleisten) – sonst passt „Einstellungen“ nicht
+                    ((if (items.size > 4) 10.5f else 11.5f) * barScale).sp,
                     fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    minSize = (6.5f * barScale).sp,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 )
             }
         }

@@ -137,7 +137,7 @@ fun NjTileGrid(tiles: List<NjSmartTile>, columns: Int = 3, onLongClick: (() -> U
                         ) {
                             GlassIcon(t.icon, t.tint, size = 42.dp)
                             // 4.6.0: Schrift passt sich an, statt den Namen abzuschneiden („الاستو…“)
-                            NjAutoText(stringResource(t.title), c.ink, 13.sp, textAlign = TextAlign.Center, minSize = 9.sp)
+                            NjAutoText(stringResource(t.title), c.ink, 13.sp, textAlign = TextAlign.Center, minSize = 8.sp, fallbackLines = 2)
                             if (columns <= 3)
                                 Text(
                                     stringResource(t.sub), color = c.inkSoft, fontSize = 10.5.sp, lineHeight = 13.sp,

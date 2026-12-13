@@ -70,7 +70,7 @@ class App : Application(), coil.ImageLoaderFactory {
         MMKV.initialize(this)
 
         startKoin {
-            androidLogger()
+            androidLogger(org.koin.core.logger.Level.ERROR)
             androidContext(this@App)
             modules(
                 module {
@@ -96,8 +96,12 @@ class App : Application(), coil.ImageLoaderFactory {
         clipboard = getSystemService()!!
         connectivityManager = getSystemService()!!
         runCatching { com.junkfood.seal.ui.page.nj.NjBatteryGuard.register(this) }
-        runCatching { com.junkfood.seal.ui.page.nj.NjAutoUpdate.schedule(this) }
-        runCatching { com.junkfood.seal.ui.page.nj.NjLater.schedule(this) }
+        // 4.8.0: schnellerer Start – WorkManager (eigene Datenbank) nicht mehr auf dem Hauptthread einrichten
+        applicationScope.launch(Dispatchers.IO) {
+            runCatching { com.junkfood.seal.ui.page.nj.NjAutoUpdate.schedule(this@App) }
+            runCatching { com.junkfood.seal.ui.page.nj.NjWeather.scheduleAlert(this@App) }
+            runCatching { com.junkfood.seal.ui.page.nj.NjLater.schedule(this@App) }
+        }
 
         applicationScope.launch((Dispatchers.IO)) {
             try {

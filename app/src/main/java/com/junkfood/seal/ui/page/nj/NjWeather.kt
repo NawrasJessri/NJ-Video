@@ -79,6 +79,8 @@ object NjWeather {
         val city: String,
         val time: Long,
         val hours: List<Hour>,
+        /** 4.8.0: restliche Stunden des heutigen Tages (nur für die Morgen-Benachrichtigung, nicht im Cache). */
+        val today: List<Hour> = emptyList(),
     ) {
         val kind get() = Kind.of(code)
     }
@@ -114,6 +116,7 @@ object NjWeather {
             val city = runCatching { cityName(context, loc) }.getOrNull().orEmpty().ifBlank { old?.city.orEmpty() }
             val wx = runCatching { parse(body, city, System.currentTimeMillis()) }.getOrNull() ?: return@withContext old
             runCatching { CACHE.updateString(toCache(wx)) }
+            runCatching { com.junkfood.seal.NjWidgetState.push(context) }
             wx
         }
 
@@ -148,6 +151,10 @@ object NjWeather {
                     day = days?.optInt(i, 1) != 0,
                 )
             }
+        val today =
+            (start - 1 until times.length()).filter { times.getString(it).take(10) == curHour.take(10) }.map { i ->
+                Hour(times.getString(i).substring(11, 13).toInt(), temps.getDouble(i).roundToInt(), codes.getInt(i), days?.optInt(i, 1) != 0)
+            }
         val daily = o.optJSONObject("daily")
         return Wx(
             temp = cur.getDouble("temperature_2m").roundToInt(),
@@ -158,6 +165,7 @@ object NjWeather {
             city = city,
             time = now,
             hours = hours,
+            today = today,
         )
     }
 
@@ -254,5 +262,162 @@ object NjWeather {
             night || !w.day -> R.string.nj_mood_cloudy_night
             else -> R.string.nj_mood_cloudy
         }
+    }
+
+    // ---------- 4.8.0: Widget, Alter des Wetters, Morgen-Hinweis ----------
+
+    /** „☀️ 8° · Koblenz“ für das 2×2-Widget – nur wenn das Wetter eingeschaltet und bekannt ist. */
+    fun widgetLine(context: Context): String? {
+        if (state() != "on") return null
+        val w = cached() ?: return null
+        if (System.currentTimeMillis() - w.time > 6 * 60 * 60 * 1000L) return null
+        return "${emoji(w.code, w.day)} ${w.temp}°" + if (w.city.isNotBlank()) " · ${w.city}" else ""
+    }
+
+    /** „vor 2 Stunden“, wenn der Stand älter als eine Stunde ist (offline), sonst null. */
+    fun age(w: Wx, now: Long = System.currentTimeMillis()): CharSequence? {
+        if (w.time <= 0L || now - w.time < 60 * 60 * 1000L) return null
+        return android.text.format.DateUtils.getRelativeTimeSpanString(w.time, now, android.text.format.DateUtils.HOUR_IN_MILLIS)
+    }
+
+    enum class AlertKind { Storm, Snow, Rain, Cold, Hot }
+
+    data class Alert(val kind: AlertKind, val fromHour: Int?)
+
+    /** Nur wenn es wichtig ist: Gewitter > Schnee > Regen (ab wann) > Frost > Hitze – sonst null. */
+    fun alertFor(w: Wx): Alert? {
+        val hours = w.today.ifEmpty { w.hours }
+        fun first(k: (Kind) -> Boolean) = hours.firstOrNull { k(Kind.of(it.code)) }?.hour
+        first { it == Kind.Storm }?.let { return Alert(AlertKind.Storm, it) }
+        if (w.kind == Kind.Storm) return Alert(AlertKind.Storm, null)
+        first { it == Kind.Snow }?.let { return Alert(AlertKind.Snow, it) }
+        if (w.kind == Kind.Snow) return Alert(AlertKind.Snow, null)
+        val wet = hours.filter { Kind.of(it.code) == Kind.Rain || Kind.of(it.code) == Kind.Drizzle }
+        if (wet.size >= 2 || w.kind == Kind.Rain) return Alert(AlertKind.Rain, wet.firstOrNull()?.hour)
+        val min = minOf(w.min, w.temp)
+        if (min <= -3) return Alert(AlertKind.Cold, null)
+        if (w.max >= 32) return Alert(AlertKind.Hot, null)
+        return null
+    }
+
+    private const val ALERT = "nj_wxa" // "" = noch nicht angeboten, "on", "off"
+    private const val ALERT_HOUR = "nj_wxa_hour"
+    private const val ALERT_LAST = "nj_wxa_last"
+    private const val ALERT_WORK = "nj_wx_alert"
+    private const val ALERT_CHANNEL = "nj_weather"
+    val ALERT_TIMES = listOf(390, 450, 510) // 6:30 · 7:30 · 8:30
+
+    fun alertState(): String = runCatching { ALERT.getString("") }.getOrDefault("")
+
+    fun alertMinutes(): Int = runCatching { ALERT_HOUR.getString("450").toInt() }.getOrDefault(450)
+
+    fun setAlertMinutes(context: Context, m: Int) {
+        ALERT_HOUR.updateString(m.toString())
+        scheduleAlert(context, replace = true)
+    }
+
+    fun setAlert(context: Context, on: Boolean) {
+        ALERT.updateString(if (on) "on" else "off")
+        scheduleAlert(context, replace = true)
+    }
+
+    /** Täglich zur gewählten Morgenzeit (WorkManager, nur mit Netz). */
+    fun scheduleAlert(context: Context, replace: Boolean = false) {
+        val wm = androidx.work.WorkManager.getInstance(context)
+        if (alertState() != "on" || state() != "on") {
+            wm.cancelUniqueWork(ALERT_WORK)
+            return
+        }
+        val now = Calendar.getInstance()
+        val next = (now.clone() as Calendar).apply {
+            set(Calendar.HOUR_OF_DAY, alertMinutes() / 60); set(Calendar.MINUTE, alertMinutes() % 60); set(Calendar.SECOND, 0)
+            if (!after(now)) add(Calendar.DAY_OF_YEAR, 1)
+        }
+        wm.enqueueUniquePeriodicWork(
+            ALERT_WORK,
+            if (replace) androidx.work.ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE else androidx.work.ExistingPeriodicWorkPolicy.KEEP,
+            androidx.work.PeriodicWorkRequestBuilder<NjWxAlertWorker>(1, TimeUnit.DAYS)
+                .setInitialDelay(next.timeInMillis - now.timeInMillis, TimeUnit.MILLISECONDS)
+                .setConstraints(androidx.work.Constraints.Builder().setRequiredNetworkType(androidx.work.NetworkType.CONNECTED).build())
+                .build(),
+        )
+    }
+
+    /** Vom Worker: frisches Wetter holen und – nur wenn wichtig, höchstens einmal am Tag – benachrichtigen. */
+    suspend fun runAlert(context: Context) {
+        if (alertState() != "on" || state() != "on") return
+        val day = java.text.SimpleDateFormat("yyyyMMdd", Locale.US).format(java.util.Date())
+        if (runCatching { ALERT_LAST.getString("") }.getOrDefault("") == day) return
+        val w = load(context, force = true) ?: return
+        val alert = alertFor(w) ?: return
+        ALERT_LAST.updateString(day)
+        notify(context, w, alert)
+    }
+
+    fun alertText(context: Context, w: Wx, a: Alert): String {
+        val city = w.city.ifBlank { "" }
+        val from = a.fromHour?.let { "%02d:00".format(it) }
+        val line =
+            when (a.kind) {
+                AlertKind.Storm -> context.getString(R.string.nj_wxa_storm)
+                AlertKind.Snow -> context.getString(R.string.nj_wxa_snow, minOf(w.min, w.temp))
+                AlertKind.Rain ->
+                    if (from != null) context.getString(R.string.nj_wxa_rain_from, from) else context.getString(R.string.nj_wxa_rain)
+                AlertKind.Cold -> context.getString(R.string.nj_wxa_cold, minOf(w.min, w.temp))
+                AlertKind.Hot -> context.getString(R.string.nj_wxa_hot, w.max)
+            }
+        return (if (city.isNotBlank()) "📍 $city · " else "") + line + "\n" + context.getString(R.string.nj_wx_minmax, w.max, w.min)
+    }
+
+    private fun notify(context: Context, w: Wx, a: Alert) {
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
+        val nm = context.getSystemService(android.app.NotificationManager::class.java) ?: return
+        if (android.os.Build.VERSION.SDK_INT >= 26)
+            nm.createNotificationChannel(android.app.NotificationChannel(ALERT_CHANNEL, context.getString(R.string.nj_wxa_channel), android.app.NotificationManager.IMPORTANCE_DEFAULT))
+        val open = context.packageManager.getLaunchIntentForPackage(context.packageName)
+        val openPi = android.app.PendingIntent.getActivity(context, 7401, open, android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT)
+        val offPi = android.app.PendingIntent.getBroadcast(
+            context, 7402, android.content.Intent(context, NjWxAlertReceiver::class.java).setAction(NjWxAlertReceiver.ACTION_OFF),
+            android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val name = NjGreeting.name()
+        val title = context.getString(R.string.nj_greet_morning) + if (name.isNotEmpty()) context.getString(R.string.nj_greet_name, name) else ""
+        val text = alertText(context, w, a)
+        val n = androidx.core.app.NotificationCompat.Builder(context, ALERT_CHANNEL)
+            .setSmallIcon(R.drawable.ic_stat_seal)
+            .setContentTitle("${emoji(w.code, w.day)}  $title")
+            .setContentText(text.substringBefore("\n"))
+            .setStyle(androidx.core.app.NotificationCompat.BigTextStyle().bigText(text))
+            .setContentIntent(openPi)
+            .addAction(0, context.getString(R.string.nj_wxa_open), openPi)
+            .addAction(0, context.getString(R.string.nj_wxa_stop), offPi)
+            .setAutoCancel(true)
+            .build()
+        nm.notify(7400, n)
+    }
+}
+
+/** 4.8.0: Morgen-Hinweis zum Wetter (nur wenn wichtig). */
+class NjWxAlertWorker(context: Context, params: androidx.work.WorkerParameters) : androidx.work.CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        runCatching { NjWeather.runAlert(applicationContext) }
+        runCatching { com.junkfood.seal.NjWidgetState.push(applicationContext) }
+        return Result.success()
+    }
+}
+
+/** Knopf „Hinweis ausschalten“ in der Benachrichtigung. */
+class NjWxAlertReceiver : android.content.BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: android.content.Intent) {
+        if (intent.action == ACTION_OFF) {
+            NjWeather.setAlert(context, false)
+            context.getSystemService(android.app.NotificationManager::class.java)?.cancel(7400)
+            com.junkfood.seal.util.ToastUtil.makeToast(context.getString(R.string.nj_wxa_stopped))
+        }
+    }
+
+    companion object {
+        const val ACTION_OFF = "com.junkfood.seal.NJ_WX_ALERT_OFF"
     }
 }

@@ -1446,4 +1446,19 @@
     <string name="nj_mood_fog">ضبابٌ في الخارج… تمهّل في طريقك</string>
     <string name="nj_mood_cold">يومٌ بارد… دفّئ نفسك جيداً 🧣</string>
     <string name="nj_mood_hot">يومٌ حار… لا تنسَ شرب الماء 💧</string>
+    <string name="nj_wxa_offer">🔔 نبّهني بالطقس</string>
+    <string name="nj_wxa_on">تنبيه الطقس الصباحي مفعّل – فقط عندما يهم (%1$s)</string>
+    <string name="nj_wxa_channel">تنبيه الطقس</string>
+    <string name="nj_wxa_setting">تنبيه الطقس صباحاً</string>
+    <string name="nj_wxa_setting_desc">فقط عند المطر أو الثلج أو العاصفة أو البرد أو الحر الشديد – بلا إزعاج يومي</string>
+    <string name="nj_wxa_time">وقت التنبيه</string>
+    <string name="nj_wxa_open">عرض الساعات</string>
+    <string name="nj_wxa_stop">إيقاف التنبيه</string>
+    <string name="nj_wxa_stopped">أُوقف تنبيه الطقس</string>
+    <string name="nj_wxa_storm">عواصف رعدية متوقعة اليوم – ابقَ بأمان</string>
+    <string name="nj_wxa_snow">ثلج اليوم و%1$d° – دفّئ نفسك جيداً وتمهّل في طريقك 🧣</string>
+    <string name="nj_wxa_rain">مطر اليوم – لا تنسَ مظلّتك ☂️</string>
+    <string name="nj_wxa_rain_from">مطر من الساعة %1$s – لا تنسَ مظلّتك ☂️</string>
+    <string name="nj_wxa_cold">صباحٌ بارد جداً %1$d° – دفّئ نفسك جيداً 🧣</string>
+    <string name="nj_wxa_hot">حتى %1$d° اليوم – أكثِر من شرب الماء 💧</string>
 </resources>

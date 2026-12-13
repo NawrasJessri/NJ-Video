@@ -2,6 +2,7 @@ package com.junkfood.seal.ui.page.nj
 
 import androidx.compose.material.icons.outlined.Celebration
 import androidx.compose.material.icons.outlined.WbSunny
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
@@ -394,8 +395,31 @@ fun NjSettingsPage(
                     title = stringResource(R.string.nj_wx_setting),
                     subtitle = stringResource(R.string.nj_wx_setting_desc),
                     checked = wxOn,
-                    onClick = { wxOn = !wxOn; NjWeather.setState(if (wxOn) "on" else "off") },
+                    onClick = { wxOn = !wxOn; NjWeather.setState(if (wxOn) "on" else "off"); NjWeather.scheduleAlert(context, replace = true) },
                 )
+                if (wxOn) {
+                    var alertOn by remember { mutableStateOf(NjWeather.alertState() == "on") }
+                    var alertMin by remember { mutableStateOf(NjWeather.alertMinutes()) }
+                    GlassRow(
+                        icon = Icons.Outlined.NotificationsActive,
+                        tint = GlassTint.Gold,
+                        title = stringResource(R.string.nj_wxa_setting),
+                        subtitle = stringResource(R.string.nj_wxa_setting_desc),
+                        checked = alertOn,
+                        onClick = { alertOn = !alertOn; NjWeather.setAlert(context, alertOn) },
+                    )
+                    if (alertOn)
+                        GlassRow(
+                            icon = Icons.Outlined.Schedule,
+                            tint = GlassTint.Gold,
+                            title = stringResource(R.string.nj_wxa_time),
+                            value = njAlertTime(alertMin),
+                        ) {
+                            val all = NjWeather.ALERT_TIMES
+                            alertMin = all[(all.indexOf(alertMin) + 1).mod(all.size)]
+                            NjWeather.setAlertMinutes(context, alertMin)
+                        }
+                }
                 }
                 R.string.nj_cat_quick -> NjSetCard {
                 GlassRow(
