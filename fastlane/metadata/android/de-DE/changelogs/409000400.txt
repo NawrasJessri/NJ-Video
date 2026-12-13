@@ -1,0 +1,7 @@
+• Neue Himmelskarte: große Temperatur, Kurve der nächsten Stunden, Hinweise wie „Regen hört gegen 17:00 auf“
+• Saubere Links ohne Tracking, kein doppelter Download desselben Links
+• Speicherort wählen, Papierkorb für 30 Tage, wichtige Dateien schützen 🛡
+• Sauberes Teilen ohne versteckte Daten, klarere Dateinamen
+• Schwebende Download-Kapsel, alle fehlgeschlagenen Downloads mit einem Klick neu starten
+• Eingebauter Browser: „Laden, was gezeigt wird“
+• Einfachere Updates: im WLAN vorab geladen

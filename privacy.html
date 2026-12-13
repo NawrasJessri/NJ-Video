@@ -99,14 +99,15 @@ const P = [
   ['USE_BIOMETRIC', 'p_bio'],
   ['ACCESS_COARSE_LOCATION', 'p_loc'],
 ];
-const NET = ['n_sites', 'n_ytdlp', 'n_update', 'n_lyrics', 'n_match', 'n_fb', 'n_wx', 'n_stats'];
+const NET = ['n_sites', 'n_web', 'n_ytdlp', 'n_update', 'n_lyrics', 'n_match', 'n_fb', 'n_wx', 'n_stats'];
 const T = {
   ar: {
-    dir: 'rtl', title: 'الخصوصية في NJ Video', updated: 'آخر تحديث: ديسمبر 2026 · ينطبق على تطبيق الأندرويد (4.0) وبرنامج ويندوز',
+    dir: 'rtl', title: 'الخصوصية في NJ Video', updated: 'آخر تحديث: ديسمبر 2026 · ينطبق على تطبيق الأندرويد (4.9) وبرنامج ويندوز',
     s1: 'بلا إعلانات ولا تتبّع', s1d: 'لا توجد مكتبات إعلانات أو تحليلات أو تقارير أعطال تلقائية.',
     s2: 'كل شيء على جهازك', s2d: 'الملفات والسجل والقوائم والخزنة تبقى عندك فقط.',
     s3: 'بلا حساب', s3d: 'لا تسجيل ولا بريد إلكتروني ولا رقم هاتف.',
     h_net: 'متى يتصل التطبيق بالإنترنت؟',
+    n_web: 'المتصفح الداخلي والمشاركة النظيفة|المتصفح الداخلي يفتح الصفحة التي تختارها مثل أي متصفح، ولا يُرسل شيئاً إلينا. عند المشاركة تُزال البيانات المخفية من الملف (الرابط والوصف)، وتُزال أجزاء التتبّع من الروابط. سلة المحذوفات تبقى على هاتفك فقط وتُفرَّغ بعد 30 يوماً.',
     n_sites: 'الموقع الذي تنزّل منه|يُرسل الرابط الذي تختاره أنت مباشرة إلى ذلك الموقع (مثل يوتيوب) لتنزيل الملف – كما يفعل المتصفح.',
     n_ytdlp: 'تحديث مكتبة التنزيل (yt-dlp)|من GitHub، يومياً عبر الواي فاي إن فعّلت ذلك.',
     n_update: 'البحث عن إصدار جديد من NJ Video|من GitHub – دون إرسال أي معلومات عنك.',
@@ -136,11 +137,12 @@ const T = {
     foot: 'NJ Video – فكرة وتطوير: نورس جسري', home: 'الصفحة الرئيسية',
   },
   de: {
-    dir: 'ltr', title: 'Datenschutz bei NJ Video', updated: 'Stand: Dezember 2026 · gilt für die Android-App (4.0) und das Windows-Programm',
+    dir: 'ltr', title: 'Datenschutz bei NJ Video', updated: 'Stand: Dezember 2026 · gilt für die Android-App (4.9) und das Windows-Programm',
     s1: 'Keine Werbung, kein Tracking', s1d: 'Keine Werbe-, Analyse- oder automatischen Absturzbericht-Bibliotheken.',
     s2: 'Alles bleibt auf deinem Gerät', s2d: 'Dateien, Verlauf, Listen und Tresor bleiben ausschließlich bei dir.',
     s3: 'Kein Konto', s3d: 'Keine Registrierung, keine E-Mail, keine Telefonnummer.',
     h_net: 'Wann verbindet sich die App mit dem Internet?',
+    n_web: 'Eingebauter Browser und sauberes Teilen|Der eingebaute Browser öffnet die von dir gewählte Seite wie jeder Browser und sendet nichts an uns. Beim Teilen werden versteckte Angaben (Link, Beschreibung) aus der Datei entfernt, Tracking-Teile aus Links ebenfalls. Der Papierkorb bleibt nur auf deinem Handy und wird nach 30 Tagen geleert.',
     n_sites: 'Die Seite, von der du lädst|Der von dir gewählte Link geht direkt an diese Seite (z. B. YouTube), um die Datei zu laden – wie im Browser.',
     n_ytdlp: 'Aktualisierung der Download-Bibliothek (yt-dlp)|Von GitHub, täglich im WLAN, wenn aktiviert.',
     n_update: 'Suche nach einer neuen NJ-Video-Version|Von GitHub – ohne Angaben über dich.',
@@ -170,11 +172,12 @@ const T = {
     foot: 'NJ Video – Idee und Entwicklung: Nawras Jessri', home: 'Startseite',
   },
   en: {
-    dir: 'ltr', title: 'Privacy in NJ Video', updated: 'Last updated: December 2026 · applies to the Android app (4.0) and the Windows program',
+    dir: 'ltr', title: 'Privacy in NJ Video', updated: 'Last updated: December 2026 · applies to the Android app (4.9) and the Windows program',
     s1: 'No ads, no tracking', s1d: 'No advertising, analytics or automatic crash-reporting libraries.',
     s2: 'Everything stays on your device', s2d: 'Files, history, lists and the vault stay with you only.',
     s3: 'No account', s3d: 'No sign-up, no e-mail, no phone number.',
     h_net: 'When does the app connect to the internet?',
+    n_web: 'Built-in browser and clean sharing|The built-in browser opens the page you choose like any browser and sends nothing to us. When sharing, hidden details (link, description) are removed from the file, and tracking parts are removed from links. The trash stays only on your phone and is emptied after 30 days.',
     n_sites: 'The site you download from|The link you choose goes directly to that site (e.g. YouTube) to fetch the file – just like a browser.',
     n_ytdlp: 'Updating the download library (yt-dlp)|From GitHub, daily on Wi-Fi if enabled.',
     n_update: 'Checking for a new NJ Video version|From GitHub – without sending anything about you.',

@@ -1,3 +1,33 @@
+## NJ Video 4.9.0 (mit Windows 1.12.0)
+
+**Himmelskarte „أ+ج“ (Entwurf vom Nutzer)**
+- Große Temperatur, Zustand · ↑Höchst ↓Tiefst, Ort · Alter; Himmel färbt sich nach dem Wetter (`njSkyColors`)
+- Hinweis-Pille aus `NjWeather.hint` („☂️ Der Regen hört gegen 17:00 auf“, Frost, Hitze, Schnee, Gewitter)
+- Stundenkurve `NjHourCurve` (jetzt + 4 Std., goldene Linie zeichnet sich ein, Regenbalken), bei großer Schrift zum Aufklappen
+- Animationen laufen 12 s und stoppen dann; reduzierte Bewegung/Energiesparen wird beachtet (`NjMotion.kt`)
+- Wochen- und Jahresstatistik entfernt (`NjRecap.kt`, `NjWeekly`, Wochen-Chip) – Wunsch des Nutzers
+
+**Download-Helfer (`NjDl49.kt`, `NjDl49Ui.kt`)**
+- Links werden gesäubert (si, fbclid, utm_*, igsh, mibextid …), gleicher Link läuft schon → Hinweis statt Doppel-Download
+- Letzter Link bleibt 3 Tage im Feld; Speicherort beim ersten Download wählen (NJ-Ordner / Galerie / eigener Ordner), „Wo gespeichert?“
+- Klarere Dateinamen (Kanal – Titel, optional), sauberes Teilen ohne Metadaten (Standard an)
+- Schützen 🛡 (Aufräumen/Löschen überspringt), Papierkorb 30 Tage mit Wiederherstellen
+- Quelle öffnen, erneut laden; Kopfhörer ab → Pause
+- Fehler gesammelt: „Alle erneut versuchen“ (vorher yt-dlp aktualisieren, falls nötig), „Im Browser öffnen“
+- Netzwächter: WLAN → mobile Daten während eines Downloads → fragen bzw. im Hintergrund bis WLAN pausieren
+- In-App-Browser `NjWebActivity`: „⬇ Laden, was gezeigt wird“
+- SponsorBlock-Schalter in den Einstellungen
+
+**Bedienung**
+- Schwebende Download-Kapsel `NjCapsule.kt` (Fortschritt, Tempo, nach Abschluss „▶ Abspielen ✓“)
+- Player öffnet mit Zoom-Übergang (`animatedComposableZoom`)
+- Einfache Updates (`NjUpdate.kt`): Update wird im WLAN vorab geladen, Benachrichtigung „bereit“, Karte „Jetzt installieren“ + „Was ist neu?“
+- Tests `Nj490Test`
+
+**Windows 1.12.0**
+- Update mit einem Klick: still installieren und neu starten
+- Links säubern, Doppel-Download verhindern, „Was ist neu?“ im Update-Hinweis
+
 ## NJ Video 4.8.0 (mit Windows 1.11.0)
 
 - **Wetter-Hinweis am Morgen** (optional, Chip „🔔“ in der Himmelskarte bzw. Einstellungen): einmal täglich zur gewählten Zeit (6:30/7:30/8:30), nur bei Gewitter, Schnee, Regen (≥ 2 nasse Stunden), starker Kälte (≤ -3°) oder Hitze (≥ 32°) – `NjWxAlertWorker`, Kanal `nj_weather`, Knopf „Ausschalten“

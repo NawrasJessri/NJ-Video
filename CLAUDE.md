@@ -252,3 +252,13 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 - Untere Leiste: Beschriftung wächst höchstens auf 115 % Schrift und verkleinert sich (`NjAutoText`) – nie wieder Ellipsis.
 - Start: WorkManager-Planung in `App.onCreate` im IO-Thread. Profilbild `nj_profile.webp`.
 - Windows: Himmelskarte `desktop/src/sky.js` (Stadt einmal eintippen → Open-Meteo-Geocoding, Koordinaten auf 0,1° gerundet, Cache `nj_wx_cache` 30 Min., offline mit Alter). Vorschau im Browser mit gesetztem `localStorage` (Open-Meteo ist in der Sandbox gesperrt).
+
+## Seit 4.9.0 / Windows 1.12.0
+- Himmelskarte „أ+ج“ (`NjSky.kt`): große Temperatur, Hinweis-Pille `NjWeather.hint` (Regen hört auf/beginnt, Frost, Hitze …), Stundenkurve `NjHourCurve` (bei großer Schrift aufklappbar), Himmel nach Wetter; Animation 12 s, dann still. `NjMotion.kt` (Federn, `forcedReduced` für Tests, reduzierte Bewegung).
+- **Wochen-/Jahresstatistik entfernt** (`NjRecap.kt`, `NjWeekly`, Wochen-Chip) – Wunsch des Nutzers, nicht erneut vorschlagen.
+- `NjDl49.kt`: `NjLinkClean` (Tracking-Parameter), `NjLastLink` (3 Tage), `NjNames` (Kanal – Titel), `NjCleanShare` (FFmpeg ohne Metadaten), `NjProtect` 🛡, `NjTrash` (30 Tage, getExternalFilesDir/trash), `njDeleteToTrash`.
+  `NjDl49Ui.kt`: `NjTrashPage` (Route `NJ_TRASH`), `NjSaveWhere` (nj/gallery/custom, Frage vor dem ersten Download), `NjErrorsDialog` (alle erneut), `NjNetGuard` (WLAN → mobil: fragen bzw. bis WLAN pausieren).
+- `NjWebActivity.kt`: In-App-Browser „⬇ Laden, was gezeigt wird“. `NjCapsule.kt`: schwebende Download-Kapsel (nicht auf Downloads/Player). `animatedComposableZoom` für den Player.
+- `NjUpdate.kt`: Update im WLAN vorab laden (auch im `NjAutoUpdate`-Worker), Benachrichtigung `nj_update`, Karte `NjUpdateCard` auf der Startseite. Duplikat-Schutz in `DownloaderV2.enqueue` (Toast `nj_dup_running`).
+- GIF gab es schon im Studio (`NjTool.Gif`). Tests `Nj490Test`.
+- Windows 1.12: `nj_install_update` installiert still (`/S`) und startet neu; `cleanLink` + Duplikat-Prüfung in `app.js`.

@@ -249,7 +249,23 @@
   });
 
   // ---------- Downloads ----------
+  // 1.12.0: Tracking-Anhänge entfernen (si, fbclid, igsh, utm_* …) – wie in der Android-App
+  const TRACK = new Set(['si', 'fbclid', 'gclid', 'dclid', 'msclkid', 'igsh', 'igshid', 'mibextid', 'ref_src', 'ref_url', 'feature', 'pp', '_rdc', '_rdr', 'rdid', 'share_app_id', 'sender_device', 'sender_web_id', 'is_from_webapp', 'is_copy_url', 'share_link_id', '_t', '_r', 'xmt', 'wtsrc', 'app']);
+  function cleanLink(u) {
+    try {
+      const x = new URL(u);
+      const host = x.hostname.replace(/^www\./, '');
+      [...x.searchParams.keys()].forEach((k) => {
+        const l = k.toLowerCase();
+        if (TRACK.has(l) || l.startsWith('utm_') || (/^(mobile\.)?(x|twitter)\.com$/.test(host) && (l === 's' || l === 't'))) x.searchParams.delete(k);
+      });
+      return x.toString().replace(/\?$/, '').replace(/\?#/, '#');
+    } catch { return u; }
+  }
   function enqueue(job) {
+    job = { ...job, url: cleanLink(job.url) };
+    // 1.12.0: derselbe Link lädt schon → nicht doppelt
+    if (downloads.some((d) => d.url === job.url && (d.state === 'running' || d.state === 'waiting'))) { toast(t('dup_running')); return; }
     downloads.unshift({ id: 'd' + Date.now() + Math.random().toString(36).slice(2, 6), ...job, state: 'waiting', percent: 0, title: job.url, files: [] });
     pump();
     renderDownloads();
@@ -660,6 +676,7 @@
   let updateVersion = null;
   async function installUpdate() {
     $('#updateText').textContent = t('updating', { p: '' });
+    // 1.12.0: NJ Video installiert sich still und startet danach selbst neu
     try { await api.installUpdate(SETUP_URL); } catch { toast(t('update_fail'), 5000); api.openUrl(SETUP_URL); }
   }
   async function checkUpdate(manual) {
@@ -670,6 +687,9 @@
       if (v && newer(v, info.version)) {
         updateVersion = v;
         $('#updateText').textContent = t('update_available', { v });
+        const notes = (j.body || '').replace(/^#+\s*/gm, '').replace(/\*\*/g, '').trim();
+        $('#updateNotes').hidden = !notes;
+        $('#updateNotes').onclick = (ev) => { ev.stopPropagation(); alert(notes); };
         $('#updateBanner').hidden = false;
         $('#updateBanner').onclick = installUpdate;
         if (manual) { show('home'); installUpdate(); }

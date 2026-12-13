@@ -605,7 +605,6 @@
     <string name="nj_backup_restored">Wiederhergestellt (%1$d neue Einträge)</string>
     <string name="nj_backup_failed">Sicherungsdatei konnte nicht verarbeitet werden</string>
     <string name="nj_whats_new_title">Neu in Version %1$s</string>
-    <string name="nj_whats_new_body">• 🔔 Neu: Wetter-Hinweis am Morgen – ein ruhiger Hinweis, nur wenn Regen, Gewitter oder starke Kälte kommen (in der Himmelskarte oder in den Einstellungen einschalten, Uhrzeit wählbar)\n• 🌦️ Wetter im Widget neben dem Download-Knopf\n• 📴 Kein Internet? Das zuletzt bekannte Wetter wird mit Uhrzeit angezeigt\n• 🔠 Texte bleiben auch bei sehr großer Schrift vollständig\n• ⚡ Schnellerer Start und kleinere App\n• 💻 Windows 1.11: Himmelskarte mit dem Wetter deiner Stadt</string>
     <string name="nj_whats_new_greeting">Mit herzlichen Grüßen vom Entwickler</string>
     <string name="nj_whats_new_ok">Los geht\'s</string>
     <string name="nj_about_dev">Idee &amp; Entwicklung</string>
@@ -1521,4 +1520,15 @@
     <string name="nj_upd_get">Aktualisieren</string>
     <string name="nj_upd_whats_in">Was ist neu?</string>
     <string name="nj_upd_check">Nach Update suchen</string>
+    <string name="nj_whats_new_body">• 🌤️ Neue Himmelskarte: große Temperatur, Wetter der nächsten Stunden als Kurve und feine Hinweise wie „Der Regen hört gegen 17:00 auf“
+• 🔗 Saubere Links: Tracking-Teile werden automatisch entfernt, derselbe Link wird nicht doppelt geladen
+• 📁 Speicherort beim ersten Mal wählen (NJ-Ordner, Galerie oder eigener Ordner), „Wo gespeichert?“ öffnet ihn
+• 🗑️ Papierkorb: Dateien bleiben 30 Tage und lassen sich wiederherstellen, 🛡 wichtige Dateien schützen
+• 📤 Sauberes Teilen ohne versteckte Daten, klarere Dateinamen (Kanal – Titel)
+• ⬇ Schwebende Download-Kapsel oben, danach „▶ Abspielen“ mit einem Klick
+• 🔁 Alle fehlgeschlagenen Downloads mit einem Klick neu starten oder im eingebauten Browser „Laden, was gezeigt wird“
+• 📶 Von WLAN zu mobilen Daten gewechselt? Wir fragen, bevor es weitergeht
+• 🎧 Kopfhörer getrennt? Die Wiedergabe pausiert automatisch
+• ⬆️ Einfachere Updates: im WLAN vorab geladen, dann „Jetzt installieren“
+• Wochen- und Jahresstatistik entfernt – die Oberfläche bleibt einfacher</string>
 </resources>

@@ -615,7 +615,6 @@
     <string name="nj_backup_restored">Restored (%1$d new entries)</string>
     <string name="nj_backup_failed">Backup file could not be processed</string>
     <string name="nj_whats_new_title">What\'s new in version %1$s</string>
-    <string name="nj_whats_new_body">• 🔔 New: morning weather alert – one calm alert, only when rain, storms or hard frost are coming (turn it on in the sky card or in settings and pick the time)\n• 🌦️ Weather on the widget next to the download button\n• 📴 Offline? The last known weather is shown with its time\n• 🔠 Text stays complete even with very large fonts\n• ⚡ Faster start and a smaller app\n• 💻 Windows 1.11: sky card with your city’s weather</string>
     <string name="nj_whats_new_greeting">Best regards from the developer</string>
     <string name="nj_whats_new_ok">Let\'s go</string>
     <string name="nj_about_dev">Idea &amp; development</string>
@@ -1526,4 +1525,15 @@
     <string name="nj_upd_get">Update</string>
     <string name="nj_upd_whats_in">What\'s new?</string>
     <string name="nj_upd_check">Check for update</string>
+    <string name="nj_whats_new_body">• 🌤️ New sky card: big temperature, the next hours as a curve and gentle hints like “Rain stops around 17:00”
+• 🔗 Clean links: tracking parts are removed automatically and the same link is never downloaded twice
+• 📁 Choose where to save the first time (NJ folder, gallery or your own folder); “Where is it saved?” opens it
+• 🗑️ Trash: files stay for 30 days and can be restored; 🛡 protect important files
+• 📤 Clean sharing without hidden data, clearer file names (channel – title)
+• ⬇ Floating download capsule at the top, then “▶ Play” with one click
+• 🔁 Retry all failed downloads with one click, or open the built-in browser and “Download what’s shown”
+• 📶 Switched from Wi-Fi to mobile data? We ask before continuing
+• 🎧 Headphones unplugged? Playback pauses automatically
+• ⬆️ Easier updates: prepared in advance over Wi-Fi, then “Install now”
+• Weekly and yearly statistics removed to keep things simple</string>
 </resources>

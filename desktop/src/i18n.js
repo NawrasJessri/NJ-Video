@@ -21,7 +21,7 @@ window.NJ_I18N = {
     search: 'ابحث في السجل…', all: 'الكل', hist_empty: 'السجل فارغ', no_results: 'لا توجد نتائج',
     delete_entry: 'حذف من السجل', delete_file: 'حذف الملف أيضًا', confirm: 'تأكيد',
         sub_default: 'الترجمة مفعّلة افتراضيًا',
-      update_available: 'يتوفر إصدار جديد {v}', update_tap: 'اضغط للتنزيل',
+      update_available: 'يتوفر إصدار جديد {v}', update_tap: 'ثبّت وأعد التشغيل بضغطة زر', update_notes: 'ماذا يحتوي؟', dup_running: 'هذا الرابط قيد التنزيل بالفعل',
     ytdlp_update: 'تحديث مكتبة التنزيل', ytdlp_ok: 'مكتبة التنزيل محدّثة', ytdlp_fail: 'فشل التحديث – تحقق من الاتصال',
     about: 'حول التطبيق', idea: 'فكرة وتطوير', name: 'نورس جسري', version: 'الإصدار',
     about_text: 'تطبيق بسيط لتنزيل الفيديو والصوت.',
@@ -54,7 +54,7 @@ window.NJ_I18N = {
     search: 'Verlauf durchsuchen…', all: 'Alle', hist_empty: 'Der Verlauf ist leer', no_results: 'Nichts gefunden',
     delete_entry: 'Aus Verlauf löschen', delete_file: 'Datei ebenfalls löschen', confirm: 'Bestätigen',
         sub_default: 'Untertitel standardmäßig an',
-      update_available: 'Neue Version {v} verfügbar', update_tap: 'Zum Herunterladen klicken',
+      update_available: 'Neue Version {v} verfügbar', update_tap: 'Installieren und neu starten – mit einem Klick', update_notes: 'Was ist neu?', dup_running: 'Dieser Link wird schon geladen',
     ytdlp_update: 'Download-Bibliothek aktualisieren', ytdlp_ok: 'Download-Bibliothek ist aktuell', ytdlp_fail: 'Aktualisierung fehlgeschlagen – bitte Verbindung prüfen',
     about: 'Über die App', idea: 'Idee & Entwicklung', name: 'Nawras Jessri', version: 'Version',
     about_text: 'Ein einfacher Video- und Audio-Downloader.',
@@ -87,7 +87,7 @@ window.NJ_I18N = {
     search: 'Search history…', all: 'All', hist_empty: 'History is empty', no_results: 'Nothing found',
     delete_entry: 'Remove from history', delete_file: 'Delete the file too', confirm: 'Confirm',
         sub_default: 'Subtitles on by default',
-      update_available: 'New version {v} available', update_tap: 'Click to download',
+      update_available: 'New version {v} available', update_tap: 'Install and restart with one click', update_notes: "What's new?", dup_running: 'This link is already downloading',
     ytdlp_update: 'Update download library', ytdlp_ok: 'Download library is up to date', ytdlp_fail: 'Update failed – please check the connection',
     about: 'About the app', idea: 'Idea & development', name: 'Nawras Jessri', version: 'Version',
     about_text: 'A simple video and audio downloader.',
@@ -898,4 +898,21 @@ Object.assign(window.NJ_I18N.en, {
   wn_sub: 'Version 1.11.0:',
   whats_new_body: '• 🌤️ Sky card on the home page: a greeting that follows your time of day, with morning, sunset and night colours\n• 📍 Weather for your city: type your city just once – no account, no location access\n• 🕐 Weather for the next hours with the day’s high and low\n• 📴 Offline? The last known weather is shown with its time',
   whats_new_hl: '🌤️|Sky card|Greeting by time of day\n📍|Your city’s weather|No account\n📴|Offline|Last known weather',
+});
+
+// 1.12.0 – Was ist neu
+Object.assign(window.NJ_I18N.ar, {
+  wn_sub: 'الإصدار 1.12.0:',
+  whats_new_body: '• ⬆️ تحديث بضغطة زر: يُثبَّت التحديث بهدوء ويُعاد تشغيل NJ Video تلقائياً\n• 📝 «ماذا يحتوي؟» مباشرة في إشعار التحديث\n• 🔗 روابط نظيفة: تُزال أجزاء التتبّع تلقائياً\n• 🚫 الرابط نفسه لا يُنزَّل مرتين',
+  whats_new_hl: '⬆️|تحديث بضغطة زر|تثبيت وإعادة تشغيل\n🔗|روابط نظيفة|بلا تتبّع\n🚫|بلا تكرار|الرابط مرة واحدة',
+});
+Object.assign(window.NJ_I18N.de, {
+  wn_sub: 'Version 1.12.0:',
+  whats_new_body: '• ⬆️ Update mit einem Klick: wird still installiert, NJ Video startet automatisch neu\n• 📝 „Was ist neu?“ direkt im Update-Hinweis\n• 🔗 Saubere Links: Tracking-Teile werden automatisch entfernt\n• 🚫 Derselbe Link wird nicht doppelt geladen',
+  whats_new_hl: '⬆️|Update mit einem Klick|Installieren & neu starten\n🔗|Saubere Links|Ohne Tracking\n🚫|Keine Doppelten|Jeder Link einmal',
+});
+Object.assign(window.NJ_I18N.en, {
+  wn_sub: 'Version 1.12.0:',
+  whats_new_body: '• ⬆️ One-click update: installs quietly and restarts NJ Video automatically\n• 📝 “What’s new?” right in the update notice\n• 🔗 Clean links: tracking parts are removed automatically\n• 🚫 The same link is never downloaded twice',
+  whats_new_hl: '⬆️|One-click update|Install & restart\n🔗|Clean links|No tracking\n🚫|No duplicates|Each link once',
 });

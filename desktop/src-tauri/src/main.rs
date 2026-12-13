@@ -1110,7 +1110,22 @@ async fn nj_install_update(app: AppHandle, url: String) -> Result<(), String> {
             }
         }
         drop(file);
-        Command::new(&target).spawn().map_err(|e| e.to_string())?;
+        // 1.12.0: „ثبّت وأعد التشغيل“ – still installieren (/S) und danach NJ Video wieder öffnen.
+        // Falls das stille Installieren nicht geht, startet das normale Setup (wie bisher).
+        let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+        let script = format!(
+            "start \"\" /wait \"{}\" /S & start \"\" \"{}\"",
+            target.display(),
+            exe.display()
+        );
+        let silent = Command::new("cmd")
+            .arg("/C")
+            .raw_arg(&script)
+            .creation_flags(CREATE_NO_WINDOW)
+            .spawn();
+        if silent.is_err() {
+            Command::new(&target).spawn().map_err(|e| e.to_string())?;
+        }
         app.exit(0);
         Ok(())
     })

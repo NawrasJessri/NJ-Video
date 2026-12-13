@@ -1,0 +1,7 @@
+• New sky card: big temperature, next-hours curve and hints like "Rain stops around 17:00"
+• Clean links without tracking, no duplicate download of the same link
+• Choose where to save, 30-day trash, protect important files 🛡
+• Clean sharing without hidden data, clearer file names
+• Floating download capsule, retry all failed downloads with one click
+• Built-in browser: "Download what's shown"
+• Easier updates: prepared in advance over Wi-Fi

@@ -5,6 +5,10 @@
 - Portable (ohne Installation, ZIP entpacken und „NJ Video.exe“ starten): https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Portable.zip
 - Browser-Erweiterung für Chrome/Edge: https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Browser-Extension.zip
 
+### Neu in 1.12
+- **Update mit einem Klick**: „Installieren und neu starten“ installiert still im Hintergrund und startet NJ Video neu (`nj_install_update`), „Was ist neu?“ direkt im Hinweis
+- **Saubere Links**: Tracking-Teile (si, fbclid, utm_* …) werden entfernt, derselbe Link wird nicht doppelt geladen
+
 ### Neu in 1.11
 - **Himmelskarte** auf der Startseite (wie Android 4.6–4.8, `src/sky.js`): Begrüßung nach Tageszeit, feine Zeile nach Wetter, Himmel in Morgen-/Tag-/Abend-/Nachtfarben, Sterne in der Nacht
 - **Wetter für deine Stadt**: Stadt einmal eintippen (Open-Meteo-Geocoding, ohne Schlüssel/Konto/Standortfreigabe), Wetterbild animiert, Stunden-Dialog mit Höchst-/Tiefstwert
