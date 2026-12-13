@@ -257,8 +257,10 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
                     onOpenHistory = { navController.navigate(Route.NJ_HISTORY) },
                     onOpenFavorites = { navController.navigate(Route.NJ_FAVORITES) { launchSingleTop = true } },
                     onPlay = openPlayer,
+                    onOpenTrash = { navController.navigate(Route.NJ_TRASH) { launchSingleTop = true } },
                 )
             }
+            animatedComposable(Route.NJ_TRASH) { com.junkfood.seal.ui.page.nj.NjTrashPage(onBack = onNavigateBack) }
             animatedComposable(Route.NJ_STATUS) {
                 com.junkfood.seal.ui.page.nj.NjStatusPage(bottomPadding = 24.dp, onBack = onNavigateBack)
             }
@@ -266,11 +268,10 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
                 com.junkfood.seal.ui.page.nj.NjToolsPage(bottomPadding = barPadding, onOpenRoute = { navController.navigate(it) { launchSingleTop = true } })
             }
             animatedComposable(Route.NJ_LIBRARY) {
-                com.junkfood.seal.ui.page.nj.NjLibraryPage(bottomPadding = barPadding, onOpenPlayer = openPlayer, onOpenRecap = { navController.navigate(Route.NJ_RECAP) })
+                com.junkfood.seal.ui.page.nj.NjLibraryPage(bottomPadding = barPadding, onOpenPlayer = openPlayer)
             }
             animatedComposable(Route.NJ_VAULT) { com.junkfood.seal.ui.page.nj.NjVaultPage(onBack = onNavigateBack) }
             animatedComposable(Route.NJ_CLEAN) { com.junkfood.seal.ui.page.nj.NjCleanPage(onBack = onNavigateBack) }
-            animatedComposable(Route.NJ_RECAP) { com.junkfood.seal.ui.page.nj.NjRecapPage(onBack = onNavigateBack) }
             animatedComposable(Route.NJ_FAVORITES) {
                 NjFavoritesPage(
                     bottomPadding = 24.dp,
@@ -300,7 +301,6 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
                     onOpenVault = { navController.navigate(Route.NJ_VAULT) },
                     onOpenClean = { navController.navigate(Route.NJ_CLEAN) },
                     onOpenRoute = { navController.navigate(it) },
-                    onOpenRecap = { navController.navigate(Route.NJ_RECAP) },
                 )
             }
             animatedComposable(Route.NJ_HISTORY) {
@@ -440,6 +440,8 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
             com.junkfood.seal.ui.page.nj.NjAppLanguage.tag()
             settled = true
         }
+        // 4.9.0: WLAN → mobile Daten während eines Downloads
+        com.junkfood.seal.ui.page.nj.NjNetGuardDialog(org.koin.compose.koinInject())
         if (
             settled && showWhatsNew && disclaimerOk && !kids && (!NjLock.lockEnabled() || unlockedNow)
         ) {

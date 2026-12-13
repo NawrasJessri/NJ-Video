@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -59,6 +60,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -91,7 +95,7 @@ import kotlinx.coroutines.withContext
 /**
  * 4.6.0 Himmelskarte – Entwurf „أ · بطاقة السماء“ (vom Nutzer gewählt): Begrüßung oben auf der Startseite,
  * Farbe nach Tageszeit (Morgenröte, Tag, Abendrot, Nacht) mit bewegter Sonne/Mond, darunter kluge Chips, die nur
- * erscheinen, wenn sie etwas zu sagen haben. Antippen → Wochenrückblick.
+ * erscheinen, wenn sie etwas zu sagen haben. 4.9.0: Wetter groß (Entwurf أ+ج), Wochenrückblick entfernt.
  */
 enum class NjSkyPhase(val c1: Color, val c2: Color, val c3: Color, val night: Boolean) {
     Dawn(Color(0xFF2B3A6B), Color(0xFFB8607A), Color(0xFFF2B36D), false),
@@ -185,8 +189,8 @@ fun NjSkyCard(
     val occasion = remember { NjOccasion.current() }
     var name by remember { mutableStateOf(NjGreeting.name()) }
     var askName by remember { mutableStateOf(false) }
-    var week by remember { mutableStateOf(false) }
     var wxDialog by remember { mutableStateOf(false) }
+    var errs by remember { mutableStateOf(false) }
     var wxState by remember { mutableStateOf(NjWeather.state()) }
     var wxPerm by remember { mutableStateOf(NjWeather.hasPermission(context)) }
     var wx by remember { mutableStateOf(if (wxState == "on") NjWeather.cached() else null) }
@@ -217,100 +221,274 @@ fun NjSkyCard(
     val kind = shownWx?.kind
     val night = phase.night || (shownWx != null && !shownWx.day)
     val colors = remember(phase, kind, night) { njSkyColors(phase, kind, night) }
+    // 4.9.0: Bewegung kurz zeigen, dann ruhig (und gar nicht bei „Animationen aus“/Energiesparen)
+    val reduced = rememberNjReducedMotion()
+    var live by remember { mutableStateOf(!reduced) }
+    LaunchedEffect(Unit) { if (live) { kotlinx.coroutines.delay(12_000); live = false } }
+    // Bei großer Schrift bleibt die Karte kompakt – Stundenkurve nur auf Wunsch (Feld „Link einfügen“ bleibt sichtbar)
+    val big = LocalDensity.current.fontScale > 1.25f
+    var hoursOpen by remember { mutableStateOf(!big && NjSkyPrefs.hours()) }
 
     Box(
         Modifier.fillMaxWidth().clip(shape)
             .background(Brush.linearGradient(colors))
-            .border(1.dp, Color.White.copy(alpha = .14f), shape)
-            .clickable { week = true }
+            .border(1.dp, Color.White.copy(alpha = .16f), shape)
     ) {
-        if (night && (kind == null || kind == NjWeather.Kind.Clear || kind == NjWeather.Kind.Partly)) NjStars(Modifier.matchParentSize())
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.Top) {
+        NjSkyGlow(kind, night, Modifier.matchParentSize())
+        if (night && (kind == null || kind == NjWeather.Kind.Clear || kind == NjWeather.Kind.Partly)) NjStars(live, Modifier.matchParentSize())
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 NjAvatar(
-                    size = 52.dp,
+                    size = 46.dp,
                     modifier = Modifier.border(2.dp, GlassPalette.Gold, CircleShape).clip(CircleShape).clickable { onOpenRoute(Route.NJ_ABOUT) },
                 )
                 Spacer(Modifier.size(12.dp))
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    NjAutoText(hello, Color.White, 22.sp, minSize = 15.sp, fallbackLines = 2)
-                    Text(
-                        if (occasion != null) "${occasion.emoji}  ${stringResource(occasion.text)}" else mood,
-                        color = Color.White.copy(alpha = .92f), fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, lineHeight = 18.sp,
-                        maxLines = 4, overflow = TextOverflow.Ellipsis,
-                    )
-                    NjAutoText(date, Color.White.copy(alpha = .7f), 12.sp, minSize = 8.sp, fallbackLines = 2)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                    NjAutoText(hello, Color.White, 21.sp, minSize = 14.sp, fallbackLines = 2)
+                    NjAutoText(date, Color.White.copy(alpha = .72f), 12.sp, fontWeight = FontWeight.SemiBold, minSize = 8.sp, fallbackLines = 2)
                 }
-                Spacer(Modifier.size(8.dp))
-                // Wetter (Entwurf „أ“): Himmel nach echtem Wetter, Temperatur groß, Zustand · Ort
-                Column(
-                    Modifier.width(96.dp)
-                        .clickable { if (wxOn && shownWx != null) wxDialog = true else week = true },
-                    horizontalAlignment = Alignment.CenterHorizontally,
+                if (shownWx == null) {
+                    Spacer(Modifier.size(8.dp))
+                    NjWxArt(phase, kind, night, live, Modifier.size(84.dp, 50.dp))
+                }
+            }
+            // Die feine Zeile – größer und mit ruhigem Zeilenabstand (Wunsch des Nutzers)
+            Text(
+                if (occasion != null) "${occasion.emoji}  ${stringResource(occasion.text)}" else mood,
+                color = Color.White.copy(alpha = .95f), fontSize = 16.5.sp, fontWeight = FontWeight.SemiBold, lineHeight = 24.sp,
+                maxLines = 4, overflow = TextOverflow.Ellipsis,
+            )
+            if (shownWx != null) {
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable { wxDialog = true },
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    NjWxArt(phase, kind, night, Modifier.size(96.dp, 54.dp))
-                    if (shownWx != null) {
-                        Text("${shownWx.temp}°", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 32.sp)
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            njTemp(shownWx.temp),
+                            color = Color.White, fontSize = if (big) 44.sp else 56.sp, fontWeight = FontWeight.Light,
+                            lineHeight = if (big) 48.sp else 60.sp, maxLines = 1,
+                        )
                         NjAutoText(
-                            stringResource(shownWx.kind.label) + (if (shownWx.city.isNotBlank()) " · ${shownWx.city}" else "") +
-                                (NjWeather.age(shownWx)?.let { " · $it" } ?: ""),
-                            Color.White.copy(alpha = .88f), 11.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, minSize = 8.sp, fallbackLines = 3,
+                            stringResource(shownWx.kind.label) + "  ·  ↑" + njTemp(shownWx.max) + "  ↓" + njTemp(shownWx.min),
+                            Color.White.copy(alpha = .92f), 13.sp, fontWeight = FontWeight.Bold, minSize = 9.sp, fallbackLines = 2,
+                        )
+                        val place = listOfNotNull(shownWx.city.takeIf { it.isNotBlank() }?.let { "📍 $it" }, NjWeather.age(shownWx)?.toString()).joinToString(" · ")
+                        if (place.isNotEmpty()) NjAutoText(place, Color.White.copy(alpha = .72f), 12.sp, fontWeight = FontWeight.SemiBold, minSize = 8.sp, fallbackLines = 2)
+                    }
+                    NjWxArt(phase, kind, night, live, Modifier.size(if (big) 104.dp else 140.dp, if (big) 66.dp else 90.dp))
+                }
+                NjWeather.hint(shownWx)?.let { h -> NjHintPill(njHintText(h)) }
+                if (shownWx.hours.isNotEmpty()) {
+                    if (hoursOpen)
+                        NjHourCurve(shownWx, animate = !reduced, modifier = Modifier.fillMaxWidth().clickable { if (big) hoursOpen = false })
+                    else if (big)
+                        NjSkyChip(stringResource(R.string.nj_sky_hours)) { hoursOpen = true }
+                }
+            }
+            val chips = clipboardUrl != null || active.isNotEmpty() || failed.isNotEmpty() || (wxState != "off" && !wxOn) ||
+                (wxOn && forced == null && alertState == "") || name.isEmpty()
+            if (chips)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (clipboardUrl != null) {
+                        val n = clipboardUrl.lines().count { it.isNotBlank() }
+                        NjSkyChip(
+                            if (n > 1) stringResource(R.string.nj_sky_clip_many, n) else stringResource(R.string.nj_sky_clip),
+                            primary = true, onLongClick = onDismissClip, onClick = onPasteClip,
                         )
                     }
+                    if (active.isNotEmpty()) NjSkyChip(stringResource(R.string.nj_sky_running, active.size), onClick = onOpenDownloads)
+                    if (failed.isNotEmpty())
+                        // 4.9.0: ein Fenster für alle Fehler (Ursache + Lösung + „أعد المحاولة للكل“)
+                        NjSkyChip(stringResource(R.string.nj_sky_failed, failed.size), warn = true) { errs = true }
+                    if (wxState != "off" && !wxOn)
+                        NjSkyChip(stringResource(R.string.nj_wx_enable), onLongClick = { NjWeather.setState("off"); wxState = "off" }) {
+                            permLauncher.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION))
+                        }
+                    if (wxOn && forced == null && alertState == "")
+                        NjSkyChip(stringResource(R.string.nj_wxa_offer), onLongClick = { NjWeather.setAlert(context, false); alertState = "off" }) {
+                            if (android.os.Build.VERSION.SDK_INT >= 33 &&
+                                androidx.core.content.ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                                notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            NjWeather.setAlert(context, true); alertState = "on"
+                            ToastUtil.makeToast(context.getString(R.string.nj_wxa_on, njAlertTime(NjWeather.alertMinutes())))
+                        }
+                    if (name.isEmpty()) NjSkyChip(stringResource(R.string.nj_sky_name)) { askName = true }
                 }
-            }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (clipboardUrl != null) {
-                    val n = clipboardUrl.lines().count { it.isNotBlank() }
-                    NjSkyChip(
-                        if (n > 1) stringResource(R.string.nj_sky_clip_many, n) else stringResource(R.string.nj_sky_clip),
-                        primary = true, onLongClick = onDismissClip, onClick = onPasteClip,
-                    )
-                }
-                if (active.isNotEmpty()) NjSkyChip(stringResource(R.string.nj_sky_running, active.size), onClick = onOpenDownloads)
-                if (failed.isNotEmpty())
-                    NjSkyChip(stringResource(R.string.nj_sky_failed, failed.size), warn = true) {
-                        failed.forEach { (task, _) -> runCatching { downloader.restart(task) } }
-                        ToastUtil.makeToast(context.getString(R.string.nj_sky_retried, failed.size))
-                    }
-                if (wxState != "off" && !wxOn)
-                    NjSkyChip(stringResource(R.string.nj_wx_enable), onLongClick = { NjWeather.setState("off"); wxState = "off" }) {
-                        permLauncher.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION))
-                    }
-                if (wxOn && forced == null && alertState == "")
-                    NjSkyChip(stringResource(R.string.nj_wxa_offer), onLongClick = { NjWeather.setAlert(context, false); alertState = "off" }) {
-                        if (android.os.Build.VERSION.SDK_INT >= 33 &&
-                            androidx.core.content.ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
-                            notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        NjWeather.setAlert(context, true); alertState = "on"
-                        ToastUtil.makeToast(context.getString(R.string.nj_wxa_on, njAlertTime(NjWeather.alertMinutes())))
-                    }
-                if (name.isEmpty()) NjSkyChip(stringResource(R.string.nj_sky_name)) { askName = true }
-                NjSkyChip(stringResource(R.string.nj_sky_week)) { week = true }
-            }
         }
     }
 
+    if (errs) NjErrorsDialog(downloader) { errs = false }
     if (askName) NjNameDialog(onDismiss = { askName = false }) { name = NjGreeting.name(); askName = false }
-    if (week) NjWeekDialog(onDismiss = { week = false }, onYear = { week = false; onOpenRoute(Route.NJ_RECAP) })
     if (wxDialog && shownWx != null)
         NjWxDialog(shownWx, onDismiss = { wxDialog = false }, onHide = { NjWeather.setState("off"); wxState = "off"; wxDialog = false })
 }
 
-/** Himmelsfarben: Tageszeit, bei trübem Wetter grauer. */
+/** Stundenkurve ein/aus (bei großer Schrift standardmäßig zu). */
+object NjSkyPrefs {
+    private const val HOURS = "nj_sky_hours"
+
+    fun hours(): Boolean = runCatching { HOURS.getString("1") != "0" }.getOrDefault(true)
+}
+
+/** Minus-Zeichen bleibt in arabischem Text vor der Zahl („‎-1°“ statt „1°-“). */
+internal fun njTemp(t: Int): String = (if (t < 0) "‎" else "") + "$t°"
+
+@Composable
+private fun njHintText(h: NjWeather.Hint): String {
+    val at = h.hour?.let { "%02d:00".format(it) } ?: ""
+    return when (h.kind) {
+        NjWeather.HintKind.RainStops -> stringResource(R.string.nj_wxh_rain_stops, at)
+        NjWeather.HintKind.RainAllDay -> stringResource(R.string.nj_wxh_rain_all)
+        NjWeather.HintKind.RainStarts -> stringResource(R.string.nj_wxh_rain_starts, at)
+        NjWeather.HintKind.SnowStarts -> stringResource(R.string.nj_wxh_snow_starts, at)
+        NjWeather.HintKind.StormStarts -> stringResource(R.string.nj_wxh_storm_starts, at)
+        NjWeather.HintKind.Frost -> if (h.hour != null) stringResource(R.string.nj_wxh_frost_at, at) else stringResource(R.string.nj_wxh_frost)
+        NjWeather.HintKind.Hot -> stringResource(R.string.nj_wxh_hot)
+    }
+}
+
+@Composable
+private fun NjHintPill(text: String) {
+    val shape = RoundedCornerShape(16.dp)
+    Text(
+        text,
+        color = Color.White, fontSize = 13.5.sp, fontWeight = FontWeight.Bold, lineHeight = 19.sp,
+        modifier = Modifier.clip(shape)
+            .background(Brush.linearGradient(listOf(Color.White.copy(alpha = .20f), Color.White.copy(alpha = .10f))))
+            .border(1.dp, Color.White.copy(alpha = .26f), shape)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+    )
+}
+
+/**
+ * 4.9.0 (Entwurf أ+ج): goldene Temperaturkurve für die nächsten Stunden – „الآن“ am Anfang der Leserichtung,
+ * kleine Symbole über den Punkten, hellblaue Regenbalken darunter; die Linie zeichnet sich beim Öffnen.
+ */
+@Composable
+private fun NjHourCurve(w: NjWeather.Wx, animate: Boolean, modifier: Modifier) {
+    val pts = (listOf(NjWeather.Hour(-1, w.temp, w.code, w.day)) + w.hours).take(5)
+    val progress = remember { androidx.compose.animation.core.Animatable(if (animate) 0f else 1f) }
+    LaunchedEffect(Unit) { if (animate) progress.animateTo(1f, tween(1100, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val now = stringResource(R.string.nj_sky_now)
+    Column(
+        modifier.clip(RoundedCornerShape(18.dp)).background(Color.White.copy(alpha = .08f)).padding(horizontal = 6.dp, vertical = 8.dp),
+    ) {
+        Row(Modifier.fillMaxWidth()) {
+            pts.forEach { h ->
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(NjWeather.emoji(h.code, h.day), fontSize = 13.sp, lineHeight = 15.sp)
+                    Text(njTemp(h.temp), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 16.sp)
+                }
+            }
+        }
+        val gold = GlassPalette.Gold
+        Canvas(Modifier.fillMaxWidth().height(40.dp)) {
+            val n = pts.size
+            val lo = pts.minOf { it.temp }
+            val hi = pts.maxOf { it.temp }
+            val span = (hi - lo).coerceAtLeast(3)
+            fun x(i: Int): Float {
+                val f = (i + 0.5f) / n
+                return size.width * (if (rtl) 1f - f else f)
+            }
+            fun y(t: Int) = size.height * 0.12f + (1f - (t - lo).toFloat() / span) * size.height * 0.46f
+            // Regenbalken (unten, hellblau)
+            pts.forEachIndexed { i, h ->
+                val r = when (NjWeather.Kind.of(h.code)) {
+                    NjWeather.Kind.Drizzle -> .35f
+                    NjWeather.Kind.Rain -> .7f
+                    NjWeather.Kind.Storm -> 1f
+                    NjWeather.Kind.Snow -> .5f
+                    else -> 0f
+                }
+                if (r > 0f) {
+                    val bh = size.height * 0.34f * r * progress.value
+                    drawRoundRect(
+                        Color(0xFFBFDBFF).copy(alpha = .55f),
+                        Offset(x(i) - 5.dp.toPx(), size.height - bh), androidx.compose.ui.geometry.Size(10.dp.toPx(), bh),
+                        androidx.compose.ui.geometry.CornerRadius(3.dp.toPx()),
+                    )
+                }
+            }
+            val path = androidx.compose.ui.graphics.Path()
+            pts.forEachIndexed { i, h ->
+                val px = x(i)
+                val py = y(h.temp)
+                if (i == 0) path.moveTo(px, py)
+                else {
+                    val qx = x(i - 1)
+                    val qy = y(pts[i - 1].temp)
+                    val mx = (qx + px) / 2f
+                    path.cubicTo(mx, qy, mx, py, px, py)
+                }
+            }
+            val measure = androidx.compose.ui.graphics.PathMeasure().apply { setPath(path, false) }
+            val part = androidx.compose.ui.graphics.Path()
+            measure.getSegment(0f, measure.length * progress.value, part, true)
+            drawPath(part, gold.copy(alpha = .35f), style = androidx.compose.ui.graphics.drawscope.Stroke(7.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round))
+            drawPath(part, gold, style = androidx.compose.ui.graphics.drawscope.Stroke(2.5.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round))
+            pts.forEachIndexed { i, h ->
+                val shown = progress.value >= i.toFloat() / (n - 1).coerceAtLeast(1) - 0.01f
+                if (shown) {
+                    drawCircle(Color.White, (if (i == 0) 4.5f else 3f).dp.toPx(), Offset(x(i), y(h.temp)))
+                    if (i == 0) drawCircle(gold, 4.5.dp.toPx(), Offset(x(i), y(h.temp)), style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx()))
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth()) {
+            pts.forEachIndexed { i, h ->
+                Text(
+                    if (i == 0) now else "%02d".format(h.hour),
+                    color = Color.White.copy(alpha = if (i == 0) 1f else .75f), fontSize = 11.5.sp,
+                    fontWeight = if (i == 0) FontWeight.ExtraBold else FontWeight.SemiBold,
+                    textAlign = TextAlign.Center, maxLines = 1, modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Himmelsfarben (4.9.0: edel nach Wetter): Regen blaugrau, klar azurblau mit Goldschein, Nacht marineblau mit Sternen,
+ * Schnee eisig, Nebel perlgrau, Gewitter tief schiefergrau. Tageszeit bleibt als Grundton erhalten.
+ */
 internal fun njSkyColors(phase: NjSkyPhase, kind: NjWeather.Kind?, night: Boolean): List<Color> {
     val base = if (night && !phase.night) listOf(NjSkyPhase.Night.c1, NjSkyPhase.Night.c2, NjSkyPhase.Night.c3) else listOf(phase.c1, phase.c2, phase.c3)
-    val grey =
+    val (target, amount) =
         when (kind) {
-            NjWeather.Kind.Cloudy, NjWeather.Kind.Fog -> .45f
-            NjWeather.Kind.Drizzle, NjWeather.Kind.Rain, NjWeather.Kind.Snow -> .55f
-            NjWeather.Kind.Storm -> .65f
-            NjWeather.Kind.Partly -> .15f
-            else -> 0f
+            NjWeather.Kind.Drizzle, NjWeather.Kind.Rain ->
+                (if (night) listOf(Color(0xFF141E2C), Color(0xFF22324A), Color(0xFF34496A)) else listOf(Color(0xFF2E3F57), Color(0xFF4A6382), Color(0xFF7891AE))) to .7f
+            NjWeather.Kind.Storm -> listOf(Color(0xFF151A26), Color(0xFF2A3247), Color(0xFF46506A)) to .8f
+            NjWeather.Kind.Snow ->
+                (if (night) listOf(Color(0xFF1A2638), Color(0xFF34486A), Color(0xFF6F86A8)) else listOf(Color(0xFF5C7A9E), Color(0xFF8FA9C8), Color(0xFFC9DAEC))) to .7f
+            NjWeather.Kind.Fog -> (if (night) listOf(Color(0xFF1C2330), Color(0xFF323C4E), Color(0xFF4E596C)) else listOf(Color(0xFF55606F), Color(0xFF7D8897), Color(0xFFA9B2BD))) to .65f
+            NjWeather.Kind.Cloudy -> (if (night) listOf(Color(0xFF18202E), Color(0xFF2A3548), Color(0xFF445068)) else listOf(Color(0xFF3E5270), Color(0xFF5E7491), Color(0xFF8DA2BC))) to .55f
+            NjWeather.Kind.Partly -> base to 0f
+            NjWeather.Kind.Clear -> (if (night) base else listOf(Color(0xFF1569C7), Color(0xFF3B8EE0), Color(0xFF7CC0F4))) to (if (night) 0f else .55f)
+            null -> base to 0f
         }
-    if (grey == 0f) return base
-    val g = if (night) Color(0xFF2A3342) else if (kind == NjWeather.Kind.Snow) Color(0xFF8C9BB0) else Color(0xFF5E6E84)
-    return base.map { lerp(it, g, grey) }
+    if (amount == 0f) return base
+    return base.mapIndexed { i, c -> lerp(c, target[i], amount) }
+}
+
+/** Feiner Schein passend zum Wetter: Gold bei Sonne, kühles Licht bei Regen/Schnee, Mondlicht nachts. */
+@Composable
+private fun NjSkyGlow(kind: NjWeather.Kind?, night: Boolean, modifier: Modifier) {
+    val glow =
+        when {
+            night -> Color(0x33BFD4FF)
+            kind == null || kind == NjWeather.Kind.Clear || kind == NjWeather.Kind.Partly -> Color(0x55F2C66D)
+            kind == NjWeather.Kind.Snow -> Color(0x40FFFFFF)
+            else -> Color(0x26BFDBFF)
+        }
+    Canvas(modifier) {
+        val rtl = layoutDirection == LayoutDirection.Rtl
+        val c = Offset(if (rtl) size.width * 0.12f else size.width * 0.88f, size.height * 0.38f)
+        val r = size.width * 0.55f
+        drawCircle(Brush.radialGradient(listOf(glow, Color.Transparent), c, r), r, c)
+    }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -345,9 +523,12 @@ private fun NjSkyChip(
 
 /** Funkelnde Sterne über die ganze Karte (nur nachts, klar). */
 @Composable
-private fun NjStars(modifier: Modifier) {
-    val t = rememberInfiniteTransition(label = "stars")
-    val twinkle by t.animateFloat(0f, (2 * PI).toFloat(), infiniteRepeatable(tween(4000, easing = LinearEasing)), label = "tw")
+private fun NjStars(live: Boolean, modifier: Modifier) {
+    val twinkle =
+        if (live) {
+            val t = rememberInfiniteTransition(label = "stars")
+            t.animateFloat(0f, (2 * PI).toFloat(), infiniteRepeatable(tween(4000, easing = LinearEasing)), label = "tw").value
+        } else 1f
     Canvas(modifier) {
         val stars = listOf(.06f to .62f, .14f to .35f, .30f to .12f, .38f to .55f, .48f to .25f, .58f to .70f, .66f to .14f, .74f to .45f, .52f to .82f, .22f to .80f, .44f to .08f, .34f to .38f)
         stars.forEachIndexed { i, (x, y) ->
@@ -361,13 +542,27 @@ private fun NjStars(modifier: Modifier) {
  * Wetterbild im eigenen kleinen Feld (nie über dem Text): Sonne/Mond, Wolken, Regentropfen, Schneeflocken, Blitz, Nebel.
  */
 @Composable
-private fun NjWxArt(phase: NjSkyPhase, kind: NjWeather.Kind?, night: Boolean, modifier: Modifier) {
+private fun NjWxArt(phase: NjSkyPhase, kind: NjWeather.Kind?, night: Boolean, live: Boolean, modifier: Modifier) {
+    if (!live) {
+        // ruhiges Standbild (nach den ersten Sekunden, bei „Animationen aus“ und im Energiesparmodus)
+        NjWxArtFrame(phase, kind, night, .5f, .5f, .35f, .35f, .5f, 0f, modifier)
+        return
+    }
     val t = rememberInfiniteTransition(label = "wx")
     val pulse by t.animateFloat(0f, 1f, infiniteRepeatable(tween(2600), RepeatMode.Reverse), label = "pulse")
     val drift by t.animateFloat(0f, 1f, infiniteRepeatable(tween(9000), RepeatMode.Reverse), label = "drift")
     val fall by t.animateFloat(0f, 1f, infiniteRepeatable(tween(900, easing = LinearEasing)), label = "fall")
     val slow by t.animateFloat(0f, 1f, infiniteRepeatable(tween(3200, easing = LinearEasing)), label = "slow")
     val flash by t.animateFloat(0f, 1f, infiniteRepeatable(tween(5200, easing = LinearEasing)), label = "flash")
+    val spin by t.animateFloat(0f, 360f, infiniteRepeatable(tween(24000, easing = LinearEasing)), label = "spin")
+    NjWxArtFrame(phase, kind, night, pulse, drift, fall, slow, flash, spin, modifier)
+}
+
+@Composable
+private fun NjWxArtFrame(
+    phase: NjSkyPhase, kind: NjWeather.Kind?, night: Boolean,
+    pulse: Float, drift: Float, fall: Float, slow: Float, flash: Float, spin: Float, modifier: Modifier,
+) {
     Canvas(modifier) {
         val w = size.width
         val h = size.height
@@ -382,6 +577,18 @@ private fun NjWxArt(phase: NjSkyPhase, kind: NjWeather.Kind?, night: Boolean, mo
             } else {
                 val glow = r * (2.0f + 0.4f * pulse)
                 drawCircle(Brush.radialGradient(listOf(Color(0x99FFE7A0), Color.Transparent), c, glow), glow, c)
+                // 4.9.0: langsam drehende Strahlen
+                for (i in 0 until 8) {
+                    val a = Math.toRadians((spin + i * 45f).toDouble())
+                    val s1 = r * 1.35f
+                    val s2 = r * (1.75f + 0.12f * pulse)
+                    drawLine(
+                        Color(0xCCFFE7A0),
+                        c + Offset((kotlin.math.cos(a) * s1).toFloat(), (sin(a) * s1).toFloat()),
+                        c + Offset((kotlin.math.cos(a) * s2).toFloat(), (sin(a) * s2).toFloat()),
+                        strokeWidth = 2.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round,
+                    )
+                }
                 drawCircle(Brush.radialGradient(listOf(Color(0xFFFFF6D6), Color(0xFFF2C66D)), c, r), r, c)
             }
         }
@@ -462,39 +669,6 @@ private fun NjWxDialog(w: NjWeather.Wx, onDismiss: () -> Unit, onHide: () -> Uni
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } },
         dismissButton = { TextButton(onClick = onHide) { Text(stringResource(R.string.nj_wx_hide)) } },
-    )
-}
-
-/** Antippen der Begrüßung: Wochenrückblick (jederzeit, nicht nur freitags). */
-@Composable
-fun NjWeekDialog(onDismiss: () -> Unit, onYear: () -> Unit) {
-    val sum by produceState<NjWeekly.Summary?>(null) {
-        value =
-            withContext(Dispatchers.IO) {
-                val lib = runCatching { NjLibrary.audio() }.getOrDefault(emptyList())
-                val times = runCatching { DatabaseUtil.getHistoryList().map { File(it.videoPath).lastModified() } }.getOrDefault(emptyList())
-                runCatching { NjWeekly.summarize(NjPlays.all(), lib.associate { it.path to it.title }, times) }.getOrNull()
-            }
-    }
-    val parts = sum?.let { s ->
-        buildList {
-            if (s.downloads > 0) add(stringResource(R.string.nj_weekly_dl, s.downloads))
-            if (s.songs > 0) add(stringResource(R.string.nj_weekly_songs, s.songs))
-            if (s.plays > 0) add(stringResource(R.string.nj_weekly_plays, s.plays))
-        }
-    }.orEmpty()
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("🗓  " + stringResource(R.string.nj_weekly_title)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (parts.isEmpty()) Text(stringResource(R.string.nj_week_empty))
-                else parts.forEach { Text("• $it", fontSize = 16.sp, fontWeight = FontWeight.Bold) }
-                sum?.top?.let { Text(stringResource(R.string.nj_weekly_top, it), fontSize = 14.sp) }
-            }
-        },
-        confirmButton = { TextButton(onClick = onYear) { Text(stringResource(R.string.nj_week_year)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } },
     )
 }
 

@@ -73,6 +73,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.junkfood.seal.R
+import com.junkfood.seal.util.ToastUtil
 import com.junkfood.seal.database.objects.DownloadedVideoInfo
 import com.junkfood.seal.ui.common.AsyncImageImpl
 import com.junkfood.seal.ui.glass.GlassCard
@@ -151,11 +152,7 @@ fun NjHistoryPage(
         selected = if (info.id in selected) selected - info.id else selected + info.id
     }
 
-    fun share(info: DownloadedVideoInfo) {
-        FileUtil.createIntentForSharingFile(info.videoPath)?.let {
-            context.startActivity(Intent.createChooser(it, context.getString(R.string.share)))
-        }
-    }
+    fun share(info: DownloadedVideoInfo) = njSharePaths(context, listOf(info.videoPath))
 
     val full: (LazyGridItemSpanScope.() -> GridItemSpan) = { GridItemSpan(maxLineSpan) }
 
@@ -388,9 +385,11 @@ fun NjHistoryPage(
                 else stringResource(R.string.nj_items_n, items.size),
             onDismiss = { toDelete = null },
         ) { deleteFile ->
+            // 4.9.0: geschützte Dateien bleiben, gelöschte kommen 30 Tage in den Papierkorb
             scope.launch {
-                DatabaseUtil.deleteInfoList(items, deleteFile = deleteFile)
-                items.forEach { NjFavorites.removeEverywhere(it.id) }
+                val (done, prot) = njDeleteToTrash(context, items, deleteFile)
+                if (prot > 0) ToastUtil.makeToast(context.getString(R.string.nj_protect_skipped, prot))
+                else if (done > 0 && deleteFile) ToastUtil.makeToast(context.getString(R.string.nj_trash_moved, NjTrash.DAYS))
             }
             selected = selected - items.map { it.id }.toSet()
             toDelete = null

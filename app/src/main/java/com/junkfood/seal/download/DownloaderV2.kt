@@ -176,8 +176,19 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
         }
     }
 
-    override fun enqueue(task: Task) {
+    override fun enqueue(task0: Task) {
+        // 4.9.0: Tracking-Anhänge (si, fbclid, igsh …) vor dem Laden entfernen
+        val clean = com.junkfood.seal.ui.page.nj.NjLinkClean.clean(task0.url)
+        val task = if (clean != task0.url && task0.type == TypeInfo.URL) Task(url = clean, type = task0.type, preferences = task0.preferences) else task0
         if (isDuplicateTap(task)) return
+        // 4.9.0 (ي): derselbe Link lädt schon (auch mit anderen Einstellungen) → nicht doppelt laden
+        if (task.type == TypeInfo.URL && taskStateMap.any { (t, st) ->
+                t.type == TypeInfo.URL && t.url == task.url &&
+                    (st.downloadState is Idle || st.downloadState is Running || st.downloadState is FetchingInfo || st.downloadState is ReadyWithInfo)
+            }) {
+            com.junkfood.seal.util.ToastUtil.makeToast(App.context.getString(R.string.nj_dup_running))
+            return
+        }
         com.junkfood.seal.ui.page.nj.NjStorage.warnOnce()
         taskStateMap +=
             task to Task.State(Idle, null, Task.ViewState(url = task.url, title = task.url))

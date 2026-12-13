@@ -280,6 +280,29 @@ object NjWeather {
         return android.text.format.DateUtils.getRelativeTimeSpanString(w.time, now, android.text.format.DateUtils.HOUR_IN_MILLIS)
     }
 
+    /** 4.9.0: praktischer Hinweis in der Himmelskarte („يتوقف المطر نحو 17:00“) – nur wenn er etwas nützt. */
+    enum class HintKind { RainStops, RainAllDay, RainStarts, SnowStarts, StormStarts, Frost, Hot }
+
+    data class Hint(val kind: HintKind, val hour: Int?)
+
+    private fun wet(k: Kind) = k == Kind.Drizzle || k == Kind.Rain || k == Kind.Storm
+
+    fun hint(w: Wx): Hint? {
+        val next = w.today.drop(1).let { if (it.size >= w.hours.size) it else w.hours }
+        if (next.isEmpty()) return null
+        if (wet(w.kind)) {
+            val dry = next.firstOrNull { !wet(Kind.of(it.code)) }
+            return if (dry != null) Hint(HintKind.RainStops, dry.hour) else Hint(HintKind.RainAllDay, null)
+        }
+        next.firstOrNull { Kind.of(it.code) == Kind.Storm }?.let { return Hint(HintKind.StormStarts, it.hour) }
+        if (w.kind != Kind.Snow) next.firstOrNull { Kind.of(it.code) == Kind.Snow }?.let { return Hint(HintKind.SnowStarts, it.hour) }
+        next.firstOrNull { wet(Kind.of(it.code)) }?.let { return Hint(HintKind.RainStarts, it.hour) }
+        next.firstOrNull { it.temp <= 0 }?.let { return Hint(HintKind.Frost, if (w.temp <= 0) null else it.hour) }
+        if (w.temp <= 0) return Hint(HintKind.Frost, null)
+        if (maxOf(w.max, next.maxOf { it.temp }) >= 30) return Hint(HintKind.Hot, null)
+        return null
+    }
+
     enum class AlertKind { Storm, Snow, Rain, Cold, Hot }
 
     data class Alert(val kind: AlertKind, val fromHour: Int?)

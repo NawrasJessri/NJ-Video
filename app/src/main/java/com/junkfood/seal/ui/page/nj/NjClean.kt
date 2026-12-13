@@ -123,7 +123,8 @@ object NjClean {
     suspend fun scan(context: Context): Result =
         withContext(Dispatchers.IO) {
             val files = roots(context).flatMap { walk(it).toList() }.distinctBy { it.absolutePath }
-            val media = files.filterNot { it.extension.lowercase() in tempExt || it.name.startsWith(".") }
+            // 4.9.0: geschützte Dateien („احمِ من الحذف“) nie vorschlagen
+            val media = files.filterNot { it.extension.lowercase() in tempExt || it.name.startsWith(".") || NjProtect.isProtected(it.absolutePath) }
             // Duplikate: gleiche Größe → Fingerabdruck
             val dups = mutableListOf<Item>()
             media.filter { it.length() > 50_000 }.groupBy { it.length() }.values.filter { it.size > 1 }.forEach { same ->

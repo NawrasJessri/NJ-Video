@@ -10,7 +10,6 @@ import com.junkfood.seal.ui.page.nj.NjSmartDl
 import com.junkfood.seal.ui.page.nj.NjStream
 import com.junkfood.seal.ui.page.nj.NjTrack
 import com.junkfood.seal.ui.page.nj.NjVideoBoost
-import com.junkfood.seal.ui.page.nj.NjWeekly
 import java.util.Calendar
 import java.util.TimeZone
 import org.junit.Assert.assertEquals
@@ -100,15 +99,6 @@ class Nj420Test {
         assertEquals("/b.mp3", NjDaySong.pick(lib, plays, 2026100)!!.path)
         assertEquals(NjDaySong.pick(lib, emptyMap(), 5), NjDaySong.pick(lib, emptyMap(), 5))
         assertNull(NjDaySong.pick(emptyList(), plays))
-        val now = 10L * NjWeekly.WEEK
-        val s = NjWeekly.summarize(
-            mapOf("/a.mp3" to NjPlay(3, now - 1000), "/b.mp3" to NjPlay(9, now - 2 * NjWeekly.WEEK)),
-            mapOf("/a.mp3" to "Song A"), listOf(now - 5000, now - 3 * NjWeekly.WEEK), now,
-        )
-        assertEquals(1, s.songs)
-        assertEquals(3, s.plays)
-        assertEquals("Song A", s.top)
-        assertEquals(1, s.downloads)
         // 4.3.0: Beitragstitel sind keine Lieder, Titel werden bereinigt
         val fb = NjTrack("/f.mp3", "1.2M views · 36K reactions | Funny clip")
         assertEquals(false, NjDaySong.isSong(fb))

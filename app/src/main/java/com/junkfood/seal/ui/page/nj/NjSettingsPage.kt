@@ -1,5 +1,8 @@
 package com.junkfood.seal.ui.page.nj
 
+import androidx.compose.material.icons.outlined.DriveFileRenameOutline
+import androidx.compose.material.icons.outlined.FastForward
+import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Celebration
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material.icons.outlined.Schedule
@@ -115,7 +118,6 @@ fun NjSettingsPage(
     onOpenVault: () -> Unit = {},
     onOpenClean: () -> Unit = {},
     onOpenRoute: (String) -> Unit = {},
-    onOpenRecap: () -> Unit = {},
     initialCat: Int = 0,
 ) {
     val context = LocalContext.current
@@ -237,6 +239,49 @@ fun NjSettingsPage(
                 ) {
                     wifiOnly = !wifiOnly
                     CELLULAR_DOWNLOAD.updateBoolean(!wifiOnly)
+                }
+                // 4.9.0: Speicherort, Werbung überspringen, klarere Namen, sauberes Teilen
+                var whereDlg by remember { mutableStateOf(false) }
+                var whereLabel by remember { mutableStateOf(NjSaveWhere.label(context)) }
+                GlassRow(
+                    icon = Icons.Outlined.FolderOpen,
+                    tint = GlassTint.Gold,
+                    title = stringResource(R.string.nj_where_title),
+                    subtitle = whereLabel,
+                ) { whereDlg = true }
+                if (whereDlg) NjSaveWhereDialog(onDismiss = { whereDlg = false }) { whereDlg = false; whereLabel = NjSaveWhere.label(context) }
+                var sponsor by remember { mutableStateOf(com.junkfood.seal.util.SPONSORBLOCK.getBoolean()) }
+                GlassRow(
+                    icon = Icons.Outlined.FastForward,
+                    tint = GlassTint.Rose,
+                    title = stringResource(R.string.nj_sponsor),
+                    subtitle = stringResource(R.string.nj_sponsor_desc),
+                    checked = sponsor,
+                ) {
+                    sponsor = !sponsor
+                    com.junkfood.seal.util.SPONSORBLOCK.updateBoolean(sponsor)
+                }
+                var chanFirst by remember { mutableStateOf(NjNames.channelFirst()) }
+                GlassRow(
+                    icon = Icons.Outlined.DriveFileRenameOutline,
+                    tint = GlassTint.Blue,
+                    title = stringResource(R.string.nj_names_channel),
+                    subtitle = stringResource(R.string.nj_names_channel_desc),
+                    checked = chanFirst,
+                ) {
+                    chanFirst = !chanFirst
+                    NjNames.set(chanFirst)
+                }
+                var cleanShare by remember { mutableStateOf(NjCleanShare.enabled()) }
+                GlassRow(
+                    icon = Icons.Outlined.Share,
+                    tint = GlassTint.Violet,
+                    title = stringResource(R.string.nj_clean_share),
+                    subtitle = stringResource(R.string.nj_clean_share_desc),
+                    checked = cleanShare,
+                ) {
+                    cleanShare = !cleanShare
+                    NjCleanShare.set(cleanShare)
                 }
                 GlassRow(
                     icon = Icons.Outlined.NotificationsActive,
@@ -648,13 +693,6 @@ fun NjSettingsPage(
                     subtitle = stringResource(R.string.nj_report_desc),
                 ) { NjReport.share(context) }
                 GlassRow(
-                    icon = Icons.Outlined.Celebration,
-                    tint = GlassTint.Violet,
-                    title = stringResource(R.string.nj_recap_title, NjRecap.year().toString()),
-                    subtitle = stringResource(R.string.nj_recap_card),
-                    onClick = onOpenRecap,
-                )
-                GlassRow(
                     icon = Icons.Outlined.SettingsSuggest,
                     tint = GlassTint.Navy,
                     title = stringResource(R.string.nj_all_settings),
@@ -805,7 +843,10 @@ internal val njSettingsIndex =
         NjSetEntry(R.string.nj_backup_import, R.string.nj_backup_import_desc, R.string.nj_cat_storage),
         NjSetEntry(R.string.nj_vault, R.string.nj_vault_desc, R.string.nj_cat_privacy),
         NjSetEntry(R.string.nj_clean, R.string.nj_clean_desc, R.string.nj_cat_storage),
-        NjSetEntry(R.string.nj_recap_card, 0, R.string.nj_cat_about),
+        NjSetEntry(R.string.nj_where_title, 0, R.string.nj_cat_download),
+        NjSetEntry(R.string.nj_sponsor, R.string.nj_sponsor_desc, R.string.nj_cat_download),
+        NjSetEntry(R.string.nj_names_channel, R.string.nj_names_channel_desc, R.string.nj_cat_download),
+        NjSetEntry(R.string.nj_clean_share, R.string.nj_clean_share_desc, R.string.nj_cat_download),
         NjSetEntry(R.string.nj_storage, R.string.nj_storage_desc, R.string.nj_cat_storage),
         NjSetEntry(R.string.nj_all_settings, R.string.nj_all_settings_desc, R.string.nj_cat_about),
         NjSetEntry(R.string.nj_share_app, 0, R.string.nj_cat_about),

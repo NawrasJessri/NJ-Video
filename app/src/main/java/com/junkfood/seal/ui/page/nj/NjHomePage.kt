@@ -122,7 +122,12 @@ fun NjHomePage(
     val windowInfo = LocalWindowInfo.current
     val scope = rememberCoroutineScope()
 
-    var text by rememberSaveable { mutableStateOf(initialText) }
+    // 4.9.0 (س): letzter Link kommt zurück, auch nach dem Schließen der App
+    var text by rememberSaveable { mutableStateOf(initialText.ifEmpty { NjLastLink.get() }) }
+    LaunchedEffect(text) {
+        kotlinx.coroutines.delay(500)
+        NjLastLink.set(text)
+    }
     // 4.2.0: „Kluges Zurück“ – erst das Eingabefeld leeren, dann erst die App verlassen
     androidx.activity.compose.BackHandler(enabled = text.isNotEmpty()) { text = "" }
     var searchNow by remember { mutableStateOf(0) }
@@ -132,6 +137,7 @@ fun NjHomePage(
     var sheetAudio by remember { mutableStateOf(false) }
     var fromShare by remember { mutableStateOf(false) }
     var pendingCellular by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var pendingWhere by remember { mutableStateOf<(() -> Unit)?>(null) }
     var dupAsk by remember { mutableStateOf<Pair<com.junkfood.seal.database.objects.DownloadedVideoInfo, () -> Unit>?>(null) }
     val notifLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
@@ -145,6 +151,11 @@ fun NjHomePage(
                     PackageManager.PERMISSION_GRANTED
         ) {
             notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        // 4.9.0: beim ersten Download einmal fragen, wo gespeichert wird
+        if (!NjSaveWhere.asked()) {
+            pendingWhere = action
+            return
         }
         if (PreferenceUtil.isNetworkAvailableForDownload()) action()
         else pendingCellular = action
@@ -873,6 +884,12 @@ fun NjHomePage(
     }
 
     // Hinweis bei „Nur über WLAN“, wenn gerade mobile Daten genutzt werden
+    pendingWhere?.let { action ->
+        NjSaveWhereDialog(onDismiss = { pendingWhere = null }) {
+            pendingWhere = null
+            if (PreferenceUtil.isNetworkAvailableForDownload()) action() else pendingCellular = action
+        }
+    }
     pendingCellular?.let { action ->
         AlertDialog(
             onDismissRequest = { pendingCellular = null },

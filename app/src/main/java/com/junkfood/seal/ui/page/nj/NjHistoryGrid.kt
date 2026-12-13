@@ -164,26 +164,7 @@ object NjLocalThumb {
 }
 
 /** Mehrere Dateien auf einmal teilen. */
-fun njShareMany(context: Context, infos: List<DownloadedVideoInfo>) {
-    val uris: List<Uri> = infos.mapNotNull { FileUtil.createIntentForSharingFile(it.videoPath)?.data }
-    if (uris.isEmpty()) return
-    if (uris.size == 1) {
-        FileUtil.createIntentForSharingFile(infos.first { FileUtil.createIntentForSharingFile(it.videoPath) != null }.videoPath)?.let {
-            context.startActivity(Intent.createChooser(it, context.getString(R.string.share)))
-        }
-        return
-    }
-    val allAudio = infos.all { it.isAudio() }
-    val allVideo = infos.none { it.isAudio() }
-    val intent =
-        Intent(Intent.ACTION_SEND_MULTIPLE).apply {
-            type = if (allAudio) "audio/*" else if (allVideo) "video/*" else "*/*"
-            putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
-            clipData = ClipData.newRawUri(null, uris.first()).apply { uris.drop(1).forEach { addItem(ClipData.Item(it)) } }
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
-    context.startActivity(Intent.createChooser(intent, context.getString(R.string.share)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
-}
+fun njShareMany(context: Context, infos: List<DownloadedVideoInfo>) = njSharePaths(context, infos.map { it.videoPath })
 
 /** Großes Vorschaubild mit Typ-Zeichen und Dauer (Raster-Karte). */
 @Composable
@@ -294,7 +275,9 @@ fun NjGridCard(
     star: @Composable () -> Unit = { NjFavoriteStar(info) },
 ) {
     val c = LocalGlassColors.current
+    val context = androidx.compose.ui.platform.LocalContext.current
     val size = remember(info.videoPath) { runCatching { File(info.videoPath).length() }.getOrDefault(0L) }
+    var guarded by remember(info.videoPath) { mutableStateOf(NjProtect.isProtected(info.videoPath)) }
     GlassCard(
         Modifier.fillMaxWidth()
             .then(if (selected) Modifier.border(2.dp, GlassPalette.Gold, RoundedCornerShape(20.dp)) else Modifier),
@@ -308,7 +291,7 @@ fun NjGridCard(
         }
         Column(Modifier.padding(start = 10.dp, end = 4.dp, bottom = 6.dp)) {
             Text(
-                NjTitle.clean(info.videoTitle),
+                (if (guarded) "🛡 " else "") + NjTitle.clean(info.videoTitle),
                 color = c.ink,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,
@@ -353,6 +336,25 @@ fun NjGridCard(
                                 text = { Text(stringResource(R.string.nj_select)) },
                                 leadingIcon = { Icon(Icons.Rounded.Check, null) },
                                 onClick = { menu = false; onLongClick() },
+                            )
+                            // 4.9.0: NJ Smart Source + NJ Original Protect
+                            if (info.videoUrl.startsWith("http")) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.nj_open_source)) },
+                                    onClick = { menu = false; njOpenSource(context, info.videoUrl) },
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.nj_redownload)) },
+                                    onClick = { menu = false; NjBus.sharedUrl.value = info.videoUrl },
+                                )
+                            }
+                            DropdownMenuItem(
+                                text = { Text(stringResource(if (guarded) R.string.nj_protect_off else R.string.nj_protect_on)) },
+                                onClick = {
+                                    menu = false
+                                    guarded = NjProtect.toggle(info.videoPath)
+                                    com.junkfood.seal.util.ToastUtil.makeToast(context.getString(if (guarded) R.string.nj_protect_done else R.string.nj_protect_undone))
+                                },
                             )
                             DropdownMenuItem(
                                 text = { Text(stringResource(R.string.delete)) },

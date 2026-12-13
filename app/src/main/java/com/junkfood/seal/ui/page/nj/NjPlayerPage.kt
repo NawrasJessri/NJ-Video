@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Forward10
 import androidx.compose.material.icons.outlined.Headphones
 import androidx.compose.material.icons.outlined.Loop
@@ -102,7 +103,8 @@ fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
     val audio = remember(path) { isAudioFile(path) }
 
     val player = remember {
-        ExoPlayer.Builder(context).build().apply {
+        // 4.9.0 NJ Headphone Guard: Kopfhörer/Bluetooth getrennt → anhalten (nicht laut weiterspielen)
+        ExoPlayer.Builder(context).setHandleAudioBecomingNoisy(true).build().apply {
             val uri = if (path.startsWith("content://")) Uri.parse(path) else Uri.fromFile(File(path))
             setMediaItem(MediaItem.fromUri(uri))
             prepare()
@@ -127,6 +129,11 @@ fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
             object : Player.Listener {
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
                     playing = isPlaying
+                }
+
+                override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                    if (!playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY)
+                        com.junkfood.seal.util.ToastUtil.makeToast(R.string.nj_headphone_paused)
                 }
             }
         player.addListener(listener)
@@ -245,6 +252,15 @@ fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
                         NjPip.enter(activity, player)
                     }
             }
+        // 4.9.0 NJ Smart Source: zum Original springen
+        val srcUrl by androidx.compose.runtime.produceState<String?>(null, path) {
+            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { com.junkfood.seal.util.DatabaseUtil.getHistoryList().firstOrNull { it.videoPath == path }?.videoUrl }.getOrNull()
+            }?.takeIf { it.startsWith("http") }
+        }
+        srcUrl?.let { u ->
+            NjVideoChip(Icons.Outlined.Link, stringResource(R.string.nj_open_source), Modifier.fillMaxWidth()) { njOpenSource(context, u) }
+        }
         if (!audio)
             NjVideoChip(Icons.Outlined.Headphones, stringResource(R.string.nj_listen_bg), Modifier.fillMaxWidth()) {
                 val pos = player.currentPosition

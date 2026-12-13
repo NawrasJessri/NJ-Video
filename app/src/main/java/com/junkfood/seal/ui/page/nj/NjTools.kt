@@ -137,16 +137,8 @@ fun fmtTime(ms: Long): String {
 }
 
 fun njShare(context: Context, path: String, whatsapp: Boolean = false) {
-    val intent = FileUtil.createIntentForSharingFile(path) ?: return
-    if (whatsapp) {
-        val pkg = NjStickers.whatsappPackages(context).firstOrNull()
-        if (pkg != null) {
-            intent.setPackage(pkg)
-            if (runCatching { context.startActivity(intent) }.isSuccess) return
-            intent.setPackage(null)
-        }
-    }
-    context.startActivity(Intent.createChooser(intent, context.getString(R.string.share)))
+    // 4.9.0: über njSharePaths – mit sauberer Kopie (ohne Quell-Link in den Metadaten)
+    njSharePaths(context, listOf(path), whatsapp)
 }
 
 // ---------------------------------------------------------------------------------------------

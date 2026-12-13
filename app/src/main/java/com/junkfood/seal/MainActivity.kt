@@ -60,11 +60,13 @@ class MainActivity : AppCompatActivity() {
     override fun onStop() {
         super.onStop()
         NjLock.onBackground()
+        com.junkfood.seal.ui.page.nj.NjNetGuard.foreground = false
     }
 
     override fun onStart() {
         super.onStart()
         NjLock.onForeground()
+        com.junkfood.seal.ui.page.nj.NjNetGuard.foreground = true
     }
 
     override fun onNewIntent(intent: Intent) {

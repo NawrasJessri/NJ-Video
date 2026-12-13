@@ -38,6 +38,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.CleaningServices
 import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Star
@@ -91,10 +92,12 @@ fun NjDownloadsPage(
     onPlay: (path: String, title: String) -> Unit = { _, _ -> },
     onOpenFavorites: () -> Unit = {},
     downloader: DownloaderV2 = koinInject(),
+    onOpenTrash: () -> Unit = {},
 ) {
     val c = LocalGlassColors.current
     val context = LocalContext.current
     val taskMap = downloader.getTaskStateMap()
+    val trashCount by androidx.compose.runtime.produceState(0) { value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { NjTrash.size(context) } }
     val tasks = taskMap.toList().sortedByDescending { it.first.timeCreated }
     val later by NjLater.items.collectAsState()
     LaunchedEffect(Unit) { runCatching { NjLater.refresh() } }
@@ -166,6 +169,32 @@ fun NjDownloadsPage(
                 }
             }
         }
+        // 4.9.0: Papierkorb (nur wenn etwas darin liegt)
+        if (trashCount > 0)
+            item {
+                GlassCard(Modifier.fillMaxWidth(), onClick = onOpenTrash) {
+                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        GlassIcon(Icons.Outlined.DeleteOutline, GlassTint.Rose, size = 40.dp)
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.nj_trash), color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.nj_trash_count, trashCount, NjTrash.DAYS), color = c.inkSoft, fontSize = 12.5.sp)
+                        }
+                    }
+                }
+            }
+        // 4.9.0: ein Fenster für alle Fehler
+        val failedN = tasks.count { it.second.downloadState is DownloadState.Error }
+        if (failedN >= 2)
+            item {
+                var errs by remember { mutableStateOf(false) }
+                GlassCard(Modifier.fillMaxWidth(), onClick = { errs = true }) {
+                    Text(
+                        "⚠️ " + stringResource(R.string.nj_errs_open, failedN),
+                        color = Color(0xFFE0426B), fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(14.dp),
+                    )
+                }
+                if (errs) NjErrorsDialog(downloader) { errs = false }
+            }
         // 3.4.0: „Später laden“ – wartende Links
         if (later.isNotEmpty())
             item {
@@ -225,13 +254,7 @@ fun NjDownloadsPage(
                     downloader.remove(task)
                 },
                 onOpen = { path -> onPlay(path, state.viewState.title) },
-                onShare = { path ->
-                    FileUtil.createIntentForSharingFile(path)?.let {
-                        context.startActivity(
-                            Intent.createChooser(it, context.getString(R.string.share))
-                        )
-                    }
-                },
+                onShare = { path -> njSharePaths(context, listOf(path)) },
             )
         }
     }
@@ -321,7 +344,7 @@ private fun NjTaskItem(
                     )
                 }
             }
-            if (ds is DownloadState.Error) NjErrorHint(NjError.of(ds.throwable), onResume)
+            if (ds is DownloadState.Error) NjErrorHint(NjError.of(ds.throwable), onResume, task.url)
             when (ds) {
                 is DownloadState.Running ->
                     GlassProgressBar(progress = ds.progress)
@@ -359,6 +382,10 @@ private fun NjTaskItem(
                             TaskButton(Icons.Outlined.Share, R.string.share, GlassTint.Violet) {
                                 onShare(path)
                             }
+                            // 4.9.0: „أين حُفظ؟“
+                            var where by remember { mutableStateOf(false) }
+                            TaskButton(Icons.Outlined.FolderOpen, R.string.nj_where_saved, GlassTint.Navy) { where = true }
+                            if (where) NjWhereDialog(path) { where = false }
                             // 3.6.0: Audio direkt in „قوائمي“ legen
                             if (isAudioFile(path)) {
                                 var addList by remember { mutableStateOf(false) }
@@ -468,7 +495,7 @@ fun GlassProgressBar(progress: Float, modifier: Modifier = Modifier, paused: Boo
 
 /** Verständliche Fehlerursache mit nächstem Schritt und ggf. „Download-Werkzeug aktualisieren“. */
 @Composable
-private fun NjErrorHint(err: NjError, onRetry: () -> Unit) {
+private fun NjErrorHint(err: NjError, onRetry: () -> Unit, url: String = "") {
     val c = LocalGlassColors.current
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -479,6 +506,15 @@ private fun NjErrorHint(err: NjError, onRetry: () -> Unit) {
     ) {
         Text("⚠ " + stringResource(err.reason), color = Color(0xFFE0426B), fontSize = 13.sp, fontWeight = FontWeight.Bold)
         Text("💡 " + stringResource(err.fix), color = c.ink, fontSize = 12.5.sp)
+        // 4.9.0: im eigenen Browser öffnen und „نزّل ما يُعرض“
+        if (url.startsWith("http") && err != NjError.Network && err != NjError.Storage)
+            Text(
+                "🌐 " + stringResource(R.string.nj_web_open),
+                color = GlassPalette.Teal,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable { NjWebActivity.open(context, url) }.padding(vertical = 4.dp, horizontal = 2.dp),
+            )
         if (err.canUpdateTool)
             Text(
                 if (busy) "⏳ " + stringResource(R.string.nj_err_updating) else "🔄 " + stringResource(R.string.nj_err_update_tool),

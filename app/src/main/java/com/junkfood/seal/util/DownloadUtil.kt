@@ -808,6 +808,8 @@ object DownloadUtil {
                         "-o",
                         outputBuilder
                             .append(com.junkfood.seal.ui.page.nj.NjSmartDl.outputPrefix(if (playlistItem != 0 && downloadPlaylist) playlistUrl else "", splitByChapter || videoClips.isNotEmpty()))
+                            // 4.9.0 (ط): „القناة – العنوان“ (Einstellung)
+                            .append(if (splitByChapter || newTitle.isNotEmpty()) "" else com.junkfood.seal.ui.page.nj.NjNames.prefix(output))
                             .append(output)
                             .toString(),
                     )

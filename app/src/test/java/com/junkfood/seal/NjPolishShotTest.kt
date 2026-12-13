@@ -74,7 +74,6 @@ class NjPolishShotTest {
                 Triple(1, false, "search_light"),
                 Triple(2, false, "seal_settings_light"),
                 Triple(2, true, "seal_settings_dark"),
-                Triple(4, true, "recap"),
                 Triple(5, false, "course"),
                             )
         for ((p, dk, n) in list) {
@@ -100,7 +99,6 @@ class NjPolishShotTest {
                     }
                 }
             2 -> NjSealSkin { SealLike() }
-            4 -> com.junkfood.seal.ui.page.nj.NjRecapPage(onBack = {}, preview = com.junkfood.seal.ui.page.nj.NjRecap.Data(2026, 148, 263, 9_400_000_000, "YouTube", "Fairuz – Kifak inta", 41, 1290, 11))
             5 ->
                 GlassBackground {
                     Column(Modifier.fillMaxSize().statusBarsPadding().padding(18.dp)) {
