@@ -838,3 +838,64 @@ Object.assign(window.NJ_I18N.en, {
   whats_new_body: '• ✨ New “NJ Signature” design – like the Android app 4.5\n• 🌙 A more elegant dark mode: deep night blue with champagne gold\n• ☀️ Light mode with clearer glass and easier-to-read text\n• Gold buttons with navy text for better contrast',
   whats_new_hl: '✨|New design|NJ Signature\n🌙|Dark mode|Night blue & gold\n☀️|Light mode|Clearer glass',
 });
+
+// 1.11.0 – Himmelskarte mit Wetter
+Object.assign(window.NJ_I18N.ar, {
+  sky_g_morning: 'صباح الخير', sky_g_day: 'نهارك سعيد', sky_g_evening: 'مساء الخير', sky_g_night: 'طابت ليلتك',
+  mood_morning: 'بدايةٌ جديدة… أسعد الله صباحك', mood_day: 'نتمنى لك يوماً هادئاً وطيباً', mood_evening: 'أمسيةٌ هادئة بانتظارك', mood_night: 'ختامٌ هادئ ليومك… طابت ليلتك',
+  mood_clear_morning: 'صباحٌ مشرق… والشمس إلى جانبك', mood_clear_day: 'سماءٌ صافية ويومٌ جميل ينتظرك', mood_clear_night: 'ليلةٌ صافية… والنجوم تتلألأ لك',
+  mood_cloudy: 'غيومٌ هادئة في الخارج… ويومك أجمل', mood_cloudy_night: 'ليلةٌ غائمة هادئة… وقتٌ للراحة',
+  mood_rain: 'السماء تمطر… لا تنسَ مظلّتك ☂️', mood_rain_night: 'صوت المطر وكوبٌ دافئ… أمسيةٌ جميلة', mood_snow: 'الثلج يتساقط… دفّئ نفسك واستمتع بالجمال ❄️',
+  mood_storm: 'عاصفةٌ في الخارج… ابقَ بأمان', mood_fog: 'ضبابٌ في الخارج… تمهّل في طريقك', mood_cold: 'يومٌ بارد… دفّئ نفسك جيداً 🧣', mood_hot: 'يومٌ حار… لا تنسَ شرب الماء 💧',
+  wx_enable: '📍 أظهر الطقس', wx_hide: 'إخفاء الطقس', wx_hours: 'الطقس خلال الساعات القادمة',
+  wx_clear: 'صافٍ', wx_partly: 'غائم جزئياً', wx_cloudy: 'غائم', wx_fog: 'ضباب', wx_drizzle: 'رذاذ', wx_rain: 'مطر', wx_snow: 'ثلج', wx_storm: 'عاصفة رعدية',
+  wx_source: 'الطقس من Open-Meteo · يُرسل اسم مدينتك فقط، دون أي بيانات عنك',
+  wx_city_title: 'في أي مدينة أنت؟', wx_city_desc: 'اكتب اسم مدينتك مرة واحدة فقط – بلا تحديد موقع وبلا حساب.',
+  wx_city_ph: 'مثلاً: كوبلنز', wx_city_find: 'ابحث', wx_city_searching: 'جارٍ البحث…', wx_city_none: 'لم نجد هذه المدينة – جرّب كتابتها بطريقة أخرى',
+  wx_city_change: 'تغيير المدينة', wx_offline: 'لا يوجد اتصال بالإنترنت – حاول لاحقاً',
+});
+Object.assign(window.NJ_I18N.de, {
+  sky_g_morning: 'Guten Morgen', sky_g_day: 'Guten Tag', sky_g_evening: 'Guten Abend', sky_g_night: 'Schönen Abend',
+  mood_morning: 'Ein frischer Start – auf einen leichten, schönen Tag', mood_day: 'Wir wünschen dir einen ruhigen, angenehmen Tag', mood_evening: 'Ein ruhiger Abend erwartet dich', mood_night: 'Lass den Tag in Ruhe ausklingen',
+  mood_clear_morning: 'Ein strahlender Morgen – die Sonne ist auf deiner Seite', mood_clear_day: 'Klarer Himmel – ein schöner Tag liegt vor dir', mood_clear_night: 'Eine klare Nacht – die Sterne leuchten für dich',
+  mood_cloudy: 'Sanfte Wolken – mach deinen Tag hell', mood_cloudy_night: 'Eine ruhige, wolkige Nacht – Zeit zum Durchatmen',
+  mood_rain: 'Draußen regnet es – nimm den Schirm mit ☂️', mood_rain_night: 'Leiser Regen und ein warmes Getränk – genieß den Abend', mood_snow: 'Es schneit – bleib warm und genieß den Anblick ❄️',
+  mood_storm: 'Gewitter draußen – bleib sicher drinnen', mood_fog: 'Nebel draußen – fahr mit Ruhe', mood_cold: 'Ein kalter Tag – zieh dich warm an 🧣', mood_hot: 'Ein heißer Tag – denk ans Trinken 💧',
+  wx_enable: '📍 Wetter anzeigen', wx_hide: 'Wetter ausblenden', wx_hours: 'Wetter der nächsten Stunden',
+  wx_clear: 'Klar', wx_partly: 'Leicht bewölkt', wx_cloudy: 'Bewölkt', wx_fog: 'Nebel', wx_drizzle: 'Nieselregen', wx_rain: 'Regen', wx_snow: 'Schnee', wx_storm: 'Gewitter',
+  wx_source: 'Wetter von Open-Meteo · gesendet wird nur der Name deiner Stadt, keine Daten über dich',
+  wx_city_title: 'In welcher Stadt bist du?', wx_city_desc: 'Gib deine Stadt nur einmal ein – ohne Standortfreigabe und ohne Konto.',
+  wx_city_ph: 'z. B. Koblenz', wx_city_find: 'Suchen', wx_city_searching: 'Suche läuft…', wx_city_none: 'Stadt nicht gefunden – versuch eine andere Schreibweise',
+  wx_city_change: 'Stadt ändern', wx_offline: 'Keine Internetverbindung – bitte später erneut versuchen',
+});
+Object.assign(window.NJ_I18N.en, {
+  sky_g_morning: 'Good morning', sky_g_day: 'Good afternoon', sky_g_evening: 'Good evening', sky_g_night: 'Good evening',
+  mood_morning: 'A fresh start – may your day be light and kind', mood_day: 'Wishing you a calm, pleasant day', mood_evening: 'A quiet evening awaits you', mood_night: 'May your day end in peace',
+  mood_clear_morning: 'A bright morning – the sun is on your side', mood_clear_day: 'Clear skies – a lovely day lies ahead', mood_clear_night: 'A clear night – the stars shine for you',
+  mood_cloudy: 'Soft clouds outside – let your day be bright', mood_cloudy_night: 'A calm, cloudy night – time to unwind',
+  mood_rain: 'Rain outside – take your umbrella ☂️', mood_rain_night: 'Gentle rain and a warm drink – enjoy your evening', mood_snow: 'Snow is falling – stay warm and enjoy the view ❄️',
+  mood_storm: 'Stormy outside – stay safe indoors', mood_fog: 'Misty outside – take it slow on the road', mood_cold: 'A cold day – wrap up warm 🧣', mood_hot: 'A hot day – remember to drink water 💧',
+  wx_enable: '📍 Show weather', wx_hide: 'Hide weather', wx_hours: 'Weather for the next hours',
+  wx_clear: 'Clear', wx_partly: 'Partly cloudy', wx_cloudy: 'Cloudy', wx_fog: 'Foggy', wx_drizzle: 'Drizzle', wx_rain: 'Rain', wx_snow: 'Snow', wx_storm: 'Thunderstorm',
+  wx_source: 'Weather by Open-Meteo · only the name of your city is sent, nothing about you',
+  wx_city_title: 'Which city are you in?', wx_city_desc: 'Type your city just once – no location access, no account.',
+  wx_city_ph: 'e.g. Koblenz', wx_city_find: 'Search', wx_city_searching: 'Searching…', wx_city_none: 'City not found – try another spelling',
+  wx_city_change: 'Change city', wx_offline: 'No internet connection – please try again later',
+});
+
+// 1.11.0 – Was ist neu
+Object.assign(window.NJ_I18N.ar, {
+  wn_sub: 'الإصدار 1.11.0:',
+  whats_new_body: '• 🌤️ بطاقة السماء في الصفحة الرئيسية: تحية تتغيّر مع وقت يومك وسماء بألوان الصباح والغروب والليل\n• 📍 الطقس لمدينتك: اكتب اسم مدينتك مرة واحدة فقط – بلا حساب وبلا تحديد موقع\n• 🕐 الطقس خلال الساعات القادمة مع أعلى وأدنى درجة حرارة\n• 📴 بلا إنترنت؟ يظهر آخر طقس معروف مع وقته',
+  whats_new_hl: '🌤️|بطاقة السماء|تحية حسب الوقت\n📍|طقس مدينتك|بلا حساب\n📴|بلا إنترنت|آخر طقس معروف',
+});
+Object.assign(window.NJ_I18N.de, {
+  wn_sub: 'Version 1.11.0:',
+  whats_new_body: '• 🌤️ Himmelskarte auf der Startseite: Begrüßung passend zur Tageszeit, Himmel in Morgen-, Abend- und Nachtfarben\n• 📍 Wetter für deine Stadt: Stadt nur einmal eingeben – ohne Konto, ohne Standortfreigabe\n• 🕐 Wetter der nächsten Stunden mit Höchst- und Tiefstwert\n• 📴 Kein Internet? Das zuletzt bekannte Wetter wird mit seiner Uhrzeit angezeigt',
+  whats_new_hl: '🌤️|Himmelskarte|Gruß nach Tageszeit\n📍|Wetter deiner Stadt|Ohne Konto\n📴|Offline|Letztes bekanntes Wetter',
+});
+Object.assign(window.NJ_I18N.en, {
+  wn_sub: 'Version 1.11.0:',
+  whats_new_body: '• 🌤️ Sky card on the home page: a greeting that follows your time of day, with morning, sunset and night colours\n• 📍 Weather for your city: type your city just once – no account, no location access\n• 🕐 Weather for the next hours with the day’s high and low\n• 📴 Offline? The last known weather is shown with its time',
+  whats_new_hl: '🌤️|Sky card|Greeting by time of day\n📍|Your city’s weather|No account\n📴|Offline|Last known weather',
+});

@@ -320,3 +320,56 @@ main{padding-bottom:110px}
 :root.dark .big.g-blue{background:linear-gradient(145deg,#4A86F0,#1D4E9E)}
 :root.dark .dev{background:rgba(242,198,109,.08);border:1px solid rgba(242,198,109,.22)}
 :root.dark .glass{box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.06)}
+
+/* 1.11.0: Himmelskarte (wie Android) */
+.sky{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:24px;margin-bottom:14px;color:#fff;min-height:132px;
+  background:linear-gradient(135deg,#5b8def,#8fb8f5);border:1px solid rgba(255,255,255,.25);box-shadow:var(--shadow)}
+.sky.ph-dawn{background:linear-gradient(135deg,#f4a06b,#f7c98b 55%,#9ab7e8)}
+.sky.ph-day{background:linear-gradient(135deg,#3f7fe0,#79b2f2 60%,#a9d2f7)}
+.sky.ph-dusk{background:linear-gradient(135deg,#6a4c9c,#d9737a 55%,#f2b36d)}
+.sky.ph-night{background:linear-gradient(135deg,#0b1526,#13284a 60%,#24406e)}
+.sky.wx-cloudy,.sky.wx-fog{filter:saturate(.55)}
+.sky.wx-rain,.sky.wx-drizzle,.sky.wx-storm{background:linear-gradient(135deg,#4a5873,#6b7a94 60%,#8b98ae)}
+.sky.ph-night.wx-rain,.sky.ph-night.wx-drizzle,.sky.ph-night.wx-storm{background:linear-gradient(135deg,#0d1422,#1d2a40 60%,#2c3b55)}
+.sky.wx-snow{background:linear-gradient(135deg,#7f93b3,#b4c3d9 60%,#dfe7f2)}
+.sky .stars{position:absolute;inset:0;pointer-events:none;opacity:.8;
+  background-image:radial-gradient(1.5px 1.5px at 12% 22%,#fff,transparent),radial-gradient(1px 1px at 30% 70%,#fff,transparent),radial-gradient(1.5px 1.5px at 48% 18%,#fff,transparent),
+  radial-gradient(1px 1px at 62% 55%,#fff,transparent),radial-gradient(1.2px 1.2px at 80% 30%,#fff,transparent),radial-gradient(1px 1px at 90% 75%,#fff,transparent);animation:twinkle 4s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.45}to{opacity:.9}}
+.skyph{width:58px;height:58px;border-radius:50%;border:2px solid #F2C66D;object-fit:cover;flex:none;position:relative}
+.skytx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;position:relative}
+.sky .hello{font-size:24px;font-weight:800;line-height:1.25;text-shadow:0 2px 8px rgba(0,0,0,.18)}
+.sky .mood{font-size:14px;font-weight:600;opacity:.95;line-height:1.5}
+.sky .date{font-size:12px;opacity:.75}
+.skychip{align-self:flex-start;margin-top:6px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.16);color:#fff;border-radius:14px;padding:5px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.skychip:hover{background:rgba(255,255,255,.26)}
+.wxbox{flex:none;width:120px;display:flex;flex-direction:column;align-items:center;gap:0;background:none;border:0;color:#fff;font:inherit;cursor:pointer;position:relative;border-radius:16px;padding:4px}
+.wxbox:hover{background:rgba(255,255,255,.1)}
+.wxbox .temp{font-size:32px;font-weight:800;line-height:1.1}
+.wxbox small{font-size:11.5px;font-weight:600;opacity:.9;text-align:center;line-height:1.35}
+.wxart{width:100px;height:64px;overflow:visible}
+.wxart .sun{fill:#FFD36B}.wxart .glow{fill:#FFD36B;opacity:.25;animation:pulse 3s ease-in-out infinite;transform-origin:58px 30px}
+.wxart .moon{fill:#F4E7C2}
+.wxart .cloud path{fill:#fff;opacity:.95}.wxart .cloud.back path{opacity:.6}.wxart .cloud.dark path{fill:#d5dbe6}
+.wxart .drift{animation:drift 6s ease-in-out infinite alternate}
+.wxart .drop{stroke:#bfe0ff;stroke-width:2.4;stroke-linecap:round;animation:fall 1s linear infinite}
+.wxart .flake{fill:#fff;animation:fall 2.4s linear infinite}
+.wxart .fogl{stroke:#fff;stroke-width:3;stroke-linecap:round;opacity:.7;animation:drift 4s ease-in-out infinite alternate}
+.wxart .bolt{fill:#FFD36B;animation:flash 2.2s infinite}
+@keyframes pulse{50%{transform:scale(1.15);opacity:.12}}
+@keyframes drift{to{transform:translateX(6px)}}
+@keyframes fall{from{transform:translateY(-6px);opacity:0}30%{opacity:1}to{transform:translateY(8px);opacity:0}}
+@keyframes flash{0%,80%,100%{opacity:1}85%{opacity:.2}90%{opacity:1}95%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.wxart *,.sky .stars{animation:none!important}}
+.skymodal{position:fixed;inset:0;background:rgba(5,12,24,.45);display:grid;place-items:center;z-index:90}
+.skydlg{width:min(440px,92vw);padding:22px;border-radius:22px}
+.skydlg h3{margin:0 0 6px;font-size:20px}.skydlg .tiny{font-size:11.5px}
+.cityrow{display:flex;gap:8px;margin:12px 0}
+.cityrow input{flex:1;min-width:0;border-radius:12px;border:1px solid var(--chip);background:var(--chip);color:var(--ink);padding:9px 12px;font:inherit}
+.cityres{display:flex;flex-direction:column;gap:6px;max-height:240px;overflow:auto}
+.cityres button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;border:1px solid var(--chip);background:var(--chip);color:var(--ink);border-radius:12px;padding:8px 12px;font:inherit;cursor:pointer}
+.cityres button:hover{border-color:var(--gold)}.cityres small{color:var(--soft)}
+.hours{display:flex;gap:8px;overflow-x:auto;padding:10px 0}
+.hours div{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:52px;padding:8px 6px;border-radius:14px;background:var(--chip)}
+.hours span{font-size:20px}
+.skydlg .row.end{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px}

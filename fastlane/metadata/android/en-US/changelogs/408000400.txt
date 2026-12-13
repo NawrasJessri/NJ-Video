@@ -1,0 +1,5 @@
+• Morning weather alert: one calm alert – only when rain, storms or hard frost are coming
+• Weather on the widget
+• Offline: the last known weather with its time
+• Complete text with large fonts and a faster start
+• Windows 1.11: sky card with your city’s weather

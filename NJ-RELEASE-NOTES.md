@@ -1,3 +1,13 @@
+## NJ Video 4.8.0 (mit Windows 1.11.0)
+
+- **Wetter-Hinweis am Morgen** (optional, Chip „🔔“ in der Himmelskarte bzw. Einstellungen): einmal täglich zur gewählten Zeit (6:30/7:30/8:30), nur bei Gewitter, Schnee, Regen (≥ 2 nasse Stunden), starker Kälte (≤ -3°) oder Hitze (≥ 32°) – `NjWxAlertWorker`, Kanal `nj_weather`, Knopf „Ausschalten“
+- **Wetter im 2×2-Widget**: „☀️ 8° · Koblenz“ statt des Hinweises (nur wenn eingeschaltet und höchstens 6 h alt)
+- **Offline**: letzter bekannter Wetterstand mit Alter („vor 3 Stunden“)
+- Feinere deutsche und englische Begrüßungszeilen
+- **Textprüfung** `NjTextAuditTest` (ar + de, Schrift 1,0/1,3/1,6): untere Leiste verkleinert statt „Meine …“ (wächst höchstens auf 115 %), Einstellungs-Zeilen zweizeilig, Himmelskarte: Datum/Zeile/Wetter vollständig, Kacheln zweizeilig
+- **Schnellerer Start**: WorkManager-Einrichtung im Hintergrund, Koin-Protokoll nur Fehler; Profilbild als WebP (465 → 90 KB)
+- Windows 1.11.0: Himmelskarte mit Begrüßung und Wetter für die eingegebene Stadt (`desktop/src/sky.js`)
+
 ## NJ Video 4.7.2
 
 - Begrüßung abgeschnitten („ساء الخير“ statt „مساء الخير“, Nutzer-Screenshot): `NjAutoText` mit `softWrap = false` – auf manchen Geräten war die Box schmaler als die arabische Zeile, der Anfang wurde rechts abgeschnitten. Jetzt Umbruch + Zeilenzahl als Überlauf-Signal, Begrüßung notfalls zweizeilig (`fallbackLines = 2`). Test `NjAutoTextShotTest`

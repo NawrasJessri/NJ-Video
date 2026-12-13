@@ -5,6 +5,11 @@
 - Portable (ohne Installation, ZIP entpacken und „NJ Video.exe“ starten): https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Portable.zip
 - Browser-Erweiterung für Chrome/Edge: https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Browser-Extension.zip
 
+### Neu in 1.11
+- **Himmelskarte** auf der Startseite (wie Android 4.6–4.8, `src/sky.js`): Begrüßung nach Tageszeit, feine Zeile nach Wetter, Himmel in Morgen-/Tag-/Abend-/Nachtfarben, Sterne in der Nacht
+- **Wetter für deine Stadt**: Stadt einmal eintippen (Open-Meteo-Geocoding, ohne Schlüssel/Konto/Standortfreigabe), Wetterbild animiert, Stunden-Dialog mit Höchst-/Tiefstwert
+- **Offline**: letzter bekannter Stand mit Alter („vor 3 Stunden“), Zwischenspeicher 30 Min.
+
 ### Neu in 1.10
 - **NJ Signature Edition** (wie Android 4.5): dunkler Modus in Nachtblau `#0B1526`/`#13284A` mit Champagner-Gold `#F2C66D`, heller Modus mit klarerem Glas
 - Goldene Schaltflächen mit dunkelblauer Schrift (Kontrast nach WCAG), kein Violett mehr

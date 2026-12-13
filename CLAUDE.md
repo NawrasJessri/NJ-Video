@@ -245,3 +245,10 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 - Mehrere kopierte Links im Hinweis (`nj_clipboard_found_many`), `NjAutoUpdate.afterAppUpdate` (yt-dlp nach App-Update). Wortwahl: „بضغطة زر“ / „with one click“ / „mit einem Klick“ (nicht „بلمسة“/„Tipp“). Test `Nj431Test`.
 - Videos: in DE-Fassungen `.name` nur bei arabischem Text auf rtl setzen (sonst „Jessri Nawras“); `motion.js` setzt `dir` je nach Schrift. Intro von video.html: Erklärung → NJ Video → Foto → „فكرة وتطوير“ → Name.
 
+
+## Seit 4.8.0 / Windows 1.11.0
+- Wetter-Hinweis am Morgen (`NjWeather.alertFor/scheduleAlert`, `NjWxAlertWorker`, `NjWxAlertReceiver`, Prefs `nj_wxa*`, Kanal `nj_weather`): höchstens einmal täglich, nur bei Gewitter/Schnee/Regen/Kälte ≤ -3°/Hitze ≥ 32°. Wetter im 2×2-Widget (`NjWeather.widgetLine`), Alter offline (`NjWeather.age`). Test `Nj480Test`.
+- **Textprüfung vor jedem Release (Regel):** `./gradlew testGenericDebugUnitTest --tests "*NjTextAuditTest*" -PnoSplits` → `app/build/nj-shots/text-audit-ar.txt`/`-de.txt` (abgeschnittene Texte bei Schrift 1,0/1,3/1,6; `didOverflowWidth` ist unter Robolectric unbrauchbar). Einzelne [H]-Zeilen aus dem Verkleinern von `NjAutoText` sind harmlos – Bilder `audit_*` prüfen.
+- Untere Leiste: Beschriftung wächst höchstens auf 115 % Schrift und verkleinert sich (`NjAutoText`) – nie wieder Ellipsis.
+- Start: WorkManager-Planung in `App.onCreate` im IO-Thread. Profilbild `nj_profile.webp`.
+- Windows: Himmelskarte `desktop/src/sky.js` (Stadt einmal eintippen → Open-Meteo-Geocoding, Koordinaten auf 0,1° gerundet, Cache `nj_wx_cache` 30 Min., offline mit Alter). Vorschau im Browser mit gesetztem `localStorage` (Open-Meteo ist in der Sandbox gesperrt).

@@ -1,0 +1,5 @@
+• Wetter-Hinweis am Morgen: ein ruhiger Hinweis – nur bei Regen, Gewitter oder starker Kälte
+• Wetter im Widget
+• Offline: das zuletzt bekannte Wetter mit Uhrzeit
+• Vollständige Texte bei großer Schrift und schnellerer Start
+• Windows 1.11: Himmelskarte mit dem Wetter deiner Stadt
