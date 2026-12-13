@@ -599,7 +599,7 @@ fun NjHomePage(
             }
         } else
         // Zwei große Tasten (noch kein Link)
-        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             GlassBigButton(
                 text = stringResource(R.string.nj_video),
                 subText = "MP4",

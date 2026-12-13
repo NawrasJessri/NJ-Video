@@ -1,3 +1,9 @@
+## NJ Video 4.9.4
+
+- **Video/Audio-Tasten neu** (Entwurf „أ“ vom Nutzer): kompakte Glas-Tasten (62 dp statt ~175 dp), Symbol im Farbquadrat neben Text, feiner Farbschein – „التنزيلات“ ohne Scrollen sichtbar (`GlassBigButton`)
+- Himmelskarte „أ“ niedriger: Wetter-Hinweis ersetzt die feine Zeile (keine eigene Zeile mehr), engere Abstände
+- `NjSearch.recent()` sicher (runCatching)
+
 ## NJ Video 4.9.3
 
 - Korrektur zu 4.9.2 (Nutzer: Karte wurde höher, Download-Knöpfe nur noch durch Scrollen erreichbar): Wetterbild + Temperatur jetzt in **festem Rahmen 118×54 dp** – Zahl (40 dp, wächst nicht mit der Systemschrift) liegt halb über dem schwebenden Bild; Begrüßung und Datum wieder einzeilig (verkleinern statt umbrechen). Kartenhöhe wie 4.9.1. Test `skyDrafts` jetzt auf 360 dp bei Schrift 1,0/1,15/1,3

@@ -213,13 +213,13 @@ class NjHome43ShotTest {
             CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, scale.floatValue)) {
                 androidx.compose.runtime.key(key.intValue) {
                     Frame(dark.value, Route.HOME) {
-                        NjHomePage(dialogViewModel = vm, onOpenDownloads = {}, bottomPadding = 100.dp, downloader = dl, initialText = "https://www.youtube.com/watch?v=Kd8xYz", hostDialogs = false)
+                        NjHomePage(dialogViewModel = vm, onOpenDownloads = {}, bottomPadding = 100.dp, downloader = dl, initialText = "", hostDialogs = false)
                     }
                 }
             }
         }
         rule.mainClock.autoAdvance = false
-        for (st in listOf("a")) for (fs in listOf(1f, 1.15f, 1.3f)) for (dk in listOf(true)) {
+        for (st in listOf("a")) for (fs in listOf(1f, 1.3f)) for (dk in listOf(true, false)) {
             rule.runOnUiThread {
                 com.junkfood.seal.ui.page.nj.NjSkyPrefs.forcedStyle = st
                 com.junkfood.seal.ui.page.nj.NjWeather.forced = njWx(if (dk) 3 else 61, "Zell (Mosel)")

@@ -241,7 +241,7 @@ fun NjSkyCard(
     ) {
         NjSkyGlow(kind, night, Modifier.matchParentSize())
         if (night && (kind == null || kind == NjWeather.Kind.Clear || kind == NjWeather.Kind.Partly)) NjStars(live, Modifier.matchParentSize())
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = if (compact) 12.dp else 16.dp), verticalArrangement = Arrangement.spacedBy(if (compact) 7.dp else 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 NjAvatar(
                     size = 46.dp,
@@ -271,6 +271,9 @@ fun NjSkyCard(
                     NjWxArt(phase, kind, night, live, Modifier.size(84.dp, 50.dp))
                 }
             }
+            // 4.9.4: kompakt – Hinweis (Regen beginnt …) ersetzt die feine Zeile, statt eine eigene Zeile zu belegen
+            val cHint = if (compact && occasion == null && shownWx != null) NjWeather.hint(shownWx) else null
+            if (cHint != null) NjHintPill(njHintText(cHint)) else
             // Die feine Zeile – größer und mit ruhigem Zeilenabstand (Wunsch des Nutzers)
             Text(
                 if (occasion != null) "${occasion.emoji}  ${stringResource(occasion.text)}" else mood,
@@ -284,7 +287,7 @@ fun NjSkyCard(
                     Color.White.copy(alpha = .85f), 12.5.sp, fontWeight = FontWeight.Bold, minSize = 9.sp, fallbackLines = 2,
                     modifier = Modifier.clickable { wxDialog = true },
                 )
-                NjWeather.hint(shownWx)?.let { h -> NjHintPill(njHintText(h)) }
+                if (occasion != null) NjWeather.hint(shownWx)?.let { h -> NjHintPill(njHintText(h)) }
                 if (shownWx.hours.isNotEmpty()) {
                     if (hoursOpen) NjHourCurve(shownWx, animate = !reduced, compact = true, modifier = Modifier.fillMaxWidth().clickable { if (big) hoursOpen = false })
                     else NjSkyChip(stringResource(R.string.nj_sky_hours)) { hoursOpen = true }

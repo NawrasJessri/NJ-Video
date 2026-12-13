@@ -264,6 +264,7 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 - Windows 1.12: `nj_install_update` installiert still (`/S`) und startet neu; `cleanLink` + Duplikat-Prüfung in `app.js`.
 - 4.9.1: Himmelskarte kompakt (Entwurf „أ“ vom Nutzer, alte große Karte war „zu groß“): `NjSkyPrefs.style()` = "a" (Wetter im Kopf, eine Infozeile, kompakte Stundenleiste); „ب“ nur noch für Vorschau (`forcedStyle`, Test `skyDrafts`). Karte nicht wieder vergrößern.
   4.9.3: Wetterbild + Zahl in festem Rahmen 118×54 dp (Zahl in dp, nicht sp), Begrüßung einzeilig – **Karte darf nie höher werden** (Nutzer). Prüfen mit `skyDrafts` (360 dp, Schrift bis 1,3).
+  4.9.4: Video/Audio-Tasten (`GlassBigButton`) kompakt als Glas-Tasten 62 dp (Entwurf „أ“ vom Nutzer, alte große Kacheln wirkten „altmodisch“) – nicht wieder vergrößern; Wetter-Hinweis ersetzt in „أ“ die feine Zeile.
   `NjQuickBar.kt`: feste Benachrichtigung „🎬 فيديو · 🎵 صوت · 📱 للحالة“ → `NjPasteActivity` (Schalter unter Schnellzugriff, Wiederherstellung in App.onCreate + NjAutoUpdate-Worker).
 - Store-Paket (Dezember 2026): `node tools/stores/store_shots.js` → fastlane `images/` (icon, featureGraphic.jpg, 8 phoneScreenshots je Sprache, Signature-Design);
   Anleitung `tools/stores/paket-anleitung-ar.md`, IzzyOnDroid-Antrag `tools/stores/izzy-request.md`. Kein Google Play (Downloader-Richtlinie). **Kein Spenden-/Unterstützen-Knopf** (Wunsch des Nutzers).

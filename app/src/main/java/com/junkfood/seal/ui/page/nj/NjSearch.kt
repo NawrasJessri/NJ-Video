@@ -80,7 +80,7 @@ object NjSearch {
             }.orEmpty()
         }.getOrDefault(emptyList())
 
-    fun recent(): List<String> = RECENT.getString("").split('\n').filter { it.isNotBlank() }
+    fun recent(): List<String> = runCatching { RECENT.getString("").split('\n').filter { it.isNotBlank() } }.getOrDefault(emptyList())
 
     fun remember(q: String) {
         val list = (listOf(q.trim()) + recent().filterNot { it.equals(q.trim(), true) }).take(6)

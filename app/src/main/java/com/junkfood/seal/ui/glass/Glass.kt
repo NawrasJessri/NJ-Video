@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -276,7 +277,7 @@ fun GlassIcon(
     }
 }
 
-/** Große Haupttaste (Video / Audio) mit Farbverlauf und Feder-Animation beim Tippen. */
+/** Haupttaste Video / Audio – 4.9.4: kompakte Glas-Taste (Entwurf „أ“ vom Nutzer), Symbol im Farbquadrat neben dem Text. */
 @Composable
 fun GlassBigButton(
     text: String,
@@ -291,55 +292,48 @@ fun GlassBigButton(
     val pressed by interaction.collectIsPressedAsState()
     val scale by
         animateFloatAsState(
-            if (pressed) .93f else 1f,
+            if (pressed) .95f else 1f,
             spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
             label = "bigScale",
         )
-    val shape = RoundedCornerShape(28.dp)
+    val g = rememberGlassColors()
+    val shape = RoundedCornerShape(20.dp)
     val view = LocalView.current
-    Column(
+    val glassTop = if (g.isDark) Color.White.copy(alpha = .09f) else Color.White.copy(alpha = .82f)
+    val glassBottom = if (g.isDark) Color.White.copy(alpha = .03f) else Color.White.copy(alpha = .55f)
+    Row(
         modifier =
             modifier
                 .scale(scale)
-                .shadow(16.dp, shape, ambientColor = tint.c2, spotColor = tint.c2)
+                .heightIn(min = 62.dp)
+                .shadow(10.dp, shape, ambientColor = tint.c2.copy(alpha = .5f), spotColor = tint.c2.copy(alpha = .6f))
                 .clip(shape)
-                .background(Brush.linearGradient(listOf(tint.c1, tint.c2)))
-                .border(1.dp, Color.White.copy(alpha = .35f), shape)
-                .clickable(
-                    interactionSource = interaction,
-                    indication = null,
-                    enabled = enabled,
-                ) {
+                .background(Brush.linearGradient(listOf(glassTop, glassBottom)))
+                .background(Brush.verticalGradient(listOf(tint.c1.copy(alpha = if (g.isDark) .10f else .12f), Color.Transparent)))
+                .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = if (g.isDark) .28f else .9f), tint.c2.copy(alpha = .25f))), shape)
+                .clickable(interactionSource = interaction, indication = null, enabled = enabled) {
                     view.slightHapticFeedback()
                     onClick()
                 }
-                .padding(vertical = 20.dp, horizontal = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+                .padding(horizontal = 11.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Box(
-            Modifier.size(64.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .background(Color.White.copy(alpha = .2f))
-                .border(1.dp, Color.White.copy(alpha = .4f), RoundedCornerShape(20.dp)),
+            Modifier.size(40.dp)
+                .shadow(6.dp, RoundedCornerShape(14.dp), ambientColor = tint.c2, spotColor = tint.c2)
+                .clip(RoundedCornerShape(14.dp))
+                .background(Brush.linearGradient(listOf(tint.c1, tint.c2)))
+                .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = .55f), Color.Transparent)), RoundedCornerShape(14.dp)),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, null, tint = Color.White, modifier = Modifier.size(32.dp))
+            Icon(icon, null, tint = Color.White, modifier = Modifier.size(22.dp))
         }
-        Text(
-            text,
-            color = Color.White,
-            fontSize = 21.sp,
-            fontWeight = FontWeight.ExtraBold,
-            textAlign = TextAlign.Center,
-        )
-        if (subText != null)
-            Text(
-                subText,
-                color = Color.White.copy(alpha = .85f),
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold,
-            )
+        Column(Modifier.weight(1f, fill = false)) {
+            Text(text, color = g.ink, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 19.sp)
+            if (subText != null)
+                Text(subText, color = g.inkSoft, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, lineHeight = 13.sp)
+        }
     }
 }
 
