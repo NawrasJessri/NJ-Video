@@ -257,6 +257,9 @@ const TR = {
 };
 const TX = TR[LANG] || null;
 if (TX) { for (let i = SCENES.length - 1; i >= 0; i--) if (SCENES[i].arOnly) SCENES.splice(i, 1); }
+// Tempo (Wunsch des Nutzers, Dezember 2026: „nicht langsam“): ?pace=0.78 kürzt die Inhaltsszenen, Intro/Dank/Abschluss bleiben
+{ const PACE = parseFloat(new URLSearchParams(location.search).get('pace') || '1');
+  if (PACE !== 1) SCENES.forEach((sc) => { if (!sc.id) sc.d = Math.max(6, Math.round(sc.d * PACE * 2) / 2); }); }
 if (TX) {
   document.documentElement.lang = LANG; document.documentElement.dir = 'ltr';
   if (LANG === 'uk') document.body.style.fontFamily = 'Inter, Cairo, sans-serif';

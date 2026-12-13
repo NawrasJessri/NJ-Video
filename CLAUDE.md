@@ -277,3 +277,5 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 ## Seit 4.10.0
 - Tour `NjOnboardingScreen(whatsNewVersion)` (NjOnboarding.kt): Erstinstallation (nach Zustimmung) und **nach jedem Update** (ersetzt `NjWhatsNewDialog`, erste Folie = `nj_whats_new_body`). Neue Funktionen → eigene Folie in `featurePages` (Texte `nj_tour_*`).
   Vorschau `NjTourShotTest` → `app/build/nj-shots/tour/`. In arabischen Texten kein „و“ direkt vor lateinischen Wörtern (bidi: „وAndroid Auto“ wird zu „Android Autoو“).
+
+- Erklärvideo-Tempo: `render.js … --html=full.html --q=pace=0.78` (≈168 s statt 206 s, Wunsch „nicht langsam“). Facebook-Beitragsbild: `node tools/promo-video/fbpost.js <out>.png 2` (2160×2700, `fbpost.html`).

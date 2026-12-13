@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<!-- Facebook-Beitrag „التطبيق جاهز“ (4:5, 1080×1350). Rendern: node fbpost.js <datei>.png -->
+<style>
+@font-face{font-family:Cairo;src:url(../../app/src/main/res/font/cairo.ttf);font-weight:100 900}
+*{box-sizing:border-box;margin:0}
+body{width:1080px;height:1350px;overflow:hidden;font-family:Cairo,sans-serif;color:#fff;
+ background:radial-gradient(900px 600px at 85% 8%,#2a4f8f 0,transparent 60%),radial-gradient(800px 700px at 0% 100%,#0f5c63 0,transparent 60%),linear-gradient(160deg,#0B1526,#13284A 60%,#0B1526)}
+.grid{position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:54px 54px;mask:radial-gradient(circle at 50% 40%,#000,transparent 75%)}
+.glow{position:absolute;width:760px;height:760px;left:160px;top:300px;border-radius:50%;background:radial-gradient(#F2C66D33,transparent 65%)}
+.top{position:absolute;top:58px;left:0;right:0;text-align:center}
+.badge{display:inline-block;padding:10px 30px;border-radius:40px;font-weight:800;font-size:30px;color:#0B1526;background:linear-gradient(90deg,#F8DC98,#F2C66D);box-shadow:0 10px 30px -10px #F2C66D}
+h1{font-size:96px;font-weight:900;line-height:1.15;margin-top:22px;letter-spacing:-1px}
+h1 span{background:linear-gradient(90deg,#FFF1C9,#F2C66D 60%,#D9A441);-webkit-background-clip:text;color:transparent}
+.sub{font-size:36px;font-weight:600;color:#c9d6ea;margin-top:6px}
+.phones{position:absolute;top:430px;left:0;right:0;height:640px}
+.ph{position:absolute;width:300px;height:620px;border-radius:44px;overflow:hidden;border:7px solid #0a1220;box-shadow:0 40px 80px -20px #000,0 0 0 2px #ffffff22}
+.ph img{width:100%;display:block}
+.p1{left:390px;top:0;z-index:3;width:310px;height:640px}
+.p2{left:120px;top:60px;transform:rotate(-8deg);opacity:.95}
+.p3{left:660px;top:60px;transform:rotate(8deg);opacity:.95}
+.chip{position:absolute;z-index:5;padding:12px 22px;border-radius:40px;font-size:27px;font-weight:800;background:linear-gradient(135deg,#ffffff2a,#ffffff10);border:1.5px solid #ffffff40;backdrop-filter:blur(14px);box-shadow:0 12px 30px -12px #000}
+.bottom{position:absolute;bottom:46px;left:56px;right:56px;display:flex;align-items:center;gap:28px;padding:24px 30px;border-radius:34px;background:linear-gradient(135deg,#ffffff1c,#ffffff08);border:1.5px solid #ffffff2c;backdrop-filter:blur(16px)}
+.medal{width:150px;height:150px;border-radius:50%;border:5px solid #F2C66D;box-shadow:0 0 40px #F2C66D55;object-fit:cover}
+.who{flex:1}
+.who small{display:block;font-size:24px;color:#c9d6ea;font-weight:600}
+.who b{display:block;font-size:50px;font-weight:900;color:#F2C66D;line-height:1.2}
+.who i{display:block;font-style:normal;font-size:24px;color:#e9eef7;margin-top:4px}
+.qr{background:#fff;border-radius:22px;padding:10px;text-align:center;color:#0B1526;font-size:19px;font-weight:800}
+.qr img{width:150px;height:150px;display:block}
+</style></head><body>
+<div class="grid"></div><div class="glow"></div>
+<div class="top">
+  <div class="badge">🎉 بعد عدة تحديثات… أصبح جاهزاً</div>
+  <h1><span>NJ Video</span> جاهز!</h1>
+  <div class="sub">نزّل أي فيديو بضغطة زر واحدة</div>
+</div>
+<div class="phones">
+  <div class="ph p2"><img src="shots/full/onboard.jpg"></div>
+  <div class="ph p3"><img src="shots/full/player.jpg"></div>
+  <div class="ph p1"><img src="shots/full/home.jpg"></div>
+  <div class="chip" style="right:40px;top:40px">🎬 فيديو MP4</div>
+  <div class="chip" style="left:40px;top:120px">🎵 صوت MP3</div>
+  <div class="chip" style="right:60px;top:420px">💬 حالات واتساب</div>
+  <div class="chip" style="left:56px;top:470px">✨ مجاني · بلا إعلانات</div>
+</div>
+<div class="bottom">
+  <img class="medal" src="photo_hq.png">
+  <div class="who"><small>فكرة وتطوير</small><b>نورس جسري</b><i>📲 رابط التحميل في المنشور</i></div>
+  <div class="qr"><img src="../../docs/assets/qr.png">امسح للتحميل</div>
+</div>
+</body></html>
