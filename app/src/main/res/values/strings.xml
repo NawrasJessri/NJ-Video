@@ -1531,5 +1531,5 @@
     <string name="nj_qbar_status">Status</string>
     <string name="nj_qbar_set_title">Download buttons in notifications</string>
     <string name="nj_qbar_set_desc">Copy a link, pull down notifications and choose Video, Audio or Status – without opening the app</string>
-    <string name="nj_whats_new_body">• 👋 Your greeting shows your name again, and the short weather line is back\n• 🎛️ New, smaller glass buttons for Video and Audio – your downloads are visible right away</string>
+    <string name="nj_whats_new_body">• ⚙️ Updated download engine: more reliable YouTube downloads and a newer FFmpeg\n• 👋 Your greeting shows your name again, and the short weather line is back\n• 🎛️ New, smaller glass buttons for Video and Audio – your downloads are visible right away</string>
 </resources>

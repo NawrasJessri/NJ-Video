@@ -1,0 +1,2 @@
+• Download-Motor aktualisiert: zuverlässigere YouTube-Downloads und neueres FFmpeg
+• Begrüßung mit Namen, neue Glas-Tasten für Video und Audio

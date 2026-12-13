@@ -1,3 +1,7 @@
+## NJ Video 4.9.6
+
+- **Download-Motor aktualisiert:** youtubedl-android 0.17.3 → 0.18.1 (Vorschlag aus dem ersten Monatscheck `nj-upstream.yml`): bringt **QuickJS** (`libqjs.so`, wird automatisch mit `--js-runtimes quickjs:` an yt-dlp übergeben – YouTube braucht seit Ende 2025 eine JS-Laufzeit), neueres Python und FFmpeg. APK pro Architektur ca. +20 MB.
+
 ## NJ Video 4.9.5
 
 - Korrektur zu 4.9.4: Begrüßung zeigt den Namen wieder („يا نورس“ wurde auf dem Gerät abgeschnitten) – Name jetzt in eigener Zeile; die feine Wetterzeile (z. B. „غيومٌ هادئة …“) ist wieder da, Hinweis-Pille darunter wie zuvor

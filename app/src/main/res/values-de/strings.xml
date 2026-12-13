@@ -1526,5 +1526,5 @@
     <string name="nj_qbar_status">Status</string>
     <string name="nj_qbar_set_title">Download-Knöpfe in der Benachrichtigung</string>
     <string name="nj_qbar_set_desc">Link kopieren, Benachrichtigungen herunterziehen und Video, Ton oder Status wählen – ohne die App zu öffnen</string>
-    <string name="nj_whats_new_body">• 👋 Die Begrüßung zeigt wieder deinen Namen, und die kurze Wetterzeile ist zurück\n• 🎛️ Neue, kleinere Glas-Tasten für Video und Audio – deine Downloads sind sofort sichtbar</string>
+    <string name="nj_whats_new_body">• ⚙️ Download-Motor aktualisiert: zuverlässigere YouTube-Downloads und ein neueres FFmpeg\n• 👋 Die Begrüßung zeigt wieder deinen Namen, und die kurze Wetterzeile ist zurück\n• 🎛️ Neue, kleinere Glas-Tasten für Video und Audio – deine Downloads sind sofort sichtbar</string>
 </resources>

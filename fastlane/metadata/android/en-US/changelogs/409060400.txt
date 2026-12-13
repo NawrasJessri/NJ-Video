@@ -1,0 +1,2 @@
+• Updated download engine: more reliable YouTube downloads and newer FFmpeg
+• Greeting with your name, new glass buttons for Video and Audio

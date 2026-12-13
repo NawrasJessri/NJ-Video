@@ -271,4 +271,5 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 
 ## Monatlicher Seal/yt-dlp-Check (Wunsch des Nutzers, Dezember 2026)
 - `.github/workflows/nj-upstream.yml` (am 2. jedes Monats + manuell): Issue „🔎 فحص Seal و yt-dlp“ mit Label `nj-upstream` – Versionen (Seal 1.13.1, youtubedl-android aus libs.versions.toml, yt-dlp), Seal-Commits seit dem letzten Bericht nach 🔴 Fix / 🟡 Feature / ⚪ Design sortiert, Vorschläge auf Arabisch.
+- 4.9.6: youtubedl-android 0.18.1 (QuickJS für YouTube, automatisch über `--js-runtimes`). Version kommt von Maven Central (`io.github.junkfood02.youtubedl-android`), das GitHub-Repo hat diese Tags nicht.
 - Vorgehen: kein Komplett-Merge von Seal (zu viele eigene Änderungen) – nur 🔴-Fixes von Hand übernehmen, Tests laufen lassen, 🟡 erst dem Nutzer zeigen. Seal 2.0 erst nach Bericht „Nutzen/Aufwand“. Bei Seal-Update `ourSeal` im Workflow anpassen.
