@@ -268,3 +268,7 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
   `NjQuickBar.kt`: feste Benachrichtigung „🎬 فيديو · 🎵 صوت · 📱 للحالة“ → `NjPasteActivity` (Schalter unter Schnellzugriff, Wiederherstellung in App.onCreate + NjAutoUpdate-Worker).
 - Store-Paket (Dezember 2026): `node tools/stores/store_shots.js` → fastlane `images/` (icon, featureGraphic.jpg, 8 phoneScreenshots je Sprache, Signature-Design);
   Anleitung `tools/stores/paket-anleitung-ar.md`, IzzyOnDroid-Antrag `tools/stores/izzy-request.md`. Kein Google Play (Downloader-Richtlinie). **Kein Spenden-/Unterstützen-Knopf** (Wunsch des Nutzers).
+
+## Monatlicher Seal/yt-dlp-Check (Wunsch des Nutzers, Dezember 2026)
+- `.github/workflows/nj-upstream.yml` (am 2. jedes Monats + manuell): Issue „🔎 فحص Seal و yt-dlp“ mit Label `nj-upstream` – Versionen (Seal 1.13.1, youtubedl-android aus libs.versions.toml, yt-dlp), Seal-Commits seit dem letzten Bericht nach 🔴 Fix / 🟡 Feature / ⚪ Design sortiert, Vorschläge auf Arabisch.
+- Vorgehen: kein Komplett-Merge von Seal (zu viele eigene Änderungen) – nur 🔴-Fixes von Hand übernehmen, Tests laufen lassen, 🟡 erst dem Nutzer zeigen. Seal 2.0 erst nach Bericht „Nutzen/Aufwand“. Bei Seal-Update `ourSeal` im Workflow anpassen.
