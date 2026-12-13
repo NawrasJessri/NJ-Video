@@ -1525,15 +1525,13 @@
     <string name="nj_upd_get">Update</string>
     <string name="nj_upd_whats_in">What\'s new?</string>
     <string name="nj_upd_check">Check for update</string>
-    <string name="nj_whats_new_body">• 🌤️ New sky card: big temperature, the next hours as a curve and gentle hints like “Rain stops around 17:00”
-• 🔗 Clean links: tracking parts are removed automatically and the same link is never downloaded twice
-• 📁 Choose where to save the first time (NJ folder, gallery or your own folder); “Where is it saved?” opens it
-• 🗑️ Trash: files stay for 30 days and can be restored; 🛡 protect important files
-• 📤 Clean sharing without hidden data, clearer file names (channel – title)
-• ⬇ Floating download capsule at the top, then “▶ Play” with one click
-• 🔁 Retry all failed downloads with one click, or open the built-in browser and “Download what’s shown”
-• 📶 Switched from Wi-Fi to mobile data? We ask before continuing
-• 🎧 Headphones unplugged? Playback pauses automatically
-• ⬆️ Easier updates: prepared in advance over Wi-Fi, then “Install now”
-• Weekly and yearly statistics removed to keep things simple</string>
+    <string name="nj_qbar_channel">Quick download bar</string>
+    <string name="nj_qbar_title">NJ Video – copy a link, then:</string>
+    <string name="nj_qbar_text">Video, audio or ready for status – with one click</string>
+    <string name="nj_qbar_status">Status</string>
+    <string name="nj_qbar_set_title">Download buttons in notifications</string>
+    <string name="nj_qbar_set_desc">Copy a link, pull down notifications and choose Video, Audio or Status – without opening the app</string>
+    <string name="nj_whats_new_body">• 🌤️ The sky card is now smaller and more elegant: temperature next to the greeting, the next hours in a slim strip, the link field visible right away
+• 🔔 New: download buttons in notifications – copy a link, pull down notifications and choose “Video”, “Audio” or “Status” without opening the app (turn on in Settings → Quick access)
+• From 4.9: clean links, 30-day trash, protected files, clean sharing, download capsule and easier updates</string>
 </resources>

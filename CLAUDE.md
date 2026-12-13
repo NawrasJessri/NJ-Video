@@ -262,3 +262,5 @@ Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, m
 - `NjUpdate.kt`: Update im WLAN vorab laden (auch im `NjAutoUpdate`-Worker), Benachrichtigung `nj_update`, Karte `NjUpdateCard` auf der Startseite. Duplikat-Schutz in `DownloaderV2.enqueue` (Toast `nj_dup_running`).
 - GIF gab es schon im Studio (`NjTool.Gif`). Tests `Nj490Test`.
 - Windows 1.12: `nj_install_update` installiert still (`/S`) und startet neu; `cleanLink` + Duplikat-Prüfung in `app.js`.
+- 4.9.1: Himmelskarte kompakt (Entwurf „أ“ vom Nutzer, alte große Karte war „zu groß“): `NjSkyPrefs.style()` = "a" (Wetter im Kopf, eine Infozeile, kompakte Stundenleiste); „ب“ nur noch für Vorschau (`forcedStyle`, Test `skyDrafts`). Karte nicht wieder vergrößern.
+  `NjQuickBar.kt`: feste Benachrichtigung „🎬 فيديو · 🎵 صوت · 📱 للحالة“ → `NjPasteActivity` (Schalter unter Schnellzugriff, Wiederherstellung in App.onCreate + NjAutoUpdate-Worker).

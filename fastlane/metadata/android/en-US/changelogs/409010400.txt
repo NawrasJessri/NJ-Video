@@ -1,0 +1,2 @@
+• Smaller, more elegant sky card: temperature next to the greeting, link field visible right away
+• New: download buttons in notifications – copy a link and choose Video, Audio or Status without opening the app

@@ -1520,15 +1520,13 @@
     <string name="nj_upd_get">Aktualisieren</string>
     <string name="nj_upd_whats_in">Was ist neu?</string>
     <string name="nj_upd_check">Nach Update suchen</string>
-    <string name="nj_whats_new_body">• 🌤️ Neue Himmelskarte: große Temperatur, Wetter der nächsten Stunden als Kurve und feine Hinweise wie „Der Regen hört gegen 17:00 auf“
-• 🔗 Saubere Links: Tracking-Teile werden automatisch entfernt, derselbe Link wird nicht doppelt geladen
-• 📁 Speicherort beim ersten Mal wählen (NJ-Ordner, Galerie oder eigener Ordner), „Wo gespeichert?“ öffnet ihn
-• 🗑️ Papierkorb: Dateien bleiben 30 Tage und lassen sich wiederherstellen, 🛡 wichtige Dateien schützen
-• 📤 Sauberes Teilen ohne versteckte Daten, klarere Dateinamen (Kanal – Titel)
-• ⬇ Schwebende Download-Kapsel oben, danach „▶ Abspielen“ mit einem Klick
-• 🔁 Alle fehlgeschlagenen Downloads mit einem Klick neu starten oder im eingebauten Browser „Laden, was gezeigt wird“
-• 📶 Von WLAN zu mobilen Daten gewechselt? Wir fragen, bevor es weitergeht
-• 🎧 Kopfhörer getrennt? Die Wiedergabe pausiert automatisch
-• ⬆️ Einfachere Updates: im WLAN vorab geladen, dann „Jetzt installieren“
-• Wochen- und Jahresstatistik entfernt – die Oberfläche bleibt einfacher</string>
+    <string name="nj_qbar_channel">Schnell-Leiste</string>
+    <string name="nj_qbar_title">NJ Video – Link kopieren, dann:</string>
+    <string name="nj_qbar_text">Video, Ton oder fertig für den Status – mit einem Klick</string>
+    <string name="nj_qbar_status">Status</string>
+    <string name="nj_qbar_set_title">Download-Knöpfe in der Benachrichtigung</string>
+    <string name="nj_qbar_set_desc">Link kopieren, Benachrichtigungen herunterziehen und Video, Ton oder Status wählen – ohne die App zu öffnen</string>
+    <string name="nj_whats_new_body">• 🌤️ Die Himmelskarte ist jetzt kleiner und eleganter: Temperatur neben der Begrüßung, die nächsten Stunden in einer schmalen Leiste, das Link-Feld sofort sichtbar
+• 🔔 Neu: Download-Knöpfe in der Benachrichtigung – Link kopieren, Benachrichtigungen herunterziehen und „Video“, „Ton“ oder „Status“ wählen, ohne die App zu öffnen (einschalten unter Einstellungen → Schnellzugriff)
+• Aus 4.9: saubere Links, Papierkorb für 30 Tage, Dateien schützen, sauberes Teilen, Download-Kapsel und einfachere Updates</string>
 </resources>

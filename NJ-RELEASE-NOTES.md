@@ -1,3 +1,8 @@
+## NJ Video 4.9.1
+
+- **Kleinere Himmelskarte** (Nutzer: „zu groß“, Entwurf „أ“ gewählt): Temperatur + Wetterbild klein neben der Begrüßung, eine Zeile Zustand · ↑↓ · Ort, Stundenleiste kompakt (Kurve 22 dp), bei großer Schrift Stunden hinter „🕐 الساعات القادمة“ – Karte weniger als halb so hoch, Link-Feld sofort sichtbar (`NjSkyPrefs.style`, Entwurf „ب“ bleibt für Vorschau)
+- **Download-Knöpfe in der Benachrichtigung** (`NjQuickBar.kt`, Vorschlag 1): feste, leise Benachrichtigung „🎬 فيديو · 🎵 صوت · 📱 للحالة“ → `NjPasteActivity` liest den kopierten Link und lädt sofort; Schalter unter Einstellungen → Schnellzugriff, wird beim Start und vom täglichen Worker wiederhergestellt
+
 ## NJ Video 4.9.0 (mit Windows 1.12.0)
 
 **Himmelskarte „أ+ج“ (Entwurf vom Nutzer)**

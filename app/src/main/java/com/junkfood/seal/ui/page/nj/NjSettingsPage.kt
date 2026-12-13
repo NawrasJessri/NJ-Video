@@ -148,6 +148,8 @@ fun NjSettingsPage(
     var showShareApp by remember { mutableStateOf(false) }
     var statsOn by remember { mutableStateOf(NjStats.enabled()) }
     var bubbleOn by remember { mutableStateOf(com.junkfood.seal.NjBubbleService.enabled()) }
+    var qbarOn by remember { mutableStateOf(NjQuickBar.enabled()) }
+    val qbarPerm = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { NjQuickBar.show(context) }
     var batteryOn by remember { mutableStateOf(NjBatteryGuard.enabled()) }
     // Nach Rückkehr aus der Android-Einstellung „Über anderen Apps“: Blase starten
     androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
@@ -497,6 +499,21 @@ fun NjSettingsPage(
                         }
                     },
                 )
+                // 4.9.1: feste Benachrichtigung „فيديو · صوت · للحالة“ (Vorschlag 1)
+                GlassRow(
+                    icon = Icons.Outlined.NotificationsActive,
+                    tint = GlassTint.Gold,
+                    title = stringResource(R.string.nj_qbar_set_title),
+                    subtitle = stringResource(R.string.nj_qbar_set_desc),
+                    checked = qbarOn,
+                    onClick = {
+                        qbarOn = !qbarOn
+                        NjQuickBar.setEnabled(context, qbarOn)
+                        if (qbarOn && android.os.Build.VERSION.SDK_INT >= 33 &&
+                            androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                            qbarPerm.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                    },
+                )
                 GlassRow(
                     icon = Icons.Outlined.BatterySaver,
                     tint = GlassTint.Green,
@@ -843,6 +860,7 @@ internal val njSettingsIndex =
         NjSetEntry(R.string.nj_translate, R.string.nj_translate_desc, R.string.nj_cat_download),
         NjSetEntry(R.string.nj_translate_lang, 0, R.string.nj_cat_download),
         NjSetEntry(R.string.nj_bubble_title, R.string.nj_bubble_desc, R.string.nj_cat_quick),
+        NjSetEntry(R.string.nj_qbar_set_title, R.string.nj_qbar_set_desc, R.string.nj_cat_quick),
         NjSetEntry(R.string.nj_battery_title, R.string.nj_battery_desc, R.string.nj_cat_quick),
         NjSetEntry(R.string.nj_check_update, R.string.nj_check_update_desc, R.string.nj_cat_updates),
         NjSetEntry(R.string.nj_ytdlp_auto, R.string.nj_ytdlp_auto_desc, R.string.nj_cat_updates),

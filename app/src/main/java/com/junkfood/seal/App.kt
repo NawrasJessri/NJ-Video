@@ -103,6 +103,7 @@ class App : Application(), coil.ImageLoaderFactory {
             runCatching { com.junkfood.seal.ui.page.nj.NjLater.schedule(this@App) }
             // 4.9.0: Papierkorb nach 30 Tagen leeren, WLAN→mobil-Wechsel beobachten
             runCatching { com.junkfood.seal.ui.page.nj.NjTrash.purge(this@App) }
+            runCatching { com.junkfood.seal.ui.page.nj.NjQuickBar.restore(this@App) }
             runCatching {
                 com.junkfood.seal.ui.page.nj.NjNetGuard.register(this@App) {
                     org.koin.java.KoinJavaComponent.get(com.junkfood.seal.download.DownloaderV2::class.java)
