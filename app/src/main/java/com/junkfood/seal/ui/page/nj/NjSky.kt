@@ -227,7 +227,10 @@ fun NjSkyCard(
     LaunchedEffect(Unit) { if (live) { kotlinx.coroutines.delay(12_000); live = false } }
     // Bei großer Schrift bleibt die Karte kompakt – Stundenkurve nur auf Wunsch (Feld „Link einfügen“ bleibt sichtbar)
     val big = LocalDensity.current.fontScale > 1.25f
-    var hoursOpen by remember { mutableStateOf(!big && NjSkyPrefs.hours()) }
+    // 4.9.1: Karte kleiner (Nutzer: „zu groß“) – Entwurf „أ“ kompakt (Wetter im Kopf), „ب“ mittel (Stunden auf Wunsch)
+    val style = NjSkyPrefs.style()
+    val compact = style == "a"
+    var hoursOpen by remember { mutableStateOf(!big && NjSkyPrefs.hours() && style != "b") }
 
     Box(
         Modifier.fillMaxWidth().clip(shape)
@@ -244,8 +247,21 @@ fun NjSkyCard(
                 )
                 Spacer(Modifier.size(12.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                    NjAutoText(hello, Color.White, 21.sp, minSize = 14.sp, fallbackLines = 2)
+                    NjAutoText(hello, Color.White, if (compact) 19.sp else 21.sp, minSize = 13.sp, fallbackLines = 2)
                     NjAutoText(date, Color.White.copy(alpha = .72f), 12.sp, fontWeight = FontWeight.SemiBold, minSize = 8.sp, fallbackLines = 2)
+                }
+                if (compact && shownWx != null) {
+                    Spacer(Modifier.size(8.dp))
+                    Row(
+                        Modifier.clip(RoundedCornerShape(16.dp)).clickable { wxDialog = true }.padding(4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        NjWxArt(phase, kind, night, live, Modifier.size(50.dp, 34.dp))
+                        Text(
+                            njTemp(shownWx.temp), color = Color.White, fontSize = if (big) 26.sp else 32.sp,
+                            fontWeight = FontWeight.Light, lineHeight = if (big) 30.sp else 36.sp, maxLines = 1,
+                        )
+                    }
                 }
                 if (shownWx == null) {
                     Spacer(Modifier.size(8.dp))
@@ -255,10 +271,23 @@ fun NjSkyCard(
             // Die feine Zeile – größer und mit ruhigem Zeilenabstand (Wunsch des Nutzers)
             Text(
                 if (occasion != null) "${occasion.emoji}  ${stringResource(occasion.text)}" else mood,
-                color = Color.White.copy(alpha = .95f), fontSize = 16.5.sp, fontWeight = FontWeight.SemiBold, lineHeight = 24.sp,
-                maxLines = 4, overflow = TextOverflow.Ellipsis,
+                color = Color.White.copy(alpha = .95f), fontSize = if (compact) 14.5.sp else 15.5.sp, fontWeight = FontWeight.SemiBold,
+                lineHeight = if (compact) 21.sp else 22.sp, maxLines = if (compact) 2 else 3, overflow = TextOverflow.Ellipsis,
             )
-            if (shownWx != null) {
+            if (shownWx != null && compact) {
+                val place = listOfNotNull(shownWx.city.takeIf { it.isNotBlank() }?.let { "📍 $it" }, NjWeather.age(shownWx)?.toString())
+                NjAutoText(
+                    (listOf(stringResource(shownWx.kind.label), "↑" + njTemp(shownWx.max) + "  ↓" + njTemp(shownWx.min)) + place).joinToString("  ·  "),
+                    Color.White.copy(alpha = .85f), 12.5.sp, fontWeight = FontWeight.Bold, minSize = 9.sp, fallbackLines = 2,
+                    modifier = Modifier.clickable { wxDialog = true },
+                )
+                NjWeather.hint(shownWx)?.let { h -> NjHintPill(njHintText(h)) }
+                if (shownWx.hours.isNotEmpty()) {
+                    if (hoursOpen) NjHourCurve(shownWx, animate = !reduced, compact = true, modifier = Modifier.fillMaxWidth().clickable { if (big) hoursOpen = false })
+                    else NjSkyChip(stringResource(R.string.nj_sky_hours)) { hoursOpen = true }
+                }
+            }
+            if (shownWx != null && !compact) {
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable { wxDialog = true },
                     verticalAlignment = Alignment.CenterVertically,
@@ -266,8 +295,8 @@ fun NjSkyCard(
                     Column(Modifier.weight(1f)) {
                         Text(
                             njTemp(shownWx.temp),
-                            color = Color.White, fontSize = if (big) 44.sp else 56.sp, fontWeight = FontWeight.Light,
-                            lineHeight = if (big) 48.sp else 60.sp, maxLines = 1,
+                            color = Color.White, fontSize = if (big) 34.sp else 42.sp, fontWeight = FontWeight.Light,
+                            lineHeight = if (big) 38.sp else 46.sp, maxLines = 1,
                         )
                         NjAutoText(
                             stringResource(shownWx.kind.label) + "  ·  ↑" + njTemp(shownWx.max) + "  ↓" + njTemp(shownWx.min),
@@ -276,13 +305,13 @@ fun NjSkyCard(
                         val place = listOfNotNull(shownWx.city.takeIf { it.isNotBlank() }?.let { "📍 $it" }, NjWeather.age(shownWx)?.toString()).joinToString(" · ")
                         if (place.isNotEmpty()) NjAutoText(place, Color.White.copy(alpha = .72f), 12.sp, fontWeight = FontWeight.SemiBold, minSize = 8.sp, fallbackLines = 2)
                     }
-                    NjWxArt(phase, kind, night, live, Modifier.size(if (big) 104.dp else 140.dp, if (big) 66.dp else 90.dp))
+                    NjWxArt(phase, kind, night, live, Modifier.size(if (big) 84.dp else 104.dp, if (big) 52.dp else 64.dp))
                 }
                 NjWeather.hint(shownWx)?.let { h -> NjHintPill(njHintText(h)) }
                 if (shownWx.hours.isNotEmpty()) {
                     if (hoursOpen)
-                        NjHourCurve(shownWx, animate = !reduced, modifier = Modifier.fillMaxWidth().clickable { if (big) hoursOpen = false })
-                    else if (big)
+                        NjHourCurve(shownWx, animate = !reduced, modifier = Modifier.fillMaxWidth().clickable { hoursOpen = false })
+                    else
                         NjSkyChip(stringResource(R.string.nj_sky_hours)) { hoursOpen = true }
                 }
             }
@@ -329,6 +358,9 @@ object NjSkyPrefs {
     private const val HOURS = "nj_sky_hours"
 
     fun hours(): Boolean = runCatching { HOURS.getString("1") != "0" }.getOrDefault(true)
+    /** Für Vorschau-Bilder der Entwürfe; sonst Standard „a“ (kompakt). */
+    var forcedStyle: String? = null
+    fun style(): String = forcedStyle ?: "a"
 }
 
 /** Minus-Zeichen bleibt in arabischem Text vor der Zahl („‎-1°“ statt „1°-“). */
@@ -366,17 +398,25 @@ private fun NjHintPill(text: String) {
  * kleine Symbole über den Punkten, hellblaue Regenbalken darunter; die Linie zeichnet sich beim Öffnen.
  */
 @Composable
-private fun NjHourCurve(w: NjWeather.Wx, animate: Boolean, modifier: Modifier) {
+private fun NjHourCurve(w: NjWeather.Wx, animate: Boolean, modifier: Modifier, compact: Boolean = false) {
     val pts = (listOf(NjWeather.Hour(-1, w.temp, w.code, w.day)) + w.hours).take(5)
     val progress = remember { androidx.compose.animation.core.Animatable(if (animate) 0f else 1f) }
     LaunchedEffect(Unit) { if (animate) progress.animateTo(1f, tween(1100, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val now = stringResource(R.string.nj_sky_now)
     Column(
-        modifier.clip(RoundedCornerShape(18.dp)).background(Color.White.copy(alpha = .08f)).padding(horizontal = 6.dp, vertical = 8.dp),
+        modifier.clip(RoundedCornerShape(if (compact) 14.dp else 18.dp)).background(Color.White.copy(alpha = .08f))
+            .padding(horizontal = 6.dp, vertical = if (compact) 5.dp else 8.dp),
     ) {
         Row(Modifier.fillMaxWidth()) {
             pts.forEach { h ->
+                if (compact)
+                    Text(
+                        NjWeather.emoji(h.code, h.day) + " " + njTemp(h.temp), color = Color.White, fontSize = 12.sp,
+                        fontWeight = FontWeight.ExtraBold, lineHeight = 15.sp, maxLines = 1, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        modifier = Modifier.weight(1f),
+                    )
+                else
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(NjWeather.emoji(h.code, h.day), fontSize = 13.sp, lineHeight = 15.sp)
                     Text(njTemp(h.temp), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 16.sp)
@@ -384,7 +424,7 @@ private fun NjHourCurve(w: NjWeather.Wx, animate: Boolean, modifier: Modifier) {
             }
         }
         val gold = GlassPalette.Gold
-        Canvas(Modifier.fillMaxWidth().height(40.dp)) {
+        Canvas(Modifier.fillMaxWidth().height(if (compact) 22.dp else 34.dp)) {
             val n = pts.size
             val lo = pts.minOf { it.temp }
             val hi = pts.maxOf { it.temp }
