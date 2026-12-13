@@ -58,13 +58,19 @@ jobs:
             const sealC = await commits('JunkFood02', 'Seal');
             const sealRel = await latest('JunkFood02', 'Seal');
             const sealPre = await latest('JunkFood02', 'Seal', true);
-            const ydlRel = await latest('JunkFood02', 'youtubedl-android');
+            // youtubedl-android hat keine GitHub-Releases → Maven Central
+            let ydlRel = null;
+            try {
+              const x = await (await fetch('https://repo1.maven.org/maven2/io/github/junkfood02/youtubedl-android/library/maven-metadata.xml')).text();
+              const v = (x.match(/<release>([^<]+)<\/release>/) || x.match(/<latest>([^<]+)<\/latest>/) || [])[1];
+              if (v) ydlRel = { tag_name: v, html_url: 'https://central.sonatype.com/artifact/io.github.junkfood02.youtubedl-android/library', published_at: '' };
+            } catch (e) {}
             const ytRel = await latest('yt-dlp', 'yt-dlp');
 
             const groups = { red: [], yel: [], gray: [] };
             for (const c of sealC) groups[cls(c.t)].push(c);
             const line = (c) => `- [\`${c.sha}\`](${c.url}) ${c.t.replace(/[<>]/g, '')}`;
-            const ver = (r) => r ? `[${r.tag_name}](${r.html_url}) (${(r.published_at || '').slice(0, 10)})` : '–';
+            const ver = (r) => r ? `[${r.tag_name}](${r.html_url})` + (r.published_at ? ` (${r.published_at.slice(0, 10)})` : '') : '–';
             const strip = (v) => String(v || '').replace(/^v/, '');
 
             // Vorschläge
