@@ -249,7 +249,11 @@ fun NjSkyCard(
                 )
                 Spacer(Modifier.size(12.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                    NjAutoText(hello, Color.White, if (compact) 19.sp else 21.sp, minSize = 12.sp, fallbackLines = if (compact) 1 else 2)
+                    // 4.9.4: Name in eigener Zeile – nie abgeschnitten (auf dem Gerät fehlte „يا نورس“)
+                    NjAutoText(stringResource(res), Color.White, if (compact) 19.sp else 21.sp, minSize = 12.sp, fallbackLines = 2)
+                    if (name.isNotEmpty())
+                        Text(stringResource(R.string.nj_greet_name, name).trim(), color = Color.White, fontSize = if (compact) 17.sp else 19.sp,
+                            fontWeight = FontWeight.ExtraBold, lineHeight = if (compact) 21.sp else 23.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     NjAutoText(date, Color.White.copy(alpha = .72f), 12.sp, fontWeight = FontWeight.SemiBold, minSize = 8.sp, fallbackLines = if (compact) 1 else 2)
                 }
                 if (compact && shownWx != null) {
@@ -271,9 +275,6 @@ fun NjSkyCard(
                     NjWxArt(phase, kind, night, live, Modifier.size(84.dp, 50.dp))
                 }
             }
-            // 4.9.4: kompakt – Hinweis (Regen beginnt …) ersetzt die feine Zeile, statt eine eigene Zeile zu belegen
-            val cHint = if (compact && occasion == null && shownWx != null) NjWeather.hint(shownWx) else null
-            if (cHint != null) NjHintPill(njHintText(cHint)) else
             // Die feine Zeile – größer und mit ruhigem Zeilenabstand (Wunsch des Nutzers)
             Text(
                 if (occasion != null) "${occasion.emoji}  ${stringResource(occasion.text)}" else mood,
@@ -287,7 +288,7 @@ fun NjSkyCard(
                     Color.White.copy(alpha = .85f), 12.5.sp, fontWeight = FontWeight.Bold, minSize = 9.sp, fallbackLines = 2,
                     modifier = Modifier.clickable { wxDialog = true },
                 )
-                if (occasion != null) NjWeather.hint(shownWx)?.let { h -> NjHintPill(njHintText(h)) }
+                NjWeather.hint(shownWx)?.let { h -> NjHintPill(njHintText(h)) }
                 if (shownWx.hours.isNotEmpty()) {
                     if (hoursOpen) NjHourCurve(shownWx, animate = !reduced, compact = true, modifier = Modifier.fillMaxWidth().clickable { if (big) hoursOpen = false })
                     else NjSkyChip(stringResource(R.string.nj_sky_hours)) { hoursOpen = true }

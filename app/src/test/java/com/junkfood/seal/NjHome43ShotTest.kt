@@ -222,6 +222,7 @@ class NjHome43ShotTest {
         for (st in listOf("a")) for (fs in listOf(1f, 1.3f)) for (dk in listOf(true, false)) {
             rule.runOnUiThread {
                 com.junkfood.seal.ui.page.nj.NjSkyPrefs.forcedStyle = st
+                com.junkfood.seal.ui.page.nj.NjGreeting.forcedName = "نورس"
                 com.junkfood.seal.ui.page.nj.NjWeather.forced = njWx(if (dk) 3 else 61, "Zell (Mosel)")
                 scale.floatValue = fs; dark.value = dk; key.intValue++
             }
@@ -229,6 +230,7 @@ class NjHome43ShotTest {
             save("sky_${st}_${(fs * 100).toInt()}_${if (dk) "dark" else "light"}")
         }
         com.junkfood.seal.ui.page.nj.NjSkyPrefs.forcedStyle = null
+        com.junkfood.seal.ui.page.nj.NjGreeting.forcedName = null
     }
 
     @Test @Config(qualifiers = "+de") fun german() = shots("de")

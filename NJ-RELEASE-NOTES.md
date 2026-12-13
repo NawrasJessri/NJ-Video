@@ -1,3 +1,7 @@
+## NJ Video 4.9.5
+
+- Korrektur zu 4.9.4: Begrüßung zeigt den Namen wieder („يا نورس“ wurde auf dem Gerät abgeschnitten) – Name jetzt in eigener Zeile; die feine Wetterzeile (z. B. „غيومٌ هادئة …“) ist wieder da, Hinweis-Pille darunter wie zuvor
+
 ## NJ Video 4.9.4
 
 - **Video/Audio-Tasten neu** (Entwurf „أ“ vom Nutzer): kompakte Glas-Tasten (62 dp statt ~175 dp), Symbol im Farbquadrat neben Text, feiner Farbschein – „التنزيلات“ ohne Scrollen sichtbar (`GlassBigButton`)

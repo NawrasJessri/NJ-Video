@@ -42,7 +42,10 @@ import java.util.Calendar
 object NjGreeting {
     private const val NAME = "nj_user_name"
 
-    fun name(): String = runCatching { NAME.getString("") }.getOrDefault("").trim()
+    /** Nur für Vorschau-Tests. */
+    var forcedName: String? = null
+
+    fun name(): String = forcedName ?: runCatching { NAME.getString("") }.getOrDefault("").trim()
 
     fun setName(n: String) = NAME.updateString(n.trim().take(24))
 

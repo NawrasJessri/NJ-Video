@@ -1,0 +1,2 @@
+• Neue, kleinere Glas-Tasten für Video und Audio
+• Die Begrüßung zeigt wieder deinen Namen, die kurze Wetterzeile ist zurück
