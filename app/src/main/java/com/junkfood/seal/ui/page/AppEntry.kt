@@ -61,7 +61,6 @@ import com.junkfood.seal.ui.page.nj.NjAboutPage
 import com.junkfood.seal.ui.page.nj.NjKids
 import com.junkfood.seal.ui.page.nj.NjDisclaimer
 import com.junkfood.seal.ui.page.nj.NjWhatsNew
-import com.junkfood.seal.ui.page.nj.NjWhatsNewDialog
 import androidx.compose.foundation.verticalScroll
 import com.junkfood.seal.ui.page.nj.NjKidsPage
 import com.junkfood.seal.ui.page.nj.NjKidsTimeUp
@@ -459,16 +458,11 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
                 showWhatsNew = false
             }
             com.junkfood.seal.ui.page.nj.NjInAppLanguage {
-            NjWhatsNewDialog(
-                version = currentVersion,
-                onTry = {
-                    NjWhatsNew.markSeen(currentVersion)
-                    showWhatsNew = false
-                    navigateTab(Route.HOME)
-                },
-            ) {
+            // 4.10: statt des Dialogs die bebilderte Tour mit „Neu in Version …“ vorneweg
+            com.junkfood.seal.ui.page.nj.NjOnboardingScreen(whatsNewVersion = currentVersion) {
                 NjWhatsNew.markSeen(currentVersion)
                 showWhatsNew = false
+                navigateTab(Route.HOME)
             }
             }
         }

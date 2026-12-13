@@ -708,6 +708,12 @@ fun NjSettingsPage(
                 }
                 R.string.nj_cat_about -> NjSetCard {
                 GlassRow(
+                    icon = androidx.compose.material.icons.Icons.Outlined.Celebration,
+                    tint = GlassTint.Gold,
+                    title = stringResource(R.string.nj_tour_again),
+                    subtitle = stringResource(R.string.nj_tour_again_desc),
+                ) { NjOnboarding.pending.value = true }
+                GlassRow(
                     icon = Icons.Outlined.Share,
                     tint = GlassTint.Violet,
                     title = stringResource(R.string.nj_share_app) + if (NjBadge.earned()) "  🏅" else "",
@@ -890,6 +896,7 @@ internal val njSettingsIndex =
         NjSetEntry(R.string.nj_prayer_duck, R.string.nj_prayer_duck_sub, R.string.nj_cat_sound),
         NjSetEntry(R.string.nj_greet_name_title, 0, R.string.nj_cat_look),
         NjSetEntry(R.string.nj_report_title, R.string.nj_report_desc, R.string.nj_cat_about),
+        NjSetEntry(R.string.nj_tour_again, R.string.nj_tour_again_desc, R.string.nj_cat_about),
         NjSetEntry(R.string.general_settings, R.string.general_settings_desc, R.string.nj_all_settings, Route.GENERAL_DOWNLOAD_PREFERENCES),
         NjSetEntry(R.string.download_directory, R.string.download_directory_desc, R.string.nj_all_settings, Route.DOWNLOAD_DIRECTORY),
         NjSetEntry(R.string.format, R.string.format_settings_desc, R.string.nj_all_settings, Route.DOWNLOAD_FORMAT),

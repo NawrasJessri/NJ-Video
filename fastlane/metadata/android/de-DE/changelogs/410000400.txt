@@ -1,0 +1,3 @@
+• Neue bebilderte Tour durch alle Funktionen – beim ersten Start und nach jedem Update
+• Aktualisierter Download-Motor: zuverlässigere YouTube-Downloads
+• Neue Glas-Tasten für Video und Audio

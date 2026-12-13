@@ -1,0 +1,3 @@
+• New illustrated tour of all features – on first launch and after every update
+• Updated download engine: more reliable YouTube downloads
+• New glass buttons for Video and Audio

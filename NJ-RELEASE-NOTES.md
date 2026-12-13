@@ -1,3 +1,10 @@
+## NJ Video 4.10.0
+
+- **Bebilderte Tour** (`NjOnboarding.kt` neu, Wunsch des Nutzers): 9 Glas-Folien mit Motion – Begrüßung mit Foto (goldener Lichtring, Funken, „فكرة وتطوير“ + Name), Link einfügen, Video/Ton, von überall, Status & Storys, Musik, Werkzeuge, Himmelskarte, „Alles bereit“.
+  Bühne mit schwebendem Glas-Symbol und kreisenden Chips, Parallaxe beim Wischen, gestaffelt einfliegende Punkte, Hintergrundfarbe folgt der Seite, Fortschritt in Segmenten; reduzierte Bewegung respektiert.
+- Erscheint bei der Erstinstallation **und nach jedem Update** – dann mit „Neu in Version …“ vorneweg (ersetzt den Dialog „Was ist neu“). Erneut über Einstellungen → Über → „شاهد جولة التطبيق مجدداً“.
+- Textkorrekturen (bidi: „وAndroid Auto“, „وGIF“, „مشاركة ← NJ Video:“). Vorschau-Test `NjTourShotTest` (ar/de/en, hell/dunkel, Schrift 1,3, Update-Variante).
+
 ## NJ Video 4.9.6
 
 - **Download-Motor aktualisiert:** youtubedl-android 0.17.3 → 0.18.1 (Vorschlag aus dem ersten Monatscheck `nj-upstream.yml`): bringt **QuickJS** (`libqjs.so`, wird automatisch mit `--js-runtimes quickjs:` an yt-dlp übergeben – YouTube braucht seit Ende 2025 eine JS-Laufzeit), neueres Python und FFmpeg. APK pro Architektur ca. +20 MB.
