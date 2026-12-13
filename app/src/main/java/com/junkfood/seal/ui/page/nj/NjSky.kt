@@ -57,6 +57,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
@@ -256,11 +258,10 @@ fun NjSkyCard(
                         Modifier.clip(RoundedCornerShape(16.dp)).clickable { wxDialog = true }.padding(4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        NjWxArt(phase, kind, night, live, Modifier.size(50.dp, 34.dp))
-                        Text(
-                            njTemp(shownWx.temp), color = Color.White, fontSize = if (big) 26.sp else 32.sp,
-                            fontWeight = FontWeight.Light, lineHeight = if (big) 30.sp else 36.sp, maxLines = 1,
-                        )
+                        // 4.9.2: größer und lebendig (Wunsch des Nutzers): Wetterbild schwebt, Zahl zählt beim Öffnen hoch
+                        NjWxArt(phase, kind, night, !reduced, Modifier.size(if (big) 72.dp else 96.dp, if (big) 45.dp else 60.dp).njFloat(!reduced))
+                        Spacer(Modifier.size(2.dp))
+                        NjTempCount(shownWx.temp, if (big) 38.sp else 50.sp, animate = !reduced)
                     }
                 }
                 if (shownWx == null) {
@@ -361,6 +362,32 @@ object NjSkyPrefs {
     /** Für Vorschau-Bilder der Entwürfe; sonst Standard „a“ (kompakt). */
     var forcedStyle: String? = null
     fun style(): String = forcedStyle ?: "a"
+}
+
+/** Sanftes Schweben (±2,5 dp, 4 s). */
+@Composable
+private fun Modifier.njFloat(on: Boolean): Modifier {
+    if (!on) return this
+    val t = rememberInfiniteTransition(label = "float")
+    val y by t.animateFloat(-1f, 1f, infiniteRepeatable(tween(2000, easing = androidx.compose.animation.core.FastOutSlowInEasing), RepeatMode.Reverse), label = "y")
+    return this.graphicsLayer { translationY = y * 2.5.dp.toPx() }
+}
+
+/** Temperatur: zählt beim ersten Anzeigen weich hoch und wächst mit einer Feder auf. */
+@Composable
+private fun NjTempCount(temp: Int, size: androidx.compose.ui.unit.TextUnit, animate: Boolean) {
+    val p = remember { androidx.compose.animation.core.Animatable(if (animate) 0f else 1f) }
+    LaunchedEffect(temp) { if (animate) { p.snapTo(0f); p.animateTo(1f, tween(900, easing = androidx.compose.animation.core.FastOutSlowInEasing)) } }
+    val from = temp - 6
+    val shown = (from + (temp - from) * p.value).let { kotlin.math.round(it).toInt() }
+    Text(
+        njTemp(shown), color = Color.White, fontSize = size, fontWeight = FontWeight.Light,
+        lineHeight = size * 1.1f, maxLines = 1,
+        modifier = Modifier.graphicsLayer {
+            val sc = 0.86f + 0.14f * p.value
+            scaleX = sc; scaleY = sc; alpha = 0.4f + 0.6f * p.value
+        },
+    )
 }
 
 /** Minus-Zeichen bleibt in arabischem Text vor der Zahl („‎-1°“ statt „1°-“). */
@@ -604,8 +631,11 @@ private fun NjWxArtFrame(
     pulse: Float, drift: Float, fall: Float, slow: Float, flash: Float, spin: Float, modifier: Modifier,
 ) {
     Canvas(modifier) {
-        val w = size.width
-        val h = size.height
+        // 4.9.2: Zeichnung ist für 50 dp Höhe gebaut – größere/kleinere Felder werden mitskaliert (Wolken liefen über)
+        val k = size.height / 50.dp.toPx()
+        scale(k, k, Offset.Zero) {
+        val w = size.width / k
+        val h = size.height / k
         val showSun = kind == null || kind == NjWeather.Kind.Clear || kind == NjWeather.Kind.Partly
         val r = h * 0.30f
         val c = if (kind == NjWeather.Kind.Partly) Offset(w * 0.36f, h * 0.38f + pulse * 2f) else Offset(w * 0.5f, h * 0.48f + pulse * 2f)
@@ -680,6 +710,7 @@ private fun NjWxArtFrame(
                     else -> Unit
                 }
             }
+        }
         }
     }
 }

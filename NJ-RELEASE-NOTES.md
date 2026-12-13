@@ -1,3 +1,8 @@
+## NJ Video 4.9.2
+
+- Himmelskarte „أ“: Temperatur größer (50 sp) mit weichem Hochzählen + Feder beim Öffnen (`NjTempCount`), Wetterbild größer (96×60 dp) und schwebt sanft (`njFloat`), Animation läuft dauerhaft (außer bei reduzierter Bewegung/Energiesparen)
+- `NjWxArtFrame` skaliert die Zeichnung mit der Feldhöhe (Wolken liefen im kleinen Feld über)
+
 ## NJ Video 4.9.1
 
 - **Kleinere Himmelskarte** (Nutzer: „zu groß“, Entwurf „أ“ gewählt): Temperatur + Wetterbild klein neben der Begrüßung, eine Zeile Zustand · ↑↓ · Ort, Stundenleiste kompakt (Kurve 22 dp), bei großer Schrift Stunden hinter „🕐 الساعات القادمة“ – Karte weniger als halb so hoch, Link-Feld sofort sichtbar (`NjSkyPrefs.style`, Entwurf „ب“ bleibt für Vorschau)
