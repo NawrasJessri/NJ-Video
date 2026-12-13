@@ -249,19 +249,21 @@ fun NjSkyCard(
                 )
                 Spacer(Modifier.size(12.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                    NjAutoText(hello, Color.White, if (compact) 19.sp else 21.sp, minSize = 13.sp, fallbackLines = 2)
-                    NjAutoText(date, Color.White.copy(alpha = .72f), 12.sp, fontWeight = FontWeight.SemiBold, minSize = 8.sp, fallbackLines = 2)
+                    NjAutoText(hello, Color.White, if (compact) 19.sp else 21.sp, minSize = 12.sp, fallbackLines = if (compact) 1 else 2)
+                    NjAutoText(date, Color.White.copy(alpha = .72f), 12.sp, fontWeight = FontWeight.SemiBold, minSize = 8.sp, fallbackLines = if (compact) 1 else 2)
                 }
                 if (compact && shownWx != null) {
-                    Spacer(Modifier.size(8.dp))
-                    Row(
-                        Modifier.clip(RoundedCornerShape(16.dp)).clickable { wxDialog = true }.padding(4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                    Spacer(Modifier.size(6.dp))
+                    // 4.9.3: Symbol + Zahl groß, aber in festem Rahmen (Nutzer: Karte darf nicht wachsen) –
+                    // Zahl liegt halb über dem schwebenden Wetterbild, Größe in dp (wächst nicht mit der Systemschrift)
+                    val d = LocalDensity.current
+                    Box(
+                        Modifier.size(118.dp, 54.dp).clip(RoundedCornerShape(16.dp)).clickable { wxDialog = true },
                     ) {
-                        // 4.9.2: größer und lebendig (Wunsch des Nutzers): Wetterbild schwebt, Zahl zählt beim Öffnen hoch
-                        NjWxArt(phase, kind, night, !reduced, Modifier.size(if (big) 72.dp else 96.dp, if (big) 45.dp else 60.dp).njFloat(!reduced))
-                        Spacer(Modifier.size(2.dp))
-                        NjTempCount(shownWx.temp, if (big) 38.sp else 50.sp, animate = !reduced)
+                        NjWxArt(phase, kind, night, !reduced, Modifier.align(Alignment.CenterStart).size(84.dp, 52.dp).njFloat(!reduced))
+                        Box(Modifier.align(Alignment.CenterEnd)) {
+                            NjTempCount(shownWx.temp, with(d) { 40.dp.toSp() }, animate = !reduced)
+                        }
                     }
                 }
                 if (shownWx == null) {
@@ -382,7 +384,8 @@ private fun NjTempCount(temp: Int, size: androidx.compose.ui.unit.TextUnit, anim
     val shown = (from + (temp - from) * p.value).let { kotlin.math.round(it).toInt() }
     Text(
         njTemp(shown), color = Color.White, fontSize = size, fontWeight = FontWeight.Light,
-        lineHeight = size * 1.1f, maxLines = 1,
+        lineHeight = size * 1.1f, maxLines = 1, softWrap = false,
+        style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color(0x55000000), Offset(0f, 2f), 8f)),
         modifier = Modifier.graphicsLayer {
             val sc = 0.86f + 0.14f * p.value
             scaleX = sc; scaleY = sc; alpha = 0.4f + 0.6f * p.value

@@ -1531,7 +1531,7 @@
     <string name="nj_qbar_status">Status</string>
     <string name="nj_qbar_set_title">Download buttons in notifications</string>
     <string name="nj_qbar_set_desc">Copy a link, pull down notifications and choose Video, Audio or Status – without opening the app</string>
-    <string name="nj_whats_new_body">• ✨ Temperature and weather icon are bigger, and the icon moves gently\n• 🌤️ The sky card is now smaller and more elegant: temperature next to the greeting, the next hours in a slim strip, the link field visible right away
+    <string name="nj_whats_new_body">• ✨ Temperature and weather icon are bigger and move gently – the sky card stays compact\n• 🌤️ The sky card is now smaller and more elegant: temperature next to the greeting, the next hours in a slim strip, the link field visible right away
 • 🔔 New: download buttons in notifications – copy a link, pull down notifications and choose “Video”, “Audio” or “Status” without opening the app (turn on in Settings → Quick access)
 • From 4.9: clean links, 30-day trash, protected files, clean sharing, download capsule and easier updates</string>
 </resources>

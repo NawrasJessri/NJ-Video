@@ -1,3 +1,7 @@
+## NJ Video 4.9.3
+
+- Korrektur zu 4.9.2 (Nutzer: Karte wurde höher, Download-Knöpfe nur noch durch Scrollen erreichbar): Wetterbild + Temperatur jetzt in **festem Rahmen 118×54 dp** – Zahl (40 dp, wächst nicht mit der Systemschrift) liegt halb über dem schwebenden Bild; Begrüßung und Datum wieder einzeilig (verkleinern statt umbrechen). Kartenhöhe wie 4.9.1. Test `skyDrafts` jetzt auf 360 dp bei Schrift 1,0/1,15/1,3
+
 ## NJ Video 4.9.2
 
 - Himmelskarte „أ“: Temperatur größer (50 sp) mit weichem Hochzählen + Feder beim Öffnen (`NjTempCount`), Wetterbild größer (96×60 dp) und schwebt sanft (`njFloat`), Animation läuft dauerhaft (außer bei reduzierter Bewegung/Energiesparen)

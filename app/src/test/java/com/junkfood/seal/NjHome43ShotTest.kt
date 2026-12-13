@@ -191,7 +191,8 @@ class NjHome43ShotTest {
     @Test @Config(qualifiers = "+ar-ldrtl") fun arabic() = shots("ar")
 
     /** 4.9.1: Entwürfe der kleineren Himmelskarte (أ kompakt, ب mittel) bei Schrift 1,0 und 1,3. */
-    @Test @Config(qualifiers = "+ar-ldrtl")
+    // 4.9.3: schmales Handy (360 dp) wie beim Nutzer – Karte darf mit großer Schrift nicht wachsen
+    @Test @Config(qualifiers = "ar-ldrtl-w360dp-h1500dp-xxhdpi")
     fun skyDrafts() {
         val scale = androidx.compose.runtime.mutableFloatStateOf(1f)
         val dark = androidx.compose.runtime.mutableStateOf(true)
@@ -218,14 +219,14 @@ class NjHome43ShotTest {
             }
         }
         rule.mainClock.autoAdvance = false
-        for (st in listOf("a", "b")) for (fs in listOf(1f, 1.3f)) for (dk in listOf(true, false)) {
+        for (st in listOf("a")) for (fs in listOf(1f, 1.15f, 1.3f)) for (dk in listOf(true)) {
             rule.runOnUiThread {
                 com.junkfood.seal.ui.page.nj.NjSkyPrefs.forcedStyle = st
                 com.junkfood.seal.ui.page.nj.NjWeather.forced = njWx(if (dk) 3 else 61, "Zell (Mosel)")
                 scale.floatValue = fs; dark.value = dk; key.intValue++
             }
             rule.mainClock.advanceTimeBy(1500)
-            save("sky_${st}_${if (fs > 1f) "big" else "n"}_${if (dk) "dark" else "light"}")
+            save("sky_${st}_${(fs * 100).toInt()}_${if (dk) "dark" else "light"}")
         }
         com.junkfood.seal.ui.page.nj.NjSkyPrefs.forcedStyle = null
     }
