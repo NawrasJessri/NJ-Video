@@ -121,7 +121,7 @@ const PRE_Q = new URLSearchParams(location.search).get('pre');
 // Szenenliste: d = Dauer (s), step/t/s = Texte, shots = Bilder im Handy (r = Seitenverhältnis H/B), pills = Stichpunkte,
 // cards = Kacheln (e Emoji, c Farbe), taps = Finger [x%, y%, Sekunde in der Szene]
 const SCENES = [
-  { id: 'intro', d: INTRO === '0' ? 6 : 7 },
+  { id: 'intro', d: INTRO === '0' ? 6 : 9 },
   { d: 11, step: 'ابدأ هنا · التثبيت', t: 'ثبّت التطبيق في دقيقة', s: 'مجاني · بلا حساب · بلا إعلانات',
     cards: [
       { e: '📷', c: '#d9a441', t: '١ امسح رمز QR', s: 'أو افتح موقع NJ Video' },
@@ -130,8 +130,8 @@ const SCENES = [
       { e: '🚀', c: '#8a6cf0', t: '٤ افتح التطبيق', s: 'وابدأ التنزيل فوراً' } ] },
   { d: 9, step: 'ابدأ هنا · أول تشغيل', t: 'ثلاث صفحات ترحيب قصيرة', s: 'تشرح لك الفكرة… ثم تبدأ',
     shots: [{ n: 'onboard', z: [50, 64, 1.45] }], pills: ['📋 انسخ الرابط… والتطبيق يجده', '🔔 اسمح بالإشعارات لتتابع التنزيل', '🌐 العربية · Deutsch · English'] },
-  { d: 14, step: '١ · الرئيسية والأدوات', t: 'كل شيء من صفحة واحدة', s: 'تحية تتغيّر مع وقت يومك… ثم الرابط مباشرة',
-    shots: [{ n: 'home', r: 3267 / 1080 }, { n: 'tools', z: [50, 30, 1.3] }], pills: ['🌅 بطاقة السماء: صباح · غروب · ليل', '⭐ اختصاراتك الأربع… تختارها أنت', '🧰 كل الأدوات في تبويب «الأدوات»'] },
+  { d: 14, step: '١ · الرئيسية والأدوات', t: 'كل شيء من صفحة واحدة', s: 'تحية وطقس يومك… ثم الرابط مباشرة',
+    shots: [{ n: 'home', r: 3267 / 1080 }, { n: 'tools', z: [50, 30, 1.3] }], pills: ['🌤️ بطاقة السماء وطقس الساعات القادمة', '⭐ اختصاراتك الأربع… تختارها أنت', '🧰 كل الأدوات في تبويب «الأدوات»'] },
   { d: 12, step: '٢ · نزّل أي فيديو', t: 'انسخ الرابط… والصقه', s: 'يوتيوب · فيسبوك · إنستغرام · تيك توك وغيرها',
     shots: [{ n: 'link' }], taps: [[50, 27, 1.6], [70, 54, 4.2], [50, 88, 7.4]],
     pills: ['🎬 فيديو بالجودة التي تريد', '🎵 أو صوت فقط MP3', '🔗 عدة روابط معاً بضغطة زر', '⏰ أو نزّله لاحقاً على الواي فاي'] },
@@ -145,6 +145,14 @@ const SCENES = [
     shots: [{ n: 'search', z: [50, 16, 1.6] }], pills: ['🎧 استمع قبل التنزيل', '📻 أو شغّل راديو الأغنية'] },
   { d: 9.5, step: '٥ · التنزيلات', t: 'تابع كل تنزيل بسهولة', s: 'كل ملفاتك مرتّبة في مكان واحد',
     shots: [{ n: 'downloads', z: [50, 50, 1.4] }], pills: ['⏸️ أوقف وأكمل متى شئت', '💡 شرح واضح لأي مشكلة وحلّها', '🔁 يكمل وحده بعد انقطاع الإنترنت'] },
+  { arOnly: true, d: 11, step: 'جديد · تنزيل أذكى وأنظف', t: 'ملفاتك… بترتيب وأمان', s: 'كل التفاصيل الصغيرة صارت تلقائية',
+    cards: [
+      { e: '🔗', c: '#4c8df0', t: 'روابط نظيفة', s: 'بلا تتبّع ولا تكرار' },
+      { e: '📁', c: '#d9a441', t: 'اختر مكان الحفظ', s: 'مجلد NJ أو المعرض أو مجلدك' },
+      { e: '🗑️', c: '#e0426b', t: 'سلة المحذوفات', s: 'استعِد ملفاتك 30 يوماً' },
+      { e: '🛡️', c: '#25a24a', t: 'احمِ ملفاتك', s: 'لا تُحذف بالخطأ' },
+      { e: '📤', c: '#8a6cf0', t: 'مشاركة نظيفة', s: 'بلا بيانات مخفية' },
+      { e: '🔁', c: '#2bb3a9', t: 'أعد الفاشلة', s: 'كلها بضغطة زر' } ] },
   { d: 12, step: '٦ · الحالات والقصص', t: 'احفظ الحالات والقصص', s: 'واتساب · فيسبوك · إنستغرام',
     shots: [{ n: 'status', z: [50, 11, 1.7] }, { n: 'fb', z: [50, 50, 1.45] }], pills: ['💬 حالات واتساب بضغطة زر', '📖 قصص فيسبوك وإنستغرام كاملة', '⬇️ نزّل كل قصص الشخص بضغطة زر', '🔄 حفظ تلقائي للحالات'] },
   { d: 8.5, step: '٧ · طابِق ونزّل', t: 'أغنية من سبوتيفاي أو أنغامي؟', s: 'يجد NJ Video نسخة عامة وينزّلها MP3',
@@ -169,10 +177,17 @@ const SCENES = [
       { e: '💾', c: '#4c8df0', t: 'نسخة احتياطية', s: 'مشفّرة وتنقلها لهاتف جديد' } ] },
   { d: 7.5, step: '١٢ · التنظيف', t: 'وفّر مساحة هاتفك', s: 'يجد الملفات المكررة والكبيرة',
     shots: [{ n: 'clean', z: [50, 26, 1.45] }], pills: ['💾 تنبيه قبل امتلاء الذاكرة'] },
-  { d: 9, step: '١٣ · للتعلّم', t: 'وضع الدروس وسنتك معنا', s: 'تابع الدروس وشاهد إحصاءاتك',
-    shots: [{ n: 'course', z: [50, 12, 1.65] }, { n: 'recap', z: [50, 34, 1.4] }], pills: ['📚 تابع من حيث وصلت', '🎉 ملخّص سنوي على هاتفك فقط'] },
+  { d: 9, step: '١٣ · للتعلّم', t: 'وضع الدروس', s: 'كل دورة مرتّبة… وتكمل من حيث توقفت',
+    shots: [{ n: 'course', z: [50, 12, 1.65] }], pills: ['📚 «وصلت إلى الدرس 5»', '▶️ زر «تابع» بضغطة زر'] },
   { d: 8.5, step: '١٤ · الإعدادات', t: 'كل شيء في ٨ أقسام', s: 'وبحث يوصلك إلى أي خيار فوراً',
-    shots: [{ n: 'settings', z: [50, 52, 1.35] }], pills: ['🌙 فاتح أو داكن', '🛠️ يحدّث نفسه ليبقى جاهزاً دائماً', '🐞 «الإبلاغ عن مشكلة» بضغطة زر'] },
+    shots: [{ n: 'settings', z: [50, 52, 1.35] }], pills: ['🌙 فاتح أو داكن', '⬆️ تحديث بضغطة زر يُجهَّز مسبقاً', '🐞 «الإبلاغ عن مشكلة» بضغطة زر'] },
+  { arOnly: true, d: 9, step: '١٥ · على الكمبيوتر أيضاً', t: '<bdi dir="ltr">NJ Video</bdi> لويندوز', s: 'نفس البساطة على شاشتك الكبيرة',
+    cards: [
+      { e: '💻', c: '#4c8df0', t: 'برنامج ويندوز', s: 'مجاني بنفس الميزات' },
+      { e: '🧩', c: '#2bb3a9', t: 'إضافة المتصفح', s: 'نزّل من كروم وإيدج' },
+      { e: '⌨️', c: '#8a6cf0', t: 'اختصار لوحة المفاتيح', s: 'Ctrl+Shift+D' },
+      { e: '⬆️', c: '#d9a441', t: 'تحديث بضغطة زر', s: 'يثبّت ويعيد التشغيل' } ] },
+  { id: 'thanks', arOnly: true, d: 11 },
   { id: 'outro', d: 7.5 },
 ];
 
@@ -196,7 +211,7 @@ const TR = {
       ['10 · Studio', 'Bearbeite deine Downloads', 'Deine smarten Werkzeuge → Studio', null, [['MP3 aus Video', 'Mit Cover'], ['Ausschnitt', 'Nur das Nötige behalten'], ['Klingelton', 'Aus jedem Lied'], ['Status-fertig', 'Automatisch geteilt'], ['Foto aus Video', 'In hoher Auflösung'], ['Tempo', 'Langsamer oder schneller']]],
       ['11 · Privatsphäre', 'Deine Dateien gehören dir', 'Kein Konto · keine Werbung · kein Tracking', null, [['Privater Tresor', 'Versteckte Dateien mit PIN'], ['Fingerabdruck', 'Nur du kommst rein'], ['Kindermodus', 'Mit Zeitlimit'], ['Sicherung', 'Verschlüsselt, auch fürs neue Handy']]],
       ['12 · Aufräumen', 'Spar Speicherplatz', 'Findet doppelte und große Dateien', ['💾 Warnung, bevor der Speicher voll ist']],
-      ['13 · Lernen', 'Lernmodus und dein Jahr', 'Kurse fortsetzen und Statistik sehen', ['📚 Weiter, wo du warst', '🎉 Jahresrückblick nur auf deinem Handy']],
+      ['13 · Lernen', 'Lernmodus', 'Jeder Kurs geordnet – weiter, wo du warst', ['📚 „Du bist bei Lektion 5“', '▶️ „Weiterlernen“ mit einem Klick']],
       ['14 · Einstellungen', 'Alles in 8 Bereichen', 'Die Suche bringt dich sofort zu jeder Option', ['🌙 Hell oder dunkel', '🛠️ Aktualisiert sich selbst – immer bereit', '🐞 „Problem melden“ mit einem Klick']],
     ] },
   en: { name: 'Nawras Jessri', pres: 'Your simple video downloader', tag: 'The complete app walkthrough', pre: 'Idea & development', free: 'Free · no ads · no tracking · no account',
@@ -216,7 +231,7 @@ const TR = {
       ['10 · Studio', 'Edit what you downloaded', 'Your smart tools → Studio', null, [['MP3 from video', 'With cover art'], ['Trim', 'Keep only what you need'], ['Ringtone', 'From any song'], ['Status-ready', 'Split automatically'], ['Photo from video', 'In high quality'], ['Speed', 'Slower or faster']]],
       ['11 · Privacy', 'Your files are yours alone', 'No account · no ads · no tracking', null, [['Private vault', 'Hidden files with a PIN'], ['Fingerprint lock', 'Only you get in'], ['Kids mode', 'With a viewing timer'], ['Backup', 'Encrypted, for your new phone']]],
       ['12 · Cleanup', 'Free up space', 'Finds duplicate and large files', ['💾 Warning before storage is full']],
-      ['13 · Learning', 'Lessons mode and your year', 'Continue courses and see your stats', ['📚 Continue where you left off', '🎉 Year in review, only on your phone']],
+      ['13 · Learning', 'Lessons mode', 'Every course in order – continue where you left off', ['📚 “You are at lesson 5”', '▶️ “Continue” with one click']],
       ['14 · Settings', 'Everything in 8 sections', 'Search takes you to any option instantly', ['🌙 Light or dark', '🛠️ Updates itself – always ready', '🐞 “Report a problem” with one click']],
     ] },
   uk: { name: 'Nawras Jessri', pres: 'Твоє просте рішення для завантаження відео', tag: 'Повний посібник із застосунку', pre: 'Ідея та розробка', free: 'Безкоштовно · без реклами · без стеження · без акаунта',
@@ -236,11 +251,12 @@ const TR = {
       ['10 · Студія', 'Редагуй завантажене', 'Розумні інструменти → Студія', null, [['MP3 з відео', 'З обкладинкою'], ['Фрагмент', 'Залиш лише потрібне'], ['Рингтон', 'З будь-якої пісні'], ['Для статусу', 'Автоматичний поділ'], ['Фото з відео', 'У високій якості'], ['Швидкість', 'Повільніше чи швидше']]],
       ['11 · Приватність', 'Твої файли — лише твої', 'Без акаунта · без реклами · без стеження', null, [['Приватний сейф', 'Приховані файли з PIN-кодом'], ['Відбиток пальця', 'Ніхто інший не відкриє'], ['Дитячий режим', 'З таймером перегляду'], ['Резервна копія', 'Зашифрована, для нового телефона']]],
       ['12 · Очищення', 'Звільни місце в телефоні', 'Знаходить дублікати й великі файли', ['💾 Попередження до заповнення пам’яті']],
-      ['13 · Навчання', 'Режим уроків і твій рік', 'Продовжуй курси й дивись статистику', ['📚 Продовжуй з того ж місця', '🎉 Підсумки року лише на телефоні']],
+      ['13 · Навчання', 'Режим уроків', 'Кожен курс упорядкований — продовжуй з того ж місця', ['📚 «Ти на уроці 5»', '▶️ «Продовжити» одним натисканням']],
       ['14 · Налаштування', 'Усе у 8 розділах', 'Пошук одразу веде до будь-якого параметра', ['🌙 Світла чи темна тема', '🛠️ Оновлюється сам — завжди готовий', '🐞 «Повідомити про проблему» одним натисканням']],
     ] },
 };
 const TX = TR[LANG] || null;
+if (TX) { for (let i = SCENES.length - 1; i >= 0; i--) if (SCENES[i].arOnly) SCENES.splice(i, 1); }
 if (TX) {
   document.documentElement.lang = LANG; document.documentElement.dir = 'ltr';
   if (LANG === 'uk') document.body.style.fontFamily = 'Inter, Cairo, sans-serif';
@@ -270,6 +286,7 @@ for (const sc of SCENES) {
   anim(s, 'show', sc.d, t0);
   if (sc.id === 'intro') buildIntro(s, t0, sc.d);
   else if (sc.id === 'outro') buildOutro(s, t0, sc.d);
+  else if (sc.id === 'thanks') buildThanks(s, t0, sc.d);
   else {
     const cap = el('div', 'cap');
     cap.style.cssText = px(L.cap) + (WIDE && sc.shots ? (TX ? ';text-align:left' : ';text-align:right') : '') + (WIDE && sc.cards ? ';left:70px;right:70px;width:auto;top:60px;text-align:center' : '');
@@ -365,7 +382,7 @@ function buildIntroV(s, tA, d, v) {
   const c = el('div', 'col');
   c.style.cssText = WIDE ? 'left:0;right:0;top:80px;flex-direction:row;justify-content:center;gap:70px' : 'left:0;right:0;top:270px;gap:28px';
   const cred = el('div', 'col'); cred.style.cssText = 'position:static;gap:4px';
-  const pre = el('div', 'pre', PRE_Q || T_('pre', 'فكرة وتطوير')); anim(pre, 'up', .7, t + .45);
+  const pre = el('div', 'pre', PRE_Q || T_('pre', 'صاحب الفكرة ومطوّر التطبيق')); anim(pre, 'up', .7, t + .45);
   cred.appendChild(pre);
   const box = el('div'); box.style.cssText = 'position:relative;display:grid;place-items:center';
   const sz = WIDE ? 330 : 300;
@@ -421,6 +438,33 @@ function buildIntroV(s, tA, d, v) {
   if (WIDE) { txt.append(tg, lg, cred); c.append(box, txt); }
   else { const head = el('div', 'col'); head.style.cssText = 'position:static;gap:14px'; head.append(tg, lg); c.append(head, box, cred); }
   s.appendChild(c);
+}
+
+function buildThanks(s, t, d) {
+  const c = el('div', 'col');
+  c.style.cssText = WIDE ? 'left:0;right:0;top:90px;flex-direction:row;justify-content:center;gap:80px' : 'left:0;right:0;top:200px;gap:34px';
+  const box = el('div'); box.style.cssText = 'position:relative;display:grid;place-items:center';
+  const sz = WIDE ? 300 : 280;
+  const ph = el('img', 'photo'); ph.src = PHOTO; ph.style.width = ph.style.height = sz + 'px';
+  anim(ph, 'pop', 1, t + .2, 'cubic-bezier(.2,1.4,.4,1)'); box.appendChild(ph);
+  const r = el('div', 'ring'); r.style.cssText += `;inset:-16px;animation:njBeam 3s ${(t + .5).toFixed(2)}s linear infinite,fade .6s ${(t + .5).toFixed(2)}s both`; box.appendChild(r);
+  const txt = el('div', 'col'); txt.style.cssText = 'position:static;gap:16px;max-width:' + (WIDE ? 780 : 640) + 'px';
+  const hd = el('div', 'tag', 'كلمة شكر'); hd.style.fontSize = '34px'; anim(hd, 'pop', .6, t + .6, 'cubic-bezier(.2,1.4,.4,1)');
+  txt.appendChild(hd);
+  const lines = ['إلى كل من استخدم NJ Video…', 'شكراً من القلب على ثقتكم ودعمكم', 'كل رسالة واقتراح منكم صنع هذا التطبيق معي', 'وسأبقى أطوّره ليبقى بسيطاً ومجانياً لكم'];
+  lines.forEach((l, i) => {
+    const q = el('div', i === 0 ? 'pre' : 'thanks', l);
+    q.style.cssText = 'text-align:center;line-height:1.5;' + (i === 0 ? '' : 'font-size:' + (WIDE ? 34 : 30) + 'px');
+    anim(q, 'up', .8, t + 1.4 + i * 1.3, 'cubic-bezier(.2,.9,.25,1)'); txt.appendChild(q);
+  });
+  const w = el('div'); w.style.cssText = 'position:relative;margin-top:10px';
+  const nm = el('div', 'nmx gold'); nm.textContent = 'نورس جسري'; nm.dir = 'rtl'; nm.style.fontSize = '78px';
+  anim(nm, 'spread', 1.1, t + 6.9, 'cubic-bezier(.2,.8,.2,1)');
+  const fl = el('div', 'flare'); anim(fl, 'flare', 1.2, t + 6.85, 'ease-out');
+  w.append(nm, fl);
+  const ln = el('div', 'gline'); ln.style.width = '60%'; anim(ln, 'grow', .8, t + 7.6, 'ease-out');
+  txt.append(w, ln);
+  c.append(box, txt); s.appendChild(c);
 }
 
 function buildOutro(s, t, d) {
