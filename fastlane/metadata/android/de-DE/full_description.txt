@@ -1,23 +1,36 @@
-<b>NJ Video</b> – deine einfache Lösung zum Herunterladen von Videos. Idee & Entwicklung: Nawras Jessri.
+<b>NJ Video</b> – jedes Video mit einem Klick laden. Idee & Entwicklung: Nawras Jessri.
+Komplett kostenlos · ohne Werbung · ohne Tracking · ohne Konto.
 
-<b>Herunterladen</b>
-• In deiner Sprache hören: Das Handy liest übersetzte Untertitel zum Video vor
-• Teilen mit einem Tipp (Video, MP3, Status-Teile) und schwebende Download-Blase
-• Eine smarte Download-Taste: erkennt die Linkart (Video, Audio, Playlist, Kurzvideo) und schlägt Format und Qualität vor
-• YouTube, Facebook, Instagram, TikTok und Hunderte weitere Seiten (mit yt-dlp)
-• Video MP4 (360p / 720p / 1080p) oder Audio MP3, Untertitel, nur einen Ausschnitt laden
-• Klare Fehlermeldungen: Ursache und Lösung in einfachen Worten, Download-Werkzeug mit einem Tipp aktualisieren
+<b>⬇ Herunterladen</b>
+• YouTube, Facebook, Instagram, TikTok, Telegram und Hunderte weitere Seiten
+• Video in deiner Qualität (bis 1080p und mehr) oder sauberes MP3 mit Cover und Künstler
+• Link einfügen, Video an NJ Video teilen oder Widget, schwebende Blase und Knöpfe in der Benachrichtigung nutzen
+• Nach Namen suchen und ohne Link laden, vor dem Laden anhören
+• Saubere Links ohne Tracking, derselbe Link wird nie doppelt geladen
+• Setzt nach Netzabbruch selbst fort, später im WLAN laden
+• Klare Erklärung bei Problemen, alle fehlgeschlagenen Downloads mit einem Klick neu starten
 
-<b>WhatsApp-Status</b>
-• Status speichern, automatisch sichern und Widget auf dem Startbildschirm
-• Lange Videos in Status-Teile schneiden, Standbild aus einem Video
+<b>💬 Status & Storys</b>
+• WhatsApp-Status (auch Business) mit einem Klick, automatisch sichern
+• Facebook- und Instagram-Storys vollständig, alle Storys einer Person mit einem Klick
+• Lange Videos automatisch in Status-Teile schneiden
 
-<b>Tresor & Werkzeuge</b>
+<b>🎵 Meine Musik</b>
+• Kompletter Musik-Player mit Liedtext (Karaoke), Playlists und intelligenten Listen
+• Fahrmodus, Android Auto, Schlaf-Timer und Equalizer
+• Abgleichen & laden: Lied oder Playlist aus Spotify oder Anghami → MP3
+
+<b>🧰 Deine smarten Werkzeuge</b>
+• Studio: MP3 aus Video, Ausschnitt, Klingelton, Foto aus Video, Tempo, GIF
 • Privater Tresor mit PIN oder Fingerabdruck und verschlüsselter Sicherung
-• Komprimieren, Zuschneiden, GIF, Sticker, Tempo, Stimme verbessern, Klingeltöne, Live-Hintergrund, Aufräumen
+• Doppelte und große Dateien aufräumen, Papierkorb für 30 Tage, wichtige Dateien schützen
+• Lernmodus: Kurse genau dort fortsetzen, wo du warst
+• Himmelskarte: Begrüßung und Wetter der nächsten Stunden (optional)
 
-<b>Familie & Datenschutz</b>
-• Arabisch, Deutsch und Englisch · Kindermodus · App-Sperre
-• Kostenlos, ohne Werbung. Keine persönlichen Daten; eine anonyme Nutzungszählung nur mit deiner Zustimmung.
+<b>🔒 Deine Privatsphäre</b>
+• Deine Dateien bleiben auf deinem Handy, Teilen ohne versteckte Daten
+• Arabisch, Deutsch und Englisch · hell und dunkel · Kindermodus
+• Auch als Windows-Programm mit Browser-Erweiterung erhältlich
 
-Basiert auf Seal von JunkFood02 (GPL-3.0).
+Nur für den privaten Gebrauch – bitte Urheberrechte beachten.
+Basiert auf Seal von JunkFood02 (GPL-3.0). Quellcode: github.com/NawrasJessri/NJ-Video

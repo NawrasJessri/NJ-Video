@@ -1,23 +1,36 @@
-<b>NJ Video</b> – your simple video downloader. Idea & development: Nawras Jessri.
+<b>NJ Video</b> – download any video with one click. Idea & development: Nawras Jessri.
+Completely free · no ads · no tracking · no account.
 
-<b>Download</b>
-• Listen in your language: the phone reads translated subtitles aloud with the video
-• One-tap share targets (video, MP3, status parts) and a floating download bubble
-• One smart download button: recognizes the link type (video, audio, playlist, short clip) and suggests format and quality
-• YouTube, Facebook, Instagram, TikTok and hundreds of other sites (powered by yt-dlp)
-• Video MP4 (360p / 720p / 1080p) or audio MP3, subtitles, download only a part of a video
-• Clear error messages: cause and fix in plain words, one tap to update the download tool
+<b>⬇ Download</b>
+• YouTube, Facebook, Instagram, TikTok, Telegram and hundreds of other sites
+• Video in the quality you want (up to 1080p and beyond) or clean MP3 with cover and artist
+• Paste the link, share the video to NJ Video, or use the widget, floating bubble or notification buttons
+• Search by name and download without a link, listen before you download
+• Clean links without tracking, the same link is never downloaded twice
+• Resumes by itself after a dropout, or download later on Wi-Fi
+• Clear help for any problem, retry all failed downloads with one click
 
-<b>WhatsApp status</b>
-• Save statuses, automatic saving and home-screen widget
-• Split long videos into status parts, take a still image from a video
+<b>💬 Status & stories</b>
+• WhatsApp statuses (Business too) with one click, auto-save
+• Complete Facebook and Instagram stories, all of a person’s stories with one click
+• Split long videos into status-ready parts
 
-<b>Vault & tools</b>
+<b>🎵 My music</b>
+• A complete music player with lyrics (karaoke), playlists and smart lists
+• Driving mode, Android Auto, sleep timer and equalizer
+• Match & download: a song or playlist from Spotify or Anghami → MP3
+
+<b>🧰 Your smart tools</b>
+• Studio: MP3 from video, trim, ringtone, photo from video, speed, GIF
 • Private vault with PIN or fingerprint and encrypted backup
-• Compress, trim, GIF, stickers, speed, voice enhance, ringtone maker, live wallpaper, cleanup
+• Clean up duplicate and large files, 30-day trash, protect important files
+• Lessons mode: continue courses exactly where you left off
+• Sky card: greeting and weather for the next hours (optional)
 
-<b>Family & privacy</b>
-• Arabic, German and English · kids mode · app lock
-• Free, no ads. No personal data; an anonymous usage count is sent only with your consent.
+<b>🔒 Your privacy</b>
+• Your files stay on your phone, sharing without hidden data
+• Arabic, German and English · light and dark · kids mode
+• Also available for Windows with a browser extension
 
-Based on Seal by JunkFood02 (GPL-3.0).
+For personal use only – please respect copyright.
+Based on Seal by JunkFood02 (GPL-3.0). Source code: github.com/NawrasJessri/NJ-Video
