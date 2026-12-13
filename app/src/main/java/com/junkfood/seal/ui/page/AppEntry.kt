@@ -79,6 +79,7 @@ import com.junkfood.seal.ui.common.HapticFeedback.slightHapticFeedback
 import com.junkfood.seal.ui.common.LocalWindowWidthState
 import com.junkfood.seal.ui.common.Route
 import com.junkfood.seal.ui.common.animatedComposable
+import com.junkfood.seal.ui.common.animatedComposableZoom
 import com.junkfood.seal.ui.common.animatedComposableVariant
 import com.junkfood.seal.ui.common.arg
 import com.junkfood.seal.ui.common.id
@@ -310,7 +311,7 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
                     onOpenClassic = { navController.navigate(Route.DOWNLOADS) },
                 )
             }
-            animatedComposable(Route.NJ_PLAYER) {
+            animatedComposableZoom(Route.NJ_PLAYER) {
                 val item by NjBus.playerItem.collectAsStateWithLifecycle()
                 item?.let { (path, title) ->
                     NjPlayerPage(path = path, title = title, onBack = onNavigateBack)
@@ -357,6 +358,14 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
             }
         }
 
+        // 4.9.0: schwebende Download-Kapsel (nicht auf der Downloads-Seite selbst und nicht im Player)
+        com.junkfood.seal.ui.page.nj.NjDownloadCapsule(
+            downloader = org.koin.compose.koinInject(),
+            visibleHere = currentRoute != Route.NJ_DOWNLOADS && currentRoute != Route.NJ_PLAYER,
+            onOpenDownloads = { navigateTab(Route.NJ_DOWNLOADS) },
+            onPlay = openPlayer,
+            modifier = Modifier.align(Alignment.TopCenter),
+        )
         AppUpdater()
         YtdlpUpdater()
         // 4.2.0: Kluges Zurück – auf der Startseite zweimal tippen zum Verlassen

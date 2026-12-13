@@ -96,6 +96,8 @@ object NjAutoUpdate {
 
 class NjYtdlpWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
+        // 4.9.0: neue App-Version im WLAN vorladen und mit „ثبّت“ melden
+        runCatching { NjUpdate.backgroundCheck(applicationContext) }
         if (!NjAutoUpdate.enabled()) return Result.success()
         NjAutoUpdate.updateNow(force = true)
         return Result.success()

@@ -205,6 +205,19 @@ fun NjSettingsPage(
                 val free = remember { NjStorage.gb(NjStorage.freeBytes()) }
                 val norm by NjSound.normalize.collectAsState()
                 val gapless by NjSound.gapless.collectAsState()
+                // 4.9.0: Update-Suche ganz oben – ein Tipp, ist eine neue Version vorgeladen, direkt installieren
+                val readyRel by NjUpdate.ready.collectAsState()
+                NjSetCard {
+                    GlassRow(
+                        icon = Icons.Outlined.SystemUpdate,
+                        tint = GlassTint.Gold,
+                        title = stringResource(if (readyRel != null) R.string.nj_upd_install_now else R.string.nj_upd_check),
+                        subtitle = "v" + App.packageInfo.versionName + " · " + stringResource(if (release != null) R.string.nj_sum_update_avail else R.string.nj_sum_uptodate),
+                    ) {
+                        if (readyRel != null) NjUpdate.install(context)
+                        else njCheckForUpdate(context, scope)
+                    }
+                }
                 NjSetCard {
                     NjCatRow(Icons.Outlined.Download, GlassTint.Blue, R.string.nj_cat_download,
                         stringResource(if (wifiOnly) R.string.nj_sum_wifi else R.string.nj_sum_anynet) + if (autoFolders) " · " + stringResource(R.string.nj_sum_folders) else "") { cat = it }

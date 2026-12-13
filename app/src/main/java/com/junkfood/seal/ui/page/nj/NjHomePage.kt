@@ -224,44 +224,25 @@ fun NjHomePage(
 
         // 3.4.0: Begrüßung + Anlass – seit 4.5.0 weiter unten (Signature Edition: Link einfügen zuerst)
 
-        // Hinweis auf neue Version
+        // 4.9.0: goldene Update-Karte – ist die neue Version schon vorgeladen: „ثبّت الآن بضغطة زر“
+        val readyRel by NjUpdate.ready.collectAsState()
         AnimatedVisibility(
             visible = release != null,
             enter = fadeIn() + expandVertically(),
             exit = fadeOut() + shrinkVertically(),
         ) {
-            GlassCard(
-                modifier = Modifier.fillMaxWidth(),
-                onClick = {
-                    NjBus.oneTapUpdate.value = true
-                    NjBus.showUpdateDialog.value = true
-                },
-            ) {
-                Row(
-                    Modifier.padding(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    GlassIcon(Icons.Outlined.SystemUpdate, GlassTint.Gold, size = 40.dp)
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            stringResource(
-                                R.string.nj_update_available,
-                                release?.name.orEmpty(),
-                            ),
-                            color = c.ink,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        Text(
-                            stringResource(R.string.nj_update_tap),
-                            color = c.inkSoft,
-                            fontSize = 12.5.sp,
-                        )
+            NjUpdateCard(
+                name = release?.name.orEmpty(),
+                ready = readyRel != null,
+                notes = release?.body.orEmpty(),
+                onInstall = {
+                    if (readyRel != null) NjUpdate.install(context)
+                    else {
+                        NjBus.oneTapUpdate.value = true
+                        NjBus.showUpdateDialog.value = true
                     }
-                    GlassDot(GlassPalette.Gold)
-                }
-            }
+                },
+            )
         }
 
         // Großes Link-Feld

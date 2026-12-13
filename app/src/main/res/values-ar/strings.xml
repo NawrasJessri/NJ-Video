@@ -1524,4 +1524,16 @@
     <string name="nj_sponsor_desc">يحذف مقاطع الإعلانات المدمجة من فيديوهات يوتيوب (SponsorBlock)</string>
     <string name="nj_names_channel">أسماء ملفات أوضح</string>
     <string name="nj_names_channel_desc">القناة – العنوان</string>
+    <string name="nj_capsule_play">تشغيل ✓</string>
+    <string name="nj_capsule_all">اعرض كل التنزيلات ›</string>
+    <string name="nj_upd_channel">تحديثات التطبيق</string>
+    <string name="nj_upd_ready_title">✨ NJ Video %1$s جاهز</string>
+    <string name="nj_upd_ready_text">نُزّل مسبقاً – ثبّته بضغطة زر</string>
+    <string name="nj_upd_install">ثبّت</string>
+    <string name="nj_upd_card_ready">الإصدار %1$s جاهز – ثبّت الآن بضغطة زر</string>
+    <string name="nj_upd_card">إصدار جديد %1$s متوفر</string>
+    <string name="nj_upd_install_now">ثبّت الآن</string>
+    <string name="nj_upd_get">حدّث الآن</string>
+    <string name="nj_upd_whats_in">ماذا يحتوي؟</string>
+    <string name="nj_upd_check">تحقّق من التحديث</string>
 </resources>

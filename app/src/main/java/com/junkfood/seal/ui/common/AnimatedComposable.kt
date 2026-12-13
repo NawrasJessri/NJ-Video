@@ -158,3 +158,24 @@ fun NavGraphBuilder.slideInVerticallyComposable(
         },
         content = content,
     )
+
+/**
+ * 4.9.0: Player öffnet sich wie aus der Karte heraus (Zoom + Einblenden mit Feder),
+ * beim Zurückwischen (Predictive Back) schrumpft er wieder in die Karte.
+ */
+fun NavGraphBuilder.animatedComposableZoom(
+    route: String,
+    content: @Composable AnimatedVisibilityScope.(NavBackStackEntry) -> Unit,
+) =
+    composable(
+        route = route,
+        enterTransition = {
+            scaleIn(spring(dampingRatio = 0.85f, stiffness = 380f), initialScale = 0.82f) + fadeIn(tween(220))
+        },
+        exitTransition = { fadeOut(tween(180)) },
+        popEnterTransition = { fadeIn(tween(220)) },
+        popExitTransition = {
+            scaleOut(spring(dampingRatio = 1f, stiffness = 500f), targetScale = 0.82f) + fadeOut(tween(220))
+        },
+        content = content,
+    )

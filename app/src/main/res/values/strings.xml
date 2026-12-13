@@ -1514,4 +1514,16 @@
     <string name="nj_sponsor_desc">Removes sponsor parts from YouTube videos (SponsorBlock)</string>
     <string name="nj_names_channel">Clearer file names</string>
     <string name="nj_names_channel_desc">Channel – Title</string>
+    <string name="nj_capsule_play">Play ✓</string>
+    <string name="nj_capsule_all">Show all downloads ›</string>
+    <string name="nj_upd_channel">App updates</string>
+    <string name="nj_upd_ready_title">✨ NJ Video %1$s is ready</string>
+    <string name="nj_upd_ready_text">Already downloaded – install with one click</string>
+    <string name="nj_upd_install">Install</string>
+    <string name="nj_upd_card_ready">Version %1$s is ready – install now with one click</string>
+    <string name="nj_upd_card">New version %1$s is available</string>
+    <string name="nj_upd_install_now">Install now</string>
+    <string name="nj_upd_get">Update</string>
+    <string name="nj_upd_whats_in">What\'s new?</string>
+    <string name="nj_upd_check">Check for update</string>
 </resources>

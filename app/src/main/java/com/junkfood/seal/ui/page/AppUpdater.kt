@@ -72,7 +72,9 @@ fun AppUpdater() {
                     UpdateUtil.checkForUpdate()?.let {
                         release = it
                         NjBus.availableRelease.value = it
-                        if (PreferenceUtil.isAutoUpdateEnabled()) showUpdateDialog = true
+                        // 4.9.0: im WLAN still vorladen → „ثبّت الآن“ ohne Warten
+                        com.junkfood.seal.ui.page.nj.NjUpdate.prefetch(context, it, notify = false)
+                        if (PreferenceUtil.isAutoUpdateEnabled() && com.junkfood.seal.ui.page.nj.NjUpdate.ready.value == null) showUpdateDialog = true
                     }
                 }
                 .onFailure { it.printStackTrace() }
