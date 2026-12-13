@@ -128,8 +128,8 @@ const SCENES = [
       { e: '⬇️', c: '#4c8df0', t: '٢ نزّل التطبيق', s: 'زر «تنزيل لأندرويد»' },
       { e: '🛡️', c: '#2bb3a9', t: '٣ اسمح بالتثبيت', s: 'مرة واحدة فقط من الإعدادات' },
       { e: '🚀', c: '#8a6cf0', t: '٤ افتح التطبيق', s: 'وابدأ التنزيل فوراً' } ] },
-  { d: 9, step: 'ابدأ هنا · أول تشغيل', t: 'ثلاث صفحات ترحيب قصيرة', s: 'تشرح لك الفكرة… ثم تبدأ',
-    shots: [{ n: 'onboard', z: [50, 64, 1.45] }], pills: ['📋 انسخ الرابط… والتطبيق يجده', '🔔 اسمح بالإشعارات لتتابع التنزيل', '🌐 العربية · Deutsch · English'] },
+  { d: 9, step: 'ابدأ هنا · أول تشغيل', t: 'جولة مصوّرة ترحّب بك', s: 'تعرّفك على كل الميزات… ثم تبدأ',
+    shots: [{ n: 'onboard', z: [50, 42, 1.2] }], pills: ['✨ شرائح زجاجية متحركة لكل ميزة', '🔔 اسمح بالإشعارات لتتابع التنزيل', '🌐 العربية · Deutsch · English'] },
   { d: 14, step: '١ · الرئيسية والأدوات', t: 'كل شيء من صفحة واحدة', s: 'تحية وطقس يومك… ثم الرابط مباشرة',
     shots: [{ n: 'home', r: 3267 / 1080 }, { n: 'tools', z: [50, 30, 1.3] }], pills: ['🌤️ بطاقة السماء وطقس الساعات القادمة', '⭐ اختصاراتك الأربع… تختارها أنت', '🧰 كل الأدوات في تبويب «الأدوات»'] },
   { d: 12, step: '٢ · نزّل أي فيديو', t: 'انسخ الرابط… والصقه', s: 'يوتيوب · فيسبوك · إنستغرام · تيك توك وغيرها',
@@ -382,7 +382,7 @@ function buildIntroV(s, tA, d, v) {
   const c = el('div', 'col');
   c.style.cssText = WIDE ? 'left:0;right:0;top:80px;flex-direction:row;justify-content:center;gap:70px' : 'left:0;right:0;top:270px;gap:28px';
   const cred = el('div', 'col'); cred.style.cssText = 'position:static;gap:4px';
-  const pre = el('div', 'pre', PRE_Q || T_('pre', 'صاحب الفكرة ومطوّر التطبيق')); anim(pre, 'up', .7, t + .45);
+  const pre = el('div', 'pre', PRE_Q || T_('pre', 'فكرة وتطوير')); anim(pre, 'up', .7, t + .45);
   cred.appendChild(pre);
   const box = el('div'); box.style.cssText = 'position:relative;display:grid;place-items:center';
   const sz = WIDE ? 330 : 300;
