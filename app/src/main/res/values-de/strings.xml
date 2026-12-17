@@ -1566,4 +1566,5 @@
     <string name="nj_tour_end_p3">Diese Tour kannst du in den Einstellungen erneut ansehen</string>
     <string name="nj_tour_again">Tour erneut ansehen</string>
     <string name="nj_tour_again_desc">Die bebilderte Einführung in alle Funktionen</string>
+    <string name="nj_status_save_failed">Speichern nicht möglich – bitte Speicherberechtigung und Download-Ordner in den Einstellungen prüfen.</string>
 </resources>

@@ -1581,4 +1581,5 @@
     <string name="nj_tour_end_p3">يمكنك مشاهدة هذه الجولة مجدداً من الإعدادات</string>
     <string name="nj_tour_again">شاهد جولة التطبيق مجدداً</string>
     <string name="nj_tour_again_desc">العرض المصوّر لكل ميزات التطبيق</string>
+    <string name="nj_status_save_failed">تعذّر الحفظ – تحقّق من إذن التخزين ومن مجلد التنزيل في الإعدادات.</string>
 </resources>

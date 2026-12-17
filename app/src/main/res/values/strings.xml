@@ -1571,4 +1571,5 @@
     <string name="nj_tour_end_p3">You can watch this tour again in Settings</string>
     <string name="nj_tour_again">Watch the tour again</string>
     <string name="nj_tour_again_desc">The illustrated introduction to all features</string>
+    <string name="nj_status_save_failed">Could not save – please check the storage permission and the download folder in Settings.</string>
 </resources>

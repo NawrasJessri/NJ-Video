@@ -17,8 +17,8 @@
   `tools/promo-video/photos/` (01 Medaille, 02 Plakat nur als Referenz – enthält Berufsbezeichnungen, nicht übernehmen,
   03–10 Alltagsfotos). Foto mit Kind wurde bewusst nicht gespeichert. Plakat: `node tools/promo-video/poster.js <datei>.png 4` (3840×4800).
 
-## Nach jedem Release: Erklärvideo erstellen
-Nach jeder neuen Version ein veröffentlichbares Erklärvideo (Arabisch, 9:16, max. 60 s) erzeugen und dem Nutzer schicken:
+## Erklärvideo (nur auf ausdrücklichen Wunsch)
+**Regel des Nutzers (Dezember 2026): „لا تصنع فيديوهات اذا لم اطلب منك ذلك“ – keine Videos erzeugen, wenn er nicht danach fragt (auch nicht nach Releases).** Wenn gewünscht:
 1. Screenshots aktualisieren: `./gradlew testGenericDebugUnitTest --tests "*NjScreenshotTest*" -PnoSplits`,
    dann `app/build/nj-shots/ar_home_light.png` und `ar_downloads_dark.png` nach `tools/promo-video/shots/` kopieren.
 2. In `tools/promo-video/video.html` die Szene „جديد في الإصدار“ an die neuen Funktionen anpassen

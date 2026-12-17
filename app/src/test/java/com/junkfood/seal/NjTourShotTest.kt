@@ -76,6 +76,9 @@ class NjTourShotTest {
 
     @Test fun arabic() = run("ar")
 
+    /** 4.10.1: kleiner Bildschirm – alles muss ohne Scrollen passen. */
+    @Test @Config(qualifiers = "ar-ldrtl-w360dp-h640dp-xxhdpi") fun arabicSmall() = run("ar_small")
+
     @Test @Config(qualifiers = "de-w360dp-h780dp-xxhdpi") fun german() = run("de")
 
     @Test @Config(qualifiers = "en-w360dp-h780dp-xxhdpi") fun english() = run("en")

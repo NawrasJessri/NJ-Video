@@ -7,6 +7,7 @@ import android.media.MediaMetadataRetriever
 import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Build
+import android.os.Environment
 import android.provider.DocumentsContract
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -134,9 +135,32 @@ object NjStatuses {
 
     private val media = setOf("jpg", "jpeg", "png", "webp", "mp4", "3gp", "gif")
 
+    /**
+     * 4.10.1: Wurde ein übergeordneter Ordner gewählt (z. B. „Android/media/com.whatsapp“ oder „WhatsApp“),
+     * den Ordner „.Statuses“ darin suchen – nur entlang der bekannten WhatsApp-Pfade, nie den ganzen Speicher.
+     */
+    private val waPath = setOf("Android", "media", "com.whatsapp", "com.whatsapp.w4b", "WhatsApp", "WhatsApp Business", "Media")
+
+    fun statusDir(context: Context, tree: Uri): DocumentFile? {
+        val root = DocumentFile.fromTreeUri(context, tree) ?: return null
+        if (root.name == ".Statuses") return root
+        var level = listOf(root)
+        repeat(5) {
+            val next = mutableListOf<DocumentFile>()
+            for (d in level) for (f in runCatching { d.listFiles() }.getOrDefault(emptyArray())) {
+                if (!f.isDirectory) continue
+                if (f.name == ".Statuses") return f
+                if (f.name in waPath) next += f
+            }
+            if (next.isEmpty()) return root
+            level = next
+        }
+        return root
+    }
+
     fun list(context: Context, tree: Uri): List<NjStatusItem> =
         runCatching {
-                DocumentFile.fromTreeUri(context, tree)?.listFiles().orEmpty().mapNotNull { f ->
+                statusDir(context, tree)?.listFiles().orEmpty().mapNotNull { f ->
                     val name = f.name ?: return@mapNotNull null
                     val ext = name.substringAfterLast('.', "").lowercase()
                     if (!f.isFile || ext !in media) return@mapNotNull null
@@ -147,7 +171,8 @@ object NjStatuses {
             .sortedByDescending { it.modified }
 
     fun saved(): List<NjStatusItem> =
-        savedDir().listFiles().orEmpty().filter { it.isFile && it.extension.lowercase() in media }.map {
+        listOf(savedDir(), fallbackDir(true), fallbackDir(false)).flatMap { d -> d.listFiles().orEmpty().toList() }
+            .filter { it.isFile && it.extension.lowercase() in media }.distinctBy { it.name }.map {
             NjStatusItem(it.name, Uri.fromFile(it), it.extension.lowercase() in setOf("mp4", "3gp"), it.lastModified())
         }.sortedByDescending { it.modified }
 
@@ -177,18 +202,56 @@ object NjStatuses {
     fun allSaved(context: Context): List<NjStatusItem> =
         (saved() + stories(context, "Facebook") + stories(context, "Instagram")).sortedByDescending { it.modified }
 
-    fun isSaved(item: NjStatusItem) = File(savedDir(), item.name).exists()
+    /** 4.10.1: Ersatzordner, falls der Download-Ordner nicht beschreibbar ist (eigener Ordner/SD-Karte). */
+    private fun fallbackDir(isVideo: Boolean) =
+        File(
+            Environment.getExternalStoragePublicDirectory(if (isVideo) Environment.DIRECTORY_MOVIES else Environment.DIRECTORY_PICTURES),
+            "NJ Video/WhatsApp Status",
+        )
 
-    fun save(context: Context, item: NjStatusItem): File? =
+    private fun savedFile(item: NjStatusItem): File? =
+        listOf(File(savedDir(), item.name), File(fallbackDir(item.isVideo), item.name)).firstOrNull { it.exists() && it.length() > 0 }
+
+    fun isSaved(item: NjStatusItem) = savedFile(item) != null
+
+    private fun copyTo(context: Context, item: NjStatusItem, out: File): File? =
         runCatching {
-                val out = File(savedDir(), item.name)
-                if (!out.exists()) {
-                    context.contentResolver.openInputStream(item.uri)?.use { input -> out.outputStream().use { input.copyTo(it) } }
-                    MediaScannerConnection.scanFile(context, arrayOf(out.absolutePath), null, null)
-                }
+                out.parentFile?.mkdirs()
+                val ok = context.contentResolver.openInputStream(item.uri)?.use { input -> out.outputStream().use { input.copyTo(it) } } != null
+                if (!ok || out.length() == 0L) { out.delete(); return null }
+                MediaScannerConnection.scanFile(context, arrayOf(out.absolutePath), null, null)
                 out
             }
+            .onFailure { out.delete() }
             .getOrNull()
+
+    /** 4.10.1: gibt null zurück, wenn nichts gespeichert wurde (vorher meldete die Seite trotzdem „gespeichert“). */
+    fun save(context: Context, item: NjStatusItem): File? =
+        savedFile(item)
+            ?: copyTo(context, item, File(savedDir(), item.name))
+            ?: copyTo(context, item, File(fallbackDir(item.isVideo), item.name))
+            ?: saveViaMediaStore(context, item)
+
+    /** Letzter Weg (Android 10+): über MediaStore – braucht keine Schreibrechte auf Ordner. */
+    private fun saveViaMediaStore(context: Context, item: NjStatusItem): File? {
+        if (Build.VERSION.SDK_INT < 29) return null
+        return runCatching {
+                val resolver = context.contentResolver
+                val col =
+                    if (item.isVideo) android.provider.MediaStore.Video.Media.getContentUri(android.provider.MediaStore.VOLUME_EXTERNAL_PRIMARY)
+                    else android.provider.MediaStore.Images.Media.getContentUri(android.provider.MediaStore.VOLUME_EXTERNAL_PRIMARY)
+                val rel = (if (item.isVideo) Environment.DIRECTORY_MOVIES else Environment.DIRECTORY_PICTURES) + "/NJ Video/WhatsApp Status"
+                val values = android.content.ContentValues().apply {
+                    put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, item.name)
+                    put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, rel)
+                }
+                val dest = resolver.insert(col, values) ?: return null
+                val ok = resolver.openInputStream(item.uri)?.use { i -> resolver.openOutputStream(dest)?.use { o -> i.copyTo(o) } } != null
+                if (!ok) { resolver.delete(dest, null, null); return null }
+                File(fallbackDir(item.isVideo), item.name)
+            }
+            .getOrNull()
+    }
 
     /** Datei zum Teilen: gespeicherte Kopie (wird bei Bedarf angelegt). */
     fun shareFile(context: Context, item: NjStatusItem): String? =
@@ -237,8 +300,12 @@ fun NjStatusPage(bottomPadding: androidx.compose.ui.unit.Dp, onBack: (() -> Unit
             val s = pickFor
             if (uri != null && s != null) {
                 NjStatuses.grant(context, s, uri)
-                if (!Uri.decode(uri.toString()).contains("Statuses")) ToastUtil.makeToast(R.string.nj_status_wrong_folder)
-                refresh++
+                scope.launch {
+                    // 4.10.1: „.Statuses“ wird auch in übergeordneten Ordnern gefunden – Hinweis nur, wenn er fehlt
+                    val found = withContext(Dispatchers.IO) { NjStatuses.statusDir(context, uri)?.name == ".Statuses" }
+                    if (!found) ToastUtil.makeToast(R.string.nj_status_wrong_folder)
+                    refresh++
+                }
             }
         }
 
@@ -385,9 +452,9 @@ fun NjStatusPage(bottomPadding: androidx.compose.ui.unit.Dp, onBack: (() -> Unit
             items(shown, key = { it.uri.toString() }) { item ->
                 StatusTile(item, saved = tab != 0 || NjStatuses.isSaved(item), savedTick = savedTick, onOpen = { preview = item }) {
                     scope.launch {
-                        withContext(Dispatchers.IO) { NjStatuses.save(context, item) }
+                        val ok = withContext(Dispatchers.IO) { NjStatuses.save(context, item) } != null
                         savedTick++
-                        ToastUtil.makeToast(R.string.nj_status_saved_toast)
+                        ToastUtil.makeToast(if (ok) R.string.nj_status_saved_toast else R.string.nj_status_save_failed)
                     }
                 }
             }
@@ -411,7 +478,8 @@ fun NjStatusPage(bottomPadding: androidx.compose.ui.unit.Dp, onBack: (() -> Unit
                 scope.launch {
                     val n = withContext(Dispatchers.IO) { shown.filterNot { NjStatuses.isSaved(it) }.count { NjStatuses.save(context, it) != null } }
                     savedTick++
-                    ToastUtil.makeToast(context.getString(R.string.nj_status_saved_n, n))
+                    if (n == 0) ToastUtil.makeToast(R.string.nj_status_save_failed)
+                    else ToastUtil.makeToast(context.getString(R.string.nj_status_saved_n, n))
                 }
             }
     }
@@ -422,9 +490,9 @@ fun NjStatusPage(bottomPadding: androidx.compose.ui.unit.Dp, onBack: (() -> Unit
             onDismiss = { preview = null },
             onSave = {
                 scope.launch {
-                    withContext(Dispatchers.IO) { NjStatuses.save(context, item) }
+                    val ok = withContext(Dispatchers.IO) { NjStatuses.save(context, item) } != null
                     savedTick++
-                    ToastUtil.makeToast(R.string.nj_status_saved_toast)
+                    ToastUtil.makeToast(if (ok) R.string.nj_status_saved_toast else R.string.nj_status_save_failed)
                 }
             },
             onVault = {

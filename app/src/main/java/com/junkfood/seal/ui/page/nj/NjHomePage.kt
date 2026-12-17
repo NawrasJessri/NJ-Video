@@ -672,9 +672,7 @@ fun NjHomePage(
         NjLiveProgress(downloader, onOpenDownloads)
         NjRecentStrip()
 
-        // 4.5.0: Abkürzungen – alle Werkzeuge im Tab „الأدوات“
-        NjHomeTitle(stringResource(R.string.nj_shortcuts), stringResource(R.string.nj_all_tools)) { onOpenRoute(com.junkfood.seal.ui.common.Route.NJ_TOOLS) }
-        NjHomeShortcuts(onOpenRoute)
+        // 4.10.1: Abkürzungen auf Wunsch des Nutzers entfernt – alle Werkzeuge im Tab „الأدوات“
 
         // 4.3.0: „لك“ – Begrüßung, Willkommen zurück, Wochenrückblick, Lied des Tages
         NjPersonalCards()

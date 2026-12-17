@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -204,14 +205,15 @@ private fun TourPageView(p: TourPage, index: Int, pager: PagerState, version: St
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val w = constraints.maxWidth.toFloat()
+        // 4.10.1: alles passt ohne Scrollen – der Text wird zuerst gemessen, die Bühne bekommt den Rest
+        // und verkleinert sich (Nutzer: „كانت الصفحات تتسع بدون الاضطرار الى السكرول“).
         Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 14.dp),
+            Modifier.fillMaxSize().padding(vertical = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically),
         ) {
             // Bühne mit Parallaxe: bewegt sich langsamer als der Text
-            Box(
-                Modifier.fillMaxWidth().height(if (big) 200.dp else 250.dp).graphicsLayer {
+            BoxWithConstraints(
+                Modifier.weight(1f).fillMaxWidth().graphicsLayer {
                     translationX = off * w * 0.45f
                     val s = 1f - off.absoluteValue.coerceIn(0f, 1f) * 0.15f
                     scaleX = s; scaleY = s
@@ -219,11 +221,21 @@ private fun TourPageView(p: TourPage, index: Int, pager: PagerState, version: St
                 },
                 contentAlignment = Alignment.Center,
             ) {
-                if (p.kind == TourKind.Welcome) TourWelcomeHero(!reduced)
-                else TourHero(p.icon, p.tint, p.chips, !reduced, if (big) 84.dp else 100.dp)
+                val scale = (maxHeight / 250.dp).coerceIn(0f, 1f)
+                if (maxHeight >= 64.dp)
+                    Box(Modifier.requiredSize(250.dp).graphicsLayer { scaleX = scale; scaleY = scale }, contentAlignment = Alignment.Center) {
+                        if (p.kind == TourKind.Welcome) TourWelcomeHero(!reduced)
+                        else TourHero(p.icon, p.tint, p.chips, !reduced, if (big) 84.dp else 100.dp)
+                    }
             }
+            Spacer(Modifier.height(10.dp))
             val textShift = Modifier.graphicsLayer { translationX = off * w * 0.12f; alpha = 1f - off.absoluteValue.coerceIn(0f, 1f) }
-            Column(textShift.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Nur bei sehr großer Schrift (Text allein höher als der Bildschirm) darf der Text scrollen
+            Column(
+                textShift.fillMaxWidth().verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 when (p.kind) {
                     TourKind.Welcome -> {
                         TourKicker(stringResource(R.string.nj_tour_welcome_kicker), p.tint, Modifier.tourIn(stage(0)))
