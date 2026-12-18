@@ -15,10 +15,12 @@ import com.junkfood.seal.util.UpdateUtil
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.getValue
@@ -64,6 +66,41 @@ object NjUpdate {
             }
             ok
         }
+
+    /** 4.15.0: Fortschritt des Ladens direkt in der goldenen Karte (null = nicht aktiv, 0..100, 101 = Installation öffnet). */
+    val progress = MutableStateFlow<Int?>(null)
+
+    /**
+     * 4.15.0: Ein Tipp in der Karte genügt – laden mit Prozentanzeige, danach sofort installieren, ohne Dialog.
+     * Klappt das Laden nicht, öffnet sich der feste APK-Link im Browser.
+     */
+    private val appScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.Main)
+
+    fun downloadAndInstall(context: Context, release: UpdateUtil.Release) {
+        if (ready.value?.name == release.name) { install(context); return }
+        if (progress.value != null) return
+        progress.value = 0
+        appScope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                runCatching {
+                    UpdateUtil.downloadApk(context, release).collect { st ->
+                        if (st is UpdateUtil.DownloadStatus.Progress) progress.value = st.percent.coerceIn(0, 100)
+                    }
+                    true
+                }.getOrDefault(false)
+            }
+            if (ok) {
+                ready.value = release
+                progress.value = 101
+                install(context)
+                kotlinx.coroutines.delay(2500)
+            } else {
+                ToastUtil.makeToast(context.getString(R.string.nj_update_check_failed))
+                UpdateUtil.openInBrowser(context)
+            }
+            progress.value = null
+        }
+    }
 
     /** Täglich aus dem Hintergrund (Worker): neue Version suchen und vorladen. */
     suspend fun backgroundCheck(context: Context) {
@@ -113,7 +150,7 @@ object NjUpdate {
 
 /** Goldene Karte oben auf der Startseite. */
 @androidx.compose.runtime.Composable
-fun NjUpdateCard(name: String, ready: Boolean, notes: String, onInstall: () -> Unit) {
+fun NjUpdateCard(name: String, ready: Boolean, notes: String, progress: Int? = null, onInstall: () -> Unit) {
     var showNotes by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
     val shape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp)
     androidx.compose.foundation.layout.Column(
@@ -128,6 +165,24 @@ fun NjUpdateCard(name: String, ready: Boolean, notes: String, onInstall: () -> U
             "✨ " + androidx.compose.ui.res.stringResource(if (ready) R.string.nj_upd_card_ready else R.string.nj_upd_card, name),
             color = navy, fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold, lineHeight = 21.sp,
         )
+        if (progress != null) {
+            // 4.15.0: Laden direkt in der Karte – Balken + Prozent, kein Dialog
+            androidx.compose.material3.Text(
+                if (progress > 100) androidx.compose.ui.res.stringResource(R.string.nj_upd_installing)
+                else androidx.compose.ui.res.stringResource(R.string.nj_upd_downloading, progress),
+                color = navy, fontSize = 13.5.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+            )
+            val p by androidx.compose.animation.core.animateFloatAsState((progress.coerceAtMost(100)) / 100f, label = "upd")
+            androidx.compose.foundation.layout.Box(
+                androidx.compose.ui.Modifier.fillMaxWidth().height(8.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(4.dp))
+                    .background(navy.copy(alpha = .18f))
+            ) {
+                androidx.compose.foundation.layout.Box(
+                    androidx.compose.ui.Modifier.fillMaxWidth(p.coerceIn(0.02f, 1f)).height(8.dp)
+                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(4.dp)).background(navy)
+                )
+            }
+        } else
         androidx.compose.foundation.layout.Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)) {
             androidx.compose.material3.Text(
                 androidx.compose.ui.res.stringResource(if (ready) R.string.nj_upd_install_now else R.string.nj_upd_get),

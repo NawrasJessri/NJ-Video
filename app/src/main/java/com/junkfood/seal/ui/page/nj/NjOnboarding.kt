@@ -111,30 +111,31 @@ private class TourPage(
     val body: Int,
     val points: List<Int>,
     val chips: List<String>,
+    val scene: TourScene = TourScene.Orbit,
 )
 
 private val featurePages =
     listOf(
         TourPage(TourKind.Feature, Icons.Outlined.ContentPaste, GlassTint.Gold, R.string.nj_onb1_title, R.string.nj_onb1_body,
-            listOf(R.string.nj_onb1_p1, R.string.nj_onb1_p2, R.string.nj_onb1_p3), listOf("YouTube", "Facebook", "TikTok")),
+            listOf(R.string.nj_onb1_p1, R.string.nj_onb1_p2, R.string.nj_onb1_p3), listOf("YouTube", "Facebook", "TikTok"), TourScene.Paste),
         TourPage(TourKind.Feature, Icons.Outlined.Videocam, GlassTint.Blue, R.string.nj_tour_q_title, R.string.nj_tour_q_body,
-            listOf(R.string.nj_tour_q_p1, R.string.nj_tour_q_p2, R.string.nj_tour_q_p3), listOf("1080p", "MP3", "4K")),
+            listOf(R.string.nj_tour_q_p1, R.string.nj_tour_q_p2, R.string.nj_tour_q_p3), listOf("1080p", "MP3", "4K"), TourScene.Morph),
         TourPage(TourKind.Feature, Icons.Outlined.Share, GlassTint.Teal, R.string.nj_onb2_title, R.string.nj_onb2_body,
-            listOf(R.string.nj_onb2_p1, R.string.nj_onb2_p2, R.string.nj_onb2_p3), listOf("🔔", "📱", "⚡")),
+            listOf(R.string.nj_onb2_p1, R.string.nj_onb2_p2, R.string.nj_onb2_p3), listOf("🔔", "📱", "⚡"), TourScene.Share),
         TourPage(TourKind.Feature, Icons.Outlined.VideoLibrary, GlassTint.Green, R.string.nj_tour_st_title, R.string.nj_tour_st_body,
-            listOf(R.string.nj_tour_st_p1, R.string.nj_tour_st_p2, R.string.nj_tour_st_p3), listOf("WhatsApp", "Instagram", "Facebook")),
+            listOf(R.string.nj_tour_st_p1, R.string.nj_tour_st_p2, R.string.nj_tour_st_p3), listOf("WhatsApp", "Instagram", "Facebook"), TourScene.Stack),
         TourPage(TourKind.Feature, Icons.Outlined.LibraryMusic, GlassTint.Violet, R.string.nj_tour_mu_title, R.string.nj_tour_mu_body,
-            listOf(R.string.nj_tour_mu_p1, R.string.nj_tour_mu_p2, R.string.nj_tour_mu_p3), listOf("🎵", "🎤", "🚗")),
+            listOf(R.string.nj_tour_mu_p1, R.string.nj_tour_mu_p2, R.string.nj_tour_mu_p3), listOf("🎵", "🎤", "🚗"), TourScene.Vinyl),
         TourPage(TourKind.Feature, Icons.Outlined.AutoFixHigh, GlassTint.Rose, R.string.nj_tour_to_title, R.string.nj_tour_to_body,
-            listOf(R.string.nj_tour_to_p1, R.string.nj_tour_to_p2, R.string.nj_tour_to_p3), listOf("✂️", "🔒", "GIF")),
+            listOf(R.string.nj_tour_to_p1, R.string.nj_tour_to_p2, R.string.nj_tour_to_p3), listOf("✂️", "🔒", "GIF"), TourScene.Cut),
         TourPage(TourKind.Feature, Icons.Outlined.WbSunny, GlassTint.Blue, R.string.nj_tour_sk_title, R.string.nj_tour_sk_body,
-            listOf(R.string.nj_tour_sk_p1, R.string.nj_tour_sk_p2, R.string.nj_tour_sk_p3), listOf("🌤️", "☔", "8°")),
+            listOf(R.string.nj_tour_sk_p1, R.string.nj_tour_sk_p2, R.string.nj_tour_sk_p3), listOf("🌤️", "☔", "8°"), TourScene.Sky),
         TourPage(TourKind.Finish, Icons.Outlined.Celebration, GlassTint.Gold, R.string.nj_tour_end_title, R.string.nj_tour_end_body,
-            listOf(R.string.nj_tour_end_p1, R.string.nj_tour_end_p2, R.string.nj_tour_end_p3), listOf("✨", "🎬", "🎵")),
+            listOf(R.string.nj_tour_end_p1, R.string.nj_tour_end_p2, R.string.nj_tour_end_p3), listOf("✨", "🎬", "🎵"), TourScene.Confetti),
     )
 
 private val welcomePage = TourPage(TourKind.Welcome, Icons.Outlined.AutoAwesome, GlassTint.Gold, 0, R.string.nj_tour_welcome_body, emptyList(), emptyList())
-private val whatsNewPage = TourPage(TourKind.WhatsNew, Icons.Outlined.AutoAwesome, GlassTint.Gold, R.string.nj_tour_new_title, 0, emptyList(), listOf("✨", "⚡", "🎁"))
+private val whatsNewPage = TourPage(TourKind.WhatsNew, Icons.Outlined.AutoAwesome, GlassTint.Gold, R.string.nj_tour_new_title, 0, emptyList(), listOf("✨", "⚡", "🎁"), TourScene.Gift)
 
 /**
  * @param whatsNewVersion gesetzt → Update: zuerst „Neu in Version …“, danach die Tour.
@@ -225,7 +226,8 @@ private fun TourPageView(p: TourPage, index: Int, pager: PagerState, version: St
                 if (maxHeight >= 64.dp)
                     Box(Modifier.requiredSize(250.dp).graphicsLayer { scaleX = scale; scaleY = scale }, contentAlignment = Alignment.Center) {
                         if (p.kind == TourKind.Welcome) TourWelcomeHero(!reduced)
-                        else TourHero(p.icon, p.tint, p.chips, !reduced, if (big) 84.dp else 100.dp)
+                        else if (p.scene == TourScene.Orbit) TourHero(p.icon, p.tint, p.chips, !reduced, if (big) 84.dp else 100.dp)
+                        else TourSceneView(p.scene, p.icon, p.tint, !reduced, p.chips, if (big) 84.dp else 100.dp)
                     }
             }
             Spacer(Modifier.height(10.dp))

@@ -229,6 +229,7 @@ fun NjHomePage(
 
         // 4.9.0: goldene Update-Karte – ist die neue Version schon vorgeladen: „ثبّت الآن بضغطة زر“
         val readyRel by NjUpdate.ready.collectAsState()
+        val updProgress by NjUpdate.progress.collectAsState()
         AnimatedVisibility(
             visible = release != null,
             enter = fadeIn() + expandVertically(),
@@ -238,12 +239,11 @@ fun NjHomePage(
                 name = release?.name.orEmpty(),
                 ready = readyRel != null,
                 notes = release?.body.orEmpty(),
+                progress = updProgress,
                 onInstall = {
+                    // 4.15.0: ein Tipp – laden mit Fortschritt in der Karte, dann installieren (kein Dialog)
                     if (readyRel != null) NjUpdate.install(context)
-                    else {
-                        NjBus.oneTapUpdate.value = true
-                        NjBus.showUpdateDialog.value = true
-                    }
+                    else release?.let { NjUpdate.downloadAndInstall(context, it) }
                 },
             )
         }
@@ -655,6 +655,9 @@ fun NjHomePage(
         // 4.13.1: Bereich „التنزيلات“ auf Wunsch des Nutzers entfernt – eigener Tab ملفاتي/Downloads;
         // laufende Downloads zeigen Himmelskarte (Chip) und schwebende Kapsel. Nicht wieder einfügen.
         NjStorageCard { onOpenRoute(com.junkfood.seal.ui.common.Route.NJ_CLEAN) }
+
+        // 4.15.0: „كلمة من نورس“ – täglich wechselnde Worte mit Foto + Update-Suche mit einem Klick
+        NjNawrasNote()
 
         // 4.10.1: Abkürzungen auf Wunsch des Nutzers entfernt – alle Werkzeuge im Tab „الأدوات“
 

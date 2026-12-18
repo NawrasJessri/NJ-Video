@@ -1530,7 +1530,7 @@
     <string name="nj_qbar_status">Status</string>
     <string name="nj_qbar_set_title">Download buttons in notifications</string>
     <string name="nj_qbar_set_desc">Copy a link, pull down notifications and choose Video, Audio or Status – without opening the app</string>
-    <string name="nj_whats_new_body">• 📱 Every page nearly fits one screen: smaller icons and bars in Tools, Settings, My music and My files\n• ⚙️ The 8 settings sections as glass bars in two columns – like Tools\n• 🎵 Compact smart lists: icon and count in one line, name below</string>
+    <string name="nj_whats_new_body">• ❝ New: “A word from Nawras” on Home – fresh words every day with my photo, tap for the next one\n• ⬆️ Easier updates: “Check for updates” with one click below the words; the update downloads right in the golden card with progress and then opens the installer\n• 🎬 New tour animations – a unique idea for each feature: a link flies into the field, a record spins, cards fan out, the sky changes, confetti</string>
     <string name="nj_tour_welcome_kicker">Welcome to</string>
     <string name="nj_tour_welcome_body">Download any video with one click – simple, fast and free.</string>
     <string name="nj_tour_by">Idea and development</string>
@@ -1620,4 +1620,39 @@
     <string name="nj_snd_tag_new">new sound</string>
     <string name="nj_upd_check_short">Update</string>
     <string name="nj_wachat_tile">WhatsApp chat</string>
+    <string-array name="nj_note_msgs">
+        <item>Welcome back. I built this app to be as simple as a cup of coffee on a quiet morning – I hope it brightens your day.</item>
+        <item>Every video you save is a small memory worth keeping. Thank you for choosing NJ Video for yours.</item>
+        <item>Simplicity isn\'t easy, but it\'s worth it – that\'s why everything here works with one click.</item>
+        <item>Your time is precious. Let the app handle the download while you enjoy what you love.</item>
+        <item>Your opinion makes a difference – every idea that reaches me makes the app better for everyone.</item>
+        <item>Start your day with something beautiful: a favourite song, an inspiring lesson or a laugh with loved ones.</item>
+        <item>Learning never stops – save useful lessons and listen to them on the go.</item>
+        <item>I wish you a calm day and a peaceful heart – everything you need is right here.</item>
+        <item>No account, no ads – just an app that respects your time and your privacy.</item>
+        <item>Small things done with care make a big difference. Thank you for being part of this journey.</item>
+        <item>Share what helps, keep what inspires, and let go of what adds nothing to your day.</item>
+        <item>Every new update is written with one person in mind: you.</item>
+        <item>If you like the app, the nicest thanks is to share it with the people you love.</item>
+        <item>Music is good for the soul – listen to what calms you, even offline.</item>
+        <item>Your privacy matters: your files stay on your phone alone.</item>
+        <item>Take a short break today – a rested mind creates more.</item>
+        <item>The best technology makes life simpler – that\'s what I always aim for.</item>
+        <item>Every day is a new chance – fill yours with what makes you happy.</item>
+        <item>Facing a problem? I\'m here for you: write to me via “Report a problem” in Settings.</item>
+        <item>Memories can\'t be bought, but they can be kept – hold on to what matters to you.</item>
+        <item>Thank you for your trust. Having you here drives me to improve the app every day.</item>
+        <item>Smile – beautiful things begin with a small step.</item>
+        <item>Turn your phone into a library of what\'s good for you: lessons, songs and memories.</item>
+        <item>I hope you find here what your heart is looking for – not just your phone.</item>
+    </string-array>
+    <string name="nj_note_kicker">A word from Nawras</string>
+    <string name="nj_note_sign">— Nawras Jessri</string>
+    <string name="nj_note_check">Check for updates</string>
+    <string name="nj_note_checking">Checking…</string>
+    <string name="nj_note_latest">✓ You have the latest version</string>
+    <string name="nj_note_found">✨ Update to %1$s with one click</string>
+    <string name="nj_note_failed">Check failed · download from website</string>
+    <string name="nj_upd_downloading">Downloading update… %1$d%%</string>
+    <string name="nj_upd_installing">Opening installer…</string>
 </resources>

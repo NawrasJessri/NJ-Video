@@ -293,3 +293,7 @@
 - 4.13.1: Startseite ohne Downloads-Bereich (eigener Tab, Wunsch des Nutzers – nicht wieder einfügen). `NjTileGrid` misst die Namen auf dem Gerät (`rememberTextMeasurer`) und wählt Spalten nach Breite – auf echten Geräten mit großer Anzeigegröße brachen Wörter mitten im Wort. Website-Bilder: Test `NjHome43ShotTest.site*` → `docs/assets/s_*.jpg` (600×1290).
 - 4.14.0: Werkzeuge als Glasleisten in 2 Spalten (`NjToolPills`, ungerade → erste Leiste breit) statt Kachelraster; قوائمي mit `PlaylistPill`, gleich hohen intelligenten Listen. **Grundsatz (Nutzer): keine Löcher in Rastern, kein Wortbruch, möglichst ohne Scrollen** – immer auch schmal/große Anzeige prüfen (330 dp, Schrift 1,3: `p414b`).
 - 4.14.1: Einstellungen-Bereiche ebenfalls als `NjToolPills`; Leisten/Symbole kompakter, intelligente Listen ohne Streckung. Nutzer prüft auf großer Anzeigegröße – Ziel: jede Hauptseite ohne Scrollen.
+
+## Seit 4.15.0
+- „كلمة من نورس“ (`NjNote.kt`, `NjNawrasNote` auf der Startseite unter „تنزيل متقدم“): Foto + täglich wechselnde Botschaft (`nj_note_msgs`, 24 je Sprache – neue Botschaften dort ergänzen, ar/de/en gleich viele), Unterschrift, Version + Update-Suche mit Ergebnis in der Karte.
+- Update: `NjUpdate.downloadAndInstall` (Fortschritt `NjUpdate.progress` in `NjUpdateCard`, dann Installation, kein Dialog). Tour: `NjTourScenes.kt` – jede Seite eigene Szene (`TourScene`), neue Funktionen bekommen eine eigene Szene statt `TourHero`.

@@ -1,3 +1,10 @@
+## NJ Video 4.15.0
+
+- **„كلمة من نورس“** (Wunsch des Nutzers: „كلمة راقية متجددة مع صورة لي وكلمة موجهة للمستخدم“): Karte `NjNawrasNote` (NjNote.kt) auf der Startseite unter „تنزيل متقدم“ – Foto mit Goldring, 24 Botschaften je Sprache (`nj_note_msgs`), täglich wechselnd (`NjNote.indexFor`), Antippen zeigt die nächste, Unterschrift „— نورس جسري“ / „— Nawras Jessri“.
+- **Update leichter finden und installieren:** in der Karte Version + „ابحث عن تحديث“ mit Ergebnis direkt in der Karte (✓ neueste Version / ✨ حدّث إلى … بضغطة زر / Fehler → Website). Goldene Update-Karte lädt jetzt direkt mit Fortschrittsbalken und Prozent (`NjUpdate.progress`, `downloadAndInstall`) und öffnet danach die Installation – kein Dialog mehr; bei Fehler fester APK-Link im Browser.
+- **Tour mit eigener Bewegungsidee pro Seite** (`NjTourScenes.kt`, `TourScene`): Link fliegt ins Feld → Pfeil → Ring → Haken; Video ↔ Schallwellen; Lichtbahnen von Apps zum Teilen-Symbol; Status-Karten fächern auf; Schallplatte mit Tonarm und Noten; Filmstreifen mit Schere und GIF-Clip; Sonnenbogen mit Wolken und Regen; Konfetti; Geschenk mit Strahlen. Reduzierte Bewegung = ruhiges Standbild.
+- Prüfung `NjHome43ShotTest.note415ar/de`, `NjTourShotTest`.
+
 ## NJ Video 4.14.1
 
 - **Ohne Scrollen** (Wunsch des Nutzers mit markiertem Foto: „Symbole verkleinern, damit alles passt“): `NjToolPills` kompakter (Symbol 32/28 dp, min. 48 dp hoch, Abstand 8 dp, bis 3 Zeilen), Werkzeuge ohne Unterzeile im Kopf, kleinere Abschnittstitel `NjPillTitle`.

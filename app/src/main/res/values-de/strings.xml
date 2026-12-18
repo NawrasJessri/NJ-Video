@@ -1525,7 +1525,7 @@
     <string name="nj_qbar_status">Status</string>
     <string name="nj_qbar_set_title">Download-Knöpfe in der Benachrichtigung</string>
     <string name="nj_qbar_set_desc">Link kopieren, Benachrichtigungen herunterziehen und Video, Ton oder Status wählen – ohne die App zu öffnen</string>
-    <string name="nj_whats_new_body">• 📱 Jede Seite passt fast auf einen Bildschirm: kleinere Symbole und Leisten in Werkzeuge, Einstellungen, Meine Musik und Meine Dateien\n• ⚙️ Die 8 Einstellungsbereiche als Glasleisten in zwei Spalten – wie die Werkzeuge\n• 🎵 Intelligente Listen kompakt: Symbol und Anzahl in einer Zeile, Name darunter</string>
+    <string name="nj_whats_new_body">• ❝ Neu: „Ein Wort von Nawras“ auf der Startseite – täglich neue Worte mit meinem Foto, antippen für die nächsten\n• ⬆️ Einfacher aktualisieren: „Nach Updates suchen“ mit einem Klick unter den Worten; das Update lädt direkt in der goldenen Karte mit Prozentanzeige und öffnet dann die Installation\n• 🎬 Neue Animationen in der Tour – für jede Funktion eine eigene Idee: Link fliegt ins Feld, Schallplatte dreht sich, Karten fächern auf, Himmel wechselt, Konfetti</string>
     <string name="nj_tour_welcome_kicker">Willkommen bei</string>
     <string name="nj_tour_welcome_body">Lade jedes Video mit einem Klick – einfach, schnell und kostenlos.</string>
     <string name="nj_tour_by">Idee und Entwicklung</string>
@@ -1615,4 +1615,39 @@
     <string name="nj_snd_tag_new">neuer Ton</string>
     <string name="nj_upd_check_short">Update</string>
     <string name="nj_wachat_tile">WhatsApp-Chat</string>
+    <string-array name="nj_note_msgs">
+        <item>Schön, dass du wieder da bist. Ich habe diese App so einfach gestaltet wie eine Tasse Kaffee an einem ruhigen Morgen – möge sie deinen Tag bereichern.</item>
+        <item>Jedes Video, das du speicherst, ist eine kleine Erinnerung, die bleiben darf. Danke, dass du dafür NJ Video wählst.</item>
+        <item>Einfachheit ist nicht leicht, aber sie lohnt sich – darum funktioniert hier alles mit einem Klick.</item>
+        <item>Deine Zeit ist kostbar. Lass die App das Laden übernehmen und genieße, was du liebst.</item>
+        <item>Deine Meinung macht den Unterschied – jede Idee, die mich erreicht, macht die App für alle schöner.</item>
+        <item>Beginne deinen Tag mit etwas Schönem: einem Lieblingslied, einer inspirierenden Lektion oder einem Lachen mit lieben Menschen.</item>
+        <item>Lernen hört nie auf – speichere hilfreiche Lektionen und höre sie unterwegs.</item>
+        <item>Ich wünsche dir einen ruhigen Tag und ein gelassenes Herz – alles, was du brauchst, ist hier griffbereit.</item>
+        <item>Kein Konto, keine Werbung – eine App, die deine Zeit und deine Privatsphäre respektiert.</item>
+        <item>Kleine Dinge, mit Sorgfalt gemacht, bewirken Großes. Danke, dass du Teil dieser Reise bist.</item>
+        <item>Teile, was hilft, bewahre, was inspiriert, und lass los, was deinem Tag nichts schenkt.</item>
+        <item>Jedes neue Update entsteht mit einem Menschen im Kopf: dir.</item>
+        <item>Wenn dir die App gefällt, ist der schönste Dank, sie mit lieben Menschen zu teilen.</item>
+        <item>Musik tut der Seele gut – höre, was dir guttut, sogar ohne Internet.</item>
+        <item>Deine Privatsphäre ist mir wichtig: Deine Dateien bleiben allein auf deinem Handy.</item>
+        <item>Gönn dir heute eine kleine Pause – ein ausgeruhter Kopf ist kreativer.</item>
+        <item>Das Schönste an Technik ist, wenn sie das Leben einfacher macht – genau das ist mein Ziel.</item>
+        <item>Jeder Tag ist eine neue Chance – fülle ihn mit dem, was dich glücklich macht.</item>
+        <item>Gibt es ein Problem? Ich bin für dich da: Schreib mir über „Problem melden“ in den Einstellungen.</item>
+        <item>Erinnerungen kann man nicht kaufen, aber bewahren – behalte, was dir wichtig ist.</item>
+        <item>Danke für dein Vertrauen. Dass du hier bist, motiviert mich jeden Tag, die App weiterzuentwickeln.</item>
+        <item>Lächle – schöne Dinge beginnen mit einem kleinen Schritt.</item>
+        <item>Mach dein Handy zu einer Bibliothek für das, was dir guttut: Lektionen, Lieder und Erinnerungen.</item>
+        <item>Ich hoffe, du findest hier, wonach dein Herz sucht – nicht nur dein Handy.</item>
+    </string-array>
+    <string name="nj_note_kicker">Ein Wort von Nawras</string>
+    <string name="nj_note_sign">— Nawras Jessri</string>
+    <string name="nj_note_check">Nach Updates suchen</string>
+    <string name="nj_note_checking">Suche läuft…</string>
+    <string name="nj_note_latest">✓ Du hast die neueste Version</string>
+    <string name="nj_note_found">✨ Mit einem Klick auf %1$s aktualisieren</string>
+    <string name="nj_note_failed">Fehlgeschlagen · von der Website laden</string>
+    <string name="nj_upd_downloading">Update wird geladen… %1$d%%</string>
+    <string name="nj_upd_installing">Installation wird geöffnet…</string>
 </resources>

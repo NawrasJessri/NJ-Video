@@ -463,4 +463,52 @@ class NjHome43ShotTest {
     }
     @Test @Config(qualifiers = "ar-ldrtl-w360dp-h740dp-xxhdpi") fun p414a() = pages414("360")
     @Test @Config(qualifiers = "ar-ldrtl-w330dp-h680dp-xxhdpi") fun p414b() = pages414("330")
+
+    /** 4.15.0: „كلمة من نورس“ auf der Startseite (ganze Höhe) – hell/dunkel, Schrift 1,0/1,3, Zustände der Update-Suche. */
+    private fun note415(lang: String) {
+        val scale = androidx.compose.runtime.mutableFloatStateOf(1f)
+        val dark = androidx.compose.runtime.mutableStateOf(false)
+        val key = androidx.compose.runtime.mutableIntStateOf(0)
+        val dl = object : DownloaderV2 {
+            private val m = mutableStateMapOf<Task, Task.State>()
+            override fun getTaskStateMap(): SnapshotStateMap<Task, Task.State> = m
+            override fun cancel(task: Task) = true
+            override fun restart(task: Task) {}
+            override fun enqueue(task: Task) {}
+            override fun enqueue(task: Task, state: Task.State) {}
+            override fun remove(task: Task) = true
+        }
+        val vm = DownloadDialogViewModel(dl)
+        com.junkfood.seal.ui.page.nj.NjMotion.forcedReduced = true
+        rule.setContent {
+            val d = androidx.compose.ui.platform.LocalDensity.current
+            CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, scale.floatValue)) {
+                androidx.compose.runtime.key(key.intValue) {
+                    Frame(dark.value, Route.HOME) {
+                        NjHomePage(dialogViewModel = vm, onOpenDownloads = {}, bottomPadding = 100.dp, downloader = dl, initialText = "", hostDialogs = false)
+                    }
+                }
+            }
+        }
+        rule.mainClock.autoAdvance = false
+        val states = listOf(com.junkfood.seal.ui.page.nj.NjNote.Check.Idle, com.junkfood.seal.ui.page.nj.NjNote.Check.Latest, com.junkfood.seal.ui.page.nj.NjNote.Check.Failed)
+        var n = 0
+        for (fs in listOf(1f, 1.3f)) for (dk in listOf(false, true)) {
+            rule.runOnUiThread {
+                com.junkfood.seal.ui.page.nj.NjGreeting.forcedName = if (lang == "ar") "نورس" else "Nawras"
+                com.junkfood.seal.ui.page.nj.NjWeather.forced = njWx(if (dk) 3 else 61, "Koblenz")
+                com.junkfood.seal.ui.page.nj.NjNote.forcedIndex = n * 5
+                com.junkfood.seal.ui.page.nj.NjNote.forcedCheck = states[n % states.size]
+                scale.floatValue = fs; dark.value = dk; key.intValue++
+            }
+            n++
+            rule.mainClock.advanceTimeBy(1500)
+            save("note415_${lang}_${(fs * 100).toInt()}_${if (dk) "dark" else "light"}")
+        }
+        com.junkfood.seal.ui.page.nj.NjNote.forcedIndex = null
+        com.junkfood.seal.ui.page.nj.NjNote.forcedCheck = null
+    }
+
+    @Test @Config(qualifiers = "ar-ldrtl-w360dp-h1100dp-xxhdpi") fun note415ar() = note415("ar")
+    @Test @Config(qualifiers = "de-w360dp-h1100dp-xxhdpi") fun note415de() = note415("de")
 }
