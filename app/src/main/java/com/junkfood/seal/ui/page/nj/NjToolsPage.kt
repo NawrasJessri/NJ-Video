@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -104,8 +105,6 @@ fun NjToolsPage(bottomPadding: Dp, onOpenRoute: (String) -> Unit) {
             NjSmartTile(Icons.Outlined.CleaningServices, GlassTint.Green, R.string.nj_clean, R.string.nj_tools_clean_sub) { onOpenRoute(Route.NJ_CLEAN) },
             NjSmartTile(Icons.Outlined.Storage, GlassTint.Slate, R.string.nj_storage, R.string.nj_tools_storage_sub) { onOpenRoute(Route.NJ_STORAGE) },
         )
-    // 4.13.1: höchstens 4 pro Reihe – NjTileGrid wählt nach der echten Breite weniger
-    val cols = 4
     Column(
         Modifier.fillMaxSize()
             .statusBarsPadding()
@@ -117,14 +116,14 @@ fun NjToolsPage(bottomPadding: Dp, onOpenRoute: (String) -> Unit) {
         // 4.13.0 (weniger Scrollen): 4 Kacheln pro Reihe ohne Unterzeile, kompakter Kopf
         Column(Modifier.padding(horizontal = 4.dp)) {
             Text(stringResource(R.string.nj_tab_tools), color = c.ink, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
-            Text(stringResource(R.string.nj_tools_sub), color = c.inkSoft, fontSize = 13.sp, maxLines = 2)
+            Text(stringResource(R.string.nj_tools_sub), color = c.inkSoft, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         NjHomeTitle(stringResource(R.string.nj_tools_save))
-        NjTileGrid(save, columns = cols, showSub = false)
+        NjToolPills(save)
         NjHomeTitle(stringResource(R.string.nj_tools_make))
-        NjTileGrid(make, columns = cols, showSub = false)
+        NjToolPills(make)
         NjHomeTitle(stringResource(R.string.nj_tools_keep))
-        NjTileGrid(keep, columns = cols, showSub = false)
+        NjToolPills(keep)
     }
     if (studio) NjStudioPicker { studio = false }
     if (waChat) NjWaChatDialog { waChat = false }
@@ -181,6 +180,68 @@ fun NjTileGrid(tiles: List<NjSmartTile>, columns: Int = 3, onLongClick: (() -> U
                     }
                     repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
                 }
+            }
+        }
+    }
+}
+
+/**
+ * 4.14.0 – Werkzeuge als Glas-Leisten in zwei Spalten (Symbol neben dem Namen) statt Kacheln:
+ * auf Geräten mit großer Anzeige blieben im 3er-Raster leere Plätze („3 + 2“, „3 + 1“) und es musste gescrollt werden.
+ * Bei ungerader Anzahl steht die erste (wichtigste) Leiste über die ganze Breite – mit Unterzeile –, so bleibt nie ein Loch.
+ */
+@Composable
+fun NjToolPills(tiles: List<NjSmartTile>) {
+    val gap = 10.dp
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val titles = tiles.map { stringResource(it.title) }
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+        // Kein Wort darf mitten im Wort brechen – längstes Wort messen, Schrift gemeinsam verkleinern (auf dem Gerät gemessen)
+        val icon = if (density.fontScale > 1.15f) 32.dp else 38.dp
+        val inner = (maxWidth - gap) / 2 - 20.dp - icon - 10.dp - 14.dp
+        val size = remember(titles, inner, density) {
+            val avail = with(density) { inner.toPx() }
+            val words = titles.flatMap { it.split(' ') }.filter { it.isNotBlank() }
+            var f = 14f
+            // gemessen + Sicherheitsschätzung (0,6 em je Zeichen) – falls die Messung arabischer Schrift zu klein ausfällt
+            fun w(word: String, sz: Float) = maxOf(
+                measurer.measure(word, androidx.compose.ui.text.TextStyle(fontSize = sz.sp, fontWeight = FontWeight.ExtraBold), softWrap = false).size.width.toFloat(),
+                with(density) { (sz * 0.66f * word.length).sp.toPx() },
+            )
+            while (f > 9f && words.any { w(it, f) > avail }) f -= 0.5f
+            f
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+            val rest = if (tiles.size % 2 == 1) {
+                NjToolPill(tiles.first(), Modifier.fillMaxWidth(), size, icon, wide = true)
+                tiles.drop(1)
+            } else tiles
+            rest.chunked(2).forEach { row ->
+                Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                    row.forEach { NjToolPill(it, Modifier.weight(1f).fillMaxHeight(), size, icon) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NjToolPill(t: NjSmartTile, modifier: Modifier, size: Float, icon: Dp, wide: Boolean = false) {
+    val c = LocalGlassColors.current
+    GlassCard(modifier.heightIn(min = 58.dp), shape = RoundedCornerShape(20.dp), onClick = t.onClick) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 9.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            GlassIcon(t.icon, t.tint, size = icon)
+            Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                Text(
+                    stringResource(t.title), color = c.ink, fontSize = size.sp, fontWeight = FontWeight.ExtraBold,
+                    lineHeight = (size + 4f).sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                )
+                if (wide)
+                    Text(stringResource(t.sub), color = c.inkSoft, fontSize = 12.sp, lineHeight = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

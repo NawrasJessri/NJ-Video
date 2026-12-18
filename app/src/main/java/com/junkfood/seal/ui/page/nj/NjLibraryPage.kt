@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -113,16 +114,16 @@ fun NjLibraryPage(bottomPadding: Dp, onOpenPlayer: (String, String) -> Unit) {
         item {
             Column(Modifier.statusBarsPadding().padding(top = 8.dp, start = 4.dp)) {
                 GlassPageTitle(stringResource(R.string.nj_tab_mylists))
-                Text(stringResource(R.string.nj_lists_sub), color = c.inkSoft, fontSize = 14.sp)
+                Text(stringResource(R.string.nj_lists_sub), color = c.inkSoft, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         // Alle Audios
         item {
             GlassCard(Modifier.fillMaxWidth(), strong = true, onClick = { open = ALL_ID }) {
-                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    ListTile(GlassTint.Gold, Icons.Outlined.LibraryMusic, 60)
+                Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    ListTile(GlassTint.Gold, Icons.Outlined.LibraryMusic, 48)
                     Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                        Text(stringResource(R.string.nj_music_all), color = c.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(stringResource(R.string.nj_music_all), color = c.ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(context.resources.getQuantityString(R.plurals.nj_music_count, all.size, all.size), color = c.inkSoft, fontSize = 13.sp)
                     }
                     if (all.isNotEmpty()) {
@@ -150,11 +151,11 @@ fun NjLibraryPage(bottomPadding: Dp, onOpenPlayer: (String, String) -> Unit) {
                         GlassSectionTitle(stringResource(R.string.nj_smart_title), Modifier.weight(1f))
                         Text("✨ " + stringResource(R.string.nj_smart_sub), color = c.inkSoft, fontSize = 12.sp)
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         NjSmart.Kind.entries.forEach { k ->
                             val v by NjPlays.version.collectAsState()
                             val n by produceState(0, all, k, v) { value = withContext(Dispatchers.IO) { NjSmart.tracks(k, all).size } }
-                            SmartCard(k, n, Modifier.weight(1f)) { open = k.id }
+                            SmartCard(k, n, Modifier.weight(1f).fillMaxHeight()) { open = k.id }
                         }
                     }
                 }
@@ -179,42 +180,28 @@ fun NjLibraryPage(bottomPadding: Dp, onOpenPlayer: (String, String) -> Unit) {
         if (lists.isEmpty())
             item {
                 GlassCard(Modifier.fillMaxWidth()) {
-                    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        GlassIcon(Icons.AutoMirrored.Outlined.QueueMusic, GlassTint.Teal, size = 40.dp)
-                        Text(stringResource(R.string.nj_lists_empty), color = c.inkSoft, fontSize = 13.5.sp, modifier = Modifier.padding(start = 12.dp))
+                    Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        GlassIcon(Icons.AutoMirrored.Outlined.QueueMusic, GlassTint.Teal, size = 36.dp)
+                        Text(stringResource(R.string.nj_lists_empty), color = c.inkSoft, fontSize = 13.sp, lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 12.dp))
                     }
                 }
             }
-        // Listen als 2er-Raster
-        lists.chunked(2).forEach { row ->
+        // 4.14.0: Listen als kompakte Glas-Leisten in zwei Spalten (große Bildkacheln ließen bei ungerader Zahl ein Loch);
+        // bei ungerader Zahl steht die erste Liste über die ganze Breite.
+        val odd = lists.size % 2 == 1
+        if (odd) item(key = lists.first().id) { PlaylistPill(lists.first(), Modifier.fillMaxWidth()) { open = lists.first().id } }
+        (if (odd) lists.drop(1) else lists).chunked(2).forEach { row ->
             item(key = row.first().id) {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    row.forEach { pl ->
-                        GlassCard(Modifier.weight(1f), onClick = { open = pl.id }) {
-                            Column(Modifier.padding(12.dp)) {
-                                Box(
-                                    Modifier.fillMaxWidth()
-                                        .height(96.dp)
-                                        .clip(RoundedCornerShape(18.dp))
-                                        .background(Brush.linearGradient(listOf(listTint(pl.id).c1, listTint(pl.id).c2))),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Icon(if (pl.id == NjFavSongs.ID) Icons.Filled.Favorite else Icons.AutoMirrored.Outlined.QueueMusic, null, tint = Color.White, modifier = Modifier.size(42.dp))
-                                }
-                                Text(pl.name, color = c.ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
-                                Text(context.resources.getQuantityString(R.plurals.nj_music_count, pl.paths.size, pl.paths.size), color = c.inkSoft, fontSize = 12.sp)
-                            }
-                        }
-                    }
-                    if (row.size == 1) Spacer(Modifier.weight(1f))
+                Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    row.forEach { pl -> PlaylistPill(pl, Modifier.weight(1f).fillMaxHeight()) { open = pl.id } }
                 }
             }
         }
         // Hinweis Auto
         item {
             GlassCard(Modifier.fillMaxWidth()) {
-                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    GlassIcon(Icons.Outlined.DirectionsCar, GlassTint.Blue, size = 40.dp)
+                Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    GlassIcon(Icons.Outlined.DirectionsCar, GlassTint.Blue, size = 36.dp)
                     Column(Modifier.padding(start = 12.dp)) {
                         Text(stringResource(R.string.nj_auto_title), color = c.ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                         Text(stringResource(R.string.nj_auto_desc), color = c.inkSoft, fontSize = 12.5.sp)
@@ -488,6 +475,27 @@ private fun smartIcon(k: NjSmart.Kind): ImageVector = when (k) {
     NjSmart.Kind.FORGOTTEN -> Icons.Outlined.History
 }
 
+/** 4.14.0: Wiedergabeliste als kompakte Glas-Leiste (Farbfeld mit Symbol, Name, Anzahl). */
+@Composable
+private fun PlaylistPill(pl: NjPlaylist, modifier: Modifier, onClick: () -> Unit) {
+    val c = LocalGlassColors.current
+    val context = LocalContext.current
+    GlassCard(modifier, onClick = onClick) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(Brush.linearGradient(listOf(listTint(pl.id).c1, listTint(pl.id).c2))),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(if (pl.id == NjFavSongs.ID) Icons.Filled.Favorite else Icons.AutoMirrored.Outlined.QueueMusic, null, tint = Color.White, modifier = Modifier.size(22.dp))
+            }
+            Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                Text(pl.name, color = c.ink, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, lineHeight = 19.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(context.resources.getQuantityString(R.plurals.nj_music_count, pl.paths.size, pl.paths.size), color = c.inkSoft, fontSize = 12.sp, maxLines = 1)
+            }
+        }
+    }
+}
+
 /** Kachel einer intelligenten Liste (Farbverlauf, Symbol, Anzahl). */
 @Composable
 private fun SmartCard(k: NjSmart.Kind, count: Int, modifier: Modifier, onClick: () -> Unit) {
@@ -498,13 +506,15 @@ private fun SmartCard(k: NjSmart.Kind, count: Int, modifier: Modifier, onClick: 
             .clip(RoundedCornerShape(20.dp))
             .background(Brush.linearGradient(listOf(t.c1, t.c2)))
             .clickable(onClick = onClick)
-            .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+            .padding(horizontal = 10.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Box(Modifier.size(36.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(.22f)), contentAlignment = Alignment.Center) {
-            Icon(smartIcon(k), null, tint = Color.White, modifier = Modifier.size(20.dp))
+        Box(Modifier.size(30.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(.22f)), contentAlignment = Alignment.Center) {
+            Icon(smartIcon(k), null, tint = Color.White, modifier = Modifier.size(18.dp))
         }
-        Text(stringResource(smartTitle(k)), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 13.5.sp, maxLines = 2, minLines = 2, lineHeight = 17.sp)
+        // 4.14.0: Zeilenhöhe großzügig (17 sp schnitt arabische Unterlängen ab: „لم تسمعها“), keine Mindestzeilen – Karten der Reihe sind gleich hoch
+        Text(stringResource(smartTitle(k)), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, maxLines = 2, lineHeight = 19.sp, modifier = Modifier.weight(1f, fill = false))
+        Spacer(Modifier.weight(1f))
         Text(context.resources.getQuantityString(R.plurals.nj_music_count, count, count), color = Color.White.copy(.85f), fontSize = 11.5.sp, maxLines = 1)
     }
 }

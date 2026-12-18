@@ -1,0 +1,3 @@
+• Tools redesigned: two columns, no gaps, no split words
+• My music more compact
+• Less scrolling with large display/text

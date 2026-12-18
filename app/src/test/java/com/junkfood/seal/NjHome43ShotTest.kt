@@ -415,4 +415,29 @@ class NjHome43ShotTest {
     }
     @Test @Config(qualifiers = "ar-ldrtl-w360dp-h740dp-xxhdpi") fun tools4131a() = toolsAt("360")
     @Test @Config(qualifiers = "ar-ldrtl-w320dp-h700dp-xxhdpi") fun tools4131b() = toolsAt("320")
+
+    /** 4.14.0: Werkzeuge + قوائمي wie auf dem Gerät des Nutzers (große Anzeige) – ohne Löcher, möglichst ohne Scrollen. */
+    private fun pages414(tag: String) {
+        com.junkfood.seal.ui.page.nj.NjLibrary.setForTest((1..7).map { com.junkfood.seal.ui.page.nj.NjTrack("/m$it.mp3", "Lied $it", "") })
+        val scale = androidx.compose.runtime.mutableFloatStateOf(1f)
+        val page = androidx.compose.runtime.mutableIntStateOf(0)
+        com.junkfood.seal.ui.page.nj.NjMotion.forcedReduced = true
+        rule.setContent {
+            val d = androidx.compose.ui.platform.LocalDensity.current
+            CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, scale.floatValue)) {
+                androidx.compose.runtime.key(page.intValue) {
+                    if (page.intValue == 0) Frame(true, Route.NJ_TOOLS) { com.junkfood.seal.ui.page.nj.NjToolsPage(bottomPadding = 100.dp, onOpenRoute = {}) }
+                    else Frame(true, Route.NJ_LIBRARY) { com.junkfood.seal.ui.page.nj.NjLibraryPage(bottomPadding = 100.dp, onOpenPlayer = { _, _ -> }) }
+                }
+            }
+        }
+        rule.mainClock.autoAdvance = false
+        for (pg in 0..1) for (f in listOf(1f, 1.15f, 1.3f)) {
+            rule.runOnUiThread { page.intValue = pg; scale.floatValue = f }
+            rule.mainClock.advanceTimeBy(1500)
+            save("p414_${if (pg == 0) "tools" else "music"}_${tag}_${(f * 100).toInt()}")
+        }
+    }
+    @Test @Config(qualifiers = "ar-ldrtl-w360dp-h740dp-xxhdpi") fun p414a() = pages414("360")
+    @Test @Config(qualifiers = "ar-ldrtl-w330dp-h680dp-xxhdpi") fun p414b() = pages414("330")
 }

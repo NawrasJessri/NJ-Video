@@ -183,6 +183,10 @@ class NjMusicShotTest {
     }
 
     @Test
+    @Config(qualifiers = "ar-ldrtl-w330dp-h680dp-xxhdpi", fontScale = 1.3f)
+    fun libraryLarge() = library()
+
+    @Test
     fun library() {
         NjLibrary.setForTest(
             listOf(NjTrack(path, song, artist), NjTrack("/b.mp3", NjShotLang.t("درس ألماني A2", "Deutsch A2 – Lektion 5", "German A2 – lesson 5"), NjShotLang.t("قناة تعليمية", "Lernkanal", "Learning channel")), NjTrack("/c.mp3", NjShotLang.t("بودكاست الصباح", "Morgen-Podcast", "Morning podcast"), ""))

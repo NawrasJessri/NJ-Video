@@ -1,3 +1,9 @@
+## NJ Video 4.14.0
+
+- **Werkzeuge als Glasleisten** (`NjToolPills`, Wunsch des Nutzers – Foto vom Gerät zeigte Löcher „3 + 2 / 3 + 1“ und viel Scrollen): zwei Spalten, Symbol neben dem Namen, bei ungerader Zahl die erste (wichtigste) Leiste über die ganze Breite mit Unterzeile; Schrift gemeinsam verkleinert, bis das längste Wort passt (Messung + Schätzung 0,66 em/Zeichen), Symbol 32 dp ab Schrift 1,15.
+- **قوائمي kompakter:** Untertitel einzeilig und kürzer, „Alle Audios“ kleiner, intelligente Listen gleich hoch mit großzügiger Zeilenhöhe (17 sp schnitt „لم تسمعها“ ab), Wiedergabelisten als Leisten `PlaylistPill` statt großer Bildkacheln (ebenfalls ohne Loch), Hinweiskarten schmaler.
+- Prüfung `NjHome43ShotTest.p414a/b` (360/330 dp, Schrift 1,0/1,15/1,3), `NjMusicShotTest.libraryLarge`.
+
 ## NJ Video 4.13.1
 
 - **Startseite ohne Bereich „التنزيلات“** (Wunsch des Nutzers – hat eigenen Tab ملفاتي): Titel, `NjLiveProgress` und `NjRecentStrip` entfernt; laufende Downloads zeigen Himmelskarte (Chip) und schwebende Kapsel. Speicher-Warnkarte bleibt.

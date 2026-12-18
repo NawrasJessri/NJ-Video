@@ -1110,9 +1110,9 @@
     <string name="nj_remove_from_list">إزالة من القائمة</string>
     <string name="nj_move_up">تحريك للأعلى</string>
     <string name="nj_move_down">تحريك للأسفل</string>
-    <string name="nj_lists_sub">موسيقاك – في الخلفية ومع الكلمات وفي السيارة</string>
+    <string name="nj_lists_sub">موسيقاك مع الكلمات وفي السيارة</string>
     <string name="nj_playlists">قوائم التشغيل</string>
-    <string name="nj_lists_empty">أنشئ قائمتك الأولى – مثل «السيارة» أو «دروس» – وأضف إليها أغانيك.</string>
+    <string name="nj_lists_empty">أنشئ قائمتك الأولى – مثل «السيارة» – وأضف إليها أغانيك.</string>
     <string name="nj_list_empty_hint">القائمة فارغة – اضغط ＋ في الأعلى لإضافة أغانٍ.</string>
     <string name="nj_music_empty">لا توجد صوتيات بعد – نزّل أي شيء كصوت (MP3) وسيظهر هنا.</string>
     <string name="nj_auto_title">Android Auto ووضع القيادة</string>
@@ -1540,7 +1540,7 @@
     <string name="nj_qbar_status">للحالة</string>
     <string name="nj_qbar_set_title">أزرار التنزيل في الإشعارات</string>
     <string name="nj_qbar_set_desc">انسخ الرابط، اسحب الإشعارات واضغط فيديو أو صوت أو للحالة – دون فتح التطبيق</string>
-    <string name="nj_whats_new_body">• 🏠 الرئيسية أبسط: أُزيل قسم التنزيلات منها، فهو موجود في «ملفاتي» — والتنزيل الجاري يظهر في شريط السماء والكبسولة العائمة\n• 🧰 الأدوات: عدد البطاقات في الصف يتكيّف مع حجم شاشتك وخطّك، ولا تنقسم الكلمة بعد اليوم إلى سطرين («موسيقا/ي»)\n• 📐 بطاقات الصف الواحد بارتفاع متساوٍ</string>
+    <string name="nj_whats_new_body">• 🧰 الأدوات بتصميم جديد: أشرطة زجاجية في عمودين، والأيقونة بجانب الاسم — بلا فراغات، وبلا تقسيم للكلمات، وبتمرير أقل بكثير\n• 🎵 موسيقاي أقصر وأرتب: بطاقات القوائم الذكية متساوية ولا يُقطع نصها، وقوائم التشغيل أشرطة مدمجة\n• 📐 كل الصفحات تتكيّف مع حجم شاشتك وخطّك</string>
     <string name="nj_tour_welcome_kicker">أهلاً بك في</string>
     <string name="nj_tour_welcome_body">نزّل أي فيديو بضغطة زر واحدة – ببساطة وسرعة ومجاناً.</string>
     <string name="nj_tour_by">فكرة وتطوير</string>
