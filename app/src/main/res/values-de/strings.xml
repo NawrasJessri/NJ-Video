@@ -1525,7 +1525,7 @@
     <string name="nj_qbar_status">Status</string>
     <string name="nj_qbar_set_title">Download-Knöpfe in der Benachrichtigung</string>
     <string name="nj_qbar_set_desc">Link kopieren, Benachrichtigungen herunterziehen und Video, Ton oder Status wählen – ohne die App zu öffnen</string>
-    <string name="nj_whats_new_body">• ❝ Neu: „Ein Wort von Nawras“ auf der Startseite – täglich neue Worte mit meinem Foto, antippen für die nächsten\n• ⬆️ Einfacher aktualisieren: „Nach Updates suchen“ mit einem Klick unter den Worten; das Update lädt direkt in der goldenen Karte mit Prozentanzeige und öffnet dann die Installation\n• 🎬 Neue Animationen in der Tour – für jede Funktion eine eigene Idee: Link fliegt ins Feld, Schallplatte dreht sich, Karten fächern auf, Himmel wechselt, Konfetti</string>
+    <string name="nj_whats_new_body">• ❝ „Ein Wort von Nawras“ ist jetzt in den Einstellungen unter den Bereichen – die Startseite bleibt ohne Scrollen\n• ⬆️ Die Taste „Update“ in der Profilkarte zeigt das Ergebnis sofort, lädt das Update mit Prozentanzeige und öffnet die Installation\n• 🎬 Neue Animationen für jede Funktion in der Tour</string>
     <string name="nj_tour_welcome_kicker">Willkommen bei</string>
     <string name="nj_tour_welcome_body">Lade jedes Video mit einem Klick – einfach, schnell und kostenlos.</string>
     <string name="nj_tour_by">Idee und Entwicklung</string>

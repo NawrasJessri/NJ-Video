@@ -211,9 +211,34 @@ fun NjSettingsPage(
             // 4.3.0 (Entwurf أ): Profilkarte, Suche, 8 Bereiche mit Zustandszeile
             // 4.13.0: Update-Suche steckt jetzt in der Profilkarte (ein Tipp; vorgeladen → direkt installieren)
             val readyRel by NjUpdate.ready.collectAsState()
-            NjProfileCard(release != null, readyToInstall = readyRel != null) {
-                if (readyRel != null) NjUpdate.install(context)
-                else njCheckForUpdate(context, scope)
+            // 4.15.1: Ergebnis der Suche direkt in der Taste (kein Toast/Dialog), Update lädt mit Prozent und installiert
+            val updProgress by NjUpdate.progress.collectAsState()
+            var updCheck by remember { mutableStateOf(NjNote.Check.Idle) }
+            val updLabel = when {
+                updProgress != null -> if (updProgress!! > 100) stringResource(R.string.nj_upd_installing) else "${updProgress}%"
+                readyRel != null -> null
+                release != null -> stringResource(R.string.nj_upd_get)
+                updCheck == NjNote.Check.Checking -> stringResource(R.string.nj_note_checking)
+                updCheck == NjNote.Check.Latest -> stringResource(R.string.nj_note_latest)
+                updCheck == NjNote.Check.Failed -> stringResource(R.string.nj_note_failed)
+                else -> null
+            }
+            NjProfileCard(release != null, readyToInstall = readyRel != null, label = updLabel) {
+                val rel = release
+                when {
+                    updProgress != null || updCheck == NjNote.Check.Checking -> Unit
+                    readyRel != null -> NjUpdate.install(context)
+                    rel != null -> NjUpdate.downloadAndInstall(context, rel)
+                    updCheck == NjNote.Check.Failed -> com.junkfood.seal.util.UpdateUtil.openInBrowser(context)
+                    else -> {
+                        updCheck = NjNote.Check.Checking
+                        scope.launch {
+                            val r = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { com.junkfood.seal.util.UpdateUtil.checkForUpdate(context) } }
+                            r.onSuccess { f -> if (f != null) { NjBus.availableRelease.value = f; updCheck = NjNote.Check.Found } else updCheck = NjNote.Check.Latest }
+                                .onFailure { updCheck = NjNote.Check.Failed }
+                        }
+                    }
+                }
             }
             if (searchOpen || query.isNotEmpty())
             NjSettingsSearch(query, { query = it }) { e ->
@@ -236,6 +261,9 @@ fun NjSettingsPage(
                         NjSmartTile(Icons.Outlined.Info, GlassTint.Slate, R.string.nj_cat_about, R.string.nj_cat_about) { open(R.string.nj_cat_about) },
                     )
                 )
+                // 4.15.1: „كلمة من نورس“ im freien Platz unter den Bereichen (Wunsch des Nutzers, rot markiert);
+                // Update steckt schon in der Profilkarte → hier ohne Update-Zeile
+                NjNawrasNote(showUpdate = false)
             }
         } else {
             NjCatHeader(cat) { cat = 0 }

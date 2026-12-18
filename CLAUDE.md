@@ -295,5 +295,5 @@
 - 4.14.1: Einstellungen-Bereiche ebenfalls als `NjToolPills`; Leisten/Symbole kompakter, intelligente Listen ohne Streckung. Nutzer prüft auf großer Anzeigegröße – Ziel: jede Hauptseite ohne Scrollen.
 
 ## Seit 4.15.0
-- „كلمة من نورس“ (`NjNote.kt`, `NjNawrasNote` auf der Startseite unter „تنزيل متقدم“): Foto + täglich wechselnde Botschaft (`nj_note_msgs`, 24 je Sprache – neue Botschaften dort ergänzen, ar/de/en gleich viele), Unterschrift, Version + Update-Suche mit Ergebnis in der Karte.
+- „كلمة من نورس“ (`NjNote.kt`, `NjNawrasNote`) seit 4.15.1 **in den Einstellungen unter den Bereichen** (`showUpdate = false`) – **nicht auf der Startseite** (Nutzer: Startseite ohne Scrollen): Foto + täglich wechselnde Botschaft (`nj_note_msgs`, 24 je Sprache – neue Botschaften dort ergänzen, ar/de/en gleich viele), Unterschrift, Version + Update-Suche mit Ergebnis in der Karte.
 - Update: `NjUpdate.downloadAndInstall` (Fortschritt `NjUpdate.progress` in `NjUpdateCard`, dann Installation, kein Dialog). Tour: `NjTourScenes.kt` – jede Seite eigene Szene (`TourScene`), neue Funktionen bekommen eine eigene Szene statt `TourHero`.

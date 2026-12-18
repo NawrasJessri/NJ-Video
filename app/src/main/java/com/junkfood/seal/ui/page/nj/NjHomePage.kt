@@ -656,8 +656,7 @@ fun NjHomePage(
         // laufende Downloads zeigen Himmelskarte (Chip) und schwebende Kapsel. Nicht wieder einfügen.
         NjStorageCard { onOpenRoute(com.junkfood.seal.ui.common.Route.NJ_CLEAN) }
 
-        // 4.15.0: „كلمة من نورس“ – täglich wechselnde Worte mit Foto + Update-Suche mit einem Klick
-        NjNawrasNote()
+        // 4.15.1: „كلمة من نورس“ auf Wunsch des Nutzers in die Einstellungen verschoben – Startseite ohne Scrollen, nicht zurückholen
 
         // 4.10.1: Abkürzungen auf Wunsch des Nutzers entfernt – alle Werkzeuge im Tab „الأدوات“
 

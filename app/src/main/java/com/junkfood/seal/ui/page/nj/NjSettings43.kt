@@ -86,7 +86,7 @@ fun NjCatHeader(title: Int, onBack: () -> Unit) {
 
 /** Profilkarte: Foto, eigener Name (änderbar), Version und Update-Zustand. */
 @Composable
-fun NjProfileCard(updateAvailable: Boolean, readyToInstall: Boolean = false, onUpdate: (() -> Unit)? = null) {
+fun NjProfileCard(updateAvailable: Boolean, readyToInstall: Boolean = false, label: String? = null, onUpdate: (() -> Unit)? = null) {
     val c = LocalGlassColors.current
     var name by remember { mutableStateOf(NjGreeting.name()) }
     var ask by remember { mutableStateOf(false) }
@@ -104,7 +104,7 @@ fun NjProfileCard(updateAvailable: Boolean, readyToInstall: Boolean = false, onU
             }
             if (onUpdate != null)
                 Text(
-                    "🔄 " + stringResource(if (readyToInstall) R.string.nj_upd_install_now else R.string.nj_upd_check_short),
+                    label ?: ("🔄 " + stringResource(if (readyToInstall) R.string.nj_upd_install_now else R.string.nj_upd_check_short)),
                     color = if (updateAvailable || readyToInstall) Color(0xFF13284A) else GlassPalette.Teal,
                     fontSize = 12.5.sp, fontWeight = FontWeight.Bold, maxLines = 2, textAlign = TextAlign.Center,
                     modifier = Modifier.clip(RoundedCornerShape(14.dp))

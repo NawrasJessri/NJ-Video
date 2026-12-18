@@ -439,6 +439,7 @@ class NjHome43ShotTest {
                                 val g = com.junkfood.seal.ui.glass.GlassTint.Blue
                                 com.junkfood.seal.ui.page.nj.NjToolPills(listOf(R.string.nj_cat_download, R.string.nj_cat_sound, R.string.nj_cat_look, R.string.nj_cat_quick, R.string.nj_cat_privacy, R.string.nj_cat_storage, R.string.nj_cat_updates, R.string.nj_cat_about)
                                     .map { com.junkfood.seal.ui.page.nj.NjSmartTile(Icons.Outlined.Info, g, it, it) {} })
+                                com.junkfood.seal.ui.page.nj.NjNawrasNote(showUpdate = false)
                             }
                         }
                         else -> Frame(true, Route.NJ_DOWNLOADS) { NjDownloadsPage(bottomPadding = 100.dp, onOpenHistory = {}, downloader = object : DownloaderV2 {

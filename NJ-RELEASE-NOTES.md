@@ -1,3 +1,8 @@
+## NJ Video 4.15.1
+
+- **„كلمة من نورس“ in die Einstellungen verschoben** (Wunsch des Nutzers, Stelle rot markiert): unter den 8 Bereichen (`NjNawrasNote(showUpdate = false)`, etwas kompakter); Startseite wieder ohne Scrollen.
+- **Update in der Profilkarte direkt:** Taste zeigt „جارٍ البحث…“ / „✓ لديك أحدث إصدار“ / „حدّث الآن“ / Prozent, lädt mit `NjUpdate.downloadAndInstall` und öffnet die Installation – kein Toast, kein Dialog.
+
 ## NJ Video 4.15.0
 
 - **„كلمة من نورس“** (Wunsch des Nutzers: „كلمة راقية متجددة مع صورة لي وكلمة موجهة للمستخدم“): Karte `NjNawrasNote` (NjNote.kt) auf der Startseite unter „تنزيل متقدم“ – Foto mit Goldring, 24 Botschaften je Sprache (`nj_note_msgs`), täglich wechselnd (`NjNote.indexFor`), Antippen zeigt die nächste, Unterschrift „— نورس جسري“ / „— Nawras Jessri“.

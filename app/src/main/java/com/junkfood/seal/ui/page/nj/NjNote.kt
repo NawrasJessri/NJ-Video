@@ -70,7 +70,7 @@ object NjNote {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun NjNawrasNote(modifier: Modifier = Modifier) {
+fun NjNawrasNote(modifier: Modifier = Modifier, showUpdate: Boolean = true) {
     val c = LocalGlassColors.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -94,15 +94,15 @@ fun NjNawrasNote(modifier: Modifier = Modifier) {
             .border(1.dp, Brush.linearGradient(listOf(gold.copy(alpha = .75f), gold.copy(alpha = .12f), gold.copy(alpha = .5f))), shape)
             .clickable { shift++ }
     ) {
-        Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 11.dp, bottom = 9.dp), verticalArrangement = Arrangement.spacedBy(if (showUpdate) 8.dp else 4.dp)) {
             Row(verticalAlignment = Alignment.Top) {
-                NjAvatar(size = 46.dp, modifier = Modifier.border(2.dp, Brush.linearGradient(listOf(Color(0xFFF8DC98), gold)), CircleShape))
+                NjAvatar(size = if (showUpdate) 46.dp else 40.dp, modifier = Modifier.border(2.dp, Brush.linearGradient(listOf(Color(0xFFF8DC98), gold)), CircleShape))
                 Box(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text("❝  " + stringResource(R.string.nj_note_kicker), color = gold, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .3.sp)
                     Box(Modifier.height(3.dp))
                     AnimatedContent(idx, transitionSpec = { fadeIn(tween(420)) togetherWith fadeOut(tween(220)) }, label = "note") { i ->
-                        Text(msgs.getOrElse(i) { "" }, color = c.ink, fontSize = 14.5.sp, lineHeight = 22.sp, fontWeight = FontWeight.Medium)
+                        Text(msgs.getOrElse(i) { "" }, color = c.ink, fontSize = if (showUpdate) 14.5.sp else 14.sp, lineHeight = if (showUpdate) 22.sp else 20.5.sp, fontWeight = FontWeight.Medium)
                     }
                 }
             }
@@ -110,6 +110,7 @@ fun NjNawrasNote(modifier: Modifier = Modifier) {
                 stringResource(R.string.nj_note_sign), color = gold, fontSize = 13.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.align(Alignment.End).padding(end = 4.dp),
             )
+            if (showUpdate) {
             // feine Trennlinie
             Box(Modifier.fillMaxWidth().height(1.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, gold.copy(alpha = .35f), Color.Transparent))))
             // FlowRow: bei großer Schrift rutscht die Taste in die nächste Zeile statt die Version zu quetschen
@@ -160,6 +161,7 @@ fun NjNawrasNote(modifier: Modifier = Modifier) {
                         }
                         .padding(horizontal = 11.dp, vertical = 6.dp),
                 )
+            }
             }
         }
     }
