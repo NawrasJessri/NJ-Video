@@ -393,3 +393,28 @@ class NjTileService : android.service.quicksettings.TileService() {
         }
     }
 }
+
+/**
+ * 4.11.0: Text markieren (in jeder App) → Menü „نزّل بـ NJ Video“. Öffnet die App mit dem Link
+ * (Download-Karte mit Video/Audio-Auswahl) – kein Kopieren nötig.
+ */
+class NjProcessTextActivity : Activity() {
+    override fun onCreate(savedInstanceState: android.os.Bundle?) {
+        super.onCreate(savedInstanceState)
+        val text = intent?.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString().orEmpty()
+        val urls = findURLsFromString(text)
+        if (urls.isEmpty()) {
+            Toast.makeText(applicationContext, R.string.nj_widget_no_link, Toast.LENGTH_SHORT).show()
+        } else {
+            startActivity(
+                Intent(this, MainActivity::class.java)
+                    .setAction(Intent.ACTION_SEND)
+                    .setType("text/plain")
+                    .putExtra(Intent.EXTRA_TEXT, urls.joinToString("\n"))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            )
+        }
+        finish()
+        @Suppress("DEPRECATION") overridePendingTransition(0, 0)
+    }
+}

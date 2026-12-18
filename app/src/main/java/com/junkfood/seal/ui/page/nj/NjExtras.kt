@@ -210,3 +210,51 @@ object NjNotif {
         return v
     }
 }
+
+/** 4.11.0: Android 16 „Live Updates“ – Download-Fortschritt als Chip neben der Uhr (ProgressStyle). */
+object NjLiveNotif {
+    @androidx.annotation.RequiresApi(36)
+    fun build(
+        context: android.content.Context,
+        channel: String,
+        title: String,
+        progress: Int,
+        text: String?,
+        cancel: android.app.PendingIntent?,
+    ): android.app.Notification {
+        val info = NjNotif.parse(text)
+        val gold = android.graphics.Color.parseColor("#F2C66D")
+        val style = android.app.Notification.ProgressStyle()
+            .setStyledByProgress(true)
+            .setProgressSegments(listOf(android.app.Notification.ProgressStyle.Segment(100).setColor(gold)))
+            .setProgressIndeterminate(progress <= 0)
+            .setProgress(progress.coerceIn(0, 100))
+        val line = listOfNotNull(info.speed?.let { "⚡ $it" }, info.eta?.let { "⏱ $it" }, info.size?.let { "📦 $it" })
+            .joinToString("  ·  ").ifEmpty { context.getString(com.junkfood.seal.R.string.nj_n_preparing) }
+        val open = android.app.PendingIntent.getActivity(
+            context, 4110,
+            android.content.Intent(context, com.junkfood.seal.MainActivity::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        return android.app.Notification.Builder(context, channel)
+            .setSmallIcon(com.junkfood.seal.R.drawable.ic_stat_seal)
+            .setContentTitle(title)
+            .setContentText(line)
+            .setContentIntent(open)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setStyle(style)
+            .setShortCriticalText(if (progress > 0) "$progress%" else "NJ")
+            .setFlag(android.app.Notification.FLAG_PROMOTED_ONGOING, true)
+            .apply {
+                extras.putBoolean("android.requestPromotedOngoing", true)
+                cancel?.let {
+                    addAction(android.app.Notification.Action.Builder(
+                        android.graphics.drawable.Icon.createWithResource(context, com.junkfood.seal.R.drawable.outline_cancel_24),
+                        context.getString(com.junkfood.seal.R.string.cancel), it,
+                    ).build())
+                }
+            }
+            .build()
+    }
+}

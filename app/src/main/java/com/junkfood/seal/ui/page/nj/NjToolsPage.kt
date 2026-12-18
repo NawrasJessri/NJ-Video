@@ -61,6 +61,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.outlined.CleaningServices
 import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -78,6 +79,7 @@ fun NjToolsPage(bottomPadding: Dp, onOpenRoute: (String) -> Unit) {
     val c = LocalGlassColors.current
     val clipboard = LocalClipboardManager.current
     var studio by remember { mutableStateOf(false) }
+    var waChat by remember { mutableStateOf(false) }
     val save =
         listOf(
             NjSmartTile(Icons.Outlined.ChatBubbleOutline, GlassTint.Green, R.string.nj_tab_status, R.string.nj_tile_status_sub) { onOpenRoute(Route.NJ_STATUS) },
@@ -86,6 +88,8 @@ fun NjToolsPage(bottomPadding: Dp, onOpenRoute: (String) -> Unit) {
             NjSmartTile(Icons.Outlined.AutoAwesome, GlassTint.Violet, R.string.nj_tile_match, R.string.nj_tile_match_sub) {
                 njMatchFromClipboard(runCatching { clipboard.getText()?.text }.getOrNull(), { NjBus.sharedUrl.value = it }, context)
             },
+            // 4.11.0: WhatsApp-Chat ohne die Nummer zu speichern
+            NjSmartTile(Icons.Outlined.Phone, GlassTint.Teal, R.string.nj_wachat_title, R.string.nj_wachat_sub) { waChat = true },
         )
     val make =
         listOf(
@@ -119,6 +123,7 @@ fun NjToolsPage(bottomPadding: Dp, onOpenRoute: (String) -> Unit) {
         NjTileGrid(keep, columns = 2)
     }
     if (studio) NjStudioPicker { studio = false }
+    if (waChat) NjWaChatDialog { waChat = false }
 }
 
 /** Kacheln im Raster (Standard 3 pro Reihe) – gemeinsam für Startseite und Werkzeuge. */

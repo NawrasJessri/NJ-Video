@@ -753,7 +753,12 @@ object DownloadUtil {
                         addOption("--sponsorblock-remove", sponsorBlockCategory)
                     }
                     // NJ 3.5.0: sauberes MP3, stabiles Laden, Ausweichformat
-                    com.junkfood.seal.ui.page.nj.NjSmartDl.addOptions(this, taskId, extractAudio, newTitle)
+                    com.junkfood.seal.ui.page.nj.NjSmartDl.addOptions(
+                        this, taskId, extractAudio, newTitle,
+                        // 4.11.0: gewähltes Audio-/Videoformat (nur ohne eigene Format-ID)
+                        isAudioFile = extractAudio || videoInfo.vcodec == "none",
+                        converting = extractAudio && convertAudio && formatIdString.isEmpty(),
+                    )
 
                     if (createThumbnail) {
                         addOption("--write-thumbnail")

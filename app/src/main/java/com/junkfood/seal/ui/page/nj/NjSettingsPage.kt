@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.outlined.ClosedCaption
 import androidx.compose.material.icons.outlined.LibraryMusic
+import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.FormatListNumbered
 import androidx.compose.material.icons.outlined.Replay
 import androidx.compose.material.icons.outlined.DarkMode
@@ -265,6 +266,22 @@ fun NjSettingsPage(
                     subtitle = whereLabel,
                 ) { whereDlg = true }
                 if (whereDlg) NjSaveWhereDialog(onDismiss = { whereDlg = false }) { whereDlg = false; whereLabel = NjSaveWhere.label(context) }
+                // 4.11.0: Formate für Audio und Video
+                var fmtDlg by remember { mutableStateOf<Boolean?>(null) }
+                var fmtTick by remember { mutableStateOf(0) }
+                GlassRow(
+                    icon = Icons.Outlined.LibraryMusic,
+                    tint = GlassTint.Violet,
+                    title = stringResource(R.string.nj_fmt_audio),
+                    subtitle = remember(fmtTick) { NjFormats.audio().uppercase() },
+                ) { fmtDlg = true }
+                GlassRow(
+                    icon = Icons.Outlined.Movie,
+                    tint = GlassTint.Blue,
+                    title = stringResource(R.string.nj_fmt_video),
+                    subtitle = NjFormats.label(remember(fmtTick) { NjFormats.video() }) ?: stringResource(R.string.nj_fmt_orig),
+                ) { fmtDlg = false }
+                fmtDlg?.let { a -> NjFormatDialog(a, onDismiss = { fmtDlg = null }) { fmtDlg = null; fmtTick++ } }
                 var sponsor by remember { mutableStateOf(com.junkfood.seal.util.SPONSORBLOCK.getBoolean()) }
                 GlassRow(
                     icon = Icons.Outlined.FastForward,
@@ -728,6 +745,15 @@ fun NjSettingsPage(
                     title = stringResource(R.string.nj_report_title),
                     subtitle = stringResource(R.string.nj_report_desc),
                 ) { NjReport.share(context) }
+                // 4.11.0: Prüfung „Warum erscheinen keine Status?“ (Wunsch des Nutzers: nur hier in den Einstellungen)
+                var diag by remember { mutableStateOf(false) }
+                GlassRow(
+                    icon = Icons.Outlined.Search,
+                    tint = GlassTint.Green,
+                    title = stringResource(R.string.nj_diag_title),
+                    subtitle = stringResource(R.string.nj_diag_desc),
+                ) { diag = true }
+                if (diag) NjStatusDiagDialog(onDismiss = { diag = false }) { onOpenRoute(com.junkfood.seal.ui.common.Route.NJ_STATUS) }
                 GlassRow(
                     icon = Icons.Outlined.SettingsSuggest,
                     tint = GlassTint.Navy,
@@ -897,6 +923,9 @@ internal val njSettingsIndex =
         NjSetEntry(R.string.nj_greet_name_title, 0, R.string.nj_cat_look),
         NjSetEntry(R.string.nj_report_title, R.string.nj_report_desc, R.string.nj_cat_about),
         NjSetEntry(R.string.nj_tour_again, R.string.nj_tour_again_desc, R.string.nj_cat_about),
+        NjSetEntry(R.string.nj_diag_title, R.string.nj_diag_desc, R.string.nj_cat_about),
+        NjSetEntry(R.string.nj_fmt_audio, 0, R.string.nj_cat_download),
+        NjSetEntry(R.string.nj_fmt_video, 0, R.string.nj_cat_download),
         NjSetEntry(R.string.general_settings, R.string.general_settings_desc, R.string.nj_all_settings, Route.GENERAL_DOWNLOAD_PREFERENCES),
         NjSetEntry(R.string.download_directory, R.string.download_directory_desc, R.string.nj_all_settings, Route.DOWNLOAD_DIRECTORY),
         NjSetEntry(R.string.format, R.string.format_settings_desc, R.string.nj_all_settings, Route.DOWNLOAD_FORMAT),

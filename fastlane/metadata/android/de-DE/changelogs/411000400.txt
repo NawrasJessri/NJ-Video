@@ -1,0 +1,5 @@
+• Audio-/Videoformat nach Wahl (MP3, M4A, OPUS, FLAC, WAV / MP4, MKV)
+• Stabilere Downloads mit automatischen Ausweichwegen
+• Werkzeug „Videoton“: stumm, ersetzen oder Lied unterlegen
+• „Mit NJ Video laden“ aus markiertem Text, Fortschritt in der Statusleiste (Android 16)
+• WhatsApp-Chat ohne Nummer speichern, Status-Prüfung

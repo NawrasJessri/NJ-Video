@@ -279,3 +279,8 @@
   Vorschau `NjTourShotTest` → `app/build/nj-shots/tour/`. In arabischen Texten kein „و“ direkt vor lateinischen Wörtern (bidi: „وAndroid Auto“ wird zu „Android Autoو“).
 
 - Erklärvideo-Tempo: `render.js … --html=full.html --q=pace=0.78` (≈168 s statt 206 s, Wunsch „nicht langsam“). Facebook-Beitragsbild: `node tools/promo-video/fbpost.js <out>.png 2` (2160×2700, `fbpost.html`).
+
+## Seit 4.11.0
+- `NjDl411.kt`: `NjFormats` (Prefs `nj_audio_fmt`/`nj_video_box`), `NjRescueLadder` (Hook in `NjSmartDl.onFailure` vor dem Ausweichformat), `NjWaChat` (wa.me, Landesvorwahl aus SIM/Locale), Dialoge.
+- `NjStatusDiag` (NjStatusPage.kt, nur in Einstellungen → Über), `NjStatuses.statusDir` (BFS bis 5 Ebenen), Speichern mit Ausweichordner + MediaStore.
+- `NjSoundSwapSheet` (NjStudio.kt, `NjTool.Sound`), `NjProcessTextActivity` (NjWidget.kt), `NjLiveNotif` (NjExtras.kt, nur API 36+, keine eigene RemoteViews-Ansicht). Startseite ohne Abkürzungen (Wunsch). Test `Nj411Test`.

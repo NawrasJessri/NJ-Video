@@ -115,7 +115,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 
 /** Werkzeuge für eine heruntergeladene Datei. */
-enum class NjTool { Split, Frame, Vault, Ringtone, Trim, Sticker, Gif, Speed, Enhance, Voice, Wallpaper, Cover, Compress }
+enum class NjTool { Split, Frame, Vault, Ringtone, Trim, Sticker, Gif, Speed, Enhance, Voice, Wallpaper, Cover, Compress, Sound }
 
 private enum class NjOut(val ext: String) { Video("mp4"), Sticker("webp"), Gif("gif"), Audio("mp3") }
 
@@ -191,6 +191,7 @@ fun NjToolsSheet(info: DownloadedVideoInfo, onDismiss: () -> Unit, onPlay: () ->
                         add(Triple(NjTool.Wallpaper, Icons.Outlined.Wallpaper, GlassTint.Teal))
                         add(Triple(NjTool.Cover, Icons.Outlined.Image, GlassTint.Blue))
                         add(Triple(NjTool.Compress, Icons.Outlined.Compress, GlassTint.Slate))
+                        add(Triple(NjTool.Sound, Icons.Outlined.MusicNote, GlassTint.Rose))
                     }
                 }
                 items.chunked(3).forEach { row ->
@@ -226,6 +227,7 @@ fun NjToolsSheet(info: DownloadedVideoInfo, onDismiss: () -> Unit, onPlay: () ->
         NjTool.Frame -> NjFrameSheet(info, onDismiss)
         NjTool.Speed -> NjSpeedSheet(info, onDismiss)
         NjTool.Wallpaper -> NjWallpaperSheet(info, onDismiss)
+        NjTool.Sound -> NjSoundSwapSheet(info, onDismiss)
 
         else -> NjTrimSheet(info, t, onDismiss)
     }
@@ -246,6 +248,7 @@ private fun NjTool.title() =
         NjTool.Frame -> R.string.nj_tool_frame
         NjTool.Speed -> R.string.nj_tool_speed
         NjTool.Wallpaper -> R.string.nj_tool_wallpaper
+        NjTool.Sound -> R.string.nj_tool_sound
     }
 
 private fun NjTool.hint() =
@@ -263,6 +266,7 @@ private fun NjTool.hint() =
         NjTool.Frame -> R.string.nj_tool_frame_hint
         NjTool.Speed -> R.string.nj_tool_speed_hint
         NjTool.Wallpaper -> R.string.nj_tool_wallpaper_hint
+        NjTool.Sound -> R.string.nj_tool_sound_hint
     }
 
 @Composable

@@ -1,0 +1,5 @@
+• Audio/video format of your choice (MP3, M4A, OPUS, FLAC, WAV / MP4, MKV)
+• Sturdier downloads with automatic fallbacks
+• “Video sound” tool: mute, replace or blend a song
+• “Download with NJ Video” from selected text, progress in the status bar (Android 16)
+• WhatsApp chat without saving the number, status check

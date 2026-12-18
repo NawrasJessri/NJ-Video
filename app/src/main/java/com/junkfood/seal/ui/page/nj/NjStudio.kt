@@ -819,3 +819,132 @@ internal fun NjWallpaperSheet(info: DownloadedVideoInfo, onDismiss: () -> Unit) 
         }
     }
 }
+
+// ---------------------------------------------------------------------------------------------
+// 4.11.0 · Ton des Videos: stumm, durch Lied ersetzen oder Lied unterlegen
+// ---------------------------------------------------------------------------------------------
+
+internal enum class NjSoundMode { Mute, Replace, Mix }
+
+internal object NjSoundSwap {
+    /** FFmpeg-Argumente; Video wird nie neu kodiert (-c:v copy). */
+    fun args(video: String, song: String?, mode: NjSoundMode, out: String, videoHasAudio: Boolean): List<String> =
+        when {
+            mode == NjSoundMode.Mute || song == null ->
+                listOf("-i", video, "-map", "0:v:0", "-c:v", "copy", "-an", "-movflags", "+faststart", out)
+            mode == NjSoundMode.Mix && videoHasAudio ->
+                listOf("-i", video, "-stream_loop", "-1", "-i", song, "-filter_complex",
+                    "[0:a]volume=0.35[o];[1:a]volume=1.0[s];[o][s]amix=inputs=2:duration=first:dropout_transition=0[a]",
+                    "-map", "0:v:0", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out)
+            else ->
+                listOf("-i", video, "-stream_loop", "-1", "-i", song,
+                    "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out)
+        }
+}
+
+@Composable
+internal fun NjSoundSwapSheet(info: DownloadedVideoInfo, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val c = LocalGlassColors.current
+    val scope = rememberCoroutineScope()
+    val total = remember { NjFfmpeg.durationMs(info.videoPath) }
+    val hasAudio = remember {
+        runCatching {
+                MediaMetadataRetriever().run {
+                    setDataSource(info.videoPath)
+                    val a = extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_AUDIO) == "yes"
+                    release()
+                    a
+                }
+            }
+            .getOrDefault(true)
+    }
+    var mode by remember { mutableStateOf(NjSoundMode.Replace) }
+    var song by remember { mutableStateOf<File?>(null) }
+    var songName by remember { mutableStateOf("") }
+    var state by remember { mutableStateOf<JobState>(JobState.Idle) }
+    var job by remember { mutableStateOf<Job?>(null) }
+    DisposableEffect(Unit) { onDispose { job?.cancel() } }
+
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) scope.launch {
+            val f = withContext(Dispatchers.IO) {
+                runCatching {
+                    val dst = File(context.cacheDir, "nj_song_swap")
+                    context.contentResolver.openInputStream(uri)?.use { i -> dst.outputStream().use { i.copyTo(it) } }
+                    dst.takeIf { it.length() > 0 }
+                }.getOrNull()
+            }
+            song = f
+            songName = runCatching {
+                context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+                    if (it.moveToFirst()) it.getString(0) else null
+                }
+            }.getOrNull() ?: "♪"
+        }
+    }
+
+    fun start() {
+        job = scope.launch {
+            state = JobState.Running(0f)
+            val src = File(info.videoPath)
+            val tag = context.getString(if (mode == NjSoundMode.Mute) R.string.nj_snd_tag_mute else R.string.nj_snd_tag_new)
+            val f = uniqueFile(toolsDir("Clips"), src.nameWithoutExtension + " ($tag)", "mp4")
+            val ok = NjFfmpeg.run(context, NjSoundSwap.args(info.videoPath, song?.absolutePath, mode, f.absolutePath, hasAudio), total) {
+                state = JobState.Running(it)
+            }
+            state =
+                if (ok && f.length() > 0) {
+                    scan(context, f)
+                    DatabaseUtil.insertInfo(info.copy(id = 0, videoTitle = f.nameWithoutExtension, videoPath = f.absolutePath))
+                    JobState.Done(f)
+                } else {
+                    f.delete()
+                    JobState.Failed(context.getString(R.string.nj_tool_failed))
+                }
+        }
+    }
+
+    ToolSheet(stringResource(R.string.nj_tool_sound), Icons.Outlined.MusicNote, GlassTint.Rose, state, onDismiss) {
+        Text(info.videoTitle, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            NjSoundMode.entries.filter { it != NjSoundMode.Mix || hasAudio }.forEach { m ->
+                GlassChoice(
+                    title = stringResource(when (m) {
+                        NjSoundMode.Mute -> R.string.nj_snd_mute
+                        NjSoundMode.Replace -> R.string.nj_snd_replace
+                        NjSoundMode.Mix -> R.string.nj_snd_mix
+                    }),
+                    subtitle = stringResource(when (m) {
+                        NjSoundMode.Mute -> R.string.nj_snd_mute_sub
+                        NjSoundMode.Replace -> R.string.nj_snd_replace_sub
+                        NjSoundMode.Mix -> R.string.nj_snd_mix_sub
+                    }),
+                    selected = mode == m,
+                    modifier = Modifier.weight(1f),
+                ) { if (state !is JobState.Running) mode = m }
+            }
+        }
+        if (mode != NjSoundMode.Mute) {
+            GlassPrimaryButton(
+                if (song == null) stringResource(R.string.nj_snd_pick) else "♪ $songName",
+                Modifier.fillMaxWidth(),
+                tint = GlassTint.Slate,
+            ) { if (state !is JobState.Running) picker.launch("audio/*") }
+        }
+        Text(stringResource(R.string.nj_snd_desc), color = c.inkSoft, fontSize = 13.sp)
+        val ready = mode == NjSoundMode.Mute || song != null
+        when (val s = state) {
+            JobState.Idle -> if (ready) GlassPrimaryButton(stringResource(R.string.nj_save), Modifier.fillMaxWidth(), tint = GlassTint.Rose) { start() }
+            is JobState.Running -> ProgressBlock(s)
+            is JobState.Failed -> {
+                ResultBanner(false, s.message)
+                GlassPrimaryButton(stringResource(R.string.nj_retry), Modifier.fillMaxWidth()) { start() }
+            }
+            is JobState.Done -> {
+                ResultBanner(true, stringResource(R.string.nj_tool_saved, s.file.name))
+                DoneActions(context, listOf(s.file.absolutePath), onDismiss)
+            }
+        }
+    }
+}

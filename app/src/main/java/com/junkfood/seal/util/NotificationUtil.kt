@@ -90,6 +90,12 @@ object NotificationUtil {
                     }
             }
 
+        // 4.11.0: Android 16 – „Live-Update“: Fortschritt als Chip in der Statusleiste (braucht Standard-Stil, keine eigene Ansicht)
+        if (android.os.Build.VERSION.SDK_INT >= 36 && runCatching {
+                val n = com.junkfood.seal.ui.page.nj.NjLiveNotif.build(context, CHANNEL_ID, title, progress, text, pendingIntent)
+                notificationManager.notify(notificationId, n)
+            }.isSuccess) return
+
         NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_seal)
             .setContentTitle(title)

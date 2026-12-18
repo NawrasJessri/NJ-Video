@@ -605,3 +605,77 @@ private fun StatusPreview(item: NjStatusItem, onDismiss: () -> Unit, onSave: () 
         }
     }
 }
+
+/** 4.10.1/4.11.0: „Warum erscheinen keine Status?“ – Prüfung Schritt für Schritt (Einstellungen → Über). */
+object NjStatusDiag {
+    data class Line(val state: Int, val text: String) // 1 = gut, 0 = Hinweis, -1 = Problem
+
+    fun run(context: Context): List<Line> {
+        val r = context.resources
+        val out = mutableListOf<Line>()
+        val installed = NjStatusSource.entries.filter { NjStatuses.installed(context, it) }
+        if (installed.isEmpty()) {
+            out += Line(-1, r.getString(R.string.nj_diag_not_installed))
+            return out
+        }
+        installed.forEach { s ->
+            val name = if (s == NjStatusSource.Business) "WhatsApp Business" else "WhatsApp"
+            out += Line(1, r.getString(R.string.nj_diag_installed, name))
+            val tree = NjStatuses.treeUri(context, s)
+            if (tree == null) {
+                out += Line(-1, r.getString(R.string.nj_diag_no_access, name))
+                return@forEach
+            }
+            out += Line(1, r.getString(R.string.nj_diag_access, name))
+            val dir = runCatching { NjStatuses.statusDir(context, tree) }.getOrNull()
+            if (dir?.name != ".Statuses") {
+                out += Line(-1, r.getString(R.string.nj_diag_wrong_folder, dir?.name ?: "?"))
+                return@forEach
+            }
+            out += Line(1, r.getString(R.string.nj_diag_folder_ok))
+            val n = NjStatuses.list(context, tree).size
+            out += if (n > 0) Line(1, r.getString(R.string.nj_diag_files, n)) else Line(0, r.getString(R.string.nj_diag_empty))
+        }
+        val probe = File(NjStatuses.savedDir(), ".nj_probe")
+        val writable = runCatching { probe.writeText("ok"); probe.delete(); true }.getOrDefault(false)
+        out += if (writable) Line(1, r.getString(R.string.nj_diag_save_ok)) else Line(0, r.getString(R.string.nj_diag_save_fallback))
+        out += Line(0, "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
+        return out
+    }
+}
+
+@Composable
+fun NjStatusDiagDialog(onDismiss: () -> Unit, onOpenStatus: () -> Unit) {
+    val context = LocalContext.current
+    val c = LocalGlassColors.current
+    val lines by produceState<List<NjStatusDiag.Line>?>(null) { value = withContext(Dispatchers.IO) { NjStatusDiag.run(context) } }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.nj_diag_title), fontWeight = FontWeight.ExtraBold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val l = lines
+                if (l == null) Text(stringResource(R.string.nj_diag_running), color = c.inkSoft)
+                else l.forEach { line ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(when (line.state) { 1 -> "✅"; 0 -> "ℹ️"; else -> "❌" }, fontSize = 14.sp)
+                        Text(line.text, color = c.ink, fontSize = 14.sp, lineHeight = 20.sp, modifier = Modifier.weight(1f))
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = { onDismiss(); onOpenStatus() }) {
+                Text(stringResource(R.string.nj_diag_open), fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = {
+            androidx.compose.material3.TextButton(onClick = {
+                val text = lines.orEmpty().joinToString("\n") { (if (it.state == 1) "✅ " else if (it.state == 0) "ℹ️ " else "❌ ") + it.text }
+                val cm = context.getSystemService(android.content.ClipboardManager::class.java)
+                cm?.setPrimaryClip(android.content.ClipData.newPlainText("NJ Video", text))
+                ToastUtil.makeToast(R.string.nj_diag_copied)
+            }) { Text(stringResource(R.string.nj_diag_copy)) }
+        },
+    )
+}

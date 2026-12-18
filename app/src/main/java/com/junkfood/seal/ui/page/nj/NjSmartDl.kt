@@ -56,7 +56,14 @@ object NjSmartDl {
     /** Für yt-dlp-Vorlagen unkritische Zeichen (auch für Dateinamen). */
     fun safe(s: String) = s.replace(Regex("""[/\\:*?"<>|%()\[\]{}]"""), " ").replace(Regex("""\s+"""), " ").trim()
 
-    fun addOptions(req: YoutubeDLRequest, taskId: String, audio: Boolean, newTitle: String = "") {
+    fun addOptions(
+        req: YoutubeDLRequest,
+        taskId: String,
+        audio: Boolean,
+        newTitle: String = "",
+        isAudioFile: Boolean = audio,
+        converting: Boolean = audio,
+    ) {
         // stabileres Laden: Wiederholungen bei Aussetzern, unvollständige Teile weiterführen
         req.addOption("--retries", "10")
         req.addOption("--fragment-retries", "10")
@@ -86,6 +93,9 @@ object NjSmartDl {
             // Ausweichlösung: einfachstes verfügbares Format
             req.addOption("-f", if (audio) "ba/b" else "b/bv*+ba/bv*")
         }
+        // 4.11.0: Format (MP3/M4A/OPUS/FLAC/WAV bzw. MP4/MKV) und Rettungsleiter – zuletzt, damit sie gelten
+        NjFormats.apply(req, isAudioFile, converting)
+        NjRescueLadder.apply(req, taskId)
     }
 
     /** 4.2.0: Musik → „Audio/Künstler“, Videos → „Video/Webseite“ (abschaltbar; nicht bei eigenen Ordnern). */
@@ -124,6 +134,13 @@ object NjSmartDl {
                 }
                 return
             }
+        }
+        // 4.11.0: Rettungsleiter (TLS, 403, 429, Zusammenfügen, IPv4) – jede Maßnahme einmal pro Aufgabe
+        val full = generateSequence(throwable) { it.cause }.take(5).joinToString("\n") { it.message.orEmpty() }
+        when (NjRescueLadder.next(taskId, full)) {
+            null -> {}
+            NjRescueLadder.Fix.Wait -> { scope.launch { delay(25_000); runCatching { restart() } }; return }
+            else -> { scope.launch { runCatching { restart() } }; return }
         }
         val msg = throwable.message.orEmpty().lowercase()
         if ((msg.contains("requested format is not available") || msg.contains("no video formats") ||

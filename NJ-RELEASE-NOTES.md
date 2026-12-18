@@ -1,3 +1,13 @@
+## NJ Video 4.11.0
+
+- **Formate nach Wahl** (`NjDl411.kt` → `NjFormats`): Audio MP3/M4A/OPUS/FLAC/WAV, Video MP4/MKV/Original (Einstellungen → Download), angehängt in `NjSmartDl.addOptions`.
+- **Rettungsleiter** `NjRescueLadder`: je Aufgabe einmal pro Maßnahme – TLS (`--legacy-server-connect`), 403 (`--force-ipv4` + andere YouTube-Clients), 429 (25 s warten), Umpacken fehlgeschlagen (Einzelformat ohne Einbetten), Zeitüberschreitung (IPv4); danach wie bisher Ausweichformat + yt-dlp-Selbstheilung.
+- **Studio „صوت الفيديو“** (`NjSoundSwapSheet`, NjStudio.kt): stumm, durch Lied ersetzen oder unterlegen (35 %), Bild ohne Neukodierung, Lied wird wiederholt.
+- **Text markieren → „نزّل بـ NJ Video“** (`NjProcessTextActivity`, PROCESS_TEXT).
+- **Android 16 Live-Update** (`NjLiveNotif`, ProgressStyle + Prozent-Chip in der Statusleiste, `POST_PROMOTED_NOTIFICATIONS`); ältere Versionen behalten die Glas-Benachrichtigung.
+- **WhatsApp-Chat ohne Nummer speichern** (`NjWaChat`, Werkzeuge), **Status-Diagnose** in Einstellungen → Über (`NjStatusDiag`).
+- WhatsApp-Status: Ordnersuche über mehrere Ebenen, Speichern mit Ausweichordner + MediaStore, ehrliche Meldungen. Tour ohne Scrollen, Abkürzungen von der Startseite entfernt. Test `Nj411Test`.
+
 ## NJ Video 4.10.0
 
 - **Bebilderte Tour** (`NjOnboarding.kt` neu, Wunsch des Nutzers): 9 Glas-Folien mit Motion – Begrüßung mit Foto (goldener Lichtring, Funken, „فكرة وتطوير“ + Name), Link einfügen, Video/Ton, von überall, Status & Storys, Musik, Werkzeuge, Himmelskarte, „Alles bereit“.
