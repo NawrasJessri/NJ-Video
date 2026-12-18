@@ -1,0 +1,3 @@
+• Weniger Scrollen auf der Startseite: Himmelskarte schrumpft beim Einfügen eines Links
+• Download-Optionen als kleine Chips in einer Reihe
+• „Jetzt herunterladen“ und Downloads ohne Scrollen sichtbar

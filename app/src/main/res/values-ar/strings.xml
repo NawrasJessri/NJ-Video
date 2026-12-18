@@ -1023,7 +1023,7 @@
     <string name="nj_later_started">بدأ تنزيل %1$d من الروابط المؤجّلة</string>
     <string name="nj_habit_audio">من هذا الموقع تنزّل عادةً الصوت</string>
     <string name="nj_habit_video">من هذا الموقع تنزّل عادةً الفيديو</string>
-    <string name="nj_net_mobile_hint">باقة الهاتف ← %1$s لتوفير الباقة (وعلى الواي فاي جودتك المعتادة)</string>
+    <string name="nj_net_mobile_hint">على باقة الهاتف: %1$s لتوفير الباقة</string>
     <string name="nj_greet_morning">صباح الخير</string>
     <string name="nj_greet_day">نهارك سعيد</string>
     <string name="nj_greet_evening">مساء الخير</string>
@@ -1540,7 +1540,7 @@
     <string name="nj_qbar_status">للحالة</string>
     <string name="nj_qbar_set_title">أزرار التنزيل في الإشعارات</string>
     <string name="nj_qbar_set_desc">انسخ الرابط، اسحب الإشعارات واضغط فيديو أو صوت أو للحالة – دون فتح التطبيق</string>
-    <string name="nj_whats_new_body">• 🎵 اختر الصيغة التي تريدها: للصوت MP3 أو M4A أو OPUS أو FLAC أو WAV، وللفيديو MP4 أو MKV\n• 🔄 تنزيل أثبت: إن تعثّر التنزيل يجرّب التطبيق حلولاً أخرى تلقائياً\n• 🔇 أداة جديدة في الاستوديو «صوت الفيديو»: كتم الصوت أو استبداله بأغنية أو دمجها معه\n• ✂️ حدّد أي رابط داخل نص ← «نزّل بـ NJ Video»\n• 📶 على أندرويد 16: تقدّم التنزيل يظهر في شريط الحالة\n• 💬 محادثة واتساب بلا حفظ الرقم (من الأدوات)\n• 🩺 في الإعدادات: فحص «لماذا لا تظهر الحالات؟»\n• ✅ حالات واتساب تُكتشف وتُحفظ بشكل أوثق، والجولة تتسع للشاشة بلا تمرير، وأُزيلت الاختصارات من الصفحة الرئيسية</string>
+    <string name="nj_whats_new_body">• 🏠 تمرير أقل في الصفحة الرئيسية: عند لصق رابط تنكمش بطاقة السماء إلى شريط رفيع، واضغط عليه لفتحها من جديد\n• 🎛️ خيارات التنزيل شرائح صغيرة في صف واحد: «جاهز لواتساب» و«استمع قبل التنزيل» و«لاحقاً»\n• ⬇️ زر «تنزيل الآن» والتنزيلات ظاهرة دون تمرير، حتى مع الخط الكبير</string>
     <string name="nj_tour_welcome_kicker">أهلاً بك في</string>
     <string name="nj_tour_welcome_body">نزّل أي فيديو بضغطة زر واحدة – ببساطة وسرعة ومجاناً.</string>
     <string name="nj_tour_by">فكرة وتطوير</string>

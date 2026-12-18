@@ -1,0 +1,3 @@
+• Less scrolling on the home screen: the sky card shrinks when you paste a link
+• Download options as small chips in one row
+• “Download now” and your downloads visible without scrolling

@@ -47,7 +47,7 @@ android {
         applicationId = "com.nawrasjessri.njvideo"
         minSdk = 24
         targetSdk = 36
-        versionCode = 411_000_400
+        versionCode = 412_000_400
         check(versionCode == currentVersionCode)
 
         versionName = baseVersionName

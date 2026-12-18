@@ -1022,7 +1022,7 @@
     <string name="nj_later_started">%1$d scheduled downloads started</string>
     <string name="nj_habit_audio">You usually take audio from this site</string>
     <string name="nj_habit_video">You usually take video from this site</string>
-    <string name="nj_net_mobile_hint">Mobile data → %1$s to save data (Wi-Fi uses your quality)</string>
+    <string name="nj_net_mobile_hint">Mobile data: %1$s to save data</string>
     <string name="nj_greet_morning">Good morning</string>
     <string name="nj_greet_day">Good afternoon</string>
     <string name="nj_greet_evening">Good evening</string>
@@ -1530,7 +1530,7 @@
     <string name="nj_qbar_status">Status</string>
     <string name="nj_qbar_set_title">Download buttons in notifications</string>
     <string name="nj_qbar_set_desc">Copy a link, pull down notifications and choose Video, Audio or Status – without opening the app</string>
-    <string name="nj_whats_new_body">• 🎵 Choose your format: MP3, M4A, OPUS, FLAC or WAV for audio – MP4 or MKV for video\n• 🔄 Sturdier downloads: if one stalls, the app automatically tries other ways\n• 🔇 New studio tool “Video sound”: mute, replace or blend with a song\n• ✂️ Select a link in any text → “Download with NJ Video”\n• 📶 Android 16: download progress right in the status bar\n• 💬 WhatsApp chat without saving the number (Tools)\n• 🩺 Settings: “Why don’t statuses show?” check\n• ✅ WhatsApp statuses are found and saved more reliably – tour fits the screen without scrolling – shortcuts removed from the home page</string>
+    <string name="nj_whats_new_body">• 🏠 Less scrolling on the home screen: once you paste a link, the sky card shrinks into a slim bar – tap it to open it again\n• 🎛️ Download options as small chips in one row (WhatsApp-ready, listen first, later)\n• ⬇️ “Download now” and your downloads are visible without scrolling – even with large text</string>
     <string name="nj_tour_welcome_kicker">Welcome to</string>
     <string name="nj_tour_welcome_body">Download any video with one click – simple, fast and free.</string>
     <string name="nj_tour_by">Idea and development</string>

@@ -4,6 +4,7 @@ import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -184,6 +185,8 @@ fun NjSkyCard(
     onDismissClip: () -> Unit,
     onOpenDownloads: () -> Unit,
     onOpenRoute: (String) -> Unit,
+    /** 4.12.0 (Entwurf „ب“): mit Link schrumpft die Karte zu einer schmalen Leiste – weniger Scrollen. */
+    collapsed: Boolean = false,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -234,6 +237,39 @@ fun NjSkyCard(
     val compact = style == "a"
     var hoursOpen by remember { mutableStateOf(!big && NjSkyPrefs.hours() && style != "b") }
 
+    // Antippen der Leiste öffnet die Karte wieder; neuer Link → wieder schmal
+    var open by remember { mutableStateOf(false) }
+    LaunchedEffect(collapsed) { open = false }
+    androidx.compose.animation.AnimatedContent(
+        targetState = collapsed && !open,
+        transitionSpec = {
+            (androidx.compose.animation.fadeIn(tween(260, 90)) togetherWith androidx.compose.animation.fadeOut(tween(150)))
+                .using(androidx.compose.animation.SizeTransform(clip = true) { _, _ -> tween(if (reduced) 0 else 340, easing = androidx.compose.animation.core.FastOutSlowInEasing) })
+        },
+        label = "skyCollapse",
+    ) { mini ->
+    if (mini) {
+        val bar = RoundedCornerShape(22.dp)
+        Row(
+            Modifier.fillMaxWidth().clip(bar)
+                .background(Brush.linearGradient(colors))
+                .border(1.dp, Color.White.copy(alpha = .16f), bar)
+                .clickable { open = true }
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            NjAvatar(size = 32.dp, modifier = Modifier.border(1.5.dp, GlassPalette.Gold, CircleShape).clip(CircleShape))
+            NjAutoText(hello.trim(), Color.White, 15.sp, fontWeight = FontWeight.ExtraBold, minSize = 10.sp, fallbackLines = 2, modifier = Modifier.weight(1f))
+            if (active.isNotEmpty()) NjMiniPill("⬇ ${active.size}", GlassPalette.Teal) { onOpenDownloads() }
+            if (failed.isNotEmpty()) NjMiniPill("⚠ ${failed.size}", Color(0xFFE0464A)) { errs = true }
+            if (shownWx != null) {
+                NjWxArt(phase, kind, night, false, Modifier.size(34.dp, 22.dp))
+                val d = LocalDensity.current
+                Text(njTemp(shownWx.temp), color = Color.White, fontSize = with(d) { 19.dp.toSp() }, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            }
+        }
+    } else
     Box(
         Modifier.fillMaxWidth().clip(shape)
             .background(Brush.linearGradient(colors))
@@ -352,6 +388,7 @@ fun NjSkyCard(
                     if (name.isEmpty()) NjSkyChip(stringResource(R.string.nj_sky_name)) { askName = true }
                 }
         }
+    }
     }
 
     if (errs) NjErrorsDialog(downloader) { errs = false }
@@ -817,3 +854,13 @@ fun NjShortcutPicker(pool: Map<String, NjSmartTile>, onDismiss: () -> Unit, onSa
 
 /** „7:30“ aus Minuten seit Mitternacht. */
 fun njAlertTime(m: Int) = "%d:%02d".format(m / 60, m % 60)
+
+/** Kleine Zahl-Pille in der schmalen Himmelsleiste (laufend / fehlgeschlagen). */
+@Composable
+private fun NjMiniPill(text: String, color: Color, onClick: () -> Unit) {
+    Text(
+        text, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1,
+        modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(color.copy(alpha = .85f)).clickable(onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 3.dp),
+    )
+}

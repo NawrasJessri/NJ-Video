@@ -236,4 +236,44 @@ class NjHome43ShotTest {
     @Test @Config(qualifiers = "+de") fun german() = shots("de")
 
     @Test @Config(qualifiers = "+en") fun english() = shots("en")
+
+    /** 4.12.0: echte Handyhöhe (360×740) mit Link – alles bis „تنزيل الآن“ + Downloads ohne Scrollen? */
+    @Test @Config(qualifiers = "ar-ldrtl-w360dp-h740dp-xxhdpi")
+    fun fold412() {
+        val scale = androidx.compose.runtime.mutableFloatStateOf(1f)
+        val dark = androidx.compose.runtime.mutableStateOf(false)
+        val link = androidx.compose.runtime.mutableStateOf("")
+        val key = androidx.compose.runtime.mutableIntStateOf(0)
+        val dl = object : DownloaderV2 {
+            private val m = mutableStateMapOf<Task, Task.State>()
+            override fun getTaskStateMap(): SnapshotStateMap<Task, Task.State> = m
+            override fun cancel(task: Task) = true
+            override fun restart(task: Task) {}
+            override fun enqueue(task: Task) {}
+            override fun enqueue(task: Task, state: Task.State) {}
+            override fun remove(task: Task) = true
+        }
+        val vm = DownloadDialogViewModel(dl)
+        com.junkfood.seal.ui.page.nj.NjMotion.forcedReduced = true
+        rule.setContent {
+            val d = androidx.compose.ui.platform.LocalDensity.current
+            CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, scale.floatValue)) {
+                androidx.compose.runtime.key(key.intValue) {
+                    Frame(dark.value, Route.HOME) {
+                        NjHomePage(dialogViewModel = vm, onOpenDownloads = {}, bottomPadding = 100.dp, downloader = dl, initialText = link.value, hostDialogs = false)
+                    }
+                }
+            }
+        }
+        rule.mainClock.autoAdvance = false
+        for (l in listOf("", "https://www.youtube.com/watch?v=Kd8xYz")) for (fs in listOf(1f, 1.3f)) for (dk in listOf(false, true)) {
+            rule.runOnUiThread {
+                com.junkfood.seal.ui.page.nj.NjGreeting.forcedName = "نورس"
+                com.junkfood.seal.ui.page.nj.NjWeather.forced = njWx(if (dk) 3 else 61, "كوبلنز")
+                scale.floatValue = fs; dark.value = dk; link.value = l; key.intValue++
+            }
+            rule.mainClock.advanceTimeBy(1500)
+            save("fold_${if (l.isEmpty()) "empty" else "link"}_${(fs * 100).toInt()}_${if (dk) "dark" else "light"}")
+        }
+    }
 }

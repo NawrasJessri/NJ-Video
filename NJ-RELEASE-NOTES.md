@@ -1,3 +1,9 @@
+## NJ Video 4.12.0
+
+- **Weniger Scrollen auf der Startseite** (Entwurf „ب“ + Chips aus „أ“, vom Nutzer gewählt): `NjSkyCard(collapsed)` schrumpft mit Link zur schmalen Leiste (Foto, Gruß + Name, laufend/fehlgeschlagen, Wetter), Antippen öffnet sie; ohne Link unverändert. Karte wird nie höher.
+- Download-Karte: Zusatzwege als Chips in einer Reihe (`NjOptChip`: WhatsApp-fertig/Hören, vorher anhören, später, Seiten-Videos), Kopf nur noch bei Listen, engere Abstände; Überschrift über dem Link-Feld nur bei geteiltem Link; Daten-Hinweis einzeilig und kürzer.
+- Prüfung auf echter Handyhöhe 360×740 dp, Schrift 1,0 und 1,3: „تنزيل الآن“ und „التنزيلات“ ohne Scrollen sichtbar (Test `NjHome43ShotTest.fold412`).
+
 ## NJ Video 4.11.0
 
 - **Formate nach Wahl** (`NjDl411.kt` → `NjFormats`): Audio MP3/M4A/OPUS/FLAC/WAV, Video MP4/MKV/Original (Einstellungen → Download), angehängt in `NjSmartDl.addOptions`.

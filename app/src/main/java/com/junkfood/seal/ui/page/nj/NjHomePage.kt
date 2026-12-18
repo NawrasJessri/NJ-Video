@@ -30,6 +30,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -203,7 +204,7 @@ fun NjHomePage(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 18.dp)
                 .padding(top = 10.dp, bottom = bottomPadding + 12.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(if (urls.isEmpty()) 14.dp else 10.dp),
     ) {
         // 4.6.0 (Entwurf „أ · بطاقة السماء“): Begrüßung oben – Foto, Tageszeit-Himmel, kluge Chips
         NjSkyCard(
@@ -220,6 +221,8 @@ fun NjHomePage(
             },
             onOpenDownloads = onOpenDownloads,
             onOpenRoute = onOpenRoute,
+            // 4.12.0: mit Link wird der Himmel zur schmalen Leiste (Entwurf „ب“ des Nutzers)
+            collapsed = urls.isNotEmpty(),
         )
 
         // 3.4.0: Begrüßung + Anlass – seit 4.5.0 weiter unten (Signature Edition: Link einfügen zuerst)
@@ -248,13 +251,13 @@ fun NjHomePage(
         // Großes Link-Feld
         GlassCard(modifier = Modifier.fillMaxWidth()) {
             Column(
-                Modifier.padding(14.dp),
+                Modifier.padding(if (urls.isEmpty()) 12.dp else 10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                // 4.12.0: Überschrift nur noch bei geteiltem Link – das Feld selbst sagt „الصق رابطاً أو ابحث“
+                if (fromShare)
                 Text(
-                    stringResource(
-                        if (fromShare) R.string.nj_link_from_share else R.string.nj_paste_hint
-                    ),
+                    stringResource(R.string.nj_link_from_share),
                     color = c.inkSoft,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
@@ -285,7 +288,7 @@ fun NjHomePage(
                                 fontWeight = FontWeight.SemiBold,
                                 textDirection = if (urls.isEmpty() && text.isNotEmpty()) TextDirection.Content else TextDirection.Ltr,
                             ),
-                        maxLines = 3,
+                        maxLines = if (urls.isEmpty()) 3 else 2,
                         keyboardOptions =
                             KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Search),
                         keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { searchNow++ }),
@@ -460,15 +463,22 @@ fun NjHomePage(
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
                     .background(Brush.linearGradient(listOf(GlassPalette.Teal.copy(alpha = .20f), GlassPalette.Gold.copy(alpha = .12f))))
-                    .padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                    .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(smart.emoji, fontSize = 26.sp)
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(smart.title), color = c.ink, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
-                        Text(stringResource(smart.sub), color = c.inkSoft, fontSize = 11.5.sp)
-                    }
+                // 4.12.0: Kopf in einer Zeile (Titel – Hinweis), nur noch bei Listen – sonst sagt der Umschalter alles
+                if (smart == NjSmartLink.Playlist)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(smart.emoji, fontSize = 20.sp)
+                    val hTitle = stringResource(smart.title)
+                    val hSub = stringResource(smart.sub)
+                    Text(
+                        androidx.compose.ui.text.buildAnnotatedString {
+                            pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, color = c.ink)); append(hTitle); pop()
+                            pushStyle(androidx.compose.ui.text.SpanStyle(fontSize = 11.5.sp, color = c.inkSoft)); append("  –  $hSub"); pop()
+                        },
+                        modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    )
                 }
                 if (smart != NjSmartLink.Playlist)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -487,25 +497,47 @@ fun NjHomePage(
                             )
                         }
                     }
-                // 3.5.0: Voreinstellungen „Jahiz li-WhatsApp“ / „Lis-sayyara wal-istimaa“
+                // 4.12.0 (Entwurf „ب“ + Schalter aus „أ“): alle Zusatzwege als eine Reihe kleiner Chips
                 var preset by remember(audioPick) { mutableStateOf(false) }
+                var showPage by remember { mutableStateOf(false) }
+                val single = smart != NjSmartLink.Playlist && urls.size == 1
                 if (smart != NjSmartLink.Playlist)
-                    Text(
-                        (if (preset) "✓ " else "") + stringResource(if (audioPick) R.string.nj_preset_listen else R.string.nj_preset_whatsapp),
-                        color = if (preset) Color.White else c.ink,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp,
-                        modifier = Modifier.clip(RoundedCornerShape(14.dp))
-                            .background(if (preset) (if (audioPick) GlassPalette.Gold else Color(0xFF25A24A)) else c.chip)
-                            .clickable { preset = !preset }
-                            .padding(horizontal = 12.dp, vertical = 7.dp),
-                    )
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        NjOptChip(
+                            (if (preset) "✓ " else "") + stringResource(if (audioPick) R.string.nj_preset_listen else R.string.nj_preset_whatsapp),
+                            selected = preset, selColor = if (audioPick) GlassPalette.Gold else Color(0xFF25A24A),
+                        ) { preset = !preset }
+                        if (single) NjOptChip("▶ " + stringResource(R.string.nj_listen_first), textColor = Color(0xFFB07A10)) { njListen(context, urls.first(), "") }
+                        NjOptChip("⏰ " + stringResource(R.string.nj_later_btn)) { if (requireUrls() != null) showLater = true }
+                        if (single && NjPageVideos.offerFor(urls.first()))
+                            NjOptChip("🔎 " + stringResource(R.string.nj_page_videos)) { showPage = true }
+                    }
                 if (preset)
                     Text(stringResource(if (audioPick) R.string.nj_preset_listen_desc else R.string.nj_preset_whatsapp_desc), color = c.inkSoft, fontSize = 12.sp)
                 if (habit != null && habit == audioPick)
                     Text("🧠 " + stringResource(if (habit) R.string.nj_habit_audio else R.string.nj_habit_video), color = c.inkSoft, fontSize = 12.sp)
                 if (metered && !audioPick && smart != NjSmartLink.Playlist)
-                    Text("📶 " + stringResource(R.string.nj_net_mobile_hint, q.label), color = c.inkSoft, fontSize = 12.sp)
+                    Text("📶 " + stringResource(R.string.nj_net_mobile_hint, q.label), color = c.inkSoft, fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (showPage)
+                    NjPageVideosDialog(urls.first(), audioPick, onDismiss = { showPage = false }) { picked ->
+                        showPage = false
+                        guarded {
+                            if (audioPick) NjDownloads.enqueueAudio(downloader, picked)
+                            else NjDownloads.enqueueVideo(downloader, picked, q, subs, rememberQuality = false)
+                            ToastUtil.makeToast(context.getString(R.string.nj_added_to_queue))
+                            text = ""
+                            onOpenDownloads()
+                        }
+                    }
+                if (showLater)
+                    NjLaterDialog(onDismiss = { showLater = false }) { mode ->
+                        showLater = false
+                        val list = requireUrls() ?: return@NjLaterDialog
+                        NjLater.add(context, list, audioPick, NjQuality.last(), mode)
+                        ToastUtil.makeToast(context.getString(if (mode == NjLater.MODE_WIFI) R.string.nj_later_added_wifi else R.string.nj_later_added_night))
+                        text = ""
+                    }
+                // Zusammenfassung + „تغيير“ in einer Zeile
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("✔ $summary", color = c.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                     Text(
@@ -518,55 +550,9 @@ fun NjHomePage(
                                 sheetAudio = audioPick && smart != NjSmartLink.Playlist
                                 showQuality = true
                             }
-                        }.padding(horizontal = 8.dp, vertical = 6.dp),
+                        }.padding(horizontal = 8.dp, vertical = 4.dp),
                     )
                 }
-                // 3.5.0: alle Videos einer normalen Webseite
-                var showPage by remember { mutableStateOf(false) }
-                if (smart != NjSmartLink.Playlist && urls.size == 1 && NjPageVideos.offerFor(urls.first()))
-                    Text(
-                        "🔎 " + stringResource(R.string.nj_page_videos),
-                        color = GlassPalette.Teal,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp,
-                        modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { showPage = true }.padding(horizontal = 8.dp, vertical = 4.dp),
-                    )
-                if (showPage)
-                    NjPageVideosDialog(urls.first(), audioPick, onDismiss = { showPage = false }) { picked ->
-                        showPage = false
-                        guarded {
-                            if (audioPick) NjDownloads.enqueueAudio(downloader, picked)
-                            else NjDownloads.enqueueVideo(downloader, picked, q, subs, rememberQuality = false)
-                            ToastUtil.makeToast(context.getString(R.string.nj_added_to_queue))
-                            text = ""
-                            onOpenDownloads()
-                        }
-                    }
-                // 4.2.0: vor dem Laden anhören
-                if (smart != NjSmartLink.Playlist && urls.size == 1)
-                    Text(
-                        "▶ " + stringResource(R.string.nj_listen_first),
-                        color = GlassPalette.Gold,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp,
-                        modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { njListen(context, urls.first(), "") }.padding(horizontal = 8.dp, vertical = 4.dp),
-                    )
-                if (smart != NjSmartLink.Playlist)
-                    Text(
-                        "⏰ " + stringResource(R.string.nj_later_btn),
-                        color = GlassPalette.Teal,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp,
-                        modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { if (requireUrls() != null) showLater = true }.padding(horizontal = 8.dp, vertical = 4.dp),
-                    )
-                if (showLater)
-                    NjLaterDialog(onDismiss = { showLater = false }) { mode ->
-                        showLater = false
-                        val list = requireUrls() ?: return@NjLaterDialog
-                        NjLater.add(context, list, audioPick, NjQuality.last(), mode)
-                        ToastUtil.makeToast(context.getString(if (mode == NjLater.MODE_WIFI) R.string.nj_later_added_wifi else R.string.nj_later_added_night))
-                        text = ""
-                    }
                 GlassPrimaryButton(
                     "⬇  " + stringResource(R.string.nj_dl_now),
                     Modifier.fillMaxWidth(),
@@ -944,5 +930,28 @@ fun NjLaterDialog(onDismiss: () -> Unit, onPick: (String) -> Unit) {
         },
         confirmButton = {},
         dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/** 4.12.0: kleiner Options-Chip in der Download-Karte. */
+@Composable
+private fun NjOptChip(
+    text: String,
+    selected: Boolean = false,
+    selColor: Color = GlassPalette.Teal,
+    textColor: Color? = null,
+    onClick: () -> Unit,
+) {
+    val c = LocalGlassColors.current
+    Text(
+        text,
+        color = if (selected) Color.White else textColor ?: c.ink,
+        fontWeight = FontWeight.Bold,
+        fontSize = 12.5.sp,
+        maxLines = 2,
+        modifier = Modifier.clip(RoundedCornerShape(14.dp))
+            .background(if (selected) selColor else c.chip)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 11.dp, vertical = 6.dp),
     )
 }

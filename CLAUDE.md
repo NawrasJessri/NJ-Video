@@ -284,3 +284,6 @@
 - `NjDl411.kt`: `NjFormats` (Prefs `nj_audio_fmt`/`nj_video_box`), `NjRescueLadder` (Hook in `NjSmartDl.onFailure` vor dem Ausweichformat), `NjWaChat` (wa.me, Landesvorwahl aus SIM/Locale), Dialoge.
 - `NjStatusDiag` (NjStatusPage.kt, nur in Einstellungen → Über), `NjStatuses.statusDir` (BFS bis 5 Ebenen), Speichern mit Ausweichordner + MediaStore.
 - `NjSoundSwapSheet` (NjStudio.kt, `NjTool.Sound`), `NjProcessTextActivity` (NjWidget.kt), `NjLiveNotif` (NjExtras.kt, nur API 36+, keine eigene RemoteViews-Ansicht). Startseite ohne Abkürzungen (Wunsch). Test `Nj411Test`.
+
+## Seit 4.12.0
+- Weniger Scrollen (Wunsch des Nutzers, Entwurf „ب“ + Chips aus „أ“): `NjSkyCard(collapsed = urls.isNotEmpty())` → schmale Leiste, Antippen öffnet; Download-Optionen als `NjOptChip`-Reihe. Prüfen mit `NjHome43ShotTest.fold412` (360×740, Schrift 1,0/1,3) – „تنزيل الآن“ + „التنزيلات“ müssen ohne Scrollen sichtbar sein.
