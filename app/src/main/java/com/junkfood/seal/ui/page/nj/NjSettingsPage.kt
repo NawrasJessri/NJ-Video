@@ -222,28 +222,20 @@ fun NjSettingsPage(
                 if (e.route != null) onOpenRoute(e.route) else cat = e.section
             }
             if (query.isBlank()) {
-                val free = remember { NjStorage.gb(NjStorage.freeBytes()) }
-                val norm by NjSound.normalize.collectAsState()
-                val gapless by NjSound.gapless.collectAsState()
-                NjSetCard {
-                    NjCatRow(Icons.Outlined.Download, GlassTint.Blue, R.string.nj_cat_download,
-                        stringResource(if (wifiOnly) R.string.nj_sum_wifi else R.string.nj_sum_anynet) + if (autoFolders) " · " + stringResource(R.string.nj_sum_folders) else "") { cat = it }
-                    NjCatRow(Icons.Outlined.Headphones, GlassTint.Gold, R.string.nj_cat_sound,
-                        listOfNotNull(
-                            if (norm) stringResource(R.string.nj_sum_clear) else null,
-                            if (gapless) stringResource(R.string.nj_sum_gapless) else null,
-                        ).joinToString(" · ").ifEmpty { stringResource(R.string.nj_sum_default) }) { cat = it }
-                    NjCatRow(Icons.Outlined.Palette, GlassTint.Rose, R.string.nj_cat_look, languageLabel(currentLang) + " · " + themeLabel(darkValue)) { cat = it }
-                    NjCatRow(Icons.Outlined.Bolt, GlassTint.Teal, R.string.nj_cat_quick,
-                        stringResource(if (bubbleOn) R.string.nj_sum_bubble_on else R.string.nj_sum_quick)) { cat = it }
-                    // 4.13.0: alle 8 Bereiche in einer Karte (weniger Abstände)
-                    NjCatRow(Icons.Outlined.Lock, GlassTint.Violet, R.string.nj_cat_privacy,
-                        stringResource(if (lockOn) R.string.nj_sum_lock_on else R.string.nj_sum_lock_off) + if (kidsOn) " · " + stringResource(R.string.nj_kids_title) else "") { cat = it }
-                    NjCatRow(Icons.Outlined.Storage, GlassTint.Green, R.string.nj_cat_storage, stringResource(R.string.nj_sum_free, free)) { cat = it }
-                    NjCatRow(Icons.Outlined.SystemUpdate, GlassTint.Navy, R.string.nj_cat_updates,
-                        "v" + App.packageInfo.versionName + " · " + stringResource(if (release != null) R.string.nj_sum_update_avail else R.string.nj_sum_uptodate)) { cat = it }
-                    NjCatRow(Icons.Outlined.Info, GlassTint.Slate, R.string.nj_cat_about, stringResource(R.string.nj_sum_about)) { cat = it }
-                }
+                // 4.14.1: Bereiche als Glasleisten in zwei Spalten (wie الأدوات) – alles ohne Scrollen; Zustand steht auf der Bereichsseite
+                val open: (Int) -> Unit = { cat = it }
+                NjToolPills(
+                    listOf(
+                        NjSmartTile(Icons.Outlined.Download, GlassTint.Blue, R.string.nj_cat_download, R.string.nj_cat_download) { open(R.string.nj_cat_download) },
+                        NjSmartTile(Icons.Outlined.Headphones, GlassTint.Gold, R.string.nj_cat_sound, R.string.nj_cat_sound) { open(R.string.nj_cat_sound) },
+                        NjSmartTile(Icons.Outlined.Palette, GlassTint.Rose, R.string.nj_cat_look, R.string.nj_cat_look) { open(R.string.nj_cat_look) },
+                        NjSmartTile(Icons.Outlined.Bolt, GlassTint.Teal, R.string.nj_cat_quick, R.string.nj_cat_quick) { open(R.string.nj_cat_quick) },
+                        NjSmartTile(Icons.Outlined.Lock, GlassTint.Violet, R.string.nj_cat_privacy, R.string.nj_cat_privacy) { open(R.string.nj_cat_privacy) },
+                        NjSmartTile(Icons.Outlined.Storage, GlassTint.Green, R.string.nj_cat_storage, R.string.nj_cat_storage) { open(R.string.nj_cat_storage) },
+                        NjSmartTile(Icons.Outlined.SystemUpdate, GlassTint.Navy, R.string.nj_cat_updates, R.string.nj_cat_updates) { open(R.string.nj_cat_updates) },
+                        NjSmartTile(Icons.Outlined.Info, GlassTint.Slate, R.string.nj_cat_about, R.string.nj_cat_about) { open(R.string.nj_cat_about) },
+                    )
+                )
             }
         } else {
             NjCatHeader(cat) { cat = 0 }

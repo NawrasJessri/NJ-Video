@@ -426,16 +426,39 @@ class NjHome43ShotTest {
             val d = androidx.compose.ui.platform.LocalDensity.current
             CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, scale.floatValue)) {
                 androidx.compose.runtime.key(page.intValue) {
-                    if (page.intValue == 0) Frame(true, Route.NJ_TOOLS) { com.junkfood.seal.ui.page.nj.NjToolsPage(bottomPadding = 100.dp, onOpenRoute = {}) }
-                    else Frame(true, Route.NJ_LIBRARY) { com.junkfood.seal.ui.page.nj.NjLibraryPage(bottomPadding = 100.dp, onOpenPlayer = { _, _ -> }) }
+                    when (page.intValue) {
+                        0 -> Frame(true, Route.NJ_TOOLS) { com.junkfood.seal.ui.page.nj.NjToolsPage(bottomPadding = 100.dp, onOpenRoute = {}) }
+                        1 -> Frame(true, Route.NJ_LIBRARY) { com.junkfood.seal.ui.page.nj.NjLibraryPage(bottomPadding = 100.dp, onOpenPlayer = { _, _ -> }) }
+                        2 -> Frame(true, Route.NJ_SETTINGS) {
+                            androidx.compose.foundation.layout.Column(
+                                Modifier.fillMaxSize().padding(horizontal = 18.dp).padding(top = 34.dp),
+                                verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp),
+                            ) {
+                                com.junkfood.seal.ui.glass.GlassPageTitle(stringResource(R.string.nj_tab_settings))
+                                com.junkfood.seal.ui.page.nj.NjProfileCard(false) {}
+                                val g = com.junkfood.seal.ui.glass.GlassTint.Blue
+                                com.junkfood.seal.ui.page.nj.NjToolPills(listOf(R.string.nj_cat_download, R.string.nj_cat_sound, R.string.nj_cat_look, R.string.nj_cat_quick, R.string.nj_cat_privacy, R.string.nj_cat_storage, R.string.nj_cat_updates, R.string.nj_cat_about)
+                                    .map { com.junkfood.seal.ui.page.nj.NjSmartTile(Icons.Outlined.Info, g, it, it) {} })
+                            }
+                        }
+                        else -> Frame(true, Route.NJ_DOWNLOADS) { NjDownloadsPage(bottomPadding = 100.dp, onOpenHistory = {}, downloader = object : DownloaderV2 {
+                            private val m = mutableStateMapOf<Task, Task.State>()
+                            override fun getTaskStateMap(): SnapshotStateMap<Task, Task.State> = m
+                            override fun cancel(task: Task) = true
+                            override fun restart(task: Task) {}
+                            override fun enqueue(task: Task) {}
+                            override fun enqueue(task: Task, state: Task.State) {}
+                            override fun remove(task: Task) = true
+                        }) }
+                    }
                 }
             }
         }
         rule.mainClock.autoAdvance = false
-        for (pg in 0..1) for (f in listOf(1f, 1.15f, 1.3f)) {
+        for (pg in 0..3) for (f in listOf(1f, 1.15f, 1.3f)) {
             rule.runOnUiThread { page.intValue = pg; scale.floatValue = f }
             rule.mainClock.advanceTimeBy(1500)
-            save("p414_${if (pg == 0) "tools" else "music"}_${tag}_${(f * 100).toInt()}")
+            save("p414_${listOf("tools", "music", "settings", "files")[pg]}_${tag}_${(f * 100).toInt()}")
         }
     }
     @Test @Config(qualifiers = "ar-ldrtl-w360dp-h740dp-xxhdpi") fun p414a() = pages414("360")

@@ -1530,7 +1530,7 @@
     <string name="nj_qbar_status">Status</string>
     <string name="nj_qbar_set_title">Download buttons in notifications</string>
     <string name="nj_qbar_set_desc">Copy a link, pull down notifications and choose Video, Audio or Status – without opening the app</string>
-    <string name="nj_whats_new_body">• 🧰 Tools redesigned: glass bars in two columns with the icon beside the name – no gaps, no split words, far less scrolling\n• 🎵 My music more compact: smart lists equal in height and never cut off, playlists as slim bars\n• 📐 Every page adapts to your screen and text size</string>
+    <string name="nj_whats_new_body">• 📱 Every page nearly fits one screen: smaller icons and bars in Tools, Settings, My music and My files\n• ⚙️ The 8 settings sections as glass bars in two columns – like Tools\n• 🎵 Compact smart lists: icon and count in one line, name below</string>
     <string name="nj_tour_welcome_kicker">Welcome to</string>
     <string name="nj_tour_welcome_body">Download any video with one click – simple, fast and free.</string>
     <string name="nj_tour_by">Idea and development</string>

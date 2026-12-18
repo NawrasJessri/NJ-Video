@@ -1,3 +1,11 @@
+## NJ Video 4.14.1
+
+- **Ohne Scrollen** (Wunsch des Nutzers mit markiertem Foto: „Symbole verkleinern, damit alles passt“): `NjToolPills` kompakter (Symbol 32/28 dp, min. 48 dp hoch, Abstand 8 dp, bis 3 Zeilen), Werkzeuge ohne Unterzeile im Kopf, kleinere Abschnittstitel `NjPillTitle`.
+- **Einstellungen:** die 8 Bereiche als `NjToolPills` (2 Spalten) statt Liste; Zustandszeilen nur noch auf der Bereichsseite.
+- **قوائمي:** intelligente Listen kompakt (Symbol 24 dp + Anzahl in einer Zeile, Name 2 Zeilen, ohne Streckung), „Alle Audios“ 42 dp.
+- **ملفاتي:** Kacheln Verlauf/Favoriten/Papierkorb kleiner (Symbol 30 dp).
+- Prüfung `p414a/b` erweitert um Einstellungen und Dateien.
+
 ## NJ Video 4.14.0
 
 - **Werkzeuge als Glasleisten** (`NjToolPills`, Wunsch des Nutzers – Foto vom Gerät zeigte Löcher „3 + 2 / 3 + 1“ und viel Scrollen): zwei Spalten, Symbol neben dem Namen, bei ungerader Zahl die erste (wichtigste) Leiste über die ganze Breite mit Unterzeile; Schrift gemeinsam verkleinert, bis das längste Wort passt (Messung + Schätzung 0,66 em/Zeichen), Symbol 32 dp ab Schrift 1,15.

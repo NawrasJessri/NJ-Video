@@ -499,13 +499,14 @@ private fun NjErrorHint(err: NjError, onRetry: () -> Unit, url: String = "") {
 private fun NjFilesTile(icon: androidx.compose.ui.graphics.vector.ImageVector, tint: GlassTint, title: String, badge: String?, modifier: Modifier, onClick: () -> Unit) {
     val c = LocalGlassColors.current
     GlassCard(modifier, shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp), onClick = onClick) {
+        // 4.14.1: kompakter (Symbol 30 dp, weniger Innenabstand) – mehr Platz für die Downloads
         Column(
-            Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 10.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 7.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(5.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
             Box {
-                GlassIcon(icon, tint, size = 36.dp)
+                GlassIcon(icon, tint, size = 30.dp)
                 if (badge != null)
                     Text(
                         badge, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold,
@@ -513,7 +514,7 @@ private fun NjFilesTile(icon: androidx.compose.ui.graphics.vector.ImageVector, t
                             .background(Color(0xFFE0426B)).padding(horizontal = 5.dp, vertical = 1.dp),
                     )
             }
-            NjAutoText(title, c.ink, 13.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, minSize = 9.sp, fallbackLines = 2)
+            Text(title, color = c.ink, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, lineHeight = 16.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2)
         }
     }
 }

@@ -121,7 +121,7 @@ fun NjLibraryPage(bottomPadding: Dp, onOpenPlayer: (String, String) -> Unit) {
         item {
             GlassCard(Modifier.fillMaxWidth(), strong = true, onClick = { open = ALL_ID }) {
                 Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    ListTile(GlassTint.Gold, Icons.Outlined.LibraryMusic, 48)
+                    ListTile(GlassTint.Gold, Icons.Outlined.LibraryMusic, 42)
                     Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                         Text(stringResource(R.string.nj_music_all), color = c.ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(context.resources.getQuantityString(R.plurals.nj_music_count, all.size, all.size), color = c.inkSoft, fontSize = 13.sp)
@@ -151,11 +151,11 @@ fun NjLibraryPage(bottomPadding: Dp, onOpenPlayer: (String, String) -> Unit) {
                         GlassSectionTitle(stringResource(R.string.nj_smart_title), Modifier.weight(1f))
                         Text("✨ " + stringResource(R.string.nj_smart_sub), color = c.inkSoft, fontSize = 12.sp)
                     }
-                    Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         NjSmart.Kind.entries.forEach { k ->
                             val v by NjPlays.version.collectAsState()
                             val n by produceState(0, all, k, v) { value = withContext(Dispatchers.IO) { NjSmart.tracks(k, all).size } }
-                            SmartCard(k, n, Modifier.weight(1f).fillMaxHeight()) { open = k.id }
+                            SmartCard(k, n, Modifier.weight(1f)) { open = k.id }
                         }
                     }
                 }
@@ -501,20 +501,22 @@ private fun PlaylistPill(pl: NjPlaylist, modifier: Modifier, onClick: () -> Unit
 private fun SmartCard(k: NjSmart.Kind, count: Int, modifier: Modifier, onClick: () -> Unit) {
     val context = LocalContext.current
     val t = smartTint(k)
+    // 4.14.1 kompakt (Wunsch des Nutzers – Karten waren zu hoch): Symbol + Anzahl in einer Zeile, Name darunter (immer 2 Zeilen → gleich hoch)
     Column(
         modifier
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(18.dp))
             .background(Brush.linearGradient(listOf(t.c1, t.c2)))
             .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 10.dp),
+            .padding(horizontal = 9.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Box(Modifier.size(30.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(.22f)), contentAlignment = Alignment.Center) {
-            Icon(smartIcon(k), null, tint = Color.White, modifier = Modifier.size(18.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(24.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(.22f)), contentAlignment = Alignment.Center) {
+                Icon(smartIcon(k), null, tint = Color.White, modifier = Modifier.size(15.dp))
+            }
+            Spacer(Modifier.width(6.dp))
+            Text(context.resources.getQuantityString(R.plurals.nj_music_count, count, count), color = Color.White.copy(.9f), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        // 4.14.0: Zeilenhöhe großzügig (17 sp schnitt arabische Unterlängen ab: „لم تسمعها“), keine Mindestzeilen – Karten der Reihe sind gleich hoch
-        Text(stringResource(smartTitle(k)), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, maxLines = 2, lineHeight = 19.sp, modifier = Modifier.weight(1f, fill = false))
-        Spacer(Modifier.weight(1f))
-        Text(context.resources.getQuantityString(R.plurals.nj_music_count, count, count), color = Color.White.copy(.85f), fontSize = 11.5.sp, maxLines = 1)
+        Text(stringResource(smartTitle(k)), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 12.5.sp, lineHeight = 18.sp, minLines = 2, maxLines = 2)
     }
 }

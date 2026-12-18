@@ -111,18 +111,16 @@ fun NjToolsPage(bottomPadding: Dp, onOpenRoute: (String) -> Unit) {
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 18.dp)
             .padding(top = 10.dp, bottom = bottomPadding + 12.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         // 4.13.0 (weniger Scrollen): 4 Kacheln pro Reihe ohne Unterzeile, kompakter Kopf
-        Column(Modifier.padding(horizontal = 4.dp)) {
-            Text(stringResource(R.string.nj_tab_tools), color = c.ink, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
-            Text(stringResource(R.string.nj_tools_sub), color = c.inkSoft, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        NjHomeTitle(stringResource(R.string.nj_tools_save))
+        // 4.14.1: Kopf ohne Unterzeile, kleinere Abschnittstitel – alles auf einen Bildschirm (Wunsch des Nutzers)
+        Text(stringResource(R.string.nj_tab_tools), color = c.ink, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 4.dp))
+        NjPillTitle(stringResource(R.string.nj_tools_save))
         NjToolPills(save)
-        NjHomeTitle(stringResource(R.string.nj_tools_make))
+        NjPillTitle(stringResource(R.string.nj_tools_make))
         NjToolPills(make)
-        NjHomeTitle(stringResource(R.string.nj_tools_keep))
+        NjPillTitle(stringResource(R.string.nj_tools_keep))
         NjToolPills(keep)
     }
     if (studio) NjStudioPicker { studio = false }
@@ -192,18 +190,18 @@ fun NjTileGrid(tiles: List<NjSmartTile>, columns: Int = 3, onLongClick: (() -> U
  */
 @Composable
 fun NjToolPills(tiles: List<NjSmartTile>) {
-    val gap = 10.dp
+    val gap = 8.dp
     val density = androidx.compose.ui.platform.LocalDensity.current
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     val titles = tiles.map { stringResource(it.title) }
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
         // Kein Wort darf mitten im Wort brechen – längstes Wort messen, Schrift gemeinsam verkleinern (auf dem Gerät gemessen)
-        val icon = if (density.fontScale > 1.15f) 32.dp else 38.dp
-        val inner = (maxWidth - gap) / 2 - 20.dp - icon - 10.dp - 14.dp
+        val icon = if (density.fontScale > 1.15f) 28.dp else 32.dp
+        val inner = (maxWidth - gap) / 2 - 20.dp - icon - 8.dp - 14.dp
         val size = remember(titles, inner, density) {
             val avail = with(density) { inner.toPx() }
             val words = titles.flatMap { it.split(' ') }.filter { it.isNotBlank() }
-            var f = 14f
+            var f = 13.5f
             // gemessen + Sicherheitsschätzung (0,6 em je Zeichen) – falls die Messung arabischer Schrift zu klein ausfällt
             fun w(word: String, sz: Float) = maxOf(
                 measurer.measure(word, androidx.compose.ui.text.TextStyle(fontSize = sz.sp, fontWeight = FontWeight.ExtraBold), softWrap = false).size.width.toFloat(),
@@ -226,22 +224,28 @@ fun NjToolPills(tiles: List<NjSmartTile>) {
     }
 }
 
+/** Kleiner Abschnittstitel über einem Leisten-Raster. */
+@Composable
+fun NjPillTitle(text: String) {
+    Text(text, color = LocalGlassColors.current.ink, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 4.dp, vertical = 0.dp))
+}
+
 @Composable
 private fun NjToolPill(t: NjSmartTile, modifier: Modifier, size: Float, icon: Dp, wide: Boolean = false) {
     val c = LocalGlassColors.current
-    GlassCard(modifier.heightIn(min = 58.dp), shape = RoundedCornerShape(20.dp), onClick = t.onClick) {
+    GlassCard(modifier.heightIn(min = 48.dp), shape = RoundedCornerShape(18.dp), onClick = t.onClick) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 9.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             GlassIcon(t.icon, t.tint, size = icon)
-            Column(Modifier.weight(1f).padding(start = 10.dp)) {
+            Column(Modifier.weight(1f).padding(start = 8.dp)) {
                 Text(
                     stringResource(t.title), color = c.ink, fontSize = size.sp, fontWeight = FontWeight.ExtraBold,
-                    lineHeight = (size + 4f).sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    lineHeight = (size + 3.5f).sp, maxLines = 3, overflow = TextOverflow.Ellipsis,
                 )
                 if (wide)
-                    Text(stringResource(t.sub), color = c.inkSoft, fontSize = 12.sp, lineHeight = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(t.sub), color = c.inkSoft, fontSize = 11.5.sp, lineHeight = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
