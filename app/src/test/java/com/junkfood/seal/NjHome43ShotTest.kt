@@ -334,4 +334,85 @@ class NjHome43ShotTest {
             save("fold_${listOf("tools", "settings", "files")[pg]}_${(fs * 100).toInt()}")
         }
     }
+
+    /** Website-Handybilder (docs/assets/s_link|s_downloads|s_home*.jpg) im aktuellen Aussehen. */
+    private fun siteShots(lang: String, tall: Boolean) {
+        val base = DownloadUtil.DownloadPreferences.EMPTY
+        fun t(url: String, audio: Boolean, q: NjQuality = NjQuality.Q720) =
+            Task(url = url, preferences = base.copy(extractAudio = audio, videoResolution = q.code))
+        fun vs(title: String) = Task.ViewState(title = title, uploader = "YouTube")
+        val sampleMap = mapOf(
+            t("https://youtu.be/a", false) to Task.State(Task.DownloadState.Running(taskId = "a", progress = .65f, progressText = "4.2 MiB/s"), null, vs("Deutsch A2 – Trennbare Verben")),
+            t("https://youtu.be/b", true) to Task.State(Task.DownloadState.Canceled(Task.RestartableAction.Download, .3f), null, vs("Morgenrezitation")),
+            t("https://youtu.be/c", false, NjQuality.Q1080) to Task.State(Task.DownloadState.Completed("/x.mp4"), null, vs("Ausflug Koblenz")),
+        )
+        val list = object : DownloaderV2 {
+            private val m = mutableStateMapOf<Task, Task.State>().apply { putAll(sampleMap) }
+            override fun getTaskStateMap(): SnapshotStateMap<Task, Task.State> = m
+            override fun cancel(task: Task) = true
+            override fun restart(task: Task) {}
+            override fun enqueue(task: Task) {}
+            override fun enqueue(task: Task, state: Task.State) {}
+            override fun remove(task: Task) = true
+        }
+        val empty = object : DownloaderV2 {
+            private val m = mutableStateMapOf<Task, Task.State>()
+            override fun getTaskStateMap(): SnapshotStateMap<Task, Task.State> = m
+            override fun cancel(task: Task) = true
+            override fun restart(task: Task) {}
+            override fun enqueue(task: Task) {}
+            override fun enqueue(task: Task, state: Task.State) {}
+            override fun remove(task: Task) = true
+        }
+        val vm = DownloadDialogViewModel(empty)
+        val page = androidx.compose.runtime.mutableIntStateOf(if (tall) 2 else 0)
+        com.junkfood.seal.ui.page.nj.NjMotion.forcedReduced = true
+        com.junkfood.seal.ui.page.nj.NjGreeting.forcedName = if (lang == "ar") "نورس" else "Nawras"
+        com.junkfood.seal.ui.page.nj.NjWeather.forced = njWx(1, if (lang == "ar") "كوبلنز" else "Koblenz")
+        rule.setContent {
+            androidx.compose.runtime.key(page.intValue) {
+                when (page.intValue) {
+                    0 -> Frame(false, Route.HOME) {
+                        NjHomePage(dialogViewModel = vm, onOpenDownloads = {}, bottomPadding = 100.dp, downloader = empty, initialText = "https://www.youtube.com/watch?v=Kd8xYz", hostDialogs = false)
+                    }
+                    1 -> Frame(true, Route.NJ_DOWNLOADS) { NjDownloadsPage(bottomPadding = 100.dp, onOpenHistory = {}, downloader = list) }
+                    else -> Frame(true, Route.HOME) {
+                        NjHomePage(dialogViewModel = vm, onOpenDownloads = {}, bottomPadding = 100.dp, downloader = empty, initialText = "https://www.youtube.com/watch?v=Kd8xYz", hostDialogs = false)
+                    }
+                }
+            }
+        }
+        rule.mainClock.autoAdvance = false
+        val pages = if (tall) listOf(2 to "home") else listOf(0 to "link", 1 to "downloads")
+        for ((pg, name) in pages) {
+            rule.runOnUiThread { page.intValue = pg }
+            rule.mainClock.advanceTimeBy(1500)
+            save("site_${name}_$lang")
+        }
+    }
+
+    @Test @Config(qualifiers = "ar-ldrtl-w360dp-h774dp-xxhdpi") fun siteAr() = siteShots("ar", false)
+    @Test @Config(qualifiers = "de-w360dp-h774dp-xxhdpi") fun siteDe() = siteShots("de", false)
+    @Test @Config(qualifiers = "en-w360dp-h774dp-xxhdpi") fun siteEn() = siteShots("en", false)
+    @Test @Config(qualifiers = "ar-ldrtl-w360dp-h774dp-xxhdpi") fun siteHomeAr() = siteShots("ar", true)
+
+    /** 4.13.1: Werkzeuge wie auf dem Gerät des Nutzers (schmal, große Anzeige) – kein Umbruch mitten im Wort. */
+    private fun toolsAt(tag: String) {
+        val scale = androidx.compose.runtime.mutableFloatStateOf(1f)
+        com.junkfood.seal.ui.page.nj.NjMotion.forcedReduced = true
+        rule.setContent {
+            val d = androidx.compose.ui.platform.LocalDensity.current
+            CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, scale.floatValue)) {
+                Frame(true, Route.NJ_TOOLS) { com.junkfood.seal.ui.page.nj.NjToolsPage(bottomPadding = 100.dp, onOpenRoute = {}) }
+            }
+        }
+        rule.mainClock.autoAdvance = false
+        for (f in listOf(1f, 1.15f, 1.3f)) {
+            rule.runOnUiThread { scale.floatValue = f }
+            rule.mainClock.advanceTimeBy(1200)
+            save("tools4131_${tag}_${(f * 100).toInt()}")
+        }
+    }
+    @Test @Config(qualifiers = "ar-ldrtl-w360dp-h740dp-xxhdpi") fun tools4131a() = toolsAt("360")
+    @Test @Config(qualifiers = "ar-ldrtl-w320dp-h700dp-xxhdpi") fun tools4131b() = toolsAt("320")
 }

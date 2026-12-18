@@ -1530,7 +1530,7 @@
     <string name="nj_qbar_status">Status</string>
     <string name="nj_qbar_set_title">Download buttons in notifications</string>
     <string name="nj_qbar_set_desc">Copy a link, pull down notifications and choose Video, Audio or Status – without opening the app</string>
-    <string name="nj_whats_new_body">• 🧰 Tools: 4 tiles per row (3 with large text) – everything on one screen\n• ⚙️ Settings: update button inside the profile card, search behind the 🔍 next to the title, all sections in one card\n• 📁 My files: history, favorites and trash in one row – your downloads appear higher\n• ✅ Fix: tool names are never cut off silently any more</string>
+    <string name="nj_whats_new_body">• 🏠 Cleaner home: the Downloads section is gone – it has its own tab “My files”; running downloads show in the sky bar and floating capsule\n• 🧰 Tools: tiles per row adapt to your screen and text size – words are never split in the middle any more\n• 📐 All tiles in a row have the same height</string>
     <string name="nj_tour_welcome_kicker">Welcome to</string>
     <string name="nj_tour_welcome_body">Download any video with one click – simple, fast and free.</string>
     <string name="nj_tour_by">Idea and development</string>

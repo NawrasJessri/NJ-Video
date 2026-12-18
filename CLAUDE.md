@@ -199,6 +199,7 @@
   Fassung `--lang=en` ebenfalls (Bilder `shots/full_en/`). Texte in `TR` in full.html.
 - **Name in nicht-arabischen Fassungen (de/en/uk – Videos, Website, Designs) immer „Nawras Jessri“, nie Arabisch** (Wunsch des Nutzers). In video/widget/status/fbstory.html über `DE`-Wörterbuch, Website: `name2` in de/en leer.
   Deutsche/englische Screenshots: Tests mit `+en`-Varianten bzw. `NJ_SHOT_LANG=de|en ./gradlew … --tests "*NjMusicShotTest*" …` (Helfer `NjShotLang`, Präfix `de_`/`en_`).
+- **Name des Nutzers immer stilvoll und professionell nennen** (Wunsch, Dezember 2026): in jeder Vorstellung, jedem Dank, Abspann, „Über“, Website, Designs – „فكرة وتطوير · نورس جسري“ bzw. „Idea & development · Nawras Jessri“ / „Idee & Entwicklung · Nawras Jessri“, elegant gesetzt (eigene Zeile, ruhige Typografie, kein Beiwerk), nie vergessen.
 - **Kommunikation mit dem Nutzer ausschließlich auf Arabisch** (ausdrücklicher Wunsch, Dezember 2026).
 - Website seit 4.3.0 im dunklen Aurora-Design „أ“ mit Videokarte aus „ج“ (vom Nutzer gewählt): Hero mit 3 Handys (`assets/s_*.jpg`), Videokarte
   (`assets/NJ-Video-Guide-16x9.mp4` + `-9x16.mp4`, Poster `guide-poster.jpg` – Ausnahme von „mp4 nicht committen“, komprimiert crf 30), Bento-Karten, „Alle Funktionen“ zum Aufklappen.
@@ -289,3 +290,4 @@
 - Weniger Scrollen (Wunsch des Nutzers, Entwurf „ب“ + Chips aus „أ“): `NjSkyCard(collapsed = urls.isNotEmpty())` → schmale Leiste, Antippen öffnet; Download-Optionen als `NjOptChip`-Reihe. Prüfen mit `NjHome43ShotTest.fold412` (360×740, Schrift 1,0/1,3) – „تنزيل الآن“ + „التنزيلات“ müssen ohne Scrollen sichtbar sein.
 - 4.13.0: Gleiches Prinzip für Werkzeuge (4 Kacheln/Reihe, 3 bei großer Schrift, ohne Unterzeile), Einstellungen (Update in der Profilkarte, Suche hinter Lupe, eine Karte) und ملفاتي (Verlauf/Favoriten/Papierkorb in einer Reihe). Test `fold413`.
   Kachelnamen in schmalen Rastern mit normalem `Text(maxLines = 2)` – `NjAutoText` misst Arabisch unter Robolectric unzuverlässig (Namen wurden still abgeschnitten).
+- 4.13.1: Startseite ohne Downloads-Bereich (eigener Tab, Wunsch des Nutzers – nicht wieder einfügen). `NjTileGrid` misst die Namen auf dem Gerät (`rememberTextMeasurer`) und wählt Spalten nach Breite – auf echten Geräten mit großer Anzeigegröße brachen Wörter mitten im Wort. Website-Bilder: Test `NjHome43ShotTest.site*` → `docs/assets/s_*.jpg` (600×1290).

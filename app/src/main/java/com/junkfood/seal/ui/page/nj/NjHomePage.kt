@@ -652,11 +652,9 @@ fun NjHomePage(
                 .padding(horizontal = 12.dp, vertical = 4.dp),
         )
 
-        // 4.3.0 (Entwurf أ): Downloads – Fortschritt + zuletzt geladen
-        NjHomeTitle(stringResource(R.string.nj_tab_downloads), stringResource(R.string.nj_see_all), onOpenDownloads)
+        // 4.13.1: Bereich „التنزيلات“ auf Wunsch des Nutzers entfernt – eigener Tab ملفاتي/Downloads;
+        // laufende Downloads zeigen Himmelskarte (Chip) und schwebende Kapsel. Nicht wieder einfügen.
         NjStorageCard { onOpenRoute(com.junkfood.seal.ui.common.Route.NJ_CLEAN) }
-        NjLiveProgress(downloader, onOpenDownloads)
-        NjRecentStrip()
 
         // 4.10.1: Abkürzungen auf Wunsch des Nutzers entfernt – alle Werkzeuge im Tab „الأدوات“
 

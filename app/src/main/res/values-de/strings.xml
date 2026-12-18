@@ -1525,7 +1525,7 @@
     <string name="nj_qbar_status">Status</string>
     <string name="nj_qbar_set_title">Download-Knöpfe in der Benachrichtigung</string>
     <string name="nj_qbar_set_desc">Link kopieren, Benachrichtigungen herunterziehen und Video, Ton oder Status wählen – ohne die App zu öffnen</string>
-    <string name="nj_whats_new_body">• 🧰 Werkzeuge: 4 Kacheln pro Reihe (3 bei großer Schrift) – alles auf einem Bildschirm\n• ⚙️ Einstellungen: Update-Knopf in der Profilkarte, Suche hinter der 🔍 neben dem Titel, alle Bereiche in einer Karte\n• 📁 Meine Dateien: Verlauf, Favoriten und Papierkorb in einer Reihe – deine Downloads stehen weiter oben\n• ✅ Korrektur: Werkzeugnamen werden nicht mehr unbemerkt abgeschnitten</string>
+    <string name="nj_whats_new_body">• 🏠 Aufgeräumte Startseite: Der Bereich „Downloads“ ist entfernt – er hat seinen eigenen Tab „Meine Dateien“; laufende Downloads zeigen Himmelskarte und schwebende Kapsel\n• 🧰 Werkzeuge: Die Zahl der Kacheln pro Reihe passt sich Bildschirm und Schriftgröße an – Wörter werden nicht mehr mitten im Wort getrennt\n• 📐 Alle Kacheln einer Reihe sind gleich hoch</string>
     <string name="nj_tour_welcome_kicker">Willkommen bei</string>
     <string name="nj_tour_welcome_body">Lade jedes Video mit einem Klick – einfach, schnell und kostenlos.</string>
     <string name="nj_tour_by">Idee und Entwicklung</string>

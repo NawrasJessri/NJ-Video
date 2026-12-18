@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -103,8 +104,8 @@ fun NjToolsPage(bottomPadding: Dp, onOpenRoute: (String) -> Unit) {
             NjSmartTile(Icons.Outlined.CleaningServices, GlassTint.Green, R.string.nj_clean, R.string.nj_tools_clean_sub) { onOpenRoute(Route.NJ_CLEAN) },
             NjSmartTile(Icons.Outlined.Storage, GlassTint.Slate, R.string.nj_storage, R.string.nj_tools_storage_sub) { onOpenRoute(Route.NJ_STORAGE) },
         )
-    // 4.13.0: 4 Kacheln pro Reihe; bei großer Schrift 3 (sonst brechen Wörter mitten im Wort um)
-    val cols = if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.15f) 3 else 4
+    // 4.13.1: höchstens 4 pro Reihe – NjTileGrid wählt nach der echten Breite weniger
+    val cols = 4
     Column(
         Modifier.fillMaxSize()
             .statusBarsPadding()
@@ -129,37 +130,57 @@ fun NjToolsPage(bottomPadding: Dp, onOpenRoute: (String) -> Unit) {
     if (waChat) NjWaChatDialog { waChat = false }
 }
 
-/** Kacheln im Raster (Standard 3 pro Reihe) – gemeinsam für Startseite und Werkzeuge. */
+/** Kacheln im Raster (Standard 3 pro Reihe) – gemeinsam für Startseite und Werkzeuge.
+ *  4.13.1: Spaltenzahl richtet sich nach der echten Breite (Anzeigegröße/Schrift des Geräts),
+ *  Namen werden gemessen und verkleinert, damit kein Wort mitten im Wort umbricht („موسيقا/ي“),
+ *  alle Kacheln einer Reihe sind gleich hoch. */
 @Composable
 fun NjTileGrid(tiles: List<NjSmartTile>, columns: Int = 3, onLongClick: (() -> Unit)? = null, showSub: Boolean = columns <= 3) {
     val c = LocalGlassColors.current
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        tiles.chunked(columns).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                row.forEach { t ->
-                    GlassCard(Modifier.weight(1f), shape = RoundedCornerShape(22.dp), onClick = t.onClick, onLongClick = onLongClick) {
-                        Column(
-                            Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = if (showSub) 12.dp else 10.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            GlassIcon(t.icon, t.tint, size = if (showSub) 42.dp else 36.dp)
-                            // 4.6.0: Schrift passt sich an, statt den Namen abzuschneiden („الاستو…“)
-                            // 4.13.0: Name darf zwei Zeilen haben (normaler Umbruch) – nie still abgeschnitten („قصص“ statt „قصص إنستغرام“)
-                            if (showSub) NjAutoText(stringResource(t.title), c.ink, 13.sp, textAlign = TextAlign.Center, minSize = 8.sp, fallbackLines = 2)
-                            else Text(
-                                stringResource(t.title), color = c.ink, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 14.sp,
-                                textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                            )
-                            if (showSub)
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val titles = tiles.map { stringResource(it.title) }
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val gap = 10.dp
+        val minTile = (if (showSub) 96.dp else 70.dp) * density.fontScale.coerceAtLeast(1f)
+        val cols = ((maxWidth + gap) / (minTile + gap)).toInt().coerceIn(2, columns.coerceAtLeast(2))
+        val inner = (maxWidth - gap * (cols - 1)) / cols - 12.dp
+        val base = if (showSub) 13f else 12f
+        // Längstes Wort aller Namen muss in eine Zeile passen – gemeinsame Größe für ein ruhiges Raster
+        val size = remember(titles, inner, cols, density) {
+            val avail = with(density) { inner.toPx() }
+            var s = base
+            val words = titles.flatMap { it.split(' ') }.filter { it.isNotBlank() }
+            while (s > 9f && words.any {
+                    measurer.measure(it, androidx.compose.ui.text.TextStyle(fontSize = s.sp, fontWeight = FontWeight.ExtraBold), softWrap = false).size.width > avail
+                }) s -= 0.5f
+            s
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+            tiles.chunked(cols).forEach { row ->
+                Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                    row.forEach { t ->
+                        GlassCard(Modifier.weight(1f).fillMaxHeight(), shape = RoundedCornerShape(22.dp), onClick = t.onClick, onLongClick = onLongClick) {
+                            Column(
+                                Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = if (showSub) 12.dp else 10.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                GlassIcon(t.icon, t.tint, size = if (showSub) 42.dp else 36.dp)
                                 Text(
-                                    stringResource(t.sub), color = c.inkSoft, fontSize = 10.5.sp, lineHeight = 13.sp,
-                                    textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                                    stringResource(t.title), color = c.ink, fontSize = size.sp, fontWeight = FontWeight.ExtraBold,
+                                    lineHeight = (size + 2.5f).sp, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
                                 )
+                                if (showSub)
+                                    Text(
+                                        stringResource(t.sub), color = c.inkSoft, fontSize = 10.5.sp, lineHeight = 13.sp,
+                                        textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                                    )
+                            }
                         }
                     }
+                    repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
                 }
-                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }

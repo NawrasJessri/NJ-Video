@@ -1,3 +1,9 @@
+## NJ Video 4.13.1
+
+- **Startseite ohne Bereich „التنزيلات“** (Wunsch des Nutzers – hat eigenen Tab ملفاتي): Titel, `NjLiveProgress` und `NjRecentStrip` entfernt; laufende Downloads zeigen Himmelskarte (Chip) und schwebende Kapsel. Speicher-Warnkarte bleibt.
+- **Werkzeuge auf dem Gerät des Nutzers** (Wörter wurden mitten im Wort getrennt: „موسيقا/ي“, „الاستودي/و“): `NjTileGrid` wählt die Spaltenzahl nach der echten Breite (`BoxWithConstraints`, min. 70 dp × Schriftfaktor, höchstens 4), misst das längste Wort aller Namen mit `rememberTextMeasurer` und verkleinert die Schrift gemeinsam (bis 9 sp), Kacheln einer Reihe gleich hoch (`IntrinsicSize.Min`).
+- Website: neue Handybilder (`s_link*`, `s_downloads*`, `s_home`) im aktuellen Aussehen (Test `NjHome43ShotTest.site*`). Prüfung `tools4131a/b` (360/320 dp, Schrift 1,0/1,15/1,3).
+
 ## NJ Video 4.13.0
 
 - **Weniger Scrollen auch in Werkzeuge, Einstellungen und ملفاتي** (Wunsch des Nutzers, gleiche Idee wie 4.12.0):

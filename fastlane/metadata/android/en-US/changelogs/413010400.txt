@@ -1,0 +1,3 @@
+• Home without the Downloads section (own tab)
+• Tools adapt to screen and text size – no split words
+• Equal-height tiles
