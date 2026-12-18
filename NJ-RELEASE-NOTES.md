@@ -1,3 +1,12 @@
+## NJ Video 4.13.0
+
+- **Weniger Scrollen auch in Werkzeuge, Einstellungen und ملفاتي** (Wunsch des Nutzers, gleiche Idee wie 4.12.0):
+  - Werkzeuge: `NjTileGrid(showSub = false)`, 4 Kacheln pro Reihe (3 ab Schrift 1,15), Namen mit normalem Zweizeilen-Umbruch, kompakter Kopf; Kachelname „محادثة واتساب“ (`nj_wachat_tile`).
+  - Einstellungen: Update-Knopf in `NjProfileCard(onUpdate)` statt eigener Karte, Suche hinter der Lupe neben dem Titel, alle 8 Bereiche in einer Karte, Zeilen einzeilig/kompakter.
+  - ملفاتي: Verlauf · Favoriten · Papierkorb (mit Zahl) als eine Reihe `NjFilesTile`, kleinere Leer-Karte.
+- **Korrektur `NjAutoText`:** prüft jetzt, ob die letzte sichtbare Zeile das Textende erreicht (mit `maxLines` blieb `lineCount` ≤ 1 → Text wurde still abgeschnitten, z. B. „قصص“ statt „قصص إنستغرام“).
+- Prüfung `NjHome43ShotTest.fold413` (360×740, Schrift 1,0/1,3).
+
 ## NJ Video 4.12.0
 
 - **Weniger Scrollen auf der Startseite** (Entwurf „ب“ + Chips aus „أ“, vom Nutzer gewählt): `NjSkyCard(collapsed)` schrumpft mit Link zur schmalen Leiste (Foto, Gruß + Name, laufend/fehlgeschlagen, Wetter), Antippen öffnet sie; ohne Link unverändert. Karte wird nie höher.

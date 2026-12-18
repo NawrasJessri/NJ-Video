@@ -130,58 +130,15 @@ fun NjDownloadsPage(
                     }
             }
         }
+        // 4.13.0 (weniger Scrollen): Verlauf · Favoriten · Papierkorb als eine Reihe kompakter Kacheln
         item {
-            GlassCard(Modifier.fillMaxWidth(), onClick = onOpenHistory) {
-                Row(
-                    Modifier.padding(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    GlassIcon(Icons.Outlined.History, GlassTint.Navy, size = 40.dp)
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            stringResource(R.string.nj_history),
-                            color = c.ink,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        Text(
-                            stringResource(R.string.nj_history_desc),
-                            color = c.inkSoft,
-                            fontSize = 12.5.sp,
-                        )
-                    }
-                }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                NjFilesTile(Icons.Outlined.History, GlassTint.Navy, stringResource(R.string.nj_history), null, Modifier.weight(1f), onOpenHistory)
+                NjFilesTile(Icons.Outlined.Star, GlassTint.Gold, stringResource(R.string.nj_tab_favorites), null, Modifier.weight(1f), onOpenFavorites)
+                if (trashCount > 0)
+                    NjFilesTile(Icons.Outlined.DeleteOutline, GlassTint.Rose, stringResource(R.string.nj_trash), "$trashCount", Modifier.weight(1f), onOpenTrash)
             }
         }
-        item {
-            GlassCard(Modifier.fillMaxWidth(), onClick = onOpenFavorites) {
-                Row(
-                    Modifier.padding(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    GlassIcon(Icons.Outlined.Star, GlassTint.Gold, size = 40.dp)
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.nj_tab_favorites), color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                        Text(stringResource(R.string.nj_favorites_desc), color = c.inkSoft, fontSize = 12.5.sp)
-                    }
-                }
-            }
-        }
-        // 4.9.0: Papierkorb (nur wenn etwas darin liegt)
-        if (trashCount > 0)
-            item {
-                GlassCard(Modifier.fillMaxWidth(), onClick = onOpenTrash) {
-                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        GlassIcon(Icons.Outlined.DeleteOutline, GlassTint.Rose, size = 40.dp)
-                        Column(Modifier.weight(1f)) {
-                            Text(stringResource(R.string.nj_trash), color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                            Text(stringResource(R.string.nj_trash_count, trashCount, NjTrash.DAYS), color = c.inkSoft, fontSize = 12.5.sp)
-                        }
-                    }
-                }
-            }
         // 4.9.0: ein Fenster für alle Fehler
         val failedN = tasks.count { it.second.downloadState is DownloadState.Error }
         if (failedN >= 2)
@@ -223,11 +180,11 @@ fun NjDownloadsPage(
             item {
                 GlassCard(Modifier.fillMaxWidth()) {
                     Column(
-                        Modifier.fillMaxWidth().padding(28.dp),
+                        Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        GlassIcon(Icons.Rounded.Download, GlassTint.Blue, size = 62.dp)
+                        GlassIcon(Icons.Rounded.Download, GlassTint.Blue, size = 48.dp)
                         Text(
                             stringResource(R.string.nj_downloads_empty),
                             color = c.ink,
@@ -534,5 +491,29 @@ private fun NjErrorHint(err: NjError, onRetry: () -> Unit, url: String = "") {
                     }
                 }.padding(vertical = 4.dp, horizontal = 2.dp),
             )
+    }
+}
+
+/** 4.13.0: kompakte Kachel (Symbol, Name, optional Zahl) für „ملفاتي“. */
+@Composable
+private fun NjFilesTile(icon: androidx.compose.ui.graphics.vector.ImageVector, tint: GlassTint, title: String, badge: String?, modifier: Modifier, onClick: () -> Unit) {
+    val c = LocalGlassColors.current
+    GlassCard(modifier, shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp), onClick = onClick) {
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            Box {
+                GlassIcon(icon, tint, size = 36.dp)
+                if (badge != null)
+                    Text(
+                        badge, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold,
+                        modifier = Modifier.align(Alignment.TopEnd).clip(androidx.compose.foundation.shape.CircleShape)
+                            .background(Color(0xFFE0426B)).padding(horizontal = 5.dp, vertical = 1.dp),
+                    )
+            }
+            NjAutoText(title, c.ink, 13.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, minSize = 9.sp, fallbackLines = 2)
+        }
     }
 }

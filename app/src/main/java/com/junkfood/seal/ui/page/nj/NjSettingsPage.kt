@@ -194,33 +194,37 @@ fun NjSettingsPage(
                 .verticalScroll(scroll)
                 .padding(horizontal = 18.dp)
                 .padding(top = 10.dp, bottom = bottomPadding + 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(if (cat == 0) 10.dp else 12.dp),
     ) {
         if (cat == 0) {
-            GlassPageTitle(stringResource(R.string.nj_tab_settings))
+            // 4.13.0: Suche als Lupe neben dem Titel – das Feld erscheint erst nach Antippen (weniger Scrollen)
+            var searchOpen by remember { mutableStateOf(false) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                GlassPageTitle(stringResource(R.string.nj_tab_settings), Modifier.weight(1f))
+                androidx.compose.material3.IconButton(onClick = { searchOpen = !searchOpen; if (!searchOpen) query = "" }) {
+                    androidx.compose.material3.Icon(
+                        if (searchOpen) Icons.Outlined.Close else Icons.Outlined.Search,
+                        stringResource(R.string.nj_settings_search), tint = LocalGlassColors.current.ink,
+                    )
+                }
+            }
             // 4.3.0 (Entwurf أ): Profilkarte, Suche, 8 Bereiche mit Zustandszeile
-            NjProfileCard(release != null)
+            // 4.13.0: Update-Suche steckt jetzt in der Profilkarte (ein Tipp; vorgeladen → direkt installieren)
+            val readyRel by NjUpdate.ready.collectAsState()
+            NjProfileCard(release != null, readyToInstall = readyRel != null) {
+                if (readyRel != null) NjUpdate.install(context)
+                else njCheckForUpdate(context, scope)
+            }
+            if (searchOpen || query.isNotEmpty())
             NjSettingsSearch(query, { query = it }) { e ->
                 query = ""
+                searchOpen = false
                 if (e.route != null) onOpenRoute(e.route) else cat = e.section
             }
             if (query.isBlank()) {
                 val free = remember { NjStorage.gb(NjStorage.freeBytes()) }
                 val norm by NjSound.normalize.collectAsState()
                 val gapless by NjSound.gapless.collectAsState()
-                // 4.9.0: Update-Suche ganz oben – ein Tipp, ist eine neue Version vorgeladen, direkt installieren
-                val readyRel by NjUpdate.ready.collectAsState()
-                NjSetCard {
-                    GlassRow(
-                        icon = Icons.Outlined.SystemUpdate,
-                        tint = GlassTint.Gold,
-                        title = stringResource(if (readyRel != null) R.string.nj_upd_install_now else R.string.nj_upd_check),
-                        subtitle = "v" + App.packageInfo.versionName + " · " + stringResource(if (release != null) R.string.nj_sum_update_avail else R.string.nj_sum_uptodate),
-                    ) {
-                        if (readyRel != null) NjUpdate.install(context)
-                        else njCheckForUpdate(context, scope)
-                    }
-                }
                 NjSetCard {
                     NjCatRow(Icons.Outlined.Download, GlassTint.Blue, R.string.nj_cat_download,
                         stringResource(if (wifiOnly) R.string.nj_sum_wifi else R.string.nj_sum_anynet) + if (autoFolders) " · " + stringResource(R.string.nj_sum_folders) else "") { cat = it }
@@ -232,8 +236,7 @@ fun NjSettingsPage(
                     NjCatRow(Icons.Outlined.Palette, GlassTint.Rose, R.string.nj_cat_look, languageLabel(currentLang) + " · " + themeLabel(darkValue)) { cat = it }
                     NjCatRow(Icons.Outlined.Bolt, GlassTint.Teal, R.string.nj_cat_quick,
                         stringResource(if (bubbleOn) R.string.nj_sum_bubble_on else R.string.nj_sum_quick)) { cat = it }
-                }
-                NjSetCard {
+                    // 4.13.0: alle 8 Bereiche in einer Karte (weniger Abstände)
                     NjCatRow(Icons.Outlined.Lock, GlassTint.Violet, R.string.nj_cat_privacy,
                         stringResource(if (lockOn) R.string.nj_sum_lock_on else R.string.nj_sum_lock_off) + if (kidsOn) " · " + stringResource(R.string.nj_kids_title) else "") { cat = it }
                     NjCatRow(Icons.Outlined.Storage, GlassTint.Green, R.string.nj_cat_storage, stringResource(R.string.nj_sum_free, free)) { cat = it }

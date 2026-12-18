@@ -1,0 +1,4 @@
+• Werkzeuge auf einem Bildschirm (4 Kacheln pro Reihe)
+• Kürzere Einstellungen: Update in der Profilkarte, Suche hinter 🔍
+• Meine Dateien: Verlauf, Favoriten, Papierkorb in einer Reihe
+• Abgeschnittene Werkzeugnamen behoben

@@ -287,3 +287,5 @@
 
 ## Seit 4.12.0
 - Weniger Scrollen (Wunsch des Nutzers, Entwurf „ب“ + Chips aus „أ“): `NjSkyCard(collapsed = urls.isNotEmpty())` → schmale Leiste, Antippen öffnet; Download-Optionen als `NjOptChip`-Reihe. Prüfen mit `NjHome43ShotTest.fold412` (360×740, Schrift 1,0/1,3) – „تنزيل الآن“ + „التنزيلات“ müssen ohne Scrollen sichtbar sein.
+- 4.13.0: Gleiches Prinzip für Werkzeuge (4 Kacheln/Reihe, 3 bei großer Schrift, ohne Unterzeile), Einstellungen (Update in der Profilkarte, Suche hinter Lupe, eine Karte) und ملفاتي (Verlauf/Favoriten/Papierkorb in einer Reihe). Test `fold413`.
+  Kachelnamen in schmalen Rastern mit normalem `Text(maxLines = 2)` – `NjAutoText` misst Arabisch unter Robolectric unzuverlässig (Namen wurden still abgeschnitten).

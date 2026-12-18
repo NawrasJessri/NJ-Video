@@ -148,7 +148,7 @@ class NjHome43ShotTest {
                             verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
                         ) {
                             com.junkfood.seal.ui.glass.GlassPageTitle(stringResource(R.string.nj_tab_settings))
-                            com.junkfood.seal.ui.page.nj.NjProfileCard(false)
+                            com.junkfood.seal.ui.page.nj.NjProfileCard(false) {}
                             com.junkfood.seal.ui.page.nj.NjSettingsSearch("", {}) {}
                             val nav: (Int) -> Unit = {}
                             com.junkfood.seal.ui.page.nj.NjSetCard {
@@ -274,6 +274,64 @@ class NjHome43ShotTest {
             }
             rule.mainClock.advanceTimeBy(1500)
             save("fold_${if (l.isEmpty()) "empty" else "link"}_${(fs * 100).toInt()}_${if (dk) "dark" else "light"}")
+        }
+    }
+
+    /** 4.13.0: Werkzeuge, Einstellungen, ملفاتي auf echter Handyhöhe (360×740), Schrift 1,0/1,3. */
+    @Test @Config(qualifiers = "ar-ldrtl-w360dp-h740dp-xxhdpi")
+    fun fold413() {
+        val scale = androidx.compose.runtime.mutableFloatStateOf(1f)
+        val dark = androidx.compose.runtime.mutableStateOf(false)
+        val page = androidx.compose.runtime.mutableIntStateOf(0)
+        val key = androidx.compose.runtime.mutableIntStateOf(0)
+        val dl = object : DownloaderV2 {
+            private val m = mutableStateMapOf<Task, Task.State>()
+            override fun getTaskStateMap(): SnapshotStateMap<Task, Task.State> = m
+            override fun cancel(task: Task) = true
+            override fun restart(task: Task) {}
+            override fun enqueue(task: Task) {}
+            override fun enqueue(task: Task, state: Task.State) {}
+            override fun remove(task: Task) = true
+        }
+        com.junkfood.seal.ui.page.nj.NjMotion.forcedReduced = true
+        rule.setContent {
+            val d = androidx.compose.ui.platform.LocalDensity.current
+            CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, scale.floatValue)) {
+                androidx.compose.runtime.key(key.intValue) {
+                    when (page.intValue) {
+                        0 -> Frame(dark.value, Route.NJ_TOOLS) { com.junkfood.seal.ui.page.nj.NjToolsPage(bottomPadding = 100.dp, onOpenRoute = {}) }
+                        1 -> Frame(dark.value, Route.NJ_SETTINGS) {
+                            androidx.compose.foundation.layout.Column(
+                                Modifier.fillMaxSize().padding(horizontal = 18.dp).padding(top = 34.dp),
+                                verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp),
+                            ) {
+                                com.junkfood.seal.ui.glass.GlassPageTitle(stringResource(R.string.nj_tab_settings))
+                                com.junkfood.seal.ui.page.nj.NjProfileCard(false) {}
+                                val nav: (Int) -> Unit = {}
+                                com.junkfood.seal.ui.page.nj.NjSetCard {
+                                    com.junkfood.seal.ui.page.nj.NjCatRow(Icons.Outlined.Download, com.junkfood.seal.ui.glass.GlassTint.Blue, R.string.nj_cat_download, stringResource(R.string.nj_sum_wifi) + " · " + stringResource(R.string.nj_sum_folders), nav)
+                                    com.junkfood.seal.ui.page.nj.NjCatRow(Icons.Outlined.Headphones, com.junkfood.seal.ui.glass.GlassTint.Gold, R.string.nj_cat_sound, stringResource(R.string.nj_sum_clear) + " · " + stringResource(R.string.nj_sum_gapless), nav)
+                                    com.junkfood.seal.ui.page.nj.NjCatRow(Icons.Outlined.Palette, com.junkfood.seal.ui.glass.GlassTint.Rose, R.string.nj_cat_look, "العربية · " + stringResource(R.string.follow_system), nav)
+                                    com.junkfood.seal.ui.page.nj.NjCatRow(Icons.Outlined.Bolt, com.junkfood.seal.ui.glass.GlassTint.Teal, R.string.nj_cat_quick, stringResource(R.string.nj_sum_quick), nav)
+                                    com.junkfood.seal.ui.page.nj.NjCatRow(Icons.Outlined.Lock, com.junkfood.seal.ui.glass.GlassTint.Violet, R.string.nj_cat_privacy, stringResource(R.string.nj_sum_lock_on), nav)
+                                    com.junkfood.seal.ui.page.nj.NjCatRow(Icons.Outlined.Storage, com.junkfood.seal.ui.glass.GlassTint.Green, R.string.nj_cat_storage, stringResource(R.string.nj_sum_free, "12.4"), nav)
+                                    com.junkfood.seal.ui.page.nj.NjCatRow(Icons.Outlined.SystemUpdate, com.junkfood.seal.ui.glass.GlassTint.Navy, R.string.nj_cat_updates, "v4.13.0 · " + stringResource(R.string.nj_sum_uptodate), nav)
+                                    com.junkfood.seal.ui.page.nj.NjCatRow(Icons.Outlined.Info, com.junkfood.seal.ui.glass.GlassTint.Slate, R.string.nj_cat_about, stringResource(R.string.nj_sum_about), nav)
+                                }
+                            }
+                        }
+                        else -> Frame(dark.value, Route.NJ_DOWNLOADS) {
+                            NjDownloadsPage(bottomPadding = 100.dp, onOpenHistory = {}, downloader = dl)
+                        }
+                    }
+                }
+            }
+        }
+        rule.mainClock.autoAdvance = false
+        for (pg in 0..2) for (fs in listOf(1f, 1.3f)) {
+            rule.runOnUiThread { page.intValue = pg; scale.floatValue = fs; dark.value = fs > 1.1f; key.intValue++ }
+            rule.mainClock.advanceTimeBy(1500)
+            save("fold_${listOf("tools", "settings", "files")[pg]}_${(fs * 100).toInt()}")
         }
     }
 }

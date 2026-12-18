@@ -1,5 +1,8 @@
 package com.junkfood.seal.ui.page.nj
 
+import androidx.compose.foundation.background
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -50,7 +53,7 @@ import com.junkfood.seal.ui.glass.LocalGlassColors
 /** Glaskarte als Gruppe für Zeilen. */
 @Composable
 fun NjSetCard(content: @Composable ColumnScope.() -> Unit) {
-    GlassCard(Modifier.fillMaxWidth()) { Column(Modifier.padding(6.dp), content = content) }
+    GlassCard(Modifier.fillMaxWidth()) { Column(Modifier.padding(4.dp), content = content) }
 }
 
 /** Zeile eines Bereichs: farbiges Glas-Symbol, Titel, aktueller Zustand, Pfeil. */
@@ -58,14 +61,14 @@ fun NjSetCard(content: @Composable ColumnScope.() -> Unit) {
 fun NjCatRow(icon: ImageVector, tint: GlassTint, title: Int, summary: String, onOpen: (Int) -> Unit) {
     val c = LocalGlassColors.current
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable { onOpen(title) }.padding(horizontal = 10.dp, vertical = 9.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable { onOpen(title) }.padding(horizontal = 10.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        GlassIcon(icon, tint, size = 40.dp)
+        GlassIcon(icon, tint, size = 36.dp)
         Column(Modifier.weight(1f)) {
-            Text(stringResource(title), color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-            Text(summary, color = c.inkSoft, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis, lineHeight = 16.sp)
+            Text(stringResource(title), color = c.ink, fontSize = 15.5.sp, fontWeight = FontWeight.Bold)
+            Text(summary, color = c.inkSoft, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, lineHeight = 15.sp)
         }
         Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = c.inkSoft)
     }
@@ -83,22 +86,32 @@ fun NjCatHeader(title: Int, onBack: () -> Unit) {
 
 /** Profilkarte: Foto, eigener Name (änderbar), Version und Update-Zustand. */
 @Composable
-fun NjProfileCard(updateAvailable: Boolean) {
+fun NjProfileCard(updateAvailable: Boolean, readyToInstall: Boolean = false, onUpdate: (() -> Unit)? = null) {
     val c = LocalGlassColors.current
     var name by remember { mutableStateOf(NjGreeting.name()) }
     var ask by remember { mutableStateOf(false) }
+    // 4.13.0: Update-Knopf in der Profilkarte (früher eigene Karte darunter) – weniger Scrollen
     GlassCard(Modifier.fillMaxWidth(), onClick = { ask = true }) {
-        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            NjAvatar(size = 56.dp, modifier = Modifier.border(2.dp, GlassPalette.Gold, CircleShape))
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            NjAvatar(size = 44.dp, modifier = Modifier.border(2.dp, GlassPalette.Gold, CircleShape))
             Column(Modifier.weight(1f)) {
-                Text(name.ifEmpty { stringResource(R.string.app_name) }, color = c.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("✏️ " + name.ifEmpty { stringResource(R.string.app_name) }, color = c.ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     "v" + runCatching { App.packageInfo.versionName }.getOrDefault("") + " · " +
                         stringResource(if (updateAvailable) R.string.nj_sum_update_avail else R.string.nj_sum_uptodate),
                     color = if (updateAvailable) GlassPalette.Gold else c.inkSoft, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold,
                 )
             }
-            Text("✏️ " + stringResource(R.string.nj_edit_name), color = GlassPalette.Teal, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            if (onUpdate != null)
+                Text(
+                    "🔄 " + stringResource(if (readyToInstall) R.string.nj_upd_install_now else R.string.nj_upd_check_short),
+                    color = if (updateAvailable || readyToInstall) Color(0xFF13284A) else GlassPalette.Teal,
+                    fontSize = 12.5.sp, fontWeight = FontWeight.Bold, maxLines = 2, textAlign = TextAlign.Center,
+                    modifier = Modifier.clip(RoundedCornerShape(14.dp))
+                        .background(if (updateAvailable || readyToInstall) GlassPalette.Gold else c.chip)
+                        .clickable(onClick = onUpdate).padding(horizontal = 10.dp, vertical = 7.dp),
+                )
+            else Text("✏️ " + stringResource(R.string.nj_edit_name), color = GlassPalette.Teal, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         }
     }
     if (ask) NjNameDialog(onDismiss = { ask = false }) { name = NjGreeting.name(); ask = false }

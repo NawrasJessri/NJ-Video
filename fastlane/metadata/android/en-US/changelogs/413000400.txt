@@ -1,0 +1,4 @@
+• Tools on one screen (4 tiles per row)
+• Shorter settings: update in the profile card, search behind 🔍
+• My files: history, favorites and trash in one row
+• Fixed cut-off tool names

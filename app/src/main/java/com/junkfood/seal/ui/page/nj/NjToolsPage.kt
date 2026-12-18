@@ -89,7 +89,7 @@ fun NjToolsPage(bottomPadding: Dp, onOpenRoute: (String) -> Unit) {
                 njMatchFromClipboard(runCatching { clipboard.getText()?.text }.getOrNull(), { NjBus.sharedUrl.value = it }, context)
             },
             // 4.11.0: WhatsApp-Chat ohne die Nummer zu speichern
-            NjSmartTile(Icons.Outlined.Phone, GlassTint.Teal, R.string.nj_wachat_title, R.string.nj_wachat_sub) { waChat = true },
+            NjSmartTile(Icons.Outlined.Phone, GlassTint.Teal, R.string.nj_wachat_tile, R.string.nj_wachat_sub) { waChat = true },
         )
     val make =
         listOf(
@@ -103,24 +103,27 @@ fun NjToolsPage(bottomPadding: Dp, onOpenRoute: (String) -> Unit) {
             NjSmartTile(Icons.Outlined.CleaningServices, GlassTint.Green, R.string.nj_clean, R.string.nj_tools_clean_sub) { onOpenRoute(Route.NJ_CLEAN) },
             NjSmartTile(Icons.Outlined.Storage, GlassTint.Slate, R.string.nj_storage, R.string.nj_tools_storage_sub) { onOpenRoute(Route.NJ_STORAGE) },
         )
+    // 4.13.0: 4 Kacheln pro Reihe; bei großer Schrift 3 (sonst brechen Wörter mitten im Wort um)
+    val cols = if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.15f) 3 else 4
     Column(
         Modifier.fillMaxSize()
             .statusBarsPadding()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 18.dp)
-            .padding(top = 14.dp, bottom = bottomPadding + 12.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+            .padding(top = 10.dp, bottom = bottomPadding + 12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+        // 4.13.0 (weniger Scrollen): 4 Kacheln pro Reihe ohne Unterzeile, kompakter Kopf
         Column(Modifier.padding(horizontal = 4.dp)) {
-            Text(stringResource(R.string.nj_tab_tools), color = c.ink, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
-            Text(stringResource(R.string.nj_tools_sub), color = c.inkSoft, fontSize = 14.sp)
+            Text(stringResource(R.string.nj_tab_tools), color = c.ink, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.nj_tools_sub), color = c.inkSoft, fontSize = 13.sp, maxLines = 2)
         }
         NjHomeTitle(stringResource(R.string.nj_tools_save))
-        NjTileGrid(save, columns = 2)
+        NjTileGrid(save, columns = cols, showSub = false)
         NjHomeTitle(stringResource(R.string.nj_tools_make))
-        NjTileGrid(make, columns = 2)
+        NjTileGrid(make, columns = cols, showSub = false)
         NjHomeTitle(stringResource(R.string.nj_tools_keep))
-        NjTileGrid(keep, columns = 2)
+        NjTileGrid(keep, columns = cols, showSub = false)
     }
     if (studio) NjStudioPicker { studio = false }
     if (waChat) NjWaChatDialog { waChat = false }
@@ -128,7 +131,7 @@ fun NjToolsPage(bottomPadding: Dp, onOpenRoute: (String) -> Unit) {
 
 /** Kacheln im Raster (Standard 3 pro Reihe) – gemeinsam für Startseite und Werkzeuge. */
 @Composable
-fun NjTileGrid(tiles: List<NjSmartTile>, columns: Int = 3, onLongClick: (() -> Unit)? = null) {
+fun NjTileGrid(tiles: List<NjSmartTile>, columns: Int = 3, onLongClick: (() -> Unit)? = null, showSub: Boolean = columns <= 3) {
     val c = LocalGlassColors.current
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         tiles.chunked(columns).forEach { row ->
@@ -136,14 +139,19 @@ fun NjTileGrid(tiles: List<NjSmartTile>, columns: Int = 3, onLongClick: (() -> U
                 row.forEach { t ->
                     GlassCard(Modifier.weight(1f), shape = RoundedCornerShape(22.dp), onClick = t.onClick, onLongClick = onLongClick) {
                         Column(
-                            Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 12.dp),
+                            Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = if (showSub) 12.dp else 10.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
-                            GlassIcon(t.icon, t.tint, size = 42.dp)
+                            GlassIcon(t.icon, t.tint, size = if (showSub) 42.dp else 36.dp)
                             // 4.6.0: Schrift passt sich an, statt den Namen abzuschneiden („الاستو…“)
-                            NjAutoText(stringResource(t.title), c.ink, 13.sp, textAlign = TextAlign.Center, minSize = 8.sp, fallbackLines = 2)
-                            if (columns <= 3)
+                            // 4.13.0: Name darf zwei Zeilen haben (normaler Umbruch) – nie still abgeschnitten („قصص“ statt „قصص إنستغرام“)
+                            if (showSub) NjAutoText(stringResource(t.title), c.ink, 13.sp, textAlign = TextAlign.Center, minSize = 8.sp, fallbackLines = 2)
+                            else Text(
+                                stringResource(t.title), color = c.ink, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 14.sp,
+                                textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                            )
+                            if (showSub)
                                 Text(
                                     stringResource(t.sub), color = c.inkSoft, fontSize = 10.5.sp, lineHeight = 13.sp,
                                     textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,

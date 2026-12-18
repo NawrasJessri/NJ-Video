@@ -1530,7 +1530,7 @@
     <string name="nj_qbar_status">Status</string>
     <string name="nj_qbar_set_title">Download buttons in notifications</string>
     <string name="nj_qbar_set_desc">Copy a link, pull down notifications and choose Video, Audio or Status – without opening the app</string>
-    <string name="nj_whats_new_body">• 🏠 Less scrolling on the home screen: once you paste a link, the sky card shrinks into a slim bar – tap it to open it again\n• 🎛️ Download options as small chips in one row (WhatsApp-ready, listen first, later)\n• ⬇️ “Download now” and your downloads are visible without scrolling – even with large text</string>
+    <string name="nj_whats_new_body">• 🧰 Tools: 4 tiles per row (3 with large text) – everything on one screen\n• ⚙️ Settings: update button inside the profile card, search behind the 🔍 next to the title, all sections in one card\n• 📁 My files: history, favorites and trash in one row – your downloads appear higher\n• ✅ Fix: tool names are never cut off silently any more</string>
     <string name="nj_tour_welcome_kicker">Welcome to</string>
     <string name="nj_tour_welcome_body">Download any video with one click – simple, fast and free.</string>
     <string name="nj_tour_by">Idea and development</string>
@@ -1618,4 +1618,6 @@
     <string name="nj_snd_desc">The picture stays in its original quality; the song repeats if it is shorter than the video. A new copy is saved – the original stays.</string>
     <string name="nj_snd_tag_mute">muted</string>
     <string name="nj_snd_tag_new">new sound</string>
+    <string name="nj_upd_check_short">Update</string>
+    <string name="nj_wachat_tile">WhatsApp chat</string>
 </resources>

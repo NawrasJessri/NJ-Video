@@ -161,7 +161,10 @@ fun NjAutoText(
         overflow = TextOverflow.Clip,
         modifier = modifier,
         onTextLayout = {
-            val tooBig = it.hasVisualOverflow || it.didOverflowWidth || it.lineCount > lines
+            // 4.13.0: mit maxLines bleibt lineCount ≤ lines – deshalb zusätzlich prüfen, ob die letzte sichtbare Zeile
+            // das Textende erreicht (sonst fehlte z. B. „إنستغرام“ in „قصص إنستغرام“ ohne jedes Zeichen)
+            val cut = it.lineCount > 0 && it.getLineEnd(it.lineCount - 1, visibleEnd = true) < text.trimEnd().length
+            val tooBig = cut || it.hasVisualOverflow || it.didOverflowWidth || it.lineCount > lines
             if (tooBig && size.value > minSize.value) size = maxOf(minSize.value, size.value * 0.9f).sp
             else if (tooBig && lines < fallbackLines) lines = fallbackLines
         },
