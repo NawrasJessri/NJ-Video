@@ -535,7 +535,7 @@
     <string name="nj_pin_saved">تم حفظ الرمز</string>
     <string name="nj_new_list">قائمة جديدة</string>
     <string name="nj_delete_list">حذف القائمة</string>
-    <string name="nj_list_name_hint">مثلًا: دروس، أناشيد</string>
+    <string name="nj_list_name_hint">مثلًا: دروس، أغاني مفضّلة</string>
     <string name="nj_create">إنشاء</string>
     <string name="nj_done">تم</string>
     <string name="nj_add_to_list">إضافة إلى المفضلة</string>
@@ -551,7 +551,7 @@
     <string name="nj_kids_title">وضع الأطفال</string>
     <string name="nj_kids_desc">أزرار كبيرة والإعدادات مخفية (الرمز للخروج)</string>
     <string name="nj_kids_movies">أفلامي</string>
-    <string name="nj_kids_songs">أناشيد</string>
+    <string name="nj_kids_songs">أغاني</string>
     <string name="nj_kids_new">جديد</string>
     <string name="nj_kids_empty">لا يوجد شيء هنا بعد</string>
     <string name="nj_kids_exit_hint">للخروج: اضغط مطولًا على القفل ثم أدخل الرمز</string>
@@ -721,7 +721,7 @@
     <string name="nj_library_of">%1$d من %2$d</string>
     <string name="nj_library_bg_hint">يستمر التشغيل والشاشة مطفأة – تحكّم من الإشعار أو من سماعات البلوتوث.</string>
     <string name="nj_cat_lesson">دروس</string>
-    <string name="nj_cat_nasheed">أناشيد</string>
+    <string name="nj_cat_nasheed">أغاني</string>
     <string name="nj_cat_quran">قرآن</string>
     <string name="nj_cat_story">قصص</string>
     <string name="nj_cat_none">بدون قسم</string>
@@ -1653,7 +1653,7 @@
         <item>الذكريات لا تُشترى، لكن يمكن حفظها؛ احتفظ بما يهمّك.</item>
         <item>شكراً لثقتك. وجودك هنا هو ما يدفعني لتطوير التطبيق كل يوم.</item>
         <item>ابتسم، فالأشياء الجميلة تبدأ بخطوة صغيرة.</item>
-        <item>اجعل هاتفك مكتبة لما ينفعك: دروس وأناشيد وذكريات تعود إليها متى شئت.</item>
+        <item>اجعل هاتفك مكتبة لما ينفعك: دروس وأغاني تحبها وذكريات تعود إليها متى شئت.</item>
         <item>أتمنى أن تجد هنا ما يبحث عنه قلبك قبل هاتفك.</item>
     </string-array>
     <string name="nj_note_kicker">كلمة من نورس</string>
@@ -1667,7 +1667,7 @@
     <string name="nj_upd_installing">جارٍ فتح التثبيت…</string>
     <string-array name="nj_note_occ_ramadan">
         <item>رمضان كريم. أسأل الله أن يكون شهرك مليئاً بالسكينة والرحمة، وأن يجمعك بمن تحب على موائد الخير.</item>
-        <item>في رمضان تهدأ الأيام وتصفو القلوب؛ احفظ الدروس والأناشيد التي تقرّبك من روحك.</item>
+        <item>في رمضان تهدأ الأيام وتصفو القلوب؛ احفظ الدروس والمقاطع التي تقرّبك من روحك.</item>
         <item>كل عام وأنت بخير. أتمنى أن تجد في هذا الشهر الكريم ما يملأ قلبك نوراً.</item>
     </string-array>
     <string-array name="nj_note_occ_eid_fitr">
