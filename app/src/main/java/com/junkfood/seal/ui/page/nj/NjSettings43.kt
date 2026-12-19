@@ -96,11 +96,19 @@ fun NjProfileCard(updateAvailable: Boolean, readyToInstall: Boolean = false, lab
             NjAvatar(size = 44.dp, modifier = Modifier.border(2.dp, GlassPalette.Gold, CircleShape))
             Column(Modifier.weight(1f)) {
                 Text("✏️ " + name.ifEmpty { stringResource(R.string.app_name) }, color = c.ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(
-                    "v" + runCatching { App.packageInfo.versionName }.getOrDefault("") + " · " +
-                        stringResource(if (updateAvailable) R.string.nj_sum_update_avail else R.string.nj_sum_uptodate),
-                    color = if (updateAvailable) GlassPalette.Gold else c.inkSoft, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold,
-                )
+                val ver = com.junkfood.seal.BuildConfig.VERSION_NAME.substringBefore('-')
+                if (updateAvailable)
+                    Text(
+                        "v$ver · " + stringResource(R.string.nj_sum_update_avail),
+                        color = GlassPalette.Gold, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold,
+                    )
+                else
+                    // 4.16.0: Version als feiner Link „✨ ما الجديد في …“ → Seite „Was ist neu“ (ohne zusätzliche Zeile)
+                    Text(
+                        stringResource(R.string.nj_note_whats_new, ver),
+                        color = GlassPalette.Gold, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, maxLines = 2,
+                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { NjBus.showWhatsNew.value = true }.padding(vertical = 2.dp),
+                    )
             }
             if (onUpdate != null)
                 Text(

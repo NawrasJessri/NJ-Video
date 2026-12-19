@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -66,6 +67,35 @@ object NjNote {
     @Volatile var forcedCheck: Check? = null
 
     enum class Check { Idle, Checking, Latest, Found, Failed }
+
+    // 4.16.0: gemerkte Worte (Schlüssel „n:5“ bzw. „ramadan:1“ – sprachunabhängig)
+    private fun prefs() = com.junkfood.seal.App.context.getSharedPreferences("nj_note", android.content.Context.MODE_PRIVATE)
+    fun favs(): Set<String> = runCatching { prefs().getStringSet("favs", emptySet())!!.toSet() }.getOrDefault(emptySet())
+    fun toggle(key: String) = runCatching {
+        val now = favs().toMutableSet().apply { if (!add(key)) remove(key) }
+        prefs().edit().putStringSet("favs", now).apply()
+    }
+    @Volatile var forcedFavs: Set<String>? = null
+    @Volatile var forcedShowSaved = false
+
+    /** 4.16.0: an Ramadan, Eid und Neujahr eigene Worte (folgt dem Schalter für Anlässe). */
+    fun occasionKey(o: NjOccasion?): String? = when (o) {
+        NjOccasion.Ramadan -> "ramadan"; NjOccasion.EidFitr -> "eid_fitr"; NjOccasion.EidAdha -> "eid_adha"; NjOccasion.NewYear -> "new_year"; null -> null
+    }
+}
+
+@Composable
+private fun noteArrays(): Map<String, Array<String>> = mapOf(
+    "n" to stringArrayResource(R.array.nj_note_msgs),
+    "ramadan" to stringArrayResource(R.array.nj_note_occ_ramadan),
+    "eid_fitr" to stringArrayResource(R.array.nj_note_occ_eid_fitr),
+    "eid_adha" to stringArrayResource(R.array.nj_note_occ_eid_adha),
+    "new_year" to stringArrayResource(R.array.nj_note_occ_new_year),
+)
+
+private fun textFor(arrays: Map<String, Array<String>>, key: String): String? {
+    val (a, i) = key.split(':').let { (it.getOrNull(0) ?: "") to (it.getOrNull(1)?.toIntOrNull() ?: -1) }
+    return arrays[a]?.getOrNull(i)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -74,9 +104,15 @@ fun NjNawrasNote(modifier: Modifier = Modifier, showUpdate: Boolean = true) {
     val c = LocalGlassColors.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val msgs = stringArrayResource(R.array.nj_note_msgs)
+    val arrays = noteArrays()
+    val occKey = remember { NjNote.occasionKey(NjOccasion.current()) }
+    val set = occKey ?: "n"
+    val msgs = arrays[set] ?: arrays.getValue("n")
     var shift by remember { mutableIntStateOf(0) }
     val idx = ((NjNote.forcedIndex ?: NjNote.indexFor(msgs.size)) + shift).mod(msgs.size.coerceAtLeast(1))
+    val key = "$set:$idx"
+    var favs by remember { mutableStateOf(NjNote.forcedFavs ?: NjNote.favs()) }
+    var showSaved by remember { mutableStateOf(NjNote.forcedShowSaved) }
     var check by remember { mutableStateOf(NjNote.forcedCheck ?: NjNote.Check.Idle) }
     val release by NjBus.availableRelease.collectAsState()
     val progress by NjUpdate.progress.collectAsState()
@@ -106,10 +142,22 @@ fun NjNawrasNote(modifier: Modifier = Modifier, showUpdate: Boolean = true) {
                     }
                 }
             }
-            Text(
-                stringResource(R.string.nj_note_sign), color = gold, fontSize = 13.sp, fontWeight = FontWeight.Bold,
-                modifier = Modifier.align(Alignment.End).padding(end = 4.dp),
-            )
+            // 4.16.0: ♡ merken + Zahl der gemerkten Worte – in derselben Zeile wie die Unterschrift (keine zusätzliche Höhe)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                val fav = key in favs
+                Text(
+                    if (fav) "❤" else "♡", color = if (fav) Color(0xFFE0426B) else gold, fontSize = 18.sp, lineHeight = 18.sp,
+                    modifier = Modifier.clip(CircleShape).clickable { NjNote.toggle(key); favs = NjNote.forcedFavs ?: NjNote.favs() }.padding(horizontal = 8.dp, vertical = 2.dp),
+                )
+                if (favs.isNotEmpty())
+                    Text(
+                        "${favs.size}", color = c.inkSoft, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(c.chip).clickable { showSaved = true }
+                            .padding(horizontal = 8.dp, vertical = 2.dp),
+                    )
+                Box(Modifier.weight(1f))
+                Text(stringResource(R.string.nj_note_sign), color = gold, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(end = 4.dp))
+            }
             if (showUpdate) {
             // feine Trennlinie
             Box(Modifier.fillMaxWidth().height(1.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, gold.copy(alpha = .35f), Color.Transparent))))
@@ -164,5 +212,25 @@ fun NjNawrasNote(modifier: Modifier = Modifier, showUpdate: Boolean = true) {
             }
             }
         }
+    }
+    if (showSaved) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showSaved = false },
+            title = { Text("❤  " + stringResource(R.string.nj_note_saved)) },
+            text = {
+                Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    val items = favs.mapNotNull { k -> textFor(arrays, k)?.let { k to it } }
+                    if (items.isEmpty()) Text(stringResource(R.string.nj_note_saved_empty), color = c.inkSoft)
+                    items.forEach { (k, t) ->
+                        Row(verticalAlignment = Alignment.Top) {
+                            Text("❝ $t", fontSize = 14.sp, lineHeight = 21.sp, modifier = Modifier.weight(1f))
+                            Text("✕", color = c.inkSoft, modifier = Modifier.clip(CircleShape).clickable { NjNote.toggle(k); favs = NjNote.favs() }.padding(8.dp))
+                        }
+                    }
+                    Text(stringResource(R.string.nj_note_sign), color = gold, fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.End))
+                }
+            },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = { showSaved = false }) { Text(stringResource(R.string.close)) } },
+        )
     }
 }

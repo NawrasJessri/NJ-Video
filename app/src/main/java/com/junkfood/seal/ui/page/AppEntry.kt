@@ -441,6 +441,11 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
         // erst nach der Zustimmung zu den Bedingungen prüfen (sonst würde die Seite nie erscheinen)
         var showWhatsNew by remember(disclaimerOk) { mutableStateOf(disclaimerOk && NjWhatsNew.shouldShow(currentVersion)) }
         val unlockedNow by NjLock.isUnlocked.collectAsStateWithLifecycle()
+        // 4.16.0: „✨ ما الجديد“ in der Profilkarte öffnet die Seite erneut
+        val askWhatsNew by com.junkfood.seal.ui.page.nj.NjBus.showWhatsNew.collectAsStateWithLifecycle()
+        LaunchedEffect(askWhatsNew) {
+            if (askWhatsNew) { showWhatsNew = true; com.junkfood.seal.ui.page.nj.NjBus.showWhatsNew.value = false }
+        }
         // kurz warten, bis Android die gewählte App-Sprache angewendet hat
         var settled by remember { mutableStateOf(false) }
         LaunchedEffect(Unit) {

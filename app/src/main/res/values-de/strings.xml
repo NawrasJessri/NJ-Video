@@ -1650,4 +1650,27 @@
     <string name="nj_note_failed">Fehlgeschlagen · von der Website laden</string>
     <string name="nj_upd_downloading">Update wird geladen… %1$d%%</string>
     <string name="nj_upd_installing">Installation wird geöffnet…</string>
+    <string-array name="nj_note_occ_ramadan">
+        <item>Ramadan Kareem. Möge dieser Monat dir Ruhe und Barmherzigkeit schenken und dich mit lieben Menschen an einen gedeckten Tisch bringen.</item>
+        <item>Im Ramadan werden die Tage ruhiger und die Herzen klarer – bewahre Lektionen und Lieder, die deiner Seele guttun.</item>
+        <item>Alles Gute zum Ramadan. Ich wünsche dir, dass dieser besondere Monat dein Herz mit Licht erfüllt.</item>
+    </string-array>
+    <string-array name="nj_note_occ_eid_fitr">
+        <item>Ein gesegnetes Fest zum Fastenbrechen! Möge Gott es annehmen und all deine Tage mit Freude und Segen füllen.</item>
+        <item>Das Fest ist eine Freude, die man teilt – halte die schönen Momente fest, damit sie bleiben.</item>
+        <item>Alles Gute dir und deinen Liebsten – mögest du dieses Fest noch viele Male erleben.</item>
+    </string-array>
+    <string-array name="nj_note_occ_eid_adha">
+        <item>Ein gesegnetes Opferfest! Möge Gott es von dir annehmen und es dir mit Glück und Segen wiederkehren lassen.</item>
+        <item>Zum Fest kommen zuerst die Herzen zusammen, dann die Häuser – ich wünsche dir warme Tage mit lieben Menschen.</item>
+        <item>Alles Gute zum Fest – mögen deine Tage schöner und ruhiger werden.</item>
+    </string-array>
+    <string-array name="nj_note_occ_new_year">
+        <item>Frohes neues Jahr! Ich wünsche dir Gesundheit, Gelassenheit und schöne Schritte zu deinen Träumen.</item>
+        <item>Zum Jahresbeginn: Bewahre, was dich glücklich macht, und lass los, was dich belastet.</item>
+        <item>Danke, dass du dieses Jahr dabei warst – das nächste wird noch schöner.</item>
+    </string-array>
+    <string name="nj_note_saved">Gemerkte Worte</string>
+    <string name="nj_note_saved_empty">Tippe bei einem Wort auf ♡, um es hier zu behalten.</string>
+    <string name="nj_note_whats_new">✨ Neu in %1$s</string>
 </resources>

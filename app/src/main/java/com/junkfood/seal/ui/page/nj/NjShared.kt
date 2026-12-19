@@ -28,6 +28,9 @@ object NjBus {
     /** Neue Version aus GitHub Releases (null = keine bekannt). */
     val availableRelease = MutableStateFlow<UpdateUtil.Release?>(null)
 
+    /** 4.16.0: „Was ist neu“ von Hand öffnen (Profilkarte in den Einstellungen). */
+    val showWhatsNew = MutableStateFlow(false)
+
     /** Anfrage, den Update-Dialog zu öffnen. */
     val showUpdateDialog = MutableStateFlow(false)
 

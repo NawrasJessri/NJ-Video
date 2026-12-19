@@ -1665,4 +1665,27 @@
     <string name="nj_note_failed">تعذّر البحث · نزّل من الموقع</string>
     <string name="nj_upd_downloading">جارٍ تنزيل التحديث… %1$d%%</string>
     <string name="nj_upd_installing">جارٍ فتح التثبيت…</string>
+    <string-array name="nj_note_occ_ramadan">
+        <item>رمضان كريم. أسأل الله أن يكون شهرك مليئاً بالسكينة والرحمة، وأن يجمعك بمن تحب على موائد الخير.</item>
+        <item>في رمضان تهدأ الأيام وتصفو القلوب؛ احفظ الدروس والأناشيد التي تقرّبك من روحك.</item>
+        <item>كل عام وأنت بخير. أتمنى أن تجد في هذا الشهر الكريم ما يملأ قلبك نوراً.</item>
+    </string-array>
+    <string-array name="nj_note_occ_eid_fitr">
+        <item>عيد فطر سعيد! تقبّل الله منك، وجعل أيامك كلها فرحاً وبركة.</item>
+        <item>العيد فرحة تُشارَك؛ احفظ لحظاته الجميلة واجعلها ذكرى تبقى.</item>
+        <item>كل عام وأنت ومن تحب بألف خير، وعساك من عوّاده.</item>
+    </string-array>
+    <string-array name="nj_note_occ_eid_adha">
+        <item>عيد أضحى مبارك! أسأل الله أن يتقبّل منك وأن يعيده عليك بالخير واليُمن والبركات.</item>
+        <item>في العيد تجتمع القلوب قبل البيوت؛ أتمنى لك أياماً دافئة مع من تحب.</item>
+        <item>كل عام وأنت بخير، وأيامك أجمل وأهدأ.</item>
+    </string-array>
+    <string-array name="nj_note_occ_new_year">
+        <item>عام جديد سعيد! أتمنى أن يحمل لك هذا العام صحة وطمأنينة وخطوات جميلة نحو أحلامك.</item>
+        <item>مع بداية العام الجديد، احتفظ بما يُسعدك واترك ما يُثقلك.</item>
+        <item>شكراً لأنك كنت معي هذا العام؛ القادم أجمل بإذن الله.</item>
+    </string-array>
+    <string name="nj_note_saved">كلماتي المحفوظة</string>
+    <string name="nj_note_saved_empty">اضغط ♡ على كلمة لتحفظها هنا.</string>
+    <string name="nj_note_whats_new">✨ ما الجديد في %1$s</string>
 </resources>

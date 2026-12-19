@@ -512,4 +512,43 @@ class NjHome43ShotTest {
 
     @Test @Config(qualifiers = "ar-ldrtl-w360dp-h1100dp-xxhdpi") fun note415ar() = note415("ar")
     @Test @Config(qualifiers = "de-w360dp-h1100dp-xxhdpi") fun note415de() = note415("de")
+
+    /** 4.16.0: Worte mit ♡/❤, Anlass-Worte (Ramadan), „Was ist neu“ in der Profilkarte, Dialog „كلماتي المحفوظة“. */
+    @Test @Config(qualifiers = "ar-ldrtl-w360dp-h740dp-xxhdpi")
+    fun note416() {
+        val mode = androidx.compose.runtime.mutableIntStateOf(0)
+        val dark = androidx.compose.runtime.mutableStateOf(true)
+        rule.setContent {
+            androidx.compose.runtime.key(mode.intValue, dark.value) {
+                Frame(dark.value, Route.NJ_SETTINGS) {
+                    androidx.compose.foundation.layout.Column(
+                        Modifier.fillMaxSize().padding(horizontal = 18.dp).padding(top = 34.dp),
+                        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp),
+                    ) {
+                        com.junkfood.seal.ui.glass.GlassPageTitle(stringResource(R.string.nj_tab_settings))
+                        com.junkfood.seal.ui.page.nj.NjProfileCard(false) {}
+                        val g = com.junkfood.seal.ui.glass.GlassTint.Blue
+                        com.junkfood.seal.ui.page.nj.NjToolPills(listOf(R.string.nj_cat_download, R.string.nj_cat_sound, R.string.nj_cat_look, R.string.nj_cat_quick, R.string.nj_cat_privacy, R.string.nj_cat_storage, R.string.nj_cat_updates, R.string.nj_cat_about)
+                            .map { com.junkfood.seal.ui.page.nj.NjSmartTile(Icons.Outlined.Info, g, it, it) {} })
+                        com.junkfood.seal.ui.page.nj.NjNawrasNote(showUpdate = false)
+                    }
+                }
+            }
+        }
+        rule.mainClock.autoAdvance = false
+        val N = com.junkfood.seal.ui.page.nj.NjNote
+        for ((m, dk) in listOf(0 to true, 0 to false, 1 to true, 2 to true)) {
+            rule.runOnUiThread {
+                N.forcedIndex = 4
+                N.forcedFavs = if (m == 0) setOf("n:4", "n:9", "n:14") else setOf("n:2", "ramadan:0")
+                N.forcedShowSaved = m == 2
+                com.junkfood.seal.ui.page.nj.NjOccasion.forced = if (m == 1) com.junkfood.seal.ui.page.nj.NjOccasion.Ramadan else null
+                dark.value = dk; mode.intValue = m * 10 + (if (dk) 1 else 0)
+            }
+            rule.mainClock.advanceTimeBy(1500)
+            save("note416_${listOf("fav", "ramadan", "saved")[m]}_${if (dk) "dark" else "light"}")
+        }
+        N.forcedIndex = null; N.forcedFavs = null; N.forcedShowSaved = false
+        com.junkfood.seal.ui.page.nj.NjOccasion.forced = null
+    }
 }

@@ -1655,4 +1655,27 @@
     <string name="nj_note_failed">Check failed · download from website</string>
     <string name="nj_upd_downloading">Downloading update… %1$d%%</string>
     <string name="nj_upd_installing">Opening installer…</string>
+    <string-array name="nj_note_occ_ramadan">
+        <item>Ramadan Kareem. May this month bring you peace and mercy, and gather you with loved ones around a generous table.</item>
+        <item>In Ramadan the days grow calmer and hearts grow clearer – keep the lessons and songs that nourish your soul.</item>
+        <item>Wishing you a blessed Ramadan. May this special month fill your heart with light.</item>
+    </string-array>
+    <string-array name="nj_note_occ_eid_fitr">
+        <item>Happy Eid al-Fitr! May it be accepted from you, and may all your days be full of joy and blessing.</item>
+        <item>Eid is a joy best shared – keep its beautiful moments as memories that last.</item>
+        <item>Wishing you and your loved ones every happiness – may you celebrate many more.</item>
+    </string-array>
+    <string-array name="nj_note_occ_eid_adha">
+        <item>Eid Mubarak! May it be accepted from you and return to you with goodness and blessings.</item>
+        <item>On Eid, hearts gather before homes do – I wish you warm days with the people you love.</item>
+        <item>Wishing you a blessed Eid and calmer, brighter days ahead.</item>
+    </string-array>
+    <string-array name="nj_note_occ_new_year">
+        <item>Happy New Year! I wish you health, peace of mind and beautiful steps towards your dreams.</item>
+        <item>As the new year begins, keep what makes you happy and let go of what weighs you down.</item>
+        <item>Thank you for being with me this year – the next one will be even better.</item>
+    </string-array>
+    <string name="nj_note_saved">Saved words</string>
+    <string name="nj_note_saved_empty">Tap ♡ on a word to keep it here.</string>
+    <string name="nj_note_whats_new">✨ What\'s new in %1$s</string>
 </resources>
