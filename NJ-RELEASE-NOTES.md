@@ -1,3 +1,7 @@
+## NJ Video 4.15.2
+
+- „كلمة من نورس“: Überschrift entfernt (Nutzer: der Name steht schon in der Unterschrift), nur ein feines goldenes „❝“. Überschrift nicht wieder einfügen.
+
 ## NJ Video 4.15.1
 
 - **„كلمة من نورس“ in die Einstellungen verschoben** (Wunsch des Nutzers, Stelle rot markiert): unter den 8 Bereichen (`NjNawrasNote(showUpdate = false)`, etwas kompakter); Startseite wieder ohne Scrollen.

@@ -1530,7 +1530,7 @@
     <string name="nj_qbar_status">Status</string>
     <string name="nj_qbar_set_title">Download buttons in notifications</string>
     <string name="nj_qbar_set_desc">Copy a link, pull down notifications and choose Video, Audio or Status – without opening the app</string>
-    <string name="nj_whats_new_body">• ❝ “A word from Nawras” now lives in Settings below the sections – Home stays scroll-free\n• ⬆️ The “Update” button in the profile card shows the result instantly, downloads with progress and opens the installer\n• 🎬 New animations for each feature in the tour</string>
+    <string name="nj_whats_new_body">• ❝ Daily words in Settings, signed at the end – without a repeated heading\n• ⬆️ The “Update” button in the profile card shows the result instantly, downloads with progress and opens the installer\n• 🎬 New animations for each feature in the tour</string>
     <string name="nj_tour_welcome_kicker">Welcome to</string>
     <string name="nj_tour_welcome_body">Download any video with one click – simple, fast and free.</string>
     <string name="nj_tour_by">Idea and development</string>

@@ -99,8 +99,8 @@ fun NjNawrasNote(modifier: Modifier = Modifier, showUpdate: Boolean = true) {
                 NjAvatar(size = if (showUpdate) 46.dp else 40.dp, modifier = Modifier.border(2.dp, Brush.linearGradient(listOf(Color(0xFFF8DC98), gold)), CircleShape))
                 Box(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("❝  " + stringResource(R.string.nj_note_kicker), color = gold, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = .3.sp)
-                    Box(Modifier.height(3.dp))
+                    // 4.15.2: ohne Überschrift „كلمة من نورس“ (Nutzer: der Name steht schon in der Unterschrift) – nur ein feines Anführungszeichen
+                    Text("❝", color = gold, fontSize = 18.sp, lineHeight = 18.sp, fontWeight = FontWeight.ExtraBold)
                     AnimatedContent(idx, transitionSpec = { fadeIn(tween(420)) togetherWith fadeOut(tween(220)) }, label = "note") { i ->
                         Text(msgs.getOrElse(i) { "" }, color = c.ink, fontSize = if (showUpdate) 14.5.sp else 14.sp, lineHeight = if (showUpdate) 22.sp else 20.5.sp, fontWeight = FontWeight.Medium)
                     }
