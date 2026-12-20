@@ -1645,6 +1645,30 @@
         <item>Smile – beautiful things begin with a small step.</item>
         <item>Turn your phone into a library of what\'s good for you: lessons, songs and memories.</item>
         <item>I hope you find here what your heart is looking for – not just your phone.</item>
+        <item>Don\'t put off what makes you happy – save the beautiful moment now and enjoy it later.</item>
+        <item>Sometimes a short clip is enough to change the mood of a whole day. Choose what lifts you up.</item>
+        <item>Every small step in learning something new is a win worth being proud of.</item>
+        <item>I built this app with love – I hope you feel it every time you use it.</item>
+        <item>Organise your files like your thoughts: order is calming for the eyes and the heart.</item>
+        <item>What you watch shapes a part of you – choose what builds you up and inspires you.</item>
+        <item>Listen to your favourite song today – some melodies are medicine.</item>
+        <item>Patience in learning pays off: one lesson a day makes a big difference after a month.</item>
+        <item>Thank you for giving this app a place on your phone and in your day.</item>
+        <item>It\'s okay to slow down – what matters is that you keep going.</item>
+        <item>Share a beautiful moment with someone you love today – joy grows when it\'s shared.</item>
+        <item>Big ideas start with a small question – never stop asking.</item>
+        <item>Let go of what you don\'t need – free space is a relief too.</item>
+        <item>Be kind to yourself today – you\'re doing your best.</item>
+        <item>Every language you learn is a new window to the world. Keep going!</item>
+        <item>The best days are the ones we shape ourselves – shape yours.</item>
+        <item>I write every update with care, because you deserve an app that works simply and safely.</item>
+        <item>Enjoy the journey, not just the destination – the road is beautiful too.</item>
+        <item>Gratitude turns a little into a lot. Think of something good that happened to you today.</item>
+        <item>When you\'re tired, listen to something calming – then come back stronger.</item>
+        <item>Knowledge is the most beautiful gift: keep what you learn and share it.</item>
+        <item>Change begins with a small habit – pick a good one and start today.</item>
+        <item>You\'re not alone: behind this app is a person who cares about your experience.</item>
+        <item>Stay curious – the world is full of things worth discovering.</item>
     </string-array>
     <string name="nj_note_kicker">A word from Nawras</string>
     <string name="nj_note_sign">— Nawras Jessri</string>
@@ -1678,4 +1702,67 @@
     <string name="nj_note_saved">Saved words</string>
     <string name="nj_note_saved_empty">Tap ♡ on a word to keep it here.</string>
     <string name="nj_note_whats_new">✨ What\'s new in %1$s</string>
+    <string-array name="nj_note_morning">
+        <item>Good morning! Start your day with a kind intention – everything after is easier.</item>
+        <item>Good morning. A small step today brings you closer to a big dream.</item>
+        <item>Good morning, full of energy! Listen to something that charges you up and get going.</item>
+        <item>Good morning. Keep the first hour of your day just for you.</item>
+        <item>A new morning, a new chance – don\'t let yesterday weigh down today.</item>
+        <item>Good morning! A short lesson with your coffee makes a big difference over time.</item>
+        <item>A calm morning for you: start with what makes you happy – the rest will follow.</item>
+        <item>Good morning. You\'re stronger than you think – set off with confidence.</item>
+        <item>Good morning. A morning smile brightens the whole day.</item>
+        <item>A productive morning: sort your priorities and start with the most important one.</item>
+        <item>Good morning! A favourite song on the way makes every trip shorter.</item>
+        <item>Good morning. Today is a blank page – write something beautiful on it.</item>
+    </string-array>
+    <string-array name="nj_note_evening">
+        <item>Good evening. Well done today – now it\'s time to rest.</item>
+        <item>A calm evening for you: leave the day behind and listen to something relaxing.</item>
+        <item>Good evening. Think of one good thing that happened today, however small.</item>
+        <item>Good evening. Put your phone aside a little before bed – your rest matters more.</item>
+        <item>A peaceful evening: tomorrow is a new day with new chances.</item>
+        <item>Good evening. A gentle melody now means a deeper sleep.</item>
+        <item>Good evening. What stayed unfinished today will come together tomorrow.</item>
+        <item>A warm evening with the people you love – share a beautiful moment with them.</item>
+        <item>Good evening. Thank you for spending part of your day here.</item>
+        <item>A calm evening: set the sleep timer in the player and the music will stop on its own.</item>
+        <item>Good evening. After a long day, you\'ve earned your rest.</item>
+        <item>Good evening. Sleep well – your files are kept safe.</item>
+    </string-array>
+    <string-array name="nj_note_occ_last10">
+        <item>The last ten nights of Ramadan are here – blessed nights that I hope fill your heart with peace and light.</item>
+        <item>In the last ten nights the world grows quieter and the heart grows clearer. May God accept it from you.</item>
+        <item>Only a few nights of Ramadan remain – may they bring you every good thing.</item>
+        <item>The last ten nights are a time of closeness and clarity – spend them on what lasts.</item>
+    </string-array>
+    <string-array name="nj_note_occ_friday">
+        <item>Happy Friday! I wish you a calm day and a relaxing weekend.</item>
+        <item>Finally Friday – time to breathe and spend time with the people you love.</item>
+        <item>Friday: the perfect day to end the week with something beautiful.</item>
+        <item>A blessed Friday to you! May your heart be calm and your home full of joy.</item>
+        <item>Happy Friday! Take some time just for yourself today.</item>
+        <item>The week is done – you\'ve earned it. Have a lovely weekend!</item>
+    </string-array>
+    <string-array name="nj_note_occ_mother">
+        <item>Happy Mother\'s Day! Mothers are our most beautiful memories – capture a lovely moment for her today.</item>
+        <item>On Mother\'s Day: one small word of love to your mother is worth the whole world.</item>
+        <item>To every mother: thank you for a heart that never tires of giving. Happy Mother\'s Day!</item>
+    </string-array>
+    <string-array name="nj_note_occ_school">
+        <item>A new school year begins – I wish every student and teacher a successful year.</item>
+        <item>A season of new beginnings: save useful lessons and enjoy learning.</item>
+        <item>Happy new school year! Learning is a wonderful journey – enjoy every step.</item>
+    </string-array>
+    <string-array name="nj_note_occ_winter">
+        <item>Welcome, winter! A warm drink and a quiet song are all a lovely evening needs.</item>
+        <item>Winter begins: the days get shorter – make them warmer with the people you love.</item>
+        <item>A warm winter to you – the perfect time to learn something new at home.</item>
+    </string-array>
+    <string-array name="nj_note_occ_summer">
+        <item>Welcome, summer! Save your favourite videos before you travel and enjoy them offline.</item>
+        <item>A lovely summer to you – time for rest and new memories.</item>
+        <item>Summer begins: long days and more time for what you love.</item>
+    </string-array>
+    <string name="nj_note_mother_day" translatable="false">may2</string>
 </resources>

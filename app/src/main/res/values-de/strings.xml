@@ -1640,6 +1640,30 @@
         <item>Lächle – schöne Dinge beginnen mit einem kleinen Schritt.</item>
         <item>Mach dein Handy zu einer Bibliothek für das, was dir guttut: Lektionen, Lieder und Erinnerungen.</item>
         <item>Ich hoffe, du findest hier, wonach dein Herz sucht – nicht nur dein Handy.</item>
+        <item>Schieb nicht auf, was dich glücklich macht – halte den schönen Moment jetzt fest und genieße ihn später.</item>
+        <item>Manchmal reicht ein kurzes Video, um die Stimmung eines ganzen Tages zu ändern. Wähle, was dich aufbaut.</item>
+        <item>Jeder kleine Lernschritt ist ein Erfolg, auf den du stolz sein kannst.</item>
+        <item>Ich habe diese App mit Liebe gebaut – und hoffe, du spürst das bei jeder Nutzung.</item>
+        <item>Ordne deine Dateien wie deine Gedanken: Ordnung tut Augen und Herz gut.</item>
+        <item>Was du dir ansiehst, prägt dich ein Stück – wähle, was dich stärkt und inspiriert.</item>
+        <item>Hör heute dein Lieblingslied – manche Melodien sind Medizin.</item>
+        <item>Geduld beim Lernen zahlt sich aus: Eine Lektion pro Tag macht nach einem Monat einen großen Unterschied.</item>
+        <item>Danke, dass diese App einen Platz auf deinem Handy und in deinem Tag hat.</item>
+        <item>Es ist in Ordnung, langsamer zu werden – wichtig ist, dass du weitermachst.</item>
+        <item>Teile heute einen schönen Moment mit einem lieben Menschen – Freude wächst, wenn man sie teilt.</item>
+        <item>Große Ideen beginnen mit einer kleinen Frage – hör nie auf zu fragen.</item>
+        <item>Lass los, was du nicht brauchst – freier Platz ist auch eine Erleichterung.</item>
+        <item>Sei heute freundlich zu dir selbst – du gibst dein Bestes.</item>
+        <item>Jede Sprache, die du lernst, ist ein neues Fenster zur Welt. Bleib dran!</item>
+        <item>Die schönsten Tage sind die, die wir selbst gestalten – gestalte deinen.</item>
+        <item>Ich schreibe jedes Update mit Sorgfalt, weil du eine App verdienst, die einfach und sicher funktioniert.</item>
+        <item>Genieße den Weg, nicht nur das Ziel – auch die Strecke ist schön.</item>
+        <item>Dankbarkeit macht aus wenig viel. Denk heute an etwas Schönes, das dir passiert ist.</item>
+        <item>Wenn du müde bist, hör etwas Beruhigendes – und komm gestärkt zurück.</item>
+        <item>Wissen ist das schönste Geschenk: Bewahre auf, was du lernst, und teile es.</item>
+        <item>Veränderung beginnt mit einer kleinen Gewohnheit – wähle eine schöne und fang heute an.</item>
+        <item>Du bist nicht allein: Hinter dieser App steht ein Mensch, dem deine Erfahrung wichtig ist.</item>
+        <item>Bleib neugierig – die Welt ist voller Dinge, die es wert sind, entdeckt zu werden.</item>
     </string-array>
     <string name="nj_note_kicker">Ein Wort von Nawras</string>
     <string name="nj_note_sign">— Nawras Jessri</string>
@@ -1673,4 +1697,67 @@
     <string name="nj_note_saved">Gemerkte Worte</string>
     <string name="nj_note_saved_empty">Tippe bei einem Wort auf ♡, um es hier zu behalten.</string>
     <string name="nj_note_whats_new">✨ Neu in %1$s</string>
+    <string-array name="nj_note_morning">
+        <item>Guten Morgen! Beginne den Tag mit einem schönen Gedanken – danach wird alles leichter.</item>
+        <item>Guten Morgen. Ein kleiner Schritt heute bringt dich einem großen Traum näher.</item>
+        <item>Guten Morgen voller Energie! Hör etwas, das dich auflädt, und leg los.</item>
+        <item>Guten Morgen. Gönn die erste Stunde des Tages nur dir.</item>
+        <item>Ein neuer Morgen, eine neue Chance – lass das Gestern nicht das Heute beschweren.</item>
+        <item>Guten Morgen! Eine kurze Lektion zum Kaffee macht mit der Zeit einen großen Unterschied.</item>
+        <item>Ein ruhiger Morgen für dich: Beginne mit dem, was dich freut – der Rest kommt von selbst.</item>
+        <item>Guten Morgen. Du bist stärker, als du denkst – starte mit Zuversicht.</item>
+        <item>Guten Morgen. Ein Lächeln am Morgen erhellt den ganzen Tag.</item>
+        <item>Ein produktiver Morgen: Ordne deine Prioritäten und beginne mit dem Wichtigsten.</item>
+        <item>Guten Morgen! Dein Lieblingslied unterwegs macht jeden Weg kürzer.</item>
+        <item>Guten Morgen. Heute ist ein leeres Blatt – schreib etwas Schönes darauf.</item>
+    </string-array>
+    <string-array name="nj_note_evening">
+        <item>Guten Abend. Gut gemacht heute – jetzt ist Zeit zum Ausruhen.</item>
+        <item>Ein ruhiger Abend für dich: Lass den Tag hinter dir und hör etwas Entspannendes.</item>
+        <item>Guten Abend. Denk an etwas Schönes, das heute passiert ist – so klein es auch war.</item>
+        <item>Guten Abend. Leg das Handy vor dem Schlafen ein wenig weg – deine Erholung ist wichtiger.</item>
+        <item>Ein friedlicher Abend: Morgen ist ein neuer Tag mit neuen Chancen.</item>
+        <item>Guten Abend. Eine sanfte Melodie jetzt sorgt für tieferen Schlaf.</item>
+        <item>Guten Abend. Was heute unvollendet blieb, gelingt morgen.</item>
+        <item>Ein warmer Abend mit lieben Menschen – teile einen schönen Moment mit ihnen.</item>
+        <item>Guten Abend. Danke, dass du einen Teil deines Tages hier verbracht hast.</item>
+        <item>Ein ruhiger Abend: Stell im Player den Schlaf-Timer, dann stoppt die Musik von selbst.</item>
+        <item>Guten Abend. Nach einem langen Tag hast du dir Ruhe verdient.</item>
+        <item>Guten Abend. Schlaf gut – deine Dateien sind sicher aufbewahrt.</item>
+    </string-array>
+    <string-array name="nj_note_occ_last10">
+        <item>Die letzten zehn Nächte des Ramadan sind da – gesegnete Nächte, die dein Herz mit Ruhe und Licht füllen mögen.</item>
+        <item>In den letzten zehn Nächten wird die Welt stiller und das Herz klarer. Möge Gott es von dir annehmen.</item>
+        <item>Nur noch wenige Nächte im Ramadan – möge dir in ihnen alles Gute geschenkt werden.</item>
+        <item>Die letzten zehn Nächte sind eine Zeit der Nähe und Klarheit – nutze sie für das, was bleibt.</item>
+    </string-array>
+    <string-array name="nj_note_occ_friday">
+        <item>Schönen Freitag! Ich wünsche dir einen ruhigen Tag und ein entspanntes Wochenende.</item>
+        <item>Endlich Freitag – Zeit, durchzuatmen und Zeit mit lieben Menschen zu verbringen.</item>
+        <item>Freitag: der perfekte Tag, um die Woche mit etwas Schönem abzuschließen.</item>
+        <item>Einen gesegneten Freitag! Möge dein Herz ruhig und dein Zuhause voller Freude sein.</item>
+        <item>Schönen Freitag! Gönn dir heute etwas Zeit nur für dich.</item>
+        <item>Die Woche ist geschafft – du hast es dir verdient. Schönes Wochenende!</item>
+    </string-array>
+    <string-array name="nj_note_occ_mother">
+        <item>Alles Liebe zum Muttertag! Mütter sind unsere schönsten Erinnerungen – halte heute einen schönen Moment für sie fest.</item>
+        <item>Zum Muttertag: Ein kleines liebes Wort an deine Mutter ist mehr wert als die ganze Welt.</item>
+        <item>An alle Mütter: Danke für ein Herz, das nie müde wird zu geben. Alles Liebe!</item>
+    </string-array>
+    <string-array name="nj_note_occ_school">
+        <item>Ein neues Schuljahr beginnt – ich wünsche allen Lernenden und Lehrenden ein erfolgreiches Jahr.</item>
+        <item>Zeit für neue Anfänge: Speichere nützliche Lektionen und lerne mit Freude.</item>
+        <item>Ein schönes neues Schuljahr! Lernen ist eine wunderbare Reise – genieße jeden Schritt.</item>
+    </string-array>
+    <string-array name="nj_note_occ_winter">
+        <item>Willkommen, Winter! Ein warmes Getränk und ein ruhiges Lied – mehr braucht ein schöner Abend nicht.</item>
+        <item>Der Winter beginnt: Die Tage werden kürzer – mach sie wärmer mit lieben Menschen.</item>
+        <item>Ein warmer Winter für dich – die perfekte Zeit, zu Hause etwas Neues zu lernen.</item>
+    </string-array>
+    <string-array name="nj_note_occ_summer">
+        <item>Willkommen, Sommer! Lade deine Lieblingsvideos vor der Reise und genieße sie offline.</item>
+        <item>Einen schönen Sommer für dich – Zeit für Erholung und neue Erinnerungen.</item>
+        <item>Der Sommer beginnt: lange Tage und mehr Zeit für das, was du liebst.</item>
+    </string-array>
+    <string name="nj_note_mother_day">may2</string>
 </resources>

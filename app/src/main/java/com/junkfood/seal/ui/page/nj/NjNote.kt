@@ -82,6 +82,48 @@ object NjNote {
     fun occasionKey(o: NjOccasion?): String? = when (o) {
         NjOccasion.Ramadan -> "ramadan"; NjOccasion.EidFitr -> "eid_fitr"; NjOccasion.EidAdha -> "eid_adha"; NjOccasion.NewYear -> "new_year"; null -> null
     }
+
+    @Volatile var forcedSet: String? = null
+
+    /**
+     * 4.16.0 (Wunsch des Nutzers): welche Wortgruppe heute/jetzt gilt.
+     * Anlässe (Eid, Neujahr, letzte zehn Nächte, Ramadan) > Muttertag > Schulbeginn (1.–7. Sept.) >
+     * Winter-/Sommeranfang (21.–23.) > Freitag > Morgen (5–10 Uhr) / Abend (ab 18 Uhr) > tägliche Worte.
+     * [motherDay]: „03-21“ (arabisch) oder „may2“ (2. Sonntag im Mai) – aus `nj_note_mother_day` je Sprache.
+     */
+    fun setFor(cal: Calendar, motherDay: String, occasion: NjOccasion? = NjOccasion.current(cal)): String {
+        forcedSet?.let { return it }
+        if (occasion == NjOccasion.Ramadan && hijriDay(cal) >= 21) return "last10"
+        occasionKey(occasion)?.let { return it }
+        val m = cal.get(Calendar.MONTH)
+        val d = cal.get(Calendar.DAY_OF_MONTH)
+        if (isMotherDay(cal, motherDay)) return "mother"
+        if (m == Calendar.SEPTEMBER && d <= 7) return "school"
+        if (m == Calendar.DECEMBER && d in 21..23) return "winter"
+        if (m == Calendar.JUNE && d in 21..23) return "summer"
+        if (cal.get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY) return "friday"
+        val h = cal.get(Calendar.HOUR_OF_DAY)
+        if (h in 5..10) return "morning"
+        if (h >= 18) return "evening"
+        return "n"
+    }
+
+    fun isMotherDay(cal: Calendar, rule: String): Boolean {
+        val m = cal.get(Calendar.MONTH)
+        val d = cal.get(Calendar.DAY_OF_MONTH)
+        return when {
+            rule.startsWith("may") -> m == Calendar.MAY && cal.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY && (d - 1) / 7 + 1 == (rule.drop(3).toIntOrNull() ?: 2)
+            Regex("""\d{2}-\d{2}""").matches(rule) -> m + 1 == rule.take(2).toInt() && d == rule.takeLast(2).toInt()
+            else -> false
+        }
+    }
+
+    private fun hijriDay(cal: Calendar): Int = runCatching {
+        val h = android.icu.util.IslamicCalendar()
+        h.calculationType = android.icu.util.IslamicCalendar.CalculationType.ISLAMIC_UMALQURA
+        h.timeInMillis = cal.timeInMillis
+        h.get(android.icu.util.Calendar.DAY_OF_MONTH)
+    }.getOrDefault(0)
 }
 
 @Composable
@@ -91,6 +133,14 @@ private fun noteArrays(): Map<String, Array<String>> = mapOf(
     "eid_fitr" to stringArrayResource(R.array.nj_note_occ_eid_fitr),
     "eid_adha" to stringArrayResource(R.array.nj_note_occ_eid_adha),
     "new_year" to stringArrayResource(R.array.nj_note_occ_new_year),
+    "last10" to stringArrayResource(R.array.nj_note_occ_last10),
+    "friday" to stringArrayResource(R.array.nj_note_occ_friday),
+    "mother" to stringArrayResource(R.array.nj_note_occ_mother),
+    "school" to stringArrayResource(R.array.nj_note_occ_school),
+    "winter" to stringArrayResource(R.array.nj_note_occ_winter),
+    "summer" to stringArrayResource(R.array.nj_note_occ_summer),
+    "morning" to stringArrayResource(R.array.nj_note_morning),
+    "evening" to stringArrayResource(R.array.nj_note_evening),
 )
 
 private fun textFor(arrays: Map<String, Array<String>>, key: String): String? {
@@ -105,8 +155,8 @@ fun NjNawrasNote(modifier: Modifier = Modifier, showUpdate: Boolean = true) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val arrays = noteArrays()
-    val occKey = remember { NjNote.occasionKey(NjOccasion.current()) }
-    val set = occKey ?: "n"
+    val motherDay = stringResource(R.string.nj_note_mother_day)
+    val set = remember(motherDay) { NjNote.setFor(Calendar.getInstance(), motherDay) }
     val msgs = arrays[set] ?: arrays.getValue("n")
     var shift by remember { mutableIntStateOf(0) }
     val idx = ((NjNote.forcedIndex ?: NjNote.indexFor(msgs.size)) + shift).mod(msgs.size.coerceAtLeast(1))
