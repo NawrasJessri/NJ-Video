@@ -297,3 +297,8 @@
 ## Seit 4.15.0
 - „كلمة من نورس“ (`NjNote.kt`, `NjNawrasNote`) seit 4.15.1 **in den Einstellungen unter den Bereichen** (`showUpdate = false`) – **nicht auf der Startseite** (Nutzer: Startseite ohne Scrollen): Foto + täglich wechselnde Botschaft (`nj_note_msgs`, 24 je Sprache – neue Botschaften dort ergänzen, ar/de/en gleich viele), Unterschrift (seit 4.15.2 **ohne Überschrift** „كلمة من نورس“ – Name steht schon in der Unterschrift), Version + Update-Suche mit Ergebnis in der Karte.
 - Update: `NjUpdate.downloadAndInstall` (Fortschritt `NjUpdate.progress` in `NjUpdateCard`, dann Installation, kein Dialog). Tour: `NjTourScenes.kt` – jede Seite eigene Szene (`TourScene`), neue Funktionen bekommen eine eigene Szene statt `TourHero`.
+
+## Seit 4.16.0
+- „كلمة من نورس“: Wortgruppen `NjNote.setFor` (Anlass > Muttertag `nj_note_mother_day` > Schulbeginn > Winter/Sommer > Freitag > Morgen/Abend > täglich 48), gemerkte Worte (♡), Teilen als Bild `NjNoteCard` (NjNoteShare.kt, Entwurf „أ“, Foto `nj_share_face.webp` = Kopf+Schultern ohne Medaillenring/Flagge – Nutzer: Foto nie falsch beschnitten).
+- Einfacher Modus `NjEasy.kt` (Entwurf „أ“): eigene Startseite, Leiste mit 3 großen Tasten, Schalter in المظهر واللغة, Rücktaste oben in den Einstellungen. Ohne Scrollen (Test `easyAr/De`).
+- Nächste Schritte (vom Nutzer gewählt, Reihenfolge): 4.17 Sprachen fr/es/uk (alle NJ-Texte), 4.18 Senden an TV (Entwurf „أ“: Liste der Geräte + Fernbedienung, Chromecast + DLNA), 4.19 KI-Untertitel auf dem Gerät (Entwurf „أ“: Blatt im Player, zwei Zeilen Original + Übersetzung).

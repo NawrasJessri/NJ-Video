@@ -186,6 +186,9 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
                 Icons.Outlined.Settings,
             ),
         )
+    // 4.16.0: einfacher Modus – nur Start · ملفاتي · Einstellungen, größer
+    val easyMode by com.junkfood.seal.ui.page.nj.NjEasy.on.collectAsStateWithLifecycle()
+    val barItems = if (easyMode) navItems.filter { it.route in listOf(Route.HOME, Route.NJ_DOWNLOADS, Route.NJ_SETTINGS) } else navItems
     val showBar = currentRoute == null || navItems.any { it.route == currentRoute }
     val musicNow by com.junkfood.seal.ui.page.nj.NjMusic.now.collectAsStateWithLifecycle()
     val showMini = showBar && musicNow != null
@@ -353,7 +356,7 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
         ) {
             Column(modifier = Modifier.onSizeChanged { barHeightPx = it.height }) {
                 if (showMini) com.junkfood.seal.ui.page.nj.NjMiniPlayer(onOpen = openPlayer)
-                GlassBottomBar(items = navItems, currentRoute = currentRoute, onSelect = navigateTab)
+                GlassBottomBar(items = barItems, currentRoute = currentRoute, large = easyMode, onSelect = navigateTab)
             }
         }
 

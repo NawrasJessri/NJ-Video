@@ -67,6 +67,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoMode
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.SettingsSuggest
 import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.outlined.SystemUpdate
@@ -223,6 +224,9 @@ fun NjSettingsPage(
                 updCheck == NjNote.Check.Failed -> stringResource(R.string.nj_note_failed)
                 else -> null
             }
+            // 4.16.0: einfacher Modus – große Taste zurück, ganz oben
+            val easyOn by NjEasy.on.collectAsState()
+            if (easyOn) NjEasyExit { NjEasy.set(false) }
             NjProfileCard(release != null, readyToInstall = readyRel != null, label = updLabel) {
                 val rel = release
                 when {
@@ -457,6 +461,16 @@ fun NjSettingsPage(
                 }
                 R.string.nj_cat_sound -> NjSetCard { NjSoundRows() }
                 R.string.nj_cat_look -> NjSetCard {
+                // 4.16.0: einfacher Modus (für ältere Menschen)
+                val easyOn by NjEasy.on.collectAsState()
+                GlassRow(
+                    icon = Icons.Outlined.Visibility,
+                    tint = GlassTint.Gold,
+                    title = stringResource(R.string.nj_easy_title),
+                    subtitle = stringResource(R.string.nj_easy_desc),
+                    checked = easyOn,
+                    onClick = { NjEasy.set(!easyOn) },
+                )
                 GlassRow(
                     icon = Icons.Outlined.Language,
                     tint = GlassTint.Blue,
@@ -903,6 +917,7 @@ internal data class NjSetEntry(val title: Int, val desc: Int, val section: Int, 
 
 internal val njSettingsIndex =
     listOf(
+        NjSetEntry(R.string.nj_easy_title, R.string.nj_easy_desc, R.string.nj_cat_look),
         NjSetEntry(R.string.nj_language, 0, R.string.nj_cat_look),
         NjSetEntry(R.string.nj_dark_mode, 0, R.string.nj_cat_look),
         NjSetEntry(R.string.nj_wifi_only, R.string.nj_wifi_only_desc, R.string.nj_cat_download),

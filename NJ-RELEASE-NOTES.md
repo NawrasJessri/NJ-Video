@@ -1,3 +1,11 @@
+## NJ Video 4.16.0
+
+- **„كلمة من نورس“ erweitert** (Wunsch des Nutzers): 48 tägliche Worte je Sprache, eigene Worte für Morgen (5–11 Uhr) und Abend (ab 18 Uhr), Freitag, letzte zehn Ramadan-Nächte, Muttertag (ar 21. März, de/en 2. Sonntag im Mai – `nj_note_mother_day`), Schulbeginn (1.–7. Sept.), Winter-/Sommeranfang. Auswahl in `NjNote.setFor` (Test `Nj416Test`).
+- **Worte merken ♡/❤** mit Liste „كلماتي المحفوظة“; **„✨ ما الجديد“** in der Profilkarte öffnet die Tour erneut.
+- **Wort als Bild teilen** (Entwurf „أ · ليلي ذهبي“): `NjNoteCard` (NjNoteShare.kt) zeichnet 1080×1920 – Nachtblau, Goldrahmen, Foto `nj_share_face.webp` (Kopf + Schultern aus `photo_hq.png`, Medaillenring/Flagge entfernt), Wort, Unterschrift, „NJ Video“.
+- **Einfacher Modus** (Entwurf „أ“, für ältere Menschen): `NjEasy.kt` – Startseite mit großem Feld, „نزّل فيديو“ / „نزّل صوت فقط“ (fügt kopierten Link selbst ein) und „ملفاتي“; Leiste nur Start · ملفاتي · Einstellungen (`GlassBottomBar(large = true)`); Schalter unter Einstellungen → المظهر واللغة, große Taste zurück oben in den Einstellungen. Alles ohne Scrollen (Test `NjHome43ShotTest.easyAr/De`).
+- Wort „أناشيد“ überall ersetzt (Wunsch des Nutzers).
+
 ## NJ Video 4.15.2
 
 - „كلمة من نورس“: Überschrift entfernt (Nutzer: der Name steht schon in der Unterschrift), nur ein feines goldenes „❝“. Überschrift nicht wieder einfügen.

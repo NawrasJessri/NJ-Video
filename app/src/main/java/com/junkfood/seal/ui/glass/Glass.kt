@@ -531,6 +531,7 @@ fun GlassBottomBar(
     items: List<GlassNavItem>,
     currentRoute: String?,
     modifier: Modifier = Modifier,
+    large: Boolean = false, // 4.16.0: Einfacher Modus – größere Symbole und Beschriftung
     onSelect: (String) -> Unit,
 ) {
     val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
@@ -582,14 +583,14 @@ fun GlassBottomBar(
                                 )
                             else Modifier
                         )
-                        .padding(horizontal = if (items.size > 4) 12.dp else 16.dp, vertical = 6.dp),
+                        .padding(horizontal = if (items.size > 4) 12.dp else if (large) 22.dp else 16.dp, vertical = if (large) 8.dp else 6.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         item.icon,
                         contentDescription = item.label,
                         tint = if (selected) Color.White else c.inkSoft,
-                        modifier = Modifier.size(24.dp),
+                        modifier = Modifier.size(if (large) 30.dp else 24.dp),
                     )
                 }
                 // 4.8.0: bei großer Schrift verkleinern statt „Meine …“ abzuschneiden
@@ -597,7 +598,7 @@ fun GlassBottomBar(
                     item.label,
                     if (selected) c.ink else c.inkSoft,
                     // Leiste wächst mit großer Schrift höchstens auf 115 % (wie Android-Systemleisten) – sonst passt „Einstellungen“ nicht
-                    ((if (items.size > 4) 10.5f else 11.5f) * barScale).sp,
+                    ((if (large) 15f else if (items.size > 4) 10.5f else 11.5f) * barScale).sp,
                     fontWeight = FontWeight.Bold,
                     minSize = (6.5f * barScale).sp,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,

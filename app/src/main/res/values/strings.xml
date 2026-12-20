@@ -1530,7 +1530,7 @@
     <string name="nj_qbar_status">Status</string>
     <string name="nj_qbar_set_title">Download buttons in notifications</string>
     <string name="nj_qbar_set_desc">Copy a link, pull down notifications and choose Video, Audio or Status – without opening the app</string>
-    <string name="nj_whats_new_body">• ❝ Daily words in Settings, signed at the end – without a repeated heading\n• ⬆️ The “Update” button in the profile card shows the result instantly, downloads with progress and opens the installer\n• 🎬 New animations for each feature in the tour</string>
+    <string name="nj_whats_new_body">• ❝ 48 daily words, special words for morning and evening, for Friday and special occasions (last ten nights of Ramadan, Mother\'s Day, back to school, first day of winter and summer)\n• ❤ Save the words you love and share any word as an elegant image for your WhatsApp status or stories\n• 👓 Easy mode: big buttons, fewer options – in Settings → Appearance &amp; language\n• ✨ “What\'s new” link in the profile card</string>
     <string name="nj_tour_welcome_kicker">Welcome to</string>
     <string name="nj_tour_welcome_body">Download any video with one click – simple, fast and free.</string>
     <string name="nj_tour_by">Idea and development</string>
@@ -1765,4 +1765,14 @@
         <item>Summer begins: long days and more time for what you love.</item>
     </string-array>
     <string name="nj_note_mother_day" translatable="false">may2</string>
+    <string name="nj_note_share">Share as image</string>
+    <string name="nj_note_share_failed">Couldn\'t create the image</string>
+    <string name="nj_easy_paste_here">Paste the link here</string>
+    <string name="nj_easy_video">Download video</string>
+    <string name="nj_easy_audio">Download audio only</string>
+    <string name="nj_easy_hint">Copy the link in YouTube or Facebook, then press Video or Audio – it\'s pasted automatically.</string>
+    <string name="nj_easy_exit">Back to normal mode</string>
+    <string name="nj_easy_exit_desc">Easy mode is on</string>
+    <string name="nj_easy_title">Easy mode</string>
+    <string name="nj_easy_desc">Bigger text and buttons, fewer options – ideal for older people</string>
 </resources>

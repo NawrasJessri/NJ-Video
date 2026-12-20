@@ -67,7 +67,7 @@ class NjHome43ShotTest {
     @get:Rule val rule = createAndroidComposeRule<androidx.activity.ComponentActivity>()
 
     @Composable
-    private fun Frame(dark: Boolean, tab: String, content: @Composable () -> Unit) {
+    private fun Frame(dark: Boolean, tab: String, easy: Boolean = false, content: @Composable () -> Unit) {
         val base = androidx.compose.ui.platform.LocalContext.current
         val ctx = androidx.compose.runtime.remember(base) { ReleaseNameContext(base) }
         CompositionLocalProvider(
@@ -86,8 +86,9 @@ class NjHome43ShotTest {
                                 GlassNavItem(Route.NJ_TOOLS, stringResource(R.string.nj_tab_tools), Icons.Outlined.HomeRepairService),
                                 GlassNavItem(Route.NJ_LIBRARY, stringResource(R.string.nj_tile_music), Icons.Outlined.Headphones),
                                 GlassNavItem(Route.NJ_SETTINGS, stringResource(R.string.nj_tab_settings), Icons.Outlined.Settings),
-                            ),
+                            ).filter { !easy || it.route in listOf(Route.HOME, Route.NJ_DOWNLOADS, Route.NJ_SETTINGS) },
                         currentRoute = tab,
+                        large = easy,
                         modifier = Modifier.align(Alignment.BottomCenter),
                         onSelect = {},
                     )
@@ -550,5 +551,80 @@ class NjHome43ShotTest {
         }
         N.forcedIndex = null; N.forcedFavs = null; N.forcedShowSaved = false
         com.junkfood.seal.ui.page.nj.NjOccasion.forced = null
+    }
+    /** 4.16.0: einfacher Modus (Entwurf „أ“) – Startseite und Einstellungen ohne Scrollen, Schrift 1,0/1,3. */
+    @Test @Config(qualifiers = "ar-ldrtl-w360dp-h740dp-xxhdpi") fun easyAr() = easy("ar")
+    @Test @Config(qualifiers = "de-w360dp-h740dp-xxhdpi") fun easyDe() = easy("de")
+
+    private fun easy(lang: String) {
+        val scale = androidx.compose.runtime.mutableFloatStateOf(1f)
+        val dark = androidx.compose.runtime.mutableStateOf(false)
+        val page = androidx.compose.runtime.mutableIntStateOf(0)
+        val key = androidx.compose.runtime.mutableIntStateOf(0)
+        val dl = object : DownloaderV2 {
+            private val m = mutableStateMapOf<Task, Task.State>()
+            override fun getTaskStateMap(): SnapshotStateMap<Task, Task.State> = m
+            override fun cancel(task: Task) = true
+            override fun restart(task: Task) {}
+            override fun enqueue(task: Task) {}
+            override fun enqueue(task: Task, state: Task.State) {}
+            override fun remove(task: Task) = true
+        }
+        val vm = DownloadDialogViewModel(dl)
+        com.junkfood.seal.ui.page.nj.NjMotion.forcedReduced = true
+        com.junkfood.seal.ui.page.nj.NjEasy.forced = true
+        com.junkfood.seal.ui.page.nj.NjEasy.on.value = true
+        rule.setContent {
+            val d = androidx.compose.ui.platform.LocalDensity.current
+            CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, scale.floatValue)) {
+                androidx.compose.runtime.key(key.intValue) {
+                    if (page.intValue == 0)
+                        Frame(dark.value, Route.HOME, easy = true) {
+                            NjHomePage(dialogViewModel = vm, onOpenDownloads = {}, bottomPadding = 100.dp, downloader = dl, hostDialogs = false)
+                        }
+                    else
+                        Frame(dark.value, Route.NJ_SETTINGS, easy = true) {
+                            androidx.compose.foundation.layout.Column(
+                                Modifier.fillMaxSize().padding(horizontal = 18.dp).padding(top = 34.dp),
+                                verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp),
+                            ) {
+                                com.junkfood.seal.ui.glass.GlassPageTitle(stringResource(R.string.nj_tab_settings))
+                                com.junkfood.seal.ui.page.nj.NjEasyExit {}
+                                com.junkfood.seal.ui.page.nj.NjProfileCard(false) {}
+                                val g = com.junkfood.seal.ui.glass.GlassTint.Blue
+                                com.junkfood.seal.ui.page.nj.NjToolPills(listOf(R.string.nj_cat_download, R.string.nj_cat_sound, R.string.nj_cat_look, R.string.nj_cat_quick, R.string.nj_cat_privacy, R.string.nj_cat_storage, R.string.nj_cat_updates, R.string.nj_cat_about)
+                                    .map { com.junkfood.seal.ui.page.nj.NjSmartTile(Icons.Outlined.Info, g, it, it) {} })
+                            }
+                        }
+                }
+            }
+        }
+        rule.mainClock.autoAdvance = false
+        for (pg in listOf(0, 1)) for (fs in listOf(1f, 1.3f)) for (dk in listOf(false, true)) {
+            if (pg == 1 && dk) continue
+            rule.runOnUiThread {
+                com.junkfood.seal.ui.page.nj.NjGreeting.forcedName = if (lang == "ar") "نورس" else "Nawras"
+                scale.floatValue = fs; dark.value = dk; page.intValue = pg; key.intValue++
+            }
+            rule.mainClock.advanceTimeBy(1500)
+            save("easy_${lang}_${if (pg == 0) "home" else "settings"}_${(fs * 100).toInt()}_${if (dk) "dark" else "light"}")
+        }
+        com.junkfood.seal.ui.page.nj.NjEasy.forced = null
+        com.junkfood.seal.ui.page.nj.NjEasy.on.value = false
+    }
+
+    /** 4.16.0: Wort als Bild (Entwurf „أ · ليلي ذهبي“), 1080×1920. */
+    @Test @Config(qualifiers = "ar-ldrtl-w360dp-h740dp-xxhdpi") fun shareCardAr() = shareCard("ar")
+    @Test @Config(qualifiers = "de-w360dp-h740dp-xxhdpi") fun shareCardDe() = shareCard("de")
+
+    private fun shareCard(lang: String) {
+        val ctx = rule.activity
+        val msgs = ctx.resources.getStringArray(R.array.nj_note_msgs)
+        val sign = ctx.getString(R.string.nj_note_sign)
+        val dir = File(System.getProperty("user.dir"), "build/nj-shots").apply { mkdirs() }
+        for (i in listOf(0, 16, 45)) {
+            val bmp = com.junkfood.seal.ui.page.nj.NjNoteCard.render(ctx, msgs[i], sign)
+            FileOutputStream(File(dir, "share_${lang}_$i.png")).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
     }
 }

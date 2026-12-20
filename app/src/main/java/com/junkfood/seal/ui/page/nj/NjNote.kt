@@ -17,7 +17,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -205,6 +207,17 @@ fun NjNawrasNote(modifier: Modifier = Modifier, showUpdate: Boolean = true) {
                         modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(c.chip).clickable { showSaved = true }
                             .padding(horizontal = 8.dp, vertical = 2.dp),
                     )
+                // 4.16.0: als Bild teilen (Entwurf „أ · ليلي ذهبي“)
+                val signText = stringResource(R.string.nj_note_sign)
+                val shareMsg = msgs.getOrElse(idx) { "" }
+                androidx.compose.material3.Icon(
+                    androidx.compose.material.icons.Icons.Outlined.Share,
+                    stringResource(R.string.nj_note_share),
+                    tint = gold,
+                    modifier = Modifier.clip(CircleShape).clickable {
+                        if (shareMsg.isNotBlank()) scope.launch { NjNoteCard.share(context, shareMsg, signText) }
+                    }.padding(6.dp).size(18.dp),
+                )
                 Box(Modifier.weight(1f))
                 Text(stringResource(R.string.nj_note_sign), color = gold, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(end = 4.dp))
             }

@@ -1540,7 +1540,7 @@
     <string name="nj_qbar_status">للحالة</string>
     <string name="nj_qbar_set_title">أزرار التنزيل في الإشعارات</string>
     <string name="nj_qbar_set_desc">انسخ الرابط، اسحب الإشعارات واضغط فيديو أو صوت أو للحالة – دون فتح التطبيق</string>
-    <string name="nj_whats_new_body">• ❝ كلمة يومية راقية في الإعدادات، بتوقيعي في نهايتها – دون عنوان مكرّر\n• ⬆️ زرّ «التحديث» في بطاقة الملف الشخصي يُظهر النتيجة فوراً، وينزّل التحديث مع نسبة التقدّم ثم يفتح التثبيت\n• 🎬 جولة التعريف بحركات جديدة لكل ميزة</string>
+    <string name="nj_whats_new_body">• ❝ 48 كلمة يومية، وكلمة للصباح وأخرى للمساء، وكلمات خاصة بالجمعة والمناسبات (العشر الأواخر، عيد الأم، بداية الدراسة، الشتاء والصيف)\n• ❤ احفظ الكلمات التي تحبها، وشارك أي كلمة كصورة أنيقة لحالة واتساب أو القصص\n• 👓 الوضع السهل: أزرار كبيرة وخيارات أقل – من الإعدادات ← المظهر واللغة\n• ✨ رابط «ما الجديد» في بطاقة الملف الشخصي</string>
     <string name="nj_tour_welcome_kicker">أهلاً بك في</string>
     <string name="nj_tour_welcome_body">نزّل أي فيديو بضغطة زر واحدة – ببساطة وسرعة ومجاناً.</string>
     <string name="nj_tour_by">فكرة وتطوير</string>
@@ -1775,4 +1775,14 @@
         <item>بداية الصيف: أيام طويلة وفرص أكثر لما تحب.</item>
     </string-array>
     <string name="nj_note_mother_day">03-21</string>
+    <string name="nj_note_share">شارك كصورة</string>
+    <string name="nj_note_share_failed">تعذّر إنشاء الصورة</string>
+    <string name="nj_easy_paste_here">الصق الرابط هنا</string>
+    <string name="nj_easy_video">نزّل فيديو</string>
+    <string name="nj_easy_audio">نزّل صوت فقط</string>
+    <string name="nj_easy_hint">انسخ الرابط من يوتيوب أو فيسبوك، ثم اضغط زر الفيديو أو الصوت – يُلصق تلقائياً.</string>
+    <string name="nj_easy_exit">العودة إلى الوضع العادي</string>
+    <string name="nj_easy_exit_desc">الوضع السهل مفعّل الآن</string>
+    <string name="nj_easy_title">الوضع السهل</string>
+    <string name="nj_easy_desc">خط وأزرار أكبر وخيارات أقل – مناسب لكبار السن</string>
 </resources>

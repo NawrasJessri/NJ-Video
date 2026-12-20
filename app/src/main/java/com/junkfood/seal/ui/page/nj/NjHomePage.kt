@@ -206,6 +206,51 @@ fun NjHomePage(
                 .padding(top = 10.dp, bottom = bottomPadding + 12.dp),
         verticalArrangement = Arrangement.spacedBy(if (urls.isEmpty()) 14.dp else 10.dp),
     ) {
+        // 4.16.0: einfacher Modus (Entwurf „أ“) – nur Feld, zwei große Tasten und „ملفاتي“; Dialoge unten bleiben
+        val easy by NjEasy.on.collectAsState()
+        if (NjEasy.forced ?: easy) {
+            fun easyUrls(): List<String>? {
+                val list = urls.ifEmpty {
+                    findURLsFromString(runCatching { clipboard.getText()?.text }.getOrNull().orEmpty()).distinct().also { found ->
+                        if (found.isNotEmpty()) text = found.joinToString("\n")
+                    }
+                }
+                if (list.isEmpty()) {
+                    ToastUtil.makeToast(context.getString(R.string.nj_no_link))
+                    return null
+                }
+                return list
+            }
+            NjEasyHome(
+                text = text,
+                onText = { text = it; fromShare = false },
+                onPaste = { text = clipboard.getText()?.text.orEmpty(); clipboardUrl = null },
+                onVideo = {
+                    easyUrls()?.let { list ->
+                        if (list.any(::isPlaylistUrl)) { sheetAudio = false; showQuality = true; return@let }
+                        guarded {
+                            NjDownloads.enqueueVideo(downloader, list, NjQuality.last(), rememberQuality = false)
+                            ToastUtil.makeToast(context.getString(R.string.nj_added_to_queue))
+                            text = ""
+                            onOpenDownloads()
+                        }
+                    }
+                },
+                onAudio = {
+                    easyUrls()?.let { list ->
+                        if (list.any(::isPlaylistUrl)) { sheetAudio = true; showQuality = true; return@let }
+                        guarded {
+                            NjDownloads.enqueueAudio(downloader, list)
+                            ToastUtil.makeToast(context.getString(R.string.nj_added_to_queue))
+                            text = ""
+                            onOpenDownloads()
+                        }
+                    }
+                },
+                onFiles = onOpenDownloads,
+            )
+            return@Column
+        }
         // 4.6.0 (Entwurf „أ · بطاقة السماء“): Begrüßung oben – Foto, Tageszeit-Himmel, kluge Chips
         NjSkyCard(
             downloader = downloader,

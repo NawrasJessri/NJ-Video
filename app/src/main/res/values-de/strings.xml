@@ -1525,7 +1525,7 @@
     <string name="nj_qbar_status">Status</string>
     <string name="nj_qbar_set_title">Download-Knöpfe in der Benachrichtigung</string>
     <string name="nj_qbar_set_desc">Link kopieren, Benachrichtigungen herunterziehen und Video, Ton oder Status wählen – ohne die App zu öffnen</string>
-    <string name="nj_whats_new_body">• ❝ Tägliche Worte in den Einstellungen, mit meiner Unterschrift am Ende – ohne doppelte Überschrift\n• ⬆️ Die Taste „Update“ in der Profilkarte zeigt das Ergebnis sofort, lädt das Update mit Prozentanzeige und öffnet die Installation\n• 🎬 Neue Animationen für jede Funktion in der Tour</string>
+    <string name="nj_whats_new_body">• ❝ 48 tägliche Worte, eigene Worte für Morgen und Abend, für Freitag und besondere Anlässe (letzte zehn Ramadan-Nächte, Muttertag, Schulbeginn, Winter- und Sommeranfang)\n• ❤ Lieblingsworte merken und jedes Wort als elegantes Bild für WhatsApp-Status oder Storys teilen\n• 👓 Einfacher Modus: große Tasten, weniger Optionen – unter Einstellungen → Aussehen &amp; Sprache\n• ✨ Link „Was ist neu“ in der Profilkarte</string>
     <string name="nj_tour_welcome_kicker">Willkommen bei</string>
     <string name="nj_tour_welcome_body">Lade jedes Video mit einem Klick – einfach, schnell und kostenlos.</string>
     <string name="nj_tour_by">Idee und Entwicklung</string>
@@ -1760,4 +1760,14 @@
         <item>Der Sommer beginnt: lange Tage und mehr Zeit für das, was du liebst.</item>
     </string-array>
     <string name="nj_note_mother_day">may2</string>
+    <string name="nj_note_share">Als Bild teilen</string>
+    <string name="nj_note_share_failed">Das Bild konnte nicht erstellt werden</string>
+    <string name="nj_easy_paste_here">Link hier einfügen</string>
+    <string name="nj_easy_video">Video laden</string>
+    <string name="nj_easy_audio">Nur Ton laden</string>
+    <string name="nj_easy_hint">Link in YouTube oder Facebook kopieren, dann Video oder Ton drücken – er wird automatisch eingefügt.</string>
+    <string name="nj_easy_exit">Zurück zum normalen Modus</string>
+    <string name="nj_easy_exit_desc">Der einfache Modus ist aktiv</string>
+    <string name="nj_easy_title">Einfacher Modus</string>
+    <string name="nj_easy_desc">Größere Schrift und Tasten, weniger Optionen – ideal für ältere Menschen</string>
 </resources>
