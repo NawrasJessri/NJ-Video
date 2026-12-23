@@ -302,3 +302,10 @@
 - „كلمة من نورس“: Wortgruppen `NjNote.setFor` (Anlass > Muttertag `nj_note_mother_day` > Schulbeginn > Winter/Sommer > Freitag > Morgen/Abend > täglich 48), gemerkte Worte (♡), Teilen als Bild `NjNoteCard` (NjNoteShare.kt, Entwurf „أ“, Foto `nj_share_face.webp` = Kopf+Schultern ohne Medaillenring/Flagge – Nutzer: Foto nie falsch beschnitten).
 - Einfacher Modus `NjEasy.kt` (Entwurf „أ“): eigene Startseite, Leiste mit 3 großen Tasten, Schalter in المظهر واللغة, Rücktaste oben in den Einstellungen. Ohne Scrollen (Test `easyAr/De`).
 - Nächste Schritte (vom Nutzer gewählt, Reihenfolge): 4.17 Sprachen fr/es/uk (alle NJ-Texte), 4.18 Senden an TV (Entwurf „أ“: Liste der Geräte + Fernbedienung, Chromecast + DLNA), 4.19 KI-Untertitel auf dem Gerät (Entwurf „أ“: Blatt im Player, zwei Zeilen Original + Übersetzung).
+
+## Seit 4.17.0
+- Aus dem Vergleich mit Snaptube/Vidate/NewPipe u. a. (Nutzer wählte 1, 2, 7 + Stille/Sperre): `NjDl417.kt` (`NjCaption`, `NjPlayPrefs`, `NjSponsor`, `NjSites`), `NjDl417Ui.kt`.
+- Beitragstext (Entwurf „ب“): Hook in `DownloadUtil.insertInfoIntoDownloadHistory` → `filesDir/nj_captions/<md5(Pfad)>.json`; „📝 النص“ in ملفاتي → `NjCaptionSheet`.
+- Browser (Entwurf „أ“): Kachel in الأدوات → `NjWebActivity.openHome` (Compose-Startseite im klassischen Layout, WebView bleibt klassisch). Raster immer 7 Seiten + 1 eigener Platz (keine Lücken).
+- Player (Entwurf „أ“): Stille überspringen, Touch-Sperre (`NjTouchLock`, 2 s halten), SponsorBlock nur YouTube mit Hash-Präfix, nur bei gleicher Dateilänge. sponsor.ajay.app ist in der Sandbox nicht prüfbar. `nj_lock`/`nj_lock_desc` = App-Sperre (vergeben!) → Touch-Sperre heißt `nj_tlock*`.
+- Weiter nach Plan: 4.18 Sprachen fr/es/uk, 4.19 TV, 4.20 KI-Untertitel.

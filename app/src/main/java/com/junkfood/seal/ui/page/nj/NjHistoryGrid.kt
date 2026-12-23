@@ -273,9 +273,11 @@ fun NjGridCard(
     onShare: () -> Unit,
     onDelete: () -> Unit,
     star: @Composable () -> Unit = { NjFavoriteStar(info) },
+    onCaption: (() -> Unit)? = null,
 ) {
     val c = LocalGlassColors.current
     val context = androidx.compose.ui.platform.LocalContext.current
+    val hasCap = remember(info.videoPath) { onCaption != null && NjCaption.has(context, info.videoPath) }
     val size = remember(info.videoPath) { runCatching { File(info.videoPath).length() }.getOrDefault(0L) }
     var guarded by remember(info.videoPath) { mutableStateOf(NjProtect.isProtected(info.videoPath)) }
     GlassCard(
@@ -311,6 +313,7 @@ fun NjGridCard(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
+                if (!selecting && hasCap) NjCaptionChip { onCaption?.invoke() }
                 if (!selecting) {
                     var menu by remember { mutableStateOf(false) }
                     Box {

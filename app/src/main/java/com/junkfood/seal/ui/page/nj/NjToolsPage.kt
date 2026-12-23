@@ -64,6 +64,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.outlined.CleaningServices
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.Phone
+import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -92,6 +93,7 @@ fun NjToolsPage(bottomPadding: Dp, onOpenRoute: (String) -> Unit) {
             },
             // 4.11.0: WhatsApp-Chat ohne die Nummer zu speichern
             NjSmartTile(Icons.Outlined.Phone, GlassTint.Teal, R.string.nj_wachat_tile, R.string.nj_wachat_sub) { waChat = true },
+            NjSmartTile(Icons.Outlined.Public, GlassTint.Blue, R.string.nj_browser, R.string.nj_browser_sub) { NjWebActivity.openHome(context) },
         )
     val make =
         listOf(

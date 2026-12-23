@@ -33,6 +33,9 @@ class NjWebActivity : ComponentActivity() {
     companion object {
         private const val EXTRA_URL = "url"
 
+        /** 4.17.0: Browser mit Startseite (schnelle Webseiten), aus „الأدوات“. */
+        fun openHome(context: Context) = open(context, "")
+
         fun open(context: Context, url: String) {
             runCatching {
                 context.startActivity(Intent(context, NjWebActivity::class.java).putExtra(EXTRA_URL, url).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -61,6 +64,11 @@ class NjWebActivity : ComponentActivity() {
     }
 
     private lateinit var web: WebView
+    private var home: androidx.compose.ui.platform.ComposeView? = null
+    private var browsing = false
+    private var fromHome = false
+    private var grabView: TextView? = null
+    private var barView: LinearLayout? = null
     private val seen = java.util.Collections.synchronizedList(mutableListOf<String>())
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -108,6 +116,10 @@ class NjWebActivity : ComponentActivity() {
                     return null
                 }
 
+                override fun onPageFinished(view: WebView, u: String?) {
+                    if (fromHome && u != null) NjSites.remember(this@NjWebActivity, u)
+                }
+
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                     val s = request.url.scheme.orEmpty()
                     return s != "http" && s != "https" // App-Links (intent://, fb://) nicht öffnen
@@ -124,18 +136,57 @@ class NjWebActivity : ComponentActivity() {
                 setPadding(0, (14 * dp).toInt(), 0, (14 * dp).toInt())
                 setOnClickListener { grab(url) }
             }
+        grabView = grab
+        barView = bar
         root.addView(bar)
         root.addView(web, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         root.addView(grab, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
             setMargins((14 * dp).toInt(), (10 * dp).toInt(), (14 * dp).toInt(), (12 * dp).toInt())
         })
+        if (url.isEmpty()) {
+            // 4.17.0: Startseite mit schnellen Webseiten (Entwurf „أ“); „🏠“ in der Leiste führt zurück
+            fromHome = true
+            close.text = "🏠"
+            close.setOnClickListener { showHome(true) }
+            val compose =
+                androidx.compose.ui.platform.ComposeView(this).apply {
+                    setContent {
+                        com.junkfood.seal.ui.common.SettingsProvider(androidx.compose.material3.windowsizeclass.WindowWidthSizeClass.Compact) {
+                            com.junkfood.seal.ui.theme.SealTheme(
+                                darkTheme = com.junkfood.seal.ui.common.LocalDarkTheme.current.isDarkTheme(),
+                                isHighContrastModeEnabled = com.junkfood.seal.ui.common.LocalDarkTheme.current.isHighContrastModeEnabled,
+                            ) {
+                                com.junkfood.seal.ui.glass.GlassBackground {
+                                    NjBrowserHome(onOpen = { u -> showHome(false); web.loadUrl(u) }, onClose = { finish() })
+                                }
+                            }
+                        }
+                    }
+                }
+            home = compose
+            root.addView(compose, 0, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        }
         ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
             val b = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
             v.setPadding(0, b.top, 0, b.bottom)
             insets
         }
         setContentView(root)
-        if (savedInstanceState != null) web.restoreState(savedInstanceState) else web.loadUrl(url)
+        if (savedInstanceState != null) {
+            web.restoreState(savedInstanceState)
+            if (fromHome) showHome(!savedInstanceState.getBoolean("nj_browsing", false))
+        } else if (url.isNotEmpty()) web.loadUrl(url)
+        else showHome(true)
+    }
+
+    private fun showHome(show: Boolean) {
+        browsing = !show
+        val v = if (show) android.view.View.GONE else android.view.View.VISIBLE
+        home?.visibility = if (show) android.view.View.VISIBLE else android.view.View.GONE
+        barView?.visibility = v
+        web.visibility = v
+        grabView?.visibility = v
+        if (show) web.onPause() else web.onResume()
     }
 
     private fun grab(page: String) {
@@ -153,11 +204,15 @@ class NjWebActivity : ComponentActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         web.saveState(outState)
+        outState.putBoolean("nj_browsing", browsing)
     }
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        if (web.canGoBack()) web.goBack() else super.onBackPressed()
+        if (fromHome && !browsing) super.onBackPressed()
+        else if (web.canGoBack()) web.goBack()
+        else if (fromHome) showHome(true)
+        else super.onBackPressed()
     }
 
     override fun onDestroy() {

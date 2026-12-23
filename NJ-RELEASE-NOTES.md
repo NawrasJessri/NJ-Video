@@ -1,3 +1,10 @@
+## NJ Video 4.17.0
+
+- **Beitragstext** (Entwurf „ب“, Idee aus Vidate): `NjCaption` (NjDl417.kt) speichert Beschreibung + Hashtags (yt-dlp `description`/`tags`, Hashtags aus dem Text, sonst Schlagwörter als #Wort) nach jedem Download in `filesDir/nj_captions/<md5(Pfad)>.json` (Hook in `DownloadUtil.insertInfoIntoDownloadHistory`). In ملفاتي Knopf „📝 النص“ (Raster) bzw. Symbol (Liste) → Blatt `NjCaptionSheet`: Alles / nur Text / nur # / einzelne Hashtags, „أعد النشر مع ذكر صاحبه“ (Datei + Text + „📹 المصدر: @konto“), Schalter „automatisch kopieren“.
+- **Browser mit schnellen Seiten** (Entwurf „أ“, Idee aus Snaptube): Kachel „🌐 المتصفح“ in الأدوات → `NjWebActivity.openHome` mit Compose-Startseite `NjBrowserHome` (Suche/Adresse, 4×2-Raster: 7 Seiten + eigener Platz „＋ أضف“, zuletzt besucht `NjSites`). „🏠“ in der Leiste zurück zur Startseite.
+- **Player** (Entwurf „أ“): Chips „⚡ تخطّي الصمت“ (`skipSilenceEnabled`) und „🔒 قفل“, Karte mit drei Schaltern (`NjPlayToolsCard`). **Touch-Sperre** `NjTouchLock`: nur Video + Schloss, Entsperren 2 s gedrückt halten (goldener Ring), Zurück gesperrt. **Werbung überspringen** (`NjSponsor`, nur YouTube): SponsorBlock-API mit SHA-256-Präfix (k-Anonymität), Kategorien sponsor/selfpromo/interaction, nur wenn die Datei so lang ist wie das Original (sonst wurde sie gekürzt), grüne Marken unter der Zeitleiste, Hinweis mit „تراجع“; automatisch aus → Knopf „تخطَّ الإعلان“.
+- Datenschutzseite: SponsorBlock ergänzt. Tests `Nj417Test`, Vorschau `Nj417ShotTest` (→ `app/build/nj-shots/417/`).
+
 ## NJ Video 4.16.0
 
 - **„كلمة من نورس“ erweitert** (Wunsch des Nutzers): 48 tägliche Worte je Sprache, eigene Worte für Morgen (5–11 Uhr) und Abend (ab 18 Uhr), Freitag, letzte zehn Ramadan-Nächte, Muttertag (ar 21. März, de/en 2. Sonntag im Mai – `nj_note_mother_day`), Schulbeginn (1.–7. Sept.), Winter-/Sommeranfang. Auswahl in `NjNote.setFor` (Test `Nj416Test`).

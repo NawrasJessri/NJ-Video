@@ -631,6 +631,14 @@ object DownloadUtil {
     ): List<String> =
         filePaths.onEach {
             DatabaseUtil.insertInfo(videoInfo.toDownloadedVideoInfo(videoPath = it))
+        }.also { paths ->
+            // 4.17.0: Text + Hashtags des Beitrags merken (📝 النص in ملفاتي)
+            runCatching {
+                com.junkfood.seal.ui.page.nj.NjCaption.afterDownload(
+                    context, paths, videoInfo.description, videoInfo.tags, videoInfo.uploader,
+                    videoInfo.channel, videoInfo.uploaderId, videoInfo.extractorKey, videoInfo.webpageUrl ?: videoInfo.originalUrl,
+                )
+            }
         }
 
     private fun VideoInfo.toDownloadedVideoInfo(

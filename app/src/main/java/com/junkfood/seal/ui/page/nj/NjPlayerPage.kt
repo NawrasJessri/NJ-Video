@@ -123,6 +123,22 @@ fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
     // Fortsetzen an der zuletzt gesehenen Stelle
     val resumeAt = remember(path) { NjResume.get(path) }
     var resumedHint by remember { mutableStateOf(false) }
+    // 4.17.0: Stille überspringen, Touch-Sperre, Werbung überspringen (SponsorBlock, nur YouTube)
+    var silence by remember { mutableStateOf(NjPlayPrefs.skipSilence()) }
+    LaunchedEffect(silence) { runCatching { player.skipSilenceEnabled = silence } }
+    var locked by androidx.compose.runtime.saveable.rememberSaveable(path) { mutableStateOf(false) }
+    var sbAuto by remember { mutableStateOf(NjPlayPrefs.sponsorAuto()) }
+    val ytId by androidx.compose.runtime.produceState<String?>(null, path) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching { com.junkfood.seal.util.DatabaseUtil.getHistoryList().firstOrNull { it.videoPath == path }?.videoUrl }.getOrNull()
+        }.let { NjSponsor.videoId(it) }
+    }
+    var sbAll by remember { mutableStateOf<List<NjSponsor.Seg>>(emptyList()) }
+    LaunchedEffect(ytId) { ytId?.let { sbAll = NjSponsor.fetch(it) } }
+    var sbSkipped by remember { mutableStateOf<NjSponsor.Seg?>(null) }
+    var sbHere by remember { mutableStateOf<NjSponsor.Seg?>(null) }
+    var sbDone by remember { mutableStateOf(setOf<Long>()) }
+    LaunchedEffect(sbSkipped) { if (sbSkipped != null) { delay(4500); sbSkipped = null } }
 
     DisposableEffect(player) {
         val listener =
@@ -155,6 +171,14 @@ fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
             val a = pointA
             val b = pointB
             if (a != null && b != null && b > a && position >= b) player.seekTo(a)
+            val segs = NjSponsor.usable(sbAll, duration)
+            val hit = NjSponsor.hit(segs, position, sbDone)
+            if (hit != null && sbAuto && player.isPlaying) {
+                player.seekTo(hit.end)
+                sbDone = sbDone + hit.start
+                sbSkipped = hit
+                sbHere = null
+            } else sbHere = if (!sbAuto) hit else null
             if (++tick % 40 == 0) NjResume.save(path, position, player.duration)
             if (tick % 40 == 0 && duration > 60_000 && position > duration * 9 / 10) NjLessons.markDone(path)
             if (tick == 24) resumedHint = false
@@ -187,6 +211,10 @@ fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
     LaunchedEffect(playing) { NjPip.autoEnter(activity, player, playing && !audio) }
     if (inPip) {
         NjVideoSurface(player, Modifier.fillMaxSize(), gestures = false, subSize = subSize, subBox = subBox)
+        return
+    }
+    if (locked) {
+        NjTouchLock(player) { locked = false }
         return
     }
     if (full) {
@@ -241,6 +269,26 @@ fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
                 }
             } else {
                 NjVideoSurface(player, Modifier.fillMaxSize(), subSize = subSize, subBox = subBox)
+                Box(
+                    Modifier.align(Alignment.TopStart).padding(10.dp).clip(RoundedCornerShape(12.dp))
+                        .background(Color.Black.copy(alpha = .4f)).clickable { locked = true }.padding(horizontal = 8.dp, vertical = 4.dp)
+                ) { Text("🔒", fontSize = 18.sp) }
+                val skipped = sbSkipped
+                val here = sbHere
+                if (skipped != null)
+                    NjSponsorPill(
+                        stringResource(R.string.nj_sb_skipped, formatTime(skipped.end - skipped.start)),
+                        stringResource(R.string.nj_sb_undo),
+                        { player.seekTo(skipped.start); sbSkipped = null },
+                        Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp),
+                    )
+                else if (here != null)
+                    NjSponsorPill(
+                        stringResource(R.string.nj_sb_skip_now),
+                        "",
+                        { player.seekTo(here.end); sbDone = sbDone + here.start; sbHere = null },
+                        Modifier.align(Alignment.BottomCenter).padding(bottom = 14.dp),
+                    )
             }
         }
 
@@ -252,6 +300,8 @@ fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
                         NjPip.enter(activity, player)
                     }
             }
+        if (!audio)
+            NjPlayChips(silence, onSilence = { silence = !silence; NjPlayPrefs.setSkipSilence(silence) }, onLock = { locked = true })
         // 4.9.0 NJ Smart Source: zum Original springen
         val srcUrl by androidx.compose.runtime.produceState<String?>(null, path) {
             value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -334,6 +384,7 @@ fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
                                     activeTrackColor = GlassPalette.Teal,
                                 ),
                         )
+                        NjSponsorMarks(NjSponsor.usable(sbAll, duration), duration)
                         Row(Modifier.fillMaxWidth()) {
                             Text(formatTime(position), color = c.inkSoft, fontSize = 12.sp, modifier = Modifier.weight(1f))
                             Text(formatTime(duration), color = c.inkSoft, fontSize = 12.sp)
@@ -401,6 +452,17 @@ fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
                 }
             }
         }
+
+        if (!audio)
+            NjPlayToolsCard(
+                silence = silence,
+                onSilence = { silence = !silence; NjPlayPrefs.setSkipSilence(silence) },
+                sponsor = sbAuto,
+                sponsorCount = NjSponsor.usable(sbAll, duration).size,
+                youtube = ytId != null,
+                onSponsor = { sbAuto = !sbAuto; NjPlayPrefs.setSponsorAuto(sbAuto) },
+                onLock = { locked = true },
+            )
 
         if (resumedHint)
             Text(

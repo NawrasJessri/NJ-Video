@@ -39,6 +39,7 @@ import androidx.compose.material.icons.outlined.AutoFixHigh
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Notes
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material.icons.outlined.ViewList
@@ -126,6 +127,7 @@ fun NjHistoryPage(
     val selecting = selected.isNotEmpty()
     var toDelete by remember { mutableStateOf<List<DownloadedVideoInfo>?>(null) }
     var toCompress by remember { mutableStateOf<DownloadedVideoInfo?>(null) }
+    var capFor by remember { mutableStateOf<String?>(null) }
     var sortMenu by remember { mutableStateOf(false) }
 
     BackHandler(enabled = selecting) { selected = emptySet() }
@@ -351,6 +353,7 @@ fun NjHistoryPage(
                     onTools = { toCompress = info },
                     onShare = { share(info) },
                     onDelete = { toDelete = listOf(info) },
+                    onCaption = { capFor = info.videoPath },
                 )
             }
         else
@@ -364,6 +367,9 @@ fun NjHistoryPage(
                 ) {
                     if (!selecting) {
                         trailing(info)
+                        val ctx = androidx.compose.ui.platform.LocalContext.current
+                        if (remember(info.videoPath) { NjCaption.has(ctx, info.videoPath) })
+                            SmallIconButton(Icons.Outlined.Notes, GlassTint.Teal, R.string.nj_cap_title) { capFor = info.videoPath }
                         SmallIconButton(Icons.Outlined.AutoFixHigh, GlassTint.Gold, R.string.nj_tools) {
                             toCompress = info
                         }
@@ -376,6 +382,7 @@ fun NjHistoryPage(
             }
     }
 
+    capFor?.let { p -> NjCaptionSheet(p) { capFor = null } }
     toCompress?.let { info -> NjToolsSheet(info = info, onDismiss = { toCompress = null }, onPlay = { onPlay(info) }) }
 
     toDelete?.let { items ->
