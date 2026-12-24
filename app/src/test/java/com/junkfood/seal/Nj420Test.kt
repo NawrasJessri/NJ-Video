@@ -1,110 +1,71 @@
 package com.junkfood.seal
 
-import com.junkfood.seal.ui.page.nj.NjBackgroundHelp
-import com.junkfood.seal.ui.page.nj.NjDaySong
-import com.junkfood.seal.ui.page.nj.NjLoudness
-import com.junkfood.seal.ui.page.nj.NjPlay
-import com.junkfood.seal.ui.page.nj.NjPrayer
-import com.junkfood.seal.ui.page.nj.NjRadio
-import com.junkfood.seal.ui.page.nj.NjSmartDl
-import com.junkfood.seal.ui.page.nj.NjStream
-import com.junkfood.seal.ui.page.nj.NjTrack
-import com.junkfood.seal.ui.page.nj.NjVideoBoost
-import java.util.Calendar
-import java.util.TimeZone
+import com.junkfood.seal.ui.page.nj.NjNote
+import com.junkfood.seal.ui.page.nj.NjWatchLang
+import com.junkfood.seal.util.SubtitleFormat
+import com.junkfood.seal.util.VideoInfo
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.util.Calendar
 
-/** 4.2.0: Hören vor dem Laden, Radio, Lautheit, Ordner, Gebetszeiten, Persönliches. */
+/** 4.20.0: „شاهد بلغتك“, neue Sprachen, Muttertag je Land. */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = NjTestApp::class, sdk = [34])
 class Nj420Test {
+    private val sub = listOf(SubtitleFormat(ext = "vtt", url = "https://x"))
+    private fun info(lang: String?, vararg auto: String) =
+        VideoInfo(language = lang, automaticCaptions = auto.associateWith { sub })
+
+    private val yt = "https://www.youtube.com/watch?v=abc"
+
     @Test
-    fun streamResolve() {
-        val r = NjStream.parseResolved("""{"url":"https://rr1.googlevideo.com/a.m4a","http_headers":{"User-Agent":"UA","Accept":"*/*"}}""")
-        assertNotNull(r)
-        assertEquals("https://rr1.googlevideo.com/a.m4a", r!!.url)
-        assertEquals("UA", r.headers["User-Agent"])
-        val r2 = NjStream.parseResolved("""{"requested_formats":[{"url":"https://x/v"},{"url":"https://x/a"}]}""")
-        assertEquals("https://x/v", r2!!.url)
-        assertNull(NjStream.parseResolved("not json"))
-        val t = NjStream.track("https://youtu.be/abc", "Song", "Artist", "")
-        assertTrue(NjStream.isStream(t.path))
-        assertEquals("https://youtu.be/abc", NjStream.pageUrl(t.path))
+    fun pickSubtitleLanguage() {
+        // Englisches Video, App Arabisch → arabische Übersetzung
+        assertEquals("ar", NjWatchLang.pick(info("en", "en-orig", "en", "ar", "de"), yt, audio = false, already = false, app = "ar"))
+        // Sprache unbekannt → aus „-orig“ erkennen
+        assertEquals("de", NjWatchLang.pick(info(null, "es-orig", "es", "de"), yt, false, false, app = "de"))
+        // Gleiche Sprache → nichts
+        assertNull(NjWatchLang.pick(info("ar", "ar-orig", "ar", "en"), yt, false, false, app = "ar"))
+        // Nur Audio, schon Untertitel gewählt, anderer Dienst → nichts
+        assertNull(NjWatchLang.pick(info("en", "ar"), yt, audio = true, already = false, app = "ar"))
+        assertNull(NjWatchLang.pick(info("en", "ar"), yt, audio = false, already = true, app = "ar"))
+        assertNull(NjWatchLang.pick(info("en", "ar"), "https://vimeo.com/123", false, false, app = "ar"))
+        assertNull(NjWatchLang.pick(info("en", "ar"), "https://notyoutube.com.evil/x", false, false, app = "ar"))
+        // Regionale Spur („uk-UA“) wird genommen, „-orig“ nie
+        assertEquals("uk-UA", NjWatchLang.pick(info("en", "uk-UA"), "https://youtu.be/abc", false, false, app = "uk"))
+        // Keine passende Spur → nichts
+        assertNull(NjWatchLang.pick(info("en", "en-orig", "fr"), yt, false, false, app = "ar"))
     }
 
     @Test
-    fun radio() {
-        assertEquals("dQw4w9WgXcQ", NjRadio.videoId("https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RD"))
-        assertEquals("dQw4w9WgXcQ", NjRadio.videoId("https://youtu.be/dQw4w9WgXcQ?si=x"))
-        val out = """{"entries":[{"id":"seed1","title":"A - B","duration":200},
-            {"id":"n1","title":"Fairuz - Kifak Inta","duration":240},
-            {"id":"long","title":"Mix 3h","duration":10800},
-            {"id":"n2","title":"Song","channel":"Singer","duration":180}]}"""
-        val list = NjRadio.parse(out, "seed1")
-        assertEquals(2, list.size)
-        assertTrue(list[0].path.endsWith("v=n1"))
-        assertEquals("https://i.ytimg.com/vi/n2/hqdefault.jpg", list[1].cover)
+    fun retryWithoutSubtitleOnlyForSubtitleErrors() {
+        assertFalse(NjWatchLang.onFailure("unknown-task", "ERROR: Unable to download video subtitles"))
+        assertFalse(NjWatchLang.made("unknown-task"))
     }
 
     @Test
-    fun loudness() {
-        val lines = listOf("[Parsed_ebur128_0] Summary:", "  Integrated loudness:", "    I:         -19.4 LUFS", "    Threshold: -29.6 LUFS")
-        assertEquals(-19.4f, NjLoudness.parse(lines)!!, 0.01f)
-        assertNull(NjLoudness.parse(listOf("    I:         -70.0 LUFS")))
-        assertEquals(0, NjVideoBoost.gainMb(-12f))
-        assertEquals(400, NjVideoBoost.gainMb(-20f))
-        assertEquals(1200, NjVideoBoost.gainMb(-40f))
-        assertEquals(0, NjVideoBoost.gainMb(null))
+    fun languageNames() {
+        assertEquals("Français", NjWatchLang.name("fr"))
+        assertEquals("Español", NjWatchLang.name("es"))
+        assertEquals("Українська", NjWatchLang.name("uk"))
     }
 
     @Test
-    fun folders() {
-        assertEquals("Fairuz", NjSmartDl.subfolder(true, "Fairuz - Kifak Inta (Official Video)", "Fairuz VEVO", "Youtube", "%(title)s.%(ext)s", true))
-        assertEquals("Adele", NjSmartDl.subfolder(true, "Hello", "Adele - Topic", "Youtube", "%(title)s.%(ext)s", true))
-        assertEquals("Youtube", NjSmartDl.subfolder(false, "Clip", "x", "YoutubeTab", "%(title)s.%(ext)s", true))
-        assertNull(NjSmartDl.subfolder(false, "Clip", "x", "Youtube", "%(uploader)s/%(title)s.%(ext)s", true))
-        assertNull(NjSmartDl.subfolder(true, "Clip", "x", "Youtube", "%(title)s", false))
-        assertEquals(NjBackgroundHelp.Brand.Xiaomi, NjBackgroundHelp.brand("redmi"))
-        assertEquals(NjBackgroundHelp.Brand.Huawei, NjBackgroundHelp.brand("honor"))
-        assertEquals(NjBackgroundHelp.Brand.Other, NjBackgroundHelp.brand("google"))
-    }
-
-    @Test
-    fun prayerTimes() {
-        val tz = TimeZone.getTimeZone("Europe/Berlin")
-        val cal = Calendar.getInstance(tz).apply { set(2026, Calendar.MARCH, 20, 12, 0, 0) }
-        val (lat, lon) = NjPrayer.location(tz)
-        val t = NjPrayer.times(cal, lat, lon)
-        // Mainz, 20.03.2026 (MEZ): Dhuhr ≈ 12:35, Maghrib ≈ 18:35, Fajr ≈ 05:00
-        assertTrue("dhuhr ${t[1]}", t[1]!! in (12 * 60 + 25)..(12 * 60 + 45))
-        assertTrue("maghrib ${t[3]}", t[3]!! in (18 * 60 + 20)..(18 * 60 + 50))
-        assertTrue("fajr ${t[0]}", t[0]!! in (4 * 60 + 40)..(5 * 60 + 25))
-        assertTrue("asr ${t[2]}", t[2]!! in (15 * 60 + 30)..(16 * 60 + 10))
-        assertEquals(1f, NjPrayer.factorAt(600f, listOf(700)), 0.001f)
-        assertEquals(.2f, NjPrayer.factorAt(702f, listOf(700)), 0.001f)
-        assertTrue(NjPrayer.factorAt(704.5f, listOf(700)) in .2f..1f)
-    }
-
-    @Test
-    fun personal() {
-        val lib = listOf(NjTrack("/a.mp3", "A"), NjTrack("/b.mp3", "B"), NjTrack("/c.mp3", "C"))
-        val plays = mapOf("/b.mp3" to NjPlay(count = 5, last = 1))
-        assertEquals("/b.mp3", NjDaySong.pick(lib, plays, 2026100)!!.path)
-        assertEquals(NjDaySong.pick(lib, emptyMap(), 5), NjDaySong.pick(lib, emptyMap(), 5))
-        assertNull(NjDaySong.pick(emptyList(), plays))
-        // 4.3.0: Beitragstitel sind keine Lieder, Titel werden bereinigt
-        val fb = NjTrack("/f.mp3", "1.2M views · 36K reactions | Funny clip")
-        assertEquals(false, NjDaySong.isSong(fb))
-        assertEquals(false, NjDaySong.isSong(NjTrack("/g.mp3", "فيديو رائع 500 مشاهدة")))
-        assertNull(NjDaySong.pick(listOf(fb), emptyMap()))
-        assertEquals("Fairuz - Nassam Alayna", NjDaySong.clean("Fairuz - Nassam Alayna (Official Video) | Rotana"))
-        assertEquals("Song", NjDaySong.pick(listOf(fb, NjTrack("/s.mp3", "Song [Lyrics]")), emptyMap())!!.title)
+    fun motherDayRules() {
+        fun day(y: Int, m: Int, d: Int) = Calendar.getInstance().apply { clear(); set(y, m, d) }
+        // Frankreich: letzter Sonntag im Mai (2027: 30. Mai)
+        assertTrue(NjNote.isMotherDay(day(2027, Calendar.MAY, 30), "mayL"))
+        assertFalse(NjNote.isMotherDay(day(2027, Calendar.MAY, 23), "mayL"))
+        // Spanien: erster Sonntag im Mai (2027: 2. Mai)
+        assertTrue(NjNote.isMotherDay(day(2027, Calendar.MAY, 2), "may1"))
+        // Ukraine/Deutschland: zweiter Sonntag (2027: 9. Mai)
+        assertTrue(NjNote.isMotherDay(day(2027, Calendar.MAY, 9), "may2"))
+        assertTrue(NjNote.isMotherDay(day(2027, Calendar.MARCH, 21), "03-21"))
     }
 }

@@ -475,6 +475,14 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
             }
         }
 
+        // 4.20.0 (Entwurf „ج“): einmaliger Gruß in der neuen Handysprache (fr/es/uk)
+        var langWelcome by remember(disclaimerOk) { mutableStateOf(disclaimerOk && com.junkfood.seal.ui.page.nj.NjLangWelcome.shouldShow()) }
+        if (settled && langWelcome && !showWhatsNew && !onboarding)
+            com.junkfood.seal.ui.page.nj.NjLangWelcomeSheet {
+                com.junkfood.seal.ui.page.nj.NjLangWelcome.done()
+                langWelcome = false
+            }
+
         // Anonyme Zählung (3.1.0): einmal fragen – nicht in derselben Sitzung wie „Was ist neu“
         val hadWhatsNew = remember(disclaimerOk) { showWhatsNew || com.junkfood.seal.ui.page.nj.NjOnboarding.pending.value }
         var askStats by remember { mutableStateOf(com.junkfood.seal.ui.page.nj.NjStats.choice() == 0) }

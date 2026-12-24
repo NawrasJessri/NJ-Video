@@ -123,6 +123,12 @@ object NjSmartDl {
      */
     fun onFailure(taskId: String, throwable: Throwable, restart: () -> Unit) {
         NjErrorLog.add(taskId, throwable)
+        // 4.20.0: nur die Übersetzung scheiterte → Video ohne sie laden
+        val fullMsg = generateSequence(throwable) { it.cause }.take(5).joinToString("\n") { it.message.orEmpty() }
+        if (NjWatchLang.onFailure(taskId, fullMsg)) {
+            scope.launch { runCatching { restart() } }
+            return
+        }
         val err = NjError.of(throwable)
         if (err == NjError.Network && autoResume()) {
             val n = resumes.merge(taskId, 1, Int::plus) ?: 1

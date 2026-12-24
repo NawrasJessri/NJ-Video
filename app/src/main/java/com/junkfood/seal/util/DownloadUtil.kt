@@ -763,6 +763,9 @@ object DownloadUtil {
                         addOptionsForVideoDownloads(downloadPreferences)
                         // 4.18.0: TikTok ohne Wasserzeichen
                         com.junkfood.seal.ui.page.nj.NjTikTok.apply(this, url, false, formatIdString.isNotEmpty())
+                        // 4.20.0: „شاهد بلغتك“ – Übersetzung in der App-Sprache mitladen
+                        if (playlistItem == 0)
+                            com.junkfood.seal.ui.page.nj.NjWatchLang.apply(this, taskId, videoInfo, url, false, downloadSubtitle)
                     }
                     if (sponsorBlock) {
                         addOption("--sponsorblock-remove", sponsorBlockCategory)

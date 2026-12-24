@@ -19,6 +19,8 @@ data class VideoInfo(
     val subtitles: Map<String, List<SubtitleFormat>> = emptyMap(),
     @SerialName("automatic_captions")
     val automaticCaptions: Map<String, List<SubtitleFormat>> = emptyMap(),
+    // 4.20.0: Sprache des Videos (YouTube) – für „شاهد بلغتك“
+    val language: String? = null,
     //    @SerialName("uploader_id") val uploaderId: String? = null,
     //    @SerialName("uploader_url") val uploaderUrl: String? = null,
     //    @SerialName("channel_id") val channelId: Int? = null,

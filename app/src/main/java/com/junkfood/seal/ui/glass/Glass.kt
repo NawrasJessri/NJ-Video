@@ -37,6 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -50,6 +51,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -418,6 +420,11 @@ fun GlassRow(
     checked: Boolean? = null,
     onClick: (() -> Unit)? = null,
 ) {
+    val tilesIn = LocalGlassTiles.current
+    if (tilesIn != null && tilesIn === LocalView.current) {
+        GlassTile(icon, tint, title, modifier, subtitle, value, checked, onClick)
+        return
+    }
     val c = LocalGlassColors.current
     val view = LocalView.current
     Row(
@@ -463,6 +470,152 @@ fun GlassRow(
                         checkedBorderColor = Color.Transparent,
                     ),
             )
+    }
+}
+
+/**
+ * 4.20.0 (Entwurf „أ“): Einstellungen als Schalter-Kacheln wie die Schnelleinstellungen des Handys – alle Optionen eines
+ * Bereichs auf einem Bildschirm. Antippen schaltet, lange drücken zeigt die Erklärung. Innerhalb von [GlassTileGrid] wird jede
+ * [GlassRow] automatisch zur Kachel.
+ */
+// hält das Fenster (View) des Rasters – Dialoge/Blätter haben ein eigenes Fenster und zeigen normale Zeilen
+val LocalGlassTiles = staticCompositionLocalOf<android.view.View?> { null }
+
+/** Erklärung einer Kachel (lange drücken) – wird von [GlassTileGrid] als kleines Blatt gezeigt. */
+val LocalGlassTileHelp = staticCompositionLocalOf<((String, String) -> Unit)?> { null }
+
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun GlassTile(
+    icon: ImageVector,
+    tint: GlassTint,
+    title: String,
+    modifier: Modifier,
+    subtitle: String?,
+    value: String?,
+    checked: Boolean?,
+    onClick: (() -> Unit)?,
+) {
+    val c = LocalGlassColors.current
+    val view = LocalView.current
+    val help = LocalGlassTileHelp.current
+    val on = checked == true
+    val shape = RoundedCornerShape(18.dp)
+    // kein Wortbruch: Schrift wird kleiner, bis das längste Wort in die Kachel passt (z. B. „Werbeeinblendungen“)
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val avail = with(density) { (LocalGlassTileWidth.current - 51.dp).roundToPx() }
+    val baseStyle = LocalTextStyle.current
+    val fit = remember(title, avail, density.fontScale) {
+        val words = title.split(' ', '\u00A0', '/').filter { it.isNotBlank() }
+        var sz = 13.5f
+        fun tooWide(z: Float) = words.any { measurer.measure(it, baseStyle.merge(androidx.compose.ui.text.TextStyle(fontSize = z.sp, fontWeight = FontWeight.Bold)), softWrap = false).size.width > avail - 2 }
+        while (sz > 11f && tooWide(sz)) sz -= 0.5f
+        // passt das längste Wort auch dann nicht: Kachel über die ganze Breite (statt Wortbruch)
+        if (tooWide(sz)) 13.5f to false else sz to true
+    }
+    val size = fit.first
+    val state =
+        when (checked) {
+            true -> androidx.compose.ui.res.stringResource(com.junkfood.seal.R.string.nj_tile_on)
+            false -> androidx.compose.ui.res.stringResource(com.junkfood.seal.R.string.nj_off)
+            null -> value ?: subtitle
+        }
+    Row(
+        modifier =
+            modifier
+                .layoutId(if (fit.second) TILE_HALF else "nj_tile_full")
+                .fillMaxWidth()
+                .heightIn(min = 52.dp)
+                .clip(shape)
+                .background(
+                    if (on) Brush.linearGradient(listOf(GlassPalette.Gold.copy(alpha = .32f), GlassPalette.Gold.copy(alpha = .12f)))
+                    else Brush.linearGradient(listOf(c.chip, c.chip))
+                )
+                .border(1.dp, if (on) GlassPalette.Gold.copy(alpha = .65f) else c.chip, shape)
+                .combinedClickable(
+                    onClick = {
+                        view.slightHapticFeedback()
+                        onClick?.invoke()
+                    },
+                    onLongClick = { if (subtitle != null) help?.invoke(title, subtitle) },
+                )
+                .padding(horizontal = 8.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(7.dp),
+    ) {
+        GlassIcon(icon, tint, size = 28.dp)
+        Column(Modifier.weight(1f)) {
+            Text(title, color = c.ink, fontSize = size.sp, fontWeight = FontWeight.Bold, lineHeight = (size + 2.5f).sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (state != null)
+                Text(
+                    state,
+                    color = if (on) (if (LocalDarkTheme.current.isDarkTheme()) GlassPalette.Gold else Color(0xFF8A5D12)) else c.inkSoft,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+        }
+    }
+}
+
+/** Breite einer halben Kachel – für das Verkleinern langer Wörter (ohne Intrinsics-Probleme). */
+val LocalGlassTileWidth = staticCompositionLocalOf { 160.dp }
+
+private const val TILE_HALF = "nj_tile_half"
+
+/**
+ * Raster für [GlassRow]-Kacheln: je zwei Kacheln nebeneinander (gleich hoch), alles andere über die ganze Breite.
+ * Bleibt eine Kachel allein, nimmt sie die ganze Breite – keine Löcher.
+ */
+@Composable
+fun GlassTileGrid(modifier: Modifier = Modifier, gap: Dp = 8.dp, content: @Composable () -> Unit) {
+    var help by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<Pair<String, String>?>(null) }
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
+    val tileW = (maxWidth - gap) / 2
+    CompositionLocalProvider(LocalGlassTiles provides LocalView.current, LocalGlassTileHelp provides { t, d -> help = t to d }, LocalGlassTileWidth provides tileW) {
+        androidx.compose.ui.layout.Layout(content = content, modifier = Modifier.fillMaxWidth()) { ms, cons ->
+            val w = cons.maxWidth
+            val g = gap.roundToPx()
+            val half = (w - g) / 2
+            // Zeilen bilden
+            val rows = mutableListOf<List<androidx.compose.ui.layout.Measurable>>()
+            var i = 0
+            while (i < ms.size) {
+                val m = ms[i]
+                if (m.layoutId == TILE_HALF && i + 1 < ms.size && ms[i + 1].layoutId == TILE_HALF) {
+                    rows += listOf(m, ms[i + 1]); i += 2
+                } else { rows += listOf(m); i++ }
+            }
+            val placed = rows.map { r ->
+                if (r.size == 2) {
+                    val h = maxOf(r[0].minIntrinsicHeight(half), r[1].minIntrinsicHeight(half))
+                    r.map { it.measure(androidx.compose.ui.unit.Constraints.fixed(half, h)) }
+                } else listOf(r[0].measure(cons.copy(minWidth = w, maxWidth = w, minHeight = 0)))
+            }
+            val height = placed.sumOf { p -> p.maxOf { it.height } } + g * (placed.size - 1).coerceAtLeast(0)
+            layout(w, height) {
+                var y = 0
+                val rtl = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
+                placed.forEach { p ->
+                    if (p.size == 2) {
+                        p[0].place(if (rtl) w - half else 0, y)
+                        p[1].place(if (rtl) 0 else half + g, y)
+                    } else p[0].place(0, y)
+                    y += p.maxOf { it.height } + g
+                }
+            }
+        }
+    }
+    }
+    help?.let { (t, d) ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { help = null },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = { help = null }) { Text(androidx.compose.ui.res.stringResource(com.junkfood.seal.R.string.confirm)) } },
+            title = { Text(t, fontWeight = FontWeight.ExtraBold) },
+            text = { Text(d, fontSize = 15.sp) },
+        )
     }
 }
 

@@ -91,7 +91,7 @@ object NjNote {
      * 4.16.0 (Wunsch des Nutzers): welche Wortgruppe heute/jetzt gilt.
      * Anlässe (Eid, Neujahr, letzte zehn Nächte, Ramadan) > Muttertag > Schulbeginn (1.–7. Sept.) >
      * Winter-/Sommeranfang (21.–23.) > Freitag > Morgen (5–10 Uhr) / Abend (ab 18 Uhr) > tägliche Worte.
-     * [motherDay]: „03-21“ (arabisch) oder „may2“ (2. Sonntag im Mai) – aus `nj_note_mother_day` je Sprache.
+     * [motherDay]: „03-21“ (arabisch) oder „may2“ (2. Sonntag im Mai), „mayL“ (letzter Sonntag im Mai) – aus `nj_note_mother_day` je Sprache.
      */
     fun setFor(cal: Calendar, motherDay: String, occasion: NjOccasion? = NjOccasion.current(cal)): String {
         forcedSet?.let { return it }
@@ -114,6 +114,7 @@ object NjNote {
         val m = cal.get(Calendar.MONTH)
         val d = cal.get(Calendar.DAY_OF_MONTH)
         return when {
+            rule == "mayL" -> m == Calendar.MAY && cal.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY && d + 7 > 31
             rule.startsWith("may") -> m == Calendar.MAY && cal.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY && (d - 1) / 7 + 1 == (rule.drop(3).toIntOrNull() ?: 2)
             Regex("""\d{2}-\d{2}""").matches(rule) -> m + 1 == rule.take(2).toInt() && d == rule.takeLast(2).toInt()
             else -> false
@@ -182,15 +183,17 @@ fun NjNawrasNote(modifier: Modifier = Modifier, showUpdate: Boolean = true) {
             .border(1.dp, Brush.linearGradient(listOf(gold.copy(alpha = .75f), gold.copy(alpha = .12f), gold.copy(alpha = .5f))), shape)
             .clickable { shift++ }
     ) {
-        Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 11.dp, bottom = 9.dp), verticalArrangement = Arrangement.spacedBy(if (showUpdate) 8.dp else 4.dp)) {
+        Column(Modifier.padding(start = 14.dp, end = 14.dp, top = if (showUpdate) 11.dp else 8.dp, bottom = if (showUpdate) 9.dp else 4.dp), verticalArrangement = Arrangement.spacedBy(if (showUpdate) 8.dp else 2.dp)) {
             Row(verticalAlignment = Alignment.Top) {
-                NjAvatar(size = if (showUpdate) 46.dp else 40.dp, modifier = Modifier.border(2.dp, Brush.linearGradient(listOf(Color(0xFFF8DC98), gold)), CircleShape))
+                NjAvatar(size = if (showUpdate) 46.dp else 36.dp, modifier = Modifier.border(2.dp, Brush.linearGradient(listOf(Color(0xFFF8DC98), gold)), CircleShape))
                 Box(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     // 4.15.2: ohne Überschrift „كلمة من نورس“ (Nutzer: der Name steht schon in der Unterschrift) – nur ein feines Anführungszeichen
                     Text("❝", color = gold, fontSize = 18.sp, lineHeight = 18.sp, fontWeight = FontWeight.ExtraBold)
                     AnimatedContent(idx, transitionSpec = { fadeIn(tween(420)) togetherWith fadeOut(tween(220)) }, label = "note") { i ->
-                        Text(msgs.getOrElse(i) { "" }, color = c.ink, fontSize = if (showUpdate) 14.5.sp else 14.sp, lineHeight = if (showUpdate) 22.sp else 20.5.sp, fontWeight = FontWeight.Medium)
+                        // 4.20.0 (Plan 2): in den Einstellungen schlanker – höchstens drei Zeilen, damit die Seite ohne Scrollen passt
+                        Text(msgs.getOrElse(i) { "" }, color = c.ink, fontSize = if (showUpdate) 14.5.sp else 13.5.sp, lineHeight = if (showUpdate) 22.sp else 19.sp, fontWeight = FontWeight.Medium,
+                            maxLines = if (showUpdate) Int.MAX_VALUE else 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     }
                 }
             }

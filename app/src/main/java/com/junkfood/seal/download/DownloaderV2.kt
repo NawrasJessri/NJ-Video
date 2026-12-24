@@ -389,6 +389,7 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
                         njSwap?.let { com.junkfood.seal.ui.page.nj.NjSongSwap.markDone(url) }
                         val text =
                             if (njSwap != null) appContext.getString(R.string.nj_song_done)
+                            else if (pathList.isNotEmpty() && com.junkfood.seal.ui.page.nj.NjWatchLang.made(id)) appContext.getString(R.string.nj_wl_done)
                             else appContext.getString(
                                 if (pathList.isEmpty()) R.string.status_completed
                                 // 4.18.0: TikTok ohne Wasserzeichen

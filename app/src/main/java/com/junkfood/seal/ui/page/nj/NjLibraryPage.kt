@@ -119,16 +119,33 @@ fun NjLibraryPage(bottomPadding: Dp, onOpenPlayer: (String, String) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            Column(Modifier.statusBarsPadding().padding(top = 8.dp, start = 4.dp)) {
-                GlassPageTitle(stringResource(R.string.nj_tab_mylists))
-                Text(stringResource(R.string.nj_lists_sub), color = c.inkSoft, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // 4.20.0 (Plan 2): kompakte Kopfzeile – 🧹 Namen ordnen und 🚗 Android Auto als kleine Chips (statt eigener Karten)
+            var autoInfo by remember { mutableStateOf(false) }
+            Row(Modifier.statusBarsPadding().padding(top = 8.dp, start = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                GlassPageTitle(stringResource(R.string.nj_tab_mylists), Modifier.weight(1f))
+                if (messy > 0)
+                    Text(
+                        "🧹 $messy", color = c.ink, fontSize = 13.5.sp, fontWeight = FontWeight.ExtraBold,
+                        modifier = Modifier.clip(RoundedCornerShape(50)).background(GlassTint.Gold.c1.copy(alpha = .28f)).clickable { tidy = true }.padding(horizontal = 12.dp, vertical = 7.dp),
+                    )
+                Text(
+                    "🚗", fontSize = 16.sp,
+                    modifier = Modifier.clip(RoundedCornerShape(50)).background(c.chip).clickable { autoInfo = true }.padding(horizontal = 11.dp, vertical = 5.dp),
+                )
             }
+            if (autoInfo)
+                androidx.compose.material3.AlertDialog(
+                    onDismissRequest = { autoInfo = false },
+                    confirmButton = { androidx.compose.material3.TextButton(onClick = { autoInfo = false }) { Text(stringResource(R.string.confirm)) } },
+                    title = { Text("🚗 " + stringResource(R.string.nj_auto_title), fontWeight = FontWeight.ExtraBold) },
+                    text = { Text(stringResource(R.string.nj_auto_desc)) },
+                )
         }
         // Alle Audios
         item {
             GlassCard(Modifier.fillMaxWidth(), strong = true, onClick = { open = ALL_ID }) {
-                Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    ListTile(GlassTint.Gold, Icons.Outlined.LibraryMusic, 42)
+                Row(Modifier.padding(horizontal = 12.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                    ListTile(GlassTint.Gold, Icons.Outlined.LibraryMusic, 36)
                     Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                         Text(stringResource(R.string.nj_music_all), color = c.ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(context.resources.getQuantityString(R.plurals.nj_music_count, all.size, all.size), color = c.inkSoft, fontSize = 13.sp)
@@ -147,7 +164,6 @@ fun NjLibraryPage(bottomPadding: Dp, onOpenPlayer: (String, String) -> Unit) {
                 }
             }
         }
-        if (messy > 0) item { NjTidyChip(messy) { tidy = true } }
         if (all.isEmpty())
             item { Text(stringResource(R.string.nj_music_empty), color = c.inkSoft, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 6.dp)) }
 
@@ -202,18 +218,6 @@ fun NjLibraryPage(bottomPadding: Dp, onOpenPlayer: (String, String) -> Unit) {
             item(key = row.first().id) {
                 Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     row.forEach { pl -> PlaylistPill(pl, Modifier.weight(1f).fillMaxHeight()) { open = pl.id } }
-                }
-            }
-        }
-        // Hinweis Auto
-        item {
-            GlassCard(Modifier.fillMaxWidth()) {
-                Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    GlassIcon(Icons.Outlined.DirectionsCar, GlassTint.Blue, size = 36.dp)
-                    Column(Modifier.padding(start = 12.dp)) {
-                        Text(stringResource(R.string.nj_auto_title), color = c.ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                        Text(stringResource(R.string.nj_auto_desc), color = c.inkSoft, fontSize = 12.5.sp)
-                    }
                 }
             }
         }

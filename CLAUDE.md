@@ -325,3 +325,10 @@
 - `NjMusic419Ui.kt`: `NjTagSheet` (أ, Player-Werkzeuge + ⋯ in Listen), `NjTidySheet`/`NjTidyChip` (ج, قوائمي), `NjSkipMarks`/`NjSkipToast`, `NjCoverBackground` (still bei Pause/reduzierter Bewegung). Drei Schalter in Einstellungen → Download.
 - `NjSponsor.fetch(id, categories)` – Cache je Kategorie. Tests `Nj419Test`, Vorschau `Nj419ShotTest` → `app/build/nj-shots/419/`. Liedsuche/SponsorBlock/Schreiben in Dateien nur auf dem Gerät prüfbar.
 - Weiter nach Plan: 4.20 Sprachen fr/es/uk + „أين زر نسخ الرابط؟“ + „شاهد بلغتك تلقائياً“ · 4.21 TV · 4.22 KI-Untertitel + OCR (erst Entwürfe).
+
+## Seit 4.20.0
+- Sprachen fr/es/uk: alle NJ-Texte in `values-fr|es|uk` (Seal-Texte gab es schon). Neue Texte ab jetzt in **sechs** Sprachen pflegen (en/de/ar + fr/es/uk; Name dort immer „Nawras Jessri“), auch `nj_whats_new_body` und Wortlisten `nj_note_*` (gleiche Anzahl wie en). Muttertag `nj_note_mother_day`: fr `mayL`, es `may1`, uk `may2`.
+  Sprachblatt `NjLanguageSheet`, Willkommensblatt `NjLangWelcome` (NjLang420Ui.kt). In schmalen Kacheln/Leisten kurze Namen wählen (Prüfung: `NjHome43ShotTest.cats420fr|es|uk`, `siteFr|Uk`).
+- Einstellungen als Kacheln: `GlassTileGrid` (Glass.kt) – `GlassRow` wird zur Kachel, wenn `LocalGlassTiles` == aktuelle View (Dialoge/Blätter behalten Zeilen). Nicht mit `BoxWithConstraints` in der Kachel (Intrinsics-Absturz).
+- `NjWatchLang` (NjLang420.kt): automatische YouTube-Untertitel in App-Sprache (Hook DownloadUtil, Fehler → `NjSmartDl.onFailure` ohne Untertitel), Player-Pille + `NjWatchSheet`. `NjCopyHelpButton` („؟“ neben dem Linkfeld). Tests `Nj420Test`.
+- Weiter nach Plan: 4.21 TV (Entwurf „أ“), 4.22 KI-Untertitel + OCR (erst Entwürfe).

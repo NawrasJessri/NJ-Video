@@ -144,12 +144,19 @@ private enum class DubState { Off, Loading, Ready, NoSubs, NoVoice }
 
 /** Karte im Player: Sprache wählen, einschalten – liest synchron vor. */
 @Composable
-fun NjDubCard(player: ExoPlayer, path: String) {
+fun NjDubCard(player: ExoPlayer, path: String, force: Boolean? = null) {
     val c = LocalGlassColors.current
     val context = LocalContext.current
-    val langs = listOf("ar" to "العربية", "de" to "Deutsch", "en" to "English")
+    val langs = listOf("ar" to "العربية", "de" to "Deutsch", "en" to "English", "fr" to "Français", "es" to "Español", "uk" to "Українська")
     var lang by remember { mutableStateOf(runCatching { NjAppLanguage.tag().take(2) }.getOrDefault("ar").let { l -> if (langs.any { it.first == l }) l else "ar" }) }
     var on by remember { mutableStateOf(false) }
+    // 4.20.0: „شاهد بلغتك“ im Player schaltet die Stimme ein/aus (in der App-Sprache)
+    LaunchedEffect(force) {
+        if (force != null) {
+            if (force) lang = runCatching { NjAppLanguage.tag().take(2) }.getOrDefault(lang).let { l -> if (langs.any { it.first == l }) l else lang }
+            on = force
+        }
+    }
     var state by remember { mutableStateOf(DubState.Off) }
     var cues by remember { mutableStateOf<List<NjDub.Cue>>(emptyList()) }
     var tts by remember { mutableStateOf<TextToSpeech?>(null) }
@@ -219,7 +226,9 @@ fun NjDubCard(player: ExoPlayer, path: String) {
                 Switch(checked = on, onCheckedChange = { on = it })
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                langs.forEach { (code, label) ->
+                // 4.20.0: App-Sprache zuerst, höchstens vier Sprachen (Platz)
+                val app = runCatching { NjAppLanguage.tag().take(2) }.getOrDefault("")
+                (listOf(app, "ar", "de", "en").distinct().mapNotNull { k -> langs.find { it.first == k } }.take(4)).forEach { (code, label) ->
                     val sel = lang == code
                     Text(
                         label, color = if (sel) Color.White else c.ink, fontWeight = FontWeight.Bold, fontSize = 13.sp,

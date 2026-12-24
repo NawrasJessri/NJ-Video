@@ -463,6 +463,51 @@ class NjHome43ShotTest {
             save("p414_${listOf("tools", "music", "settings", "files")[pg]}_${tag}_${(f * 100).toInt()}")
         }
     }
+
+    /** 4.20.0: Bereiche der Einstellungen als Kacheln (Entwurf „أ“) – nachgebaut (die echte Seite braucht MMKV). */
+    private fun cats420(tag: String) {
+        val scale = androidx.compose.runtime.mutableFloatStateOf(1f)
+        val pg = androidx.compose.runtime.mutableIntStateOf(0)
+        com.junkfood.seal.ui.page.nj.NjMotion.forcedReduced = true
+        val dl = listOf(
+            R.string.nj_wifi_only to false, R.string.nj_where_title to null, R.string.nj_fmt_audio to null, R.string.nj_fmt_video to null,
+            R.string.nj_sponsor to true, R.string.nj_names_channel to false, R.string.nj_clean_share to true, R.string.nj_notify_done to true,
+            R.string.nj_auto_folders to true, R.string.nj_subfolders to false, R.string.nj_clean_audio to true, R.string.nj_numbering to false,
+            R.string.nj_auto_resume to true, R.string.nj_subtitles to false, R.string.nj_translate to false, R.string.nj_data_saver to false, R.string.nj_watch_lang to true,
+        )
+        val snd = listOf(R.string.nj_snd_title to null, R.string.nj_eq to null, R.string.nj_boost to true, R.string.nj_prayer_duck to false,
+            R.string.nj_song_setting to true, R.string.nj_ms_setting to true, R.string.nj_bg_setting to true)
+        rule.setContent {
+            val d = androidx.compose.ui.platform.LocalDensity.current
+            CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, scale.floatValue)) {
+                Frame(pg.intValue % 2 == 1, Route.NJ_SETTINGS) {
+                    androidx.compose.foundation.layout.Column(Modifier.fillMaxSize().padding(horizontal = 18.dp).padding(top = 30.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
+                        val list = if (pg.intValue < 2) dl else snd
+                        com.junkfood.seal.ui.page.nj.NjCatHeader(if (pg.intValue < 2) R.string.nj_cat_download else R.string.nj_cat_sound) {}
+                        com.junkfood.seal.ui.page.nj.NjSetCard {
+                            list.forEachIndexed { i, (t, on) ->
+                                com.junkfood.seal.ui.glass.GlassRow(Icons.Outlined.Info, listOf(com.junkfood.seal.ui.glass.GlassTint.Blue, com.junkfood.seal.ui.glass.GlassTint.Gold, com.junkfood.seal.ui.glass.GlassTint.Violet, com.junkfood.seal.ui.glass.GlassTint.Teal)[i % 4],
+                                    stringResource(t), subtitle = "x", value = if (on == null) "MP3" else null, checked = on) {}
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        rule.mainClock.autoAdvance = false
+        for (p in 0..3) for (f in listOf(1f, 1.3f)) {
+            rule.runOnUiThread { pg.intValue = p; scale.floatValue = f }
+            rule.mainClock.advanceTimeBy(1500)
+            save("c420_${listOf("dl_light", "dl_dark", "snd_light", "snd_dark")[p]}_${tag}_${(f * 100).toInt()}")
+        }
+    }
+    @Test @Config(qualifiers = "ar-ldrtl-w360dp-h740dp-xxhdpi") fun cats420ar() = cats420("ar")
+    @Test @Config(qualifiers = "de-w360dp-h740dp-xxhdpi") fun cats420de() = cats420("de")
+    @Test @Config(qualifiers = "fr-w360dp-h740dp-xxhdpi") fun cats420fr() = cats420("fr")
+    @Test @Config(qualifiers = "uk-w360dp-h740dp-xxhdpi") fun cats420uk() = cats420("uk")
+    @Test @Config(qualifiers = "es-w360dp-h740dp-xxhdpi") fun cats420es() = cats420("es")
+    @Test @Config(qualifiers = "fr-w360dp-h774dp-xxhdpi") fun siteFr() = siteShots("fr", false)
+    @Test @Config(qualifiers = "uk-w360dp-h774dp-xxhdpi") fun siteUk() = siteShots("uk", false)
     @Test @Config(qualifiers = "ar-ldrtl-w360dp-h740dp-xxhdpi") fun p414a() = pages414("360")
     @Test @Config(qualifiers = "ar-ldrtl-w330dp-h680dp-xxhdpi") fun p414b() = pages414("330")
 

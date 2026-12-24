@@ -52,8 +52,9 @@ import com.junkfood.seal.ui.glass.LocalGlassColors
 
 /** Glaskarte als Gruppe für Zeilen. */
 @Composable
-fun NjSetCard(content: @Composable ColumnScope.() -> Unit) {
-    GlassCard(Modifier.fillMaxWidth()) { Column(Modifier.padding(4.dp), content = content) }
+fun NjSetCard(content: @Composable () -> Unit) {
+    // 4.20.0 (Entwurf „أ“): Bereich als Schalter-Kacheln (zwei Spalten) – ohne Scrollen
+    com.junkfood.seal.ui.glass.GlassTileGrid(Modifier.fillMaxWidth(), content = content)
 }
 
 /** Zeile eines Bereichs: farbiges Glas-Symbol, Titel, aktueller Zustand, Pfeil. */

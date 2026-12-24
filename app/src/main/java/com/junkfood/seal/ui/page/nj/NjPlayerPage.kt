@@ -194,6 +194,16 @@ fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
     var subBox by remember { mutableStateOf(NjSubStyle.box) }
     var subOn by remember { mutableStateOf(NjSubStyle.on) }
     var hasSubs by remember { mutableStateOf(false) }
+    // 4.20.0 „شاهد بلغتك“: Wahl je Sprache (Untertitel / Stimme / wie es ist)
+    var wlMode by remember { mutableStateOf(NjWatchLang.mode(NjWatchLang.appLang())) }
+    var dubForce by remember { mutableStateOf<Boolean?>(null) }
+    fun applyWl(m: String) {
+        wlMode = m
+        subOn = m == "sub"
+        NjSubStyle.select(player, subOn)
+        dubForce = m == "voice"
+    }
+    LaunchedEffect(hasSubs) { if (hasSubs && !audio) applyWl(wlMode) }
     DisposableEffect(player) {
         NjSubStyle.select(player, subOn)
         val l =
@@ -273,6 +283,7 @@ fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
                     Modifier.align(Alignment.TopStart).padding(10.dp).clip(RoundedCornerShape(12.dp))
                         .background(Color.Black.copy(alpha = .4f)).clickable { locked = true }.padding(horizontal = 8.dp, vertical = 4.dp)
                 ) { Text("🔒", fontSize = 18.sp) }
+                if (hasSubs) NjWatchPill(wlMode, Modifier.align(Alignment.TopEnd).padding(10.dp)) { applyWl(it) }
                 val skipped = sbSkipped
                 val here = sbHere
                 if (skipped != null)
@@ -473,7 +484,7 @@ fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
             )
 
         // „Hör das Video auf Arabisch“ (3.2.0) – nur bei Videos
-        if (!audio) NjDubCard(player, path)
+        if (!audio) NjDubCard(player, path, dubForce)
 
         if (!audio && hasSubs)
             NjSubCard(

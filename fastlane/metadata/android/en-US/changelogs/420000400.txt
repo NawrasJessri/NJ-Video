@@ -1,0 +1,5 @@
+• 🌍 NJ Video now speaks French, Spanish and Ukrainian – choose your language in Settings
+• 🌐 Watch in your language: a YouTube video in another language? We download automatic subtitles in the app language with it – and in the player you choose: subtitles or a voice in your language
+• ❓ “Where is the copy link button?” – illustrated help for each app next to the link field
+• ⚙️ Settings as neat tiles without scrolling – long-press any tile to see what it does
+• 📐 Lighter pages: My files, My music and the word from Nawras are smaller and clearer

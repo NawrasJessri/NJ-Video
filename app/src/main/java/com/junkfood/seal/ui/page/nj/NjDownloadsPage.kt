@@ -102,13 +102,13 @@ fun NjDownloadsPage(
     val later by NjLater.items.collectAsState()
     LaunchedEffect(Unit) { runCatching { NjLater.refresh() } }
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize().statusBarsPadding(),
-        contentPadding =
-            PaddingValues(start = 18.dp, end = 18.dp, top = 10.dp, bottom = bottomPadding + 12.dp),
+    // 4.20.0 (Plan 2): Kopfzeile und Kacheln bleiben stehen – nur die Liste scrollt
+    androidx.compose.foundation.layout.Column(Modifier.fillMaxSize().statusBarsPadding()) {
+    androidx.compose.foundation.layout.Column(
+        Modifier.padding(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 4.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item {
+        run {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 GlassPageTitle(stringResource(R.string.nj_tab_downloads), Modifier.weight(1f))
                 val running = tasks.filter { it.second.downloadState is DownloadState.Cancelable }
@@ -131,7 +131,7 @@ fun NjDownloadsPage(
             }
         }
         // 4.13.0 (weniger Scrollen): Verlauf · Favoriten · Papierkorb als eine Reihe kompakter Kacheln
-        item {
+        run {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 NjFilesTile(Icons.Outlined.History, GlassTint.Navy, stringResource(R.string.nj_history), null, Modifier.weight(1f), onOpenHistory)
                 NjFilesTile(Icons.Outlined.Star, GlassTint.Gold, stringResource(R.string.nj_tab_favorites), null, Modifier.weight(1f), onOpenFavorites)
@@ -139,6 +139,13 @@ fun NjDownloadsPage(
                     NjFilesTile(Icons.Outlined.DeleteOutline, GlassTint.Rose, stringResource(R.string.nj_trash), "$trashCount", Modifier.weight(1f), onOpenTrash)
             }
         }
+    }
+    LazyColumn(
+        modifier = Modifier.fillMaxWidth().weight(1f),
+        contentPadding =
+            PaddingValues(start = 18.dp, end = 18.dp, top = 8.dp, bottom = bottomPadding + 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
         // 4.9.0: ein Fenster für alle Fehler
         val failedN = tasks.count { it.second.downloadState is DownloadState.Error }
         if (failedN >= 2)
@@ -214,6 +221,7 @@ fun NjDownloadsPage(
                 onShare = { path -> njSharePaths(context, listOf(path)) },
             )
         }
+    }
     }
 }
 

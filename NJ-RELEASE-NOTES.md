@@ -1,3 +1,12 @@
+## NJ Video 4.20.0
+
+- **Neue Sprachen Français, Español, Українська** (Entwurf „أ+ج“): alle NJ-Texte (~1340 je Sprache, inkl. `nj_note_*`-Wortlisten, Plural `nj_music_count`) in `values-fr|es|uk`; Muttertag je Land (`mayL` = letzter Sonntag im Mai für fr, `may1` es, `may2` uk). Sprachblatt `NjLanguageSheet` (Telefonsprache + 2×3 Karten mit Begrüßung), Willkommensblatt `NjLangWelcomeSheet` einmalig, wenn das Telefon fr/es/uk spricht.
+- **„شاهد بلغتك“** (Entwurf „أ+ب“): `NjWatchLang` (NjLang420.kt) – YouTube-Video in anderer Sprache → yt-dlp lädt automatische Untertitel in der App-Sprache mit (`--write-auto-subs --sub-langs --embed-subs`, Hook in `DownloadUtil`), Untertitelfehler → Neustart ohne Untertitel (`NjSmartDl.onFailure`). Im Player Pille „🌐 Sprache · Modus“ → `NjWatchSheet` (Untertitel / Stimme in deiner Sprache über `NjDubCard` / wie es ist), Wahl je Sprache gemerkt. Schalter in Einstellungen → Download.
+- **„أين زر نسخ الرابط؟“** (Entwurf „أ“): Knopf „؟“ neben dem Linkfeld → `NjCopyHelpSheet` mit Mini-Handy je App (YouTube, Facebook, Instagram, TikTok, WhatsApp), goldener Ring um den Knopf, 3 Schritte, „افتح …“.
+- **Einstellungen als Kacheln ohne Scrollen** (Entwurf „أ“): `GlassTileGrid` + Kachelmodus in `GlassRow` (`LocalGlassTiles`, an die View gebunden – Dialoge behalten Zeilen), 2 Spalten gleicher Höhe, langes Drücken zeigt die Erklärung, lange Wörter → ganze Breite. Musikschalter von 4.19 in „الصوت والموسيقى“ verschoben.
+- **Kompaktere Seiten** (Plan 2): ملفاتي mit festem Kopf, قوائمي mit Chips „🧹“/„🚗“ statt Karten, „كلمة من نورس“ kleiner.
+- Tests `Nj420Test`, Vorschau `NjHome43ShotTest.cats420*` (ar/de/fr/es/uk).
+
 ## NJ Video 4.19.0
 
 - **„الأغنية وليس الكليب“** (Entwurf „ج“, ganz automatisch): `NjSongSwap` (NjMusic419.kt, Hook in `DownloadUtil` vor `YoutubeDLRequest`) – beim Ton eines YouTube-Musikvideos (`isClip`: Official Video/MV/فيديو كليب …, kein „- Topic“-Kanal) sucht yt-dlp `ytsearch8:` nach der Liedfassung eines „- Topic“-Kanals (Wortüberdeckung ≥ 70 %/60 %, Künstler = Kanal, Länge 55 %–100 % des Clips). Marke „🎵 الأغنية الأصلية“ in den Downloads, Fertig-Meldung mit Knopf „أريد صوت الكليب“ (`NjQuick.songActions`, Aktion `CLIP` → Clip-Ton ohne Tausch). Schalter in Einstellungen → Download.

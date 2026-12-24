@@ -350,7 +350,9 @@ fun NjHomePage(
                         IconButton(onClick = { text = "" }) {
                             Icon(Icons.Rounded.Close, stringResource(R.string.clear), tint = c.inkSoft)
                         }
-                    else
+                    else {
+                        // 4.20.0: „أين زر نسخ الرابط؟“
+                        NjCopyHelpButton()
                         IconButton(
                             onClick = {
                                 text = clipboard.getText()?.text.orEmpty()
@@ -363,6 +365,7 @@ fun NjHomePage(
                                 tint = c.inkSoft,
                             )
                         }
+                    }
                 }
 
                 AnimatedVisibility(
