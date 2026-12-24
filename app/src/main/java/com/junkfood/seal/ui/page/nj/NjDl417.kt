@@ -220,10 +220,10 @@ object NjSponsor {
         }
     }
 
-    suspend fun fetch(id: String): List<Seg> =
-        cache[id] ?: withContext(Dispatchers.IO) {
+    suspend fun fetch(id: String, categories: String = CATEGORIES): List<Seg> =
+        cache[id + categories] ?: withContext(Dispatchers.IO) {
             runCatching {
-                val q = URLEncoder.encode(CATEGORIES, "UTF-8")
+                val q = URLEncoder.encode(categories, "UTF-8")
                 val c = URL("https://sponsor.ajay.app/api/skipSegments/${prefix(id)}?categories=$q").openConnection() as HttpURLConnection
                 c.connectTimeout = 6000
                 c.readTimeout = 6000
@@ -231,7 +231,7 @@ object NjSponsor {
                 val code = c.responseCode
                 val list = if (code == 200) parse(c.inputStream.bufferedReader().readText(), id) else emptyList()
                 c.disconnect()
-                if (code == 200 || code == 404) cache[id] = list
+                if (code == 200 || code == 404) cache[id + categories] = list
                 list
             }.getOrDefault(emptyList())
         }

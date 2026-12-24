@@ -195,6 +195,9 @@ object NjTrackMeta {
 
     internal fun put(path: String, info: Info) = synchronized(cache) { cache[path] = info }
 
+    /** 4.19.0: nach dem Bearbeiten der Liedangaben neu lesen. */
+    fun forget(path: String) = synchronized(cache) { cache.remove(path) }
+
     /** „Künstler - Titel“ aufteilen, falls kein Künstler bekannt ist. */
     fun split(title: String, author: String): Pair<String, String> {
         val clean = title.replace(Regex(NjSmartDl.TITLE_NOISE), "").trim()
@@ -543,6 +546,8 @@ class NjMusicService : MediaLibraryService() {
                             launch(Dispatchers.IO) { NjPlays.record(p) }
                         }
                     }
+                    // 4.19.0: Nicht-Musik überspringen (music_offtopic)
+                    NjMusicSkip.tick(this, cur, player.currentPosition, player.duration.takeIf { it > 0 } ?: 0L)?.let { player.seekTo(it) }
                     val l = lyrics
                     if (l != null && l.synced) {
                         val line = l.indexAt(player.currentPosition)

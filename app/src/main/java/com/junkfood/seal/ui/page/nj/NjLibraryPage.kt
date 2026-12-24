@@ -91,10 +91,17 @@ fun NjLibraryPage(bottomPadding: Dp, onOpenPlayer: (String, String) -> Unit) {
     val context = LocalContext.current
     val c = LocalGlassColors.current
     var all by remember { mutableStateOf(NjLibrary.cached()) }
-    LaunchedEffect(Unit) {
+    val tagsV by NjTags.version.collectAsState()
+    LaunchedEffect(tagsV) {
         NjPlaylists.load()
         all = if (NjMusicDebug.offline) NjLibrary.cached() else NjLibrary.audio()
     }
+    // 4.19.0 (Entwurf „ج“): Namen ordnen
+    val messy by produceState(0, tagsV) { value = if (NjMusicDebug.offline) 0 else NjTags.findMessy().size }
+    var tidy by remember { mutableStateOf(false) }
+    var editTag by remember { mutableStateOf<NjTags.Messy?>(null) }
+    if (tidy) NjTidySheet(onDismiss = { tidy = false }, onEdit = { tidy = false; editTag = it })
+    editTag?.let { m -> NjTagSheet(m.path, m.title, m.artist, null, onDismiss = { editTag = null }) }
     val lists by NjPlaylists.all.collectAsState()
     var open by remember { mutableStateOf<String?>(null) }
     var newList by remember { mutableStateOf(false) }
@@ -140,6 +147,7 @@ fun NjLibraryPage(bottomPadding: Dp, onOpenPlayer: (String, String) -> Unit) {
                 }
             }
         }
+        if (messy > 0) item { NjTidyChip(messy) { tidy = true } }
         if (all.isEmpty())
             item { Text(stringResource(R.string.nj_music_empty), color = c.inkSoft, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 6.dp)) }
 
@@ -286,6 +294,8 @@ private fun NjListDetail(id: String, all: List<NjTrack>, bottomPadding: Dp, onBa
     var confirmDelete by remember { mutableStateOf(false) }
     var picker by remember { mutableStateOf(false) }
     var addFor by remember { mutableStateOf<String?>(null) }
+    var editFor by remember { mutableStateOf<NjTrack?>(null) }
+    editFor?.let { t -> NjTagSheet(t.path, t.title, t.artist, null, onDismiss = { editFor = null }) }
 
     fun playAt(i: Int, shuffle: Boolean = false) {
         if (tracks.isEmpty()) return
@@ -355,6 +365,15 @@ private fun NjListDetail(id: String, all: List<NjTrack>, bottomPadding: Dp, onBa
                                 addFor = t.path
                             },
                         )
+                        if (NjTags.canWrite(t.path))
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.nj_tag_title)) },
+                                leadingIcon = { Icon(Icons.Outlined.Edit, null) },
+                                onClick = {
+                                    menu = false
+                                    editFor = t
+                                },
+                            )
                         if (!isAll) {
                             if (i > 0)
                                 DropdownMenuItem(

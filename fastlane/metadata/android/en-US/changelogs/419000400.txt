@@ -1,0 +1,5 @@
+• 🎵 The song, not the clip: when you download audio from a music video, NJ Video gets the original song automatically – no intro, no talking
+• ⏭ Skip non-music parts in “My music” – with grey marks on the timeline and an “Undo” button
+• ✏️ Edit song title, artist, album and cover – saved inside the file itself
+• 🧹 Tidy song names: clean up all messy names with one click
+• 🌌 Moving cover background in the player – stops when paused

@@ -685,7 +685,12 @@ object DownloadUtil {
                             Throwable(context.getString(R.string.fetch_info_error_msg))
                         )
                 }
-            val request = YoutubeDLRequest(url)
+            // 4.19.0: „الأغنية وليس الكليب“ – beim Ton eines Musikvideos die Liedfassung laden
+            val njSongUrl =
+                if (extractAudio && playlistItem == 0 && videoClips.isEmpty() && !splitByChapter)
+                    runCatching { com.junkfood.seal.ui.page.nj.NjSongSwap.find(taskId, url, videoInfo) }.getOrNull()
+                else null
+            val request = YoutubeDLRequest(njSongUrl ?: url)
             val pathBuilder = StringBuilder()
             var njBefore: Set<String>? = null
             val outputBuilder = StringBuilder()

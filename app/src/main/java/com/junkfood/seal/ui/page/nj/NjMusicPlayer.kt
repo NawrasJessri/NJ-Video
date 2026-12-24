@@ -129,7 +129,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
-private val Night = Color(0xFF0B1D36)
+internal val Night = Color(0xFF0B1D36)
 private val GoldLight = Color(0xFFF6CF72)
 
 /** Nur für Vorschaubilder in Tests. */
@@ -278,10 +278,10 @@ fun NjMusicPlayerPage(path: String, title: String, onBack: () -> Unit) {
     val accent = ui?.accent ?: Color(0xFF6A4FE0)
     val duration = NjMusic.duration().takeIf { it > 0 } ?: ui?.durationMs ?: 0L
 
-    Box(
-        Modifier.fillMaxSize()
-            .background(Brush.verticalGradient(0f to accent, .45f to lerpColor(accent, Color(0xFF1B2A6B), .55f), 1f to Night))
-    ) {
+    var tagSheet by remember { mutableStateOf(false) }
+    Box(Modifier.fillMaxSize()) {
+        // 4.19.0 (Entwurf „أ“): bewegter Hintergrund aus dem Cover
+        NjCoverBackground(ui?.cover, accent, playing, Modifier.matchParentSize())
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             // Kopfzeile
             Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -351,8 +351,15 @@ fun NjMusicPlayerPage(path: String, title: String, onBack: () -> Unit) {
                 }
             }
             // Zeitleiste + Knöpfe (immer links→rechts)
+            // 4.19.0 (Entwurf „أ“): Nicht-Musik überspringen – Hinweis mit „تراجع“
+            Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+                NjSkipToast(ui?.path, duration, Modifier.padding(top = 6.dp))
+            }
+            val skipSegs by NjMusicSkip.segs.collectAsState()
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Column(Modifier.padding(horizontal = 16.dp)) {
+                    if (skipSegs.first == ui?.path)
+                        NjSkipMarks(NjSponsor.usable(skipSegs.second, duration), duration, Modifier.padding(horizontal = 10.dp).padding(top = 8.dp))
                     Slider(
                         value = dragging ?: if (duration > 0) (pos.toFloat() / duration).coerceIn(0f, 1f) else 0f,
                         onValueChange = { dragging = it },
@@ -489,6 +496,11 @@ fun NjMusicPlayerPage(path: String, title: String, onBack: () -> Unit) {
             val u = ui
             if (u != null) {
                 val scope = androidx.compose.runtime.rememberCoroutineScope()
+                if (NjTags.canWrite(u.path))
+                    ToolPill("✏️ " + stringResource(R.string.nj_tag_title), Modifier.fillMaxWidth()) {
+                        toolsSheet = false
+                        tagSheet = true
+                    }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (!NjStream.isStream(u.path))
                         ToolPill("🔔 " + stringResource(R.string.nj_tool_ringtone), Modifier.weight(1f)) {
@@ -507,6 +519,7 @@ fun NjMusicPlayerPage(path: String, title: String, onBack: () -> Unit) {
                 }
             }
         }
+    if (tagSheet) ui?.let { u -> NjTagSheet(u.path, u.title, u.artist, u.cover, onDismiss = { tagSheet = false }) }
     ringtoneFor?.let { (p, t) ->
         com.junkfood.seal.ui.page.nj.NjRingtoneSheet(com.junkfood.seal.database.objects.DownloadedVideoInfo(0, t, ui?.artist.orEmpty(), "", "", p, "")) { ringtoneFor = null }
     }

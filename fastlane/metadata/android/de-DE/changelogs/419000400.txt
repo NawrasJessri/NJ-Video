@@ -1,0 +1,5 @@
+• 🎵 Das Lied, nicht der Clip: Beim Ton eines Musikvideos lädt NJ Video automatisch das Originallied – ohne Intro und Gespräche
+• ⏭ Teile ohne Musik in „Meine Musik“ überspringen – mit grauen Marken auf der Zeitleiste und „Rückgängig“
+• ✏️ Liedtitel, Künstler, Album und Cover bearbeiten – direkt in der Datei gespeichert
+• 🧹 Liednamen ordnen: alle unordentlichen Namen mit einem Klick aufräumen
+• 🌌 Bewegter Hintergrund aus dem Cover im Player – hält bei Pause an

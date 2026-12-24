@@ -318,3 +318,10 @@
 - Windows 1.13: `extra::size_plan`, `extra::pinterest_board`, `nj_media_probe`, `nj_pinterest`, `nj_pin_save`, `is_tiktok` in `build_args`. `extra.rs` lokal testbar als eigenes Crate (ureq ohne „json“-Feature → `into_string` + serde_json).
 - Tests `Nj418Test`, Vorschau `Nj418ShotTest` → `app/build/nj-shots/418/`.
 
+
+## Seit 4.19.0
+- `NjMusic419.kt`: `NjSongText` (Titel säubern/teilen), `NjSongSwap` („الأغنية وليس الكليب“, Entwurf „ج“ automatisch: Hook in `DownloadUtil` vor `YoutubeDLRequest`, nur Audio + YouTube-Clip, Liedfassung nur von „- Topic“-Kanälen; Marke in Downloads, Benachrichtigung mit `CLIP` → Clip-Ton, Prefs `nj_song_*`),
+  `NjTags` (FFmpeg `-c copy` + DB `updateTitleByPath`; Opus/OGG/WebM ohne Cover), `NjMusicSkip` (SponsorBlock `music_offtopic` im Ticker von `NjMusicService`), `NjCoverMotion`.
+- `NjMusic419Ui.kt`: `NjTagSheet` (أ, Player-Werkzeuge + ⋯ in Listen), `NjTidySheet`/`NjTidyChip` (ج, قوائمي), `NjSkipMarks`/`NjSkipToast`, `NjCoverBackground` (still bei Pause/reduzierter Bewegung). Drei Schalter in Einstellungen → Download.
+- `NjSponsor.fetch(id, categories)` – Cache je Kategorie. Tests `Nj419Test`, Vorschau `Nj419ShotTest` → `app/build/nj-shots/419/`. Liedsuche/SponsorBlock/Schreiben in Dateien nur auf dem Gerät prüfbar.
+- Weiter nach Plan: 4.20 Sprachen fr/es/uk + „أين زر نسخ الرابط؟“ + „شاهد بلغتك تلقائياً“ · 4.21 TV · 4.22 KI-Untertitel + OCR (erst Entwürfe).

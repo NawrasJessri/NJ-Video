@@ -1,3 +1,12 @@
+## NJ Video 4.19.0
+
+- **„الأغنية وليس الكليب“** (Entwurf „ج“, ganz automatisch): `NjSongSwap` (NjMusic419.kt, Hook in `DownloadUtil` vor `YoutubeDLRequest`) – beim Ton eines YouTube-Musikvideos (`isClip`: Official Video/MV/فيديو كليب …, kein „- Topic“-Kanal) sucht yt-dlp `ytsearch8:` nach der Liedfassung eines „- Topic“-Kanals (Wortüberdeckung ≥ 70 %/60 %, Künstler = Kanal, Länge 55 %–100 % des Clips). Marke „🎵 الأغنية الأصلية“ in den Downloads, Fertig-Meldung mit Knopf „أريد صوت الكليب“ (`NjQuick.songActions`, Aktion `CLIP` → Clip-Ton ohne Tausch). Schalter in Einstellungen → Download.
+- **Nicht-Musik überspringen** (Entwurf „أ“): `NjMusicSkip` im Ticker von `NjMusicService` – SponsorBlock-Kategorie `music_offtopic` (gleiche k-Anonymität wie 4.17), graue Marken über der Zeitleiste des Musikplayers, Hinweis „⏭ تخطّينا مقدمة الكليب (0:34) · تراجع“.
+- **Liedangaben bearbeiten** (Entwurf „أ“): `NjTagSheet` (Player → Werkzeuge, ⋯ in Listen) – Name, Künstler, Album, Cover (Fotoauswahl, quadratisch ≤ 1000 px) + automatischer Vorschlag; `NjTags.save` schreibt per FFmpeg (`-c copy`, MP3 mit ID3v2.3 + Cover, Opus/OGG/WebM ohne Cover) und ändert Titel/Künstler in der Datenbank (`updateTitleByPath`).
+- **Liednamen ordnen** (Entwurf „ج“): `NjTidySheet` – vorher/nachher, „رتّب الكل (n)“, Antippen öffnet den Editor; Chip „🧹“ in قوائمي nur bei unordentlichen Namen (`NjSongText.clean/split`).
+- **Bewegter Cover-Hintergrund** (Entwurf „أ“): `NjCoverBackground` – Cover stark verkleinert/weich, 1,5-fach, langsames Zoomen/Drehen (32 s), steht bei Pause und reduzierter Bewegung still; Schalter in den Einstellungen.
+- Tests `Nj419Test`, Vorschau `Nj419ShotTest` (→ `app/build/nj-shots/419/`). Liedsuche, SponsorBlock und Schreiben in Dateien nur auf dem Gerät prüfbar.
+
 ## NJ Video 4.18.0
 
 - **„Wohin schickst du es?“** (Entwurf „ج“, Idee aus LibreGet): `NjCompress.kt` neu – Ziele E-Mail 25 MB, schnelle Nachricht 16 MB, Platz sparen (halbe Größe, mind. 2 MB), eigene MB. `NjSizeTarget.plan` rechnet Video-Bitrate (94 % des Ziels minus 128 kbit/s Ton) und Höhe (1080/720/480/360/240, nie über der Quelle) aus Dauer und Ziel; zu groß geraten → ein zweiter Lauf mit 72 % Bitrate. Kopie in `Video/Komprimiert/`, Original bleibt.

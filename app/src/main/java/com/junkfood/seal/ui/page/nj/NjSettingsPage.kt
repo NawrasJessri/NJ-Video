@@ -320,6 +320,40 @@ fun NjSettingsPage(
                     sponsor = !sponsor
                     com.junkfood.seal.util.SPONSORBLOCK.updateBoolean(sponsor)
                 }
+                // 4.19.0: Musik
+                var songSwap by remember { mutableStateOf(NjSongSwap.enabled()) }
+                GlassRow(
+                    icon = Icons.Outlined.LibraryMusic,
+                    tint = GlassTint.Gold,
+                    title = stringResource(R.string.nj_song_setting),
+                    subtitle = stringResource(R.string.nj_song_setting_desc),
+                    checked = songSwap,
+                ) {
+                    songSwap = !songSwap
+                    NjSongSwap.set(songSwap)
+                }
+                var musicSkip by remember { mutableStateOf(NjMusicSkip.enabled()) }
+                GlassRow(
+                    icon = Icons.Outlined.FastForward,
+                    tint = GlassTint.Violet,
+                    title = stringResource(R.string.nj_ms_setting),
+                    subtitle = stringResource(R.string.nj_ms_setting_desc),
+                    checked = musicSkip,
+                ) {
+                    musicSkip = !musicSkip
+                    NjMusicSkip.set(musicSkip)
+                }
+                var coverMotion by remember { mutableStateOf(NjCoverMotion.enabled()) }
+                GlassRow(
+                    icon = Icons.Outlined.LibraryMusic,
+                    tint = GlassTint.Rose,
+                    title = stringResource(R.string.nj_bg_setting),
+                    subtitle = stringResource(R.string.nj_bg_setting_desc),
+                    checked = coverMotion,
+                ) {
+                    coverMotion = !coverMotion
+                    NjCoverMotion.set(coverMotion)
+                }
                 var chanFirst by remember { mutableStateOf(NjNames.channelFirst()) }
                 GlassRow(
                     icon = Icons.Outlined.DriveFileRenameOutline,
@@ -924,6 +958,9 @@ internal val njSettingsIndex =
         NjSetEntry(R.string.nj_notify_done, 0, R.string.nj_cat_download),
         NjSetEntry(R.string.nj_auto_folders, 0, R.string.nj_cat_download),
         NjSetEntry(R.string.nj_clean_audio, R.string.nj_clean_audio_desc, R.string.nj_cat_download),
+        NjSetEntry(R.string.nj_song_setting, R.string.nj_song_setting_desc, R.string.nj_cat_download),
+        NjSetEntry(R.string.nj_ms_setting, R.string.nj_ms_setting_desc, R.string.nj_cat_download),
+        NjSetEntry(R.string.nj_bg_setting, R.string.nj_bg_setting_desc, R.string.nj_cat_download),
         NjSetEntry(R.string.nj_numbering, R.string.nj_numbering_desc, R.string.nj_cat_download),
         NjSetEntry(R.string.nj_auto_resume, R.string.nj_auto_resume_desc, R.string.nj_cat_download),
         NjSetEntry(R.string.nj_subtitles, R.string.nj_subtitles_desc, R.string.nj_cat_download),

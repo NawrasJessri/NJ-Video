@@ -16,6 +16,7 @@ import com.junkfood.seal.MainActivity
 import com.junkfood.seal.R
 import com.junkfood.seal.database.objects.DownloadedVideoInfo
 import com.junkfood.seal.download.DownloaderV2
+import com.junkfood.seal.util.ToastUtil
 import com.junkfood.seal.download.Task
 import com.junkfood.seal.util.DatabaseUtil
 import com.junkfood.seal.util.PreferenceUtil.getBoolean
@@ -98,6 +99,15 @@ object NjQuick {
         return list
     }
 
+    /** 4.19.0: Liedfassung statt Clip – „Abspielen“ + „أريد صوت الكليب“ (lädt den Ton des Clips nach). */
+    fun songActions(context: Context, path: String, clipUrl: String, notificationId: Int): List<NotificationCompat.Action> {
+        val base = notificationId * 10
+        return listOf(
+            NotificationCompat.Action(0, context.getString(R.string.nj_n_play), actionIntent(context, base + 3, NjNotifyActionActivity.PLAY, listOf(path))),
+            NotificationCompat.Action(0, context.getString(R.string.nj_song_want_clip), actionIntent(context, base + 6, NjNotifyActionActivity.CLIP, listOf(clipUrl))),
+        )
+    }
+
     /** Nach jedem erfolgreichen Download aufrufen. */
     @OptIn(kotlinx.coroutines.DelicateCoroutinesApi::class)
     fun onCompleted(context: Context, url: String, path: String?, title: String) {
@@ -135,6 +145,11 @@ class NjNotifyActionActivity : Activity() {
         val paths = intent.getStringArrayListExtra(EXTRA_PATHS).orEmpty().filter { File(it).exists() }
         runCatching {
             when (intent.getStringExtra(EXTRA_ACTION)) {
+                CLIP -> intent.getStringArrayListExtra(EXTRA_PATHS)?.firstOrNull()?.let { u ->
+                    NjSongSwap.skip(u)
+                    NjDownloads.enqueueAudio(KoinJavaComponent.get(DownloaderV2::class.java), listOf(u))
+                    ToastUtil.makeToast(getString(R.string.nj_match_queued, 1))
+                }
                 WA -> njShareMany(this, paths, whatsapp = true)
                 SPLIT -> paths.firstOrNull()?.let {
                     startActivity(Intent(this, MainActivity::class.java).putExtra(EXTRA_SPLIT_PATH, it).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP))
@@ -156,6 +171,7 @@ class NjNotifyActionActivity : Activity() {
         const val WA = "wa"
         const val SPLIT = "split"
         const val PLAY = "play"
+        const val CLIP = "clip"
     }
 }
 

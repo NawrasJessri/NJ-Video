@@ -384,8 +384,12 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
                             com.junkfood.seal.ui.page.nj.NjQuick.onCompleted(appContext, url, pathList.firstOrNull(), viewState.title)
                         }
 
+                        // 4.19.0: Liedfassung statt Clip geladen?
+                        val njSwap = com.junkfood.seal.ui.page.nj.NjSongSwap.taken(id)?.takeIf { pathList.isNotEmpty() }
+                        njSwap?.let { com.junkfood.seal.ui.page.nj.NjSongSwap.markDone(url) }
                         val text =
-                            appContext.getString(
+                            if (njSwap != null) appContext.getString(R.string.nj_song_done)
+                            else appContext.getString(
                                 if (pathList.isEmpty()) R.string.status_completed
                                 // 4.18.0: TikTok ohne Wasserzeichen
                                 else if (!preferences.extractAudio && com.junkfood.seal.ui.page.nj.NjTikTok.isTikTok(url)) R.string.nj_tt_done
@@ -406,7 +410,8 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
                                         )
                                     else null,
                                 actions =
-                                    pathList.firstOrNull()?.let {
+                                    if (njSwap != null) com.junkfood.seal.ui.page.nj.NjQuick.songActions(appContext, pathList.first(), url, notificationId)
+                                    else pathList.firstOrNull()?.let {
                                         runCatching { com.junkfood.seal.ui.page.nj.NjQuick.completionActions(appContext, it, notificationId) }.getOrNull()
                                     } ?: emptyList(),
                             )

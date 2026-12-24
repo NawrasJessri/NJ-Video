@@ -39,6 +39,9 @@ object DatabaseUtil {
 
     suspend fun getHistoryList(): List<DownloadedVideoInfo> = dao.getDownloadHistory()
 
+    /** 4.19.0: Titel/Künstler nach dem Bearbeiten der Liedangaben. */
+    suspend fun updateTitleByPath(path: String, title: String, author: String) = dao.updateTitleByPath(path, title, author)
+
     fun getTemplateFlow() = dao.getTemplateFlow()
 
     fun getCookiesFlow() = dao.getCookieProfileFlow()

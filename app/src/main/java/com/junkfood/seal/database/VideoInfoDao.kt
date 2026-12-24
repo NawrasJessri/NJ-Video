@@ -36,6 +36,9 @@ interface VideoInfoDao {
     @Query("select * from DownloadedVideoInfo where videoPath = :path")
     suspend fun getInfoByPath(path: String): DownloadedVideoInfo?
 
+    @Query("UPDATE DownloadedVideoInfo SET videoTitle = :title, videoAuthor = :author WHERE videoPath = :path")
+    suspend fun updateTitleByPath(path: String, title: String, author: String)
+
     @Transaction
     suspend fun insertInfoDistinctByPath(
         videoInfo: DownloadedVideoInfo,
