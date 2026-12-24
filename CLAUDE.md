@@ -333,4 +333,5 @@
 - `NjWatchLang` (NjLang420.kt): automatische YouTube-Untertitel in App-Sprache (Hook DownloadUtil, Fehler → `NjSmartDl.onFailure` ohne Untertitel), Player-Pille + `NjWatchSheet`. `NjCopyHelpButton` („؟“ neben dem Linkfeld). Tests `Nj420Test`.
 - 4.20.1: Einstellungen-Startseite: „كلمة من نورس“ **oben**, Update unten als schlanke Leiste `NjProfileCard(slim = true)` (Wunsch des Nutzers) – nicht zurücktauschen. Prüfen mit `p414a/b`.
 - **Senden an TV (Chromecast/DLNA) gestrichen** – Nutzer (Dezember 2026): „لا حاجة لهذه الميزة“, nicht erneut vorschlagen.
-- Weiter nach Plan: 4.21 KI-Untertitel + OCR (erst Entwürfe).
+- **Text aus Video (OCR) gestrichen** – Nutzer (Dezember 2026): „تجاوز هذه الميزة“, nicht erneut vorschlagen.
+- Offen: 4.21 KI-Untertitel auf dem Gerät (erst Entwürfe, nur nach Zustimmung).
