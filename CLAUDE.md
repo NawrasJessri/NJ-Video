@@ -332,4 +332,5 @@
 - Einstellungen als Kacheln: `GlassTileGrid` (Glass.kt) – `GlassRow` wird zur Kachel, wenn `LocalGlassTiles` == aktuelle View (Dialoge/Blätter behalten Zeilen). Nicht mit `BoxWithConstraints` in der Kachel (Intrinsics-Absturz).
 - `NjWatchLang` (NjLang420.kt): automatische YouTube-Untertitel in App-Sprache (Hook DownloadUtil, Fehler → `NjSmartDl.onFailure` ohne Untertitel), Player-Pille + `NjWatchSheet`. `NjCopyHelpButton` („؟“ neben dem Linkfeld). Tests `Nj420Test`.
 - 4.20.1: Einstellungen-Startseite: „كلمة من نورس“ **oben**, Update unten als schlanke Leiste `NjProfileCard(slim = true)` (Wunsch des Nutzers) – nicht zurücktauschen. Prüfen mit `p414a/b`.
-- Weiter nach Plan: 4.21 TV (Entwurf „أ“), 4.22 KI-Untertitel + OCR (erst Entwürfe).
+- **Senden an TV (Chromecast/DLNA) gestrichen** – Nutzer (Dezember 2026): „لا حاجة لهذه الميزة“, nicht erneut vorschlagen.
+- Weiter nach Plan: 4.21 KI-Untertitel + OCR (erst Entwürfe).
