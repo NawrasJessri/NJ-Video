@@ -316,7 +316,17 @@ open class NjPasteActivity : Activity() {
                                 NjDownloads.enqueueVideo(downloader, fresh, com.junkfood.seal.ui.page.nj.NjDataSaver.quality(ctx), NJ_SUBTITLES.getBoolean(), rememberQuality = !com.junkfood.seal.ui.page.nj.NjDataSaver.active(ctx))
                             }
                         }
-                        Toast.makeText(ctx, if (mode == MODE_STATUS) R.string.nj_quick_status_queued else R.string.nj_added_to_queue, Toast.LENGTH_SHORT).show()
+                        Toast.makeText(
+                            ctx,
+                            when {
+                                mode == MODE_STATUS -> R.string.nj_quick_status_queued
+                                // 4.18.0: aus dem Teilen-Menü – klare Bestätigung ohne die App zu öffnen
+                                sharedText() != null && mode == MODE_AUDIO -> R.string.nj_ds_started_audio
+                                sharedText() != null -> R.string.nj_ds_started_video
+                                else -> R.string.nj_added_to_queue
+                            },
+                            Toast.LENGTH_SHORT,
+                        ).show()
                     }
                     if (dupUrls.isNotEmpty() && fresh.isNotEmpty()) Toast.makeText(ctx, R.string.nj_dup_some_skipped, Toast.LENGTH_SHORT).show()
                     // 3.4.2: Erst schließen, wenn der Download-Dienst läuft. Android 12+ verbietet das Starten des

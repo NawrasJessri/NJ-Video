@@ -309,3 +309,12 @@
 - Browser (Entwurf „أ“): Kachel in الأدوات → `NjWebActivity.openHome` (Compose-Startseite im klassischen Layout, WebView bleibt klassisch). Raster immer 7 Seiten + 1 eigener Platz (keine Lücken).
 - Player (Entwurf „أ“): Stille überspringen, Touch-Sperre (`NjTouchLock`, 2 s halten), SponsorBlock nur YouTube mit Hash-Präfix, nur bei gleicher Dateilänge. sponsor.ajay.app ist in der Sandbox nicht prüfbar. `nj_lock`/`nj_lock_desc` = App-Sperre (vergeben!) → Touch-Sperre heißt `nj_tlock*`.
 - Weiter nach Plan: 4.18 Sprachen fr/es/uk, 4.19 TV, 4.20 KI-Untertitel.
+
+## Seit 4.18.0 / Windows 1.13.0
+- Plan (vom Nutzer gewählt): 4.18 Downloads · 4.19 Musik (Tag-Editor, Lied statt Clip, SponsorBlock `music_offtopic` im Musikplayer, bewegter Cover-Hintergrund – erst Entwürfe) · 4.20 Sprachen fr/es/uk + „أين زر نسخ الرابط؟“ + „شاهد بلغتك تلقائياً“ · 4.21 TV · 4.22 KI-Untertitel + Text aus Video (OCR: ML Kit kann kein Arabisch → Entscheidung offen).
+- `NjCompress.kt` (Entwurf „ج“): `NjSizeTarget.plan` (Ziel-MB → Bitrate/Höhe), Ziele E-Mail 25/Nachricht 16/halbe Größe/eigene MB, zweiter Lauf bei > 3 % zu groß. Vorschau über Parameter `preview`.
+- `NjPinterest.kt` + `NjPinActivity.kt` (Entwurf „ب“): öffentliche Pinterest-API wie yt-dlp (`BoardResource`, `BoardFeedResource`), `NjSmartLink.PinBoard`. pinterest.com ist in der Sandbox gesperrt – Format nur aus yt-dlp-Quelltext + Tests.
+- `NjDl418.kt`: `NjTikTok` (Wasserzeichen-Format ausschließen, Hook in DownloadUtil), `NjDirectShare` (Teilen-Ziele, Kategorien in `nj_shortcuts.xml`), `NjBootResume`/`NjResumeWorker`/`NjResumeReceiver` (Name `NjResume` ist schon für Wiedergabeposition vergeben!).
+- Windows 1.13: `extra::size_plan`, `extra::pinterest_board`, `nj_media_probe`, `nj_pinterest`, `nj_pin_save`, `is_tiktok` in `build_args`. `extra.rs` lokal testbar als eigenes Crate (ureq ohne „json“-Feature → `into_string` + serde_json).
+- Tests `Nj418Test`, Vorschau `Nj418ShotTest` → `app/build/nj-shots/418/`.
+

@@ -275,6 +275,17 @@ private fun NjTaskItem(
                             modifier = Modifier.fillMaxSize(),
                             contentScale = ContentScale.Crop,
                         )
+                    // 4.18.0 (Entwurf „أ“): TikTok ohne Wasserzeichen
+                    if (!isAudio && NjTikTok.isTikTok(task.url))
+                        Text(
+                            "✓ " + stringResource(R.string.nj_tt_badge),
+                            color = Color.White,
+                            fontSize = 8.5.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            maxLines = 1,
+                            modifier = Modifier.align(Alignment.TopStart).padding(3.dp).clip(RoundedCornerShape(6.dp))
+                                .background(Color(0xE61E9E55)).padding(horizontal = 4.dp, vertical = 1.dp),
+                        )
                     // 4.2.0: „Weiterschauen“ – gesehener Anteil als Balken unten im Vorschaubild
                     val watched = (ds as? DownloadState.Completed)?.filePath?.let { remember(it) { NjWatched.progress(it) } }
                     if (watched != null)

@@ -470,7 +470,7 @@ fun NjHomePage(
                 text = ""
                 onOpenDownloads()
             }
-        } else if (smart == NjSmartLink.FbStory || smart == NjSmartLink.IgStory) {
+        } else if (smart == NjSmartLink.FbStory || smart == NjSmartLink.IgStory || smart == NjSmartLink.PinBoard) {
             // 3.3.0: Facebook-Stories → eingebauter Browser
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
@@ -485,6 +485,11 @@ fun NjHomePage(
                         Text(stringResource(smart.sub), color = c.inkSoft, fontSize = 11.5.sp)
                     }
                 }
+                if (smart == NjSmartLink.PinBoard)
+                    GlassPrimaryButton(smart.emoji + "  " + stringResource(R.string.nj_pin_open), Modifier.fillMaxWidth(), tint = GlassTint.Gold) {
+                        NjPinActivity.open(context, urls.first())
+                    }
+                else
                 GlassPrimaryButton(smart.emoji + "  " + stringResource(R.string.nj_fb_open), Modifier.fillMaxWidth(), tint = GlassTint.Gold) {
                     NjFbStoriesActivity.open(context, urls.first())
                 }
@@ -936,6 +941,7 @@ enum class NjSmartLink(val emoji: String, val title: Int, val sub: Int) {
     Post("🖼️", R.string.nj_smart_post, R.string.nj_smart_post_sub),
     FbStory("📖", R.string.nj_smart_fbstory, R.string.nj_smart_fbstory_sub),
     IgStory("📸", R.string.nj_smart_igstory, R.string.nj_smart_fbstory_sub),
+    PinBoard("📌", R.string.nj_pin_board, R.string.nj_pin_board_sub),
     Match("🎯", R.string.nj_match_title, R.string.nj_match_note),
     Video("🎬", R.string.nj_smart_video, R.string.nj_smart_video_sub);
 
@@ -950,6 +956,7 @@ enum class NjSmartLink(val emoji: String, val title: Int, val sub: Int) {
                 urls.any(::isPlaylistUrl) -> Playlist
                 u.contains("facebook.com/stories", ignoreCase = true) || u.contains("facebook.com/story.php", ignoreCase = true) -> FbStory
                 u.contains("instagram.com/stories/", ignoreCase = true) -> IgStory
+                NjPinterest.isBoard(u) -> PinBoard
                 audioHosts.any { u.contains(it, ignoreCase = true) } -> Audio
                 shortHints.any { u.contains(it, ignoreCase = true) } -> Short
                 NjImages.looksLikeImagePost(u) -> Post

@@ -756,6 +756,8 @@ object DownloadUtil {
                         if (privateDirectory) pathBuilder.append(App.privateDownloadDir)
                         else pathBuilder.append(videoDownloadDir)
                         addOptionsForVideoDownloads(downloadPreferences)
+                        // 4.18.0: TikTok ohne Wasserzeichen
+                        com.junkfood.seal.ui.page.nj.NjTikTok.apply(this, url, false, formatIdString.isNotEmpty())
                     }
                     if (sponsorBlock) {
                         addOption("--sponsorblock-remove", sponsorBlockCategory)

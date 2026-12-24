@@ -290,6 +290,7 @@
   function onEvent(e) {
     if (e.kind === 'uprogress') { $('#updateText').textContent = t('updating', { p: Math.round(e.percent) + ' %' }); return; }
     if (e.kind === 'cprogress' || e.kind === 'cdone') return onCompressEvent(e);
+    if (e.kind === 'pprogress' || e.kind === 'pdone') return onPinEvent(e);
     if (e.kind === 'tprogress' || e.kind === 'tdone') return onToolEvent(e);
     const d = downloads.find((x) => x.id === e.id);
     if (!d) return;
@@ -341,7 +342,7 @@
     $('#clearDone').hidden = !downloads.some((d) => d.state === 'done');
     list.innerHTML = downloads.map((d) => `
       <div class="glass item" data-id="${d.id}">
-        <div class="thumb ${d.audio ? 'au' : ''}"><svg><use href="#i-${d.audio ? 'audio' : 'video'}"/></svg></div>
+        <div class="thumb ${d.audio ? 'au' : ''}"><svg><use href="#i-${d.audio ? 'audio' : 'video'}"/></svg>${!d.audio && /tiktok\./i.test(d.url || '') ? `<span class="ttb">✓ ${t('tt_badge')}</span>` : ''}</div>
         <div class="grow">
           <div class="it" dir="auto">${esc(d.title)}</div>
           <div class="st ${d.state === 'error' ? 'err' : d.state === 'done' ? 'ok' : ''}">${esc(statusText(d))}${d.state === 'error' ? `<span class="link" data-a="details">${t('details')}</span>` : ''}</div>
@@ -477,24 +478,58 @@
 
   // ---------- Verkleinern ----------
   let compressJob = null;
-  function compressDialog(h) {
-    let height = 480;
-    const render = () => $$('#cmpChoices button').forEach((b) => b.classList.toggle('on', +b.dataset.h === height));
-    dialog(`<b>${t('compress')}</b><div class="muted" dir="auto" style="margin:4px 0 10px">${esc(h.title)}</div>
-      <p class="muted" style="margin-bottom:10px">${t('compress_desc')}</p>
-      <div class="choices" id="cmpChoices" style="grid-template-columns:1fr 1fr"><button data-h="480">480p<small>${t('compress_small')}</small></button><button data-h="720">720p<small>${t('compress_mid')}</small></button></div>
+  // 1.13 (Entwurf „ج“): „أين سترسله؟“ – Ziel wählen, wir rechnen die passende Größe aus
+  const MB = 1048576;
+  function sizePlan(dur, src, srcH, target) {
+    const already = src > 0 && src <= target;
+    const video = target * 8 * 0.94 / Math.max(1, dur) - 128000;
+    let h = video >= 2.6e6 ? 1080 : video >= 1.3e6 ? 720 : video >= 650000 ? 480 : video >= 320000 ? 360 : 240;
+    if (srcH > 0 && srcH < h) h = srcH;
+    const q = h >= 720 ? 'good' : h >= 480 ? 'medium' : h >= 360 ? 'fair' : 'low';
+    return { h, q, possible: video >= 120000, already };
+  }
+  async function compressDialog(h) {
+    const meta = await api.mediaProbe(h.path).catch(() => ({ duration: 0, height: 0, size: h.size || 0 }));
+    const src = meta.size || h.size || 0;
+    let goal = 'mail', custom = '';
+    const goals = [['mail', '📧', 25], ['msg', '💬', 16], ['space', '🗂', 0], ['custom', '✏️', 0]];
+    const target = (g) => g === 'space' ? Math.max(2 * MB, src / 2) : g === 'custom' ? (parseFloat(custom.replace(',', '.')) || 0) * MB : goals.find((x) => x[0] === g)[2] * MB;
+    const sub = (g) => {
+      const tb = target(g);
+      if (g === 'custom' && tb <= 0) return t('cs_custom_sub');
+      if (!meta.duration) return '…';
+      const p = sizePlan(meta.duration, src, meta.height, tb);
+      if (p.already) return t('cs_already');
+      if (!p.possible) return t('cs_too_small');
+      return t('cs_row_sub', { s: fmtSize(tb), q: t('cs_q_' + p.q) });
+    };
+    const rows = () => goals.map(([g, ic]) => `<button class="csrow ${goal === g ? 'on' : ''}" data-g="${g}"><span class="ci">${ic}</span><span class="grow"><b>${t('cs_' + g)}</b><small>${esc(sub(g))}</small></span>${goal === g ? '<span class="ck">✓</span>' : ''}</button>${g === 'custom' && goal === 'custom' ? `<input id="csMb" type="number" min="1" step="0.5" placeholder="${t('cs_custom_hint')}" value="${esc(custom)}">` : ''}`).join('');
+    dialog(`<b>🎯 ${t('cs_title')}</b><div class="muted" dir="auto" style="margin:4px 0 2px">${esc(h.title)}</div>
+      <p class="muted" style="margin-bottom:10px">${t('cs_sub', { s: fmtSize(src) || '?' })}</p>
+      <div class="csrows" id="csRows">${rows()}</div>
+      <p class="muted" style="margin-top:8px;text-align:center">${t('cs_keep')}</p>
       <div id="cmpProg" hidden style="margin-top:12px"><div class="muted" id="cmpText"></div><div class="bar"><i id="cmpBar" style="width:0%"></i></div></div>`,
-      [[t('compress_start'), async () => {
-        $('#dlg').hidden = false;
+      [[t('cs_go', { s: fmtSize(target(goal)) }), async () => {
+        const tb = target(goal);
+        const p = meta.duration ? sizePlan(meta.duration, src, meta.height, tb) : null;
+        if (!tb || (p && (!p.possible || p.already))) return 'keep';
         $('#dlgBtns').innerHTML = '';
+        $('#csRows').hidden = true;
         $('#cmpProg').hidden = false;
         $('#cmpText').textContent = t('compressing');
-        compressJob = { id: 'c' + Date.now(), h, before: h.size || 0 };
-        try { await api.compress(compressJob.id, h.path, height); } catch (e) { $('#cmpText').textContent = t('compress_fail') + ' ' + e; }
+        compressJob = { id: 'c' + Date.now(), h, before: src };
+        try { await api.compress(compressJob.id, h.path, 480, tb / MB); } catch (e) { $('#cmpText').textContent = t('compress_fail') + ' ' + e; addCloseBtn(); }
         return 'keep';
       }], [t('cancel'), null]]);
-    render();
-    $('#cmpChoices').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { height = +b.dataset.h; render(); } });
+    const goBtn = $('#dlgBtns button');
+    const refresh = () => {
+      $('#csRows').innerHTML = rows();
+      goBtn.textContent = target(goal) > 0 ? t('cs_go', { s: fmtSize(target(goal)) }) : t('compress_start');
+      const inp = $('#csMb');
+      if (inp) { inp.oninput = () => { custom = inp.value; goBtn.textContent = target(goal) > 0 ? t('cs_go', { s: fmtSize(target(goal)) }) : t('compress_start'); $$('#csRows .csrow small')[3].textContent = sub('custom'); }; }
+    };
+    $('#csRows').addEventListener('click', (e) => { const b = e.target.closest('.csrow'); if (b && b.dataset.g !== goal) { goal = b.dataset.g; refresh(); if (goal === 'custom') $('#csMb')?.focus(); } });
+    refresh();
   }
   function onCompressEvent(e) {
     if (!compressJob || e.id !== compressJob.id) return;
@@ -816,6 +851,56 @@
     toast(t('img_saved', { n: saved.length }), 5000);
     reveal(saved[0]);
   });
+
+  // ---------- 1.13: Pinterest-Pinnwand (Entwurf „ب“) ----------
+  const isPinBoard = (u) => { try { const x = new URL(u); if (!/(^|\.)pinterest\./i.test(x.hostname) && !/pin\.it$/i.test(x.hostname)) return false; if (/pin\.it$/i.test(x.hostname)) return true; const seg = x.pathname.split('/').filter(Boolean); return seg.length >= 2 && seg.length <= 3 && !['pin', 'search', 'ideas', 'today', '_', 'explore', 'business', 'settings', 'categories', 'topics', 'pin-builder', 'resource', 'news_hub', 'login', 'signup', 'videos'].includes(seg[0].toLowerCase()) && !['_saved', '_created', 'pins', 'boards'].includes(seg[1].toLowerCase()); } catch { return false; } };
+  let pinJob = null;
+  async function pinBoardDialog(url) {
+    dialog(`<b>📌 Pinterest</b><div class="muted" id="pinMsg" style="margin-top:10px">${t('pin_reading')}</div><div class="bar ind" style="margin-top:8px"><i></i></div>`, [[t('cancel'), null]]);
+    let board;
+    try { board = await api.pinterest(url); } catch { board = null; }
+    if ($('#dlg').hidden) return;
+    if (!board || !board.pins || !board.pins.length) { $('#dlgBody').innerHTML = `<b>📌 Pinterest</b><p style="margin-top:10px">${t('pin_failed')}</p>`; addCloseBtn(); return; }
+    const pins = board.pins;
+    const picked = new Set(pins.map((p) => p.id));
+    const grid = () => pins.map((p) => `<button class="pin ${picked.has(p.id) ? 'on' : ''}" data-id="${esc(p.id)}">${p.thumb ? `<img src="${esc(p.thumb)}" loading="lazy" alt="">` : ''}${p.video || p.ytdlp ? '<span class="pv">▶</span>' : ''}<span class="pc">${picked.has(p.id) ? '✓' : ''}</span></button>`).join('');
+    const head = () => `<div class="pinhead"><span class="muted">${t('pin_picked', { a: picked.size, b: pins.length })}</span><button class="pill" id="pinAll">${t(picked.size === pins.length ? 'pin_none' : 'pin_all')}</button></div>`;
+    dialog(`<b dir="auto">📌 ${esc(board.name)}</b><div id="pinHead">${head()}</div><div class="pingrid" id="pinGrid">${grid()}</div>
+      <p class="muted" style="text-align:center;margin-top:6px">${t('pin_hint')}</p>
+      <div id="pinProg" hidden style="margin-top:10px"><div class="muted" id="pinText"></div><div class="bar"><i id="pinBar" style="width:0%"></i></div></div>`,
+      [['📥 ' + t('pin_save_n', { n: picked.size }), async () => {
+        const sel = pins.filter((p) => picked.has(p.id));
+        if (!sel.length) return 'keep';
+        $('#dlgBtns').innerHTML = '';
+        $('#pinProg').hidden = false;
+        $('#pinText').textContent = t('pin_saving', { a: 0, b: sel.length });
+        pinJob = { id: 'p' + Date.now(), n: sel.length };
+        // Videos nur als HLS → normaler Download über yt-dlp
+        sel.filter((p) => p.ytdlp).forEach((p) => enqueue({ url: 'https://www.pinterest.com/pin/' + p.id + '/', audio: false, quality: String(store.get('quality', '720')), format: '', subs: false, playlist: false }));
+        try { await api.pinSave(pinJob.id, board.name, sel); } catch (e) { $('#pinText').textContent = t('pin_failed'); addCloseBtn(); }
+        return 'keep';
+      }], [t('cancel'), null]], true);
+    const saveBtn = $('#dlgBtns button');
+    const refresh = () => { $('#pinHead').innerHTML = head(); $('#pinGrid').innerHTML = grid(); saveBtn.textContent = '📥 ' + t('pin_save_n', { n: picked.size }); saveBtn.disabled = !picked.size; };
+    $('#pinGrid').addEventListener('click', (e) => { const b = e.target.closest('.pin'); if (!b) return; picked.has(b.dataset.id) ? picked.delete(b.dataset.id) : picked.add(b.dataset.id); refresh(); });
+    $('#pinHead').addEventListener('click', (e) => { if (!e.target.closest('#pinAll')) return; if (picked.size === pins.length) picked.clear(); else pins.forEach((p) => picked.add(p.id)); refresh(); });
+  }
+  function onPinEvent(e) {
+    if (!pinJob || e.id !== pinJob.id) return;
+    if (e.kind === 'pprogress') { $('#pinBar').style.width = e.percent + '%'; $('#pinText').textContent = t('pin_saving', { a: Math.round(e.percent * pinJob.n / 100), b: pinJob.n }); return; }
+    pinJob = null;
+    $('#pinBar').style.width = '100%';
+    $('#pinText').textContent = t('pin_done', { n: e.title || 0 });
+    const box = $('#dlgBtns');
+    box.innerHTML = '';
+    [[t('show_folder'), () => api.openPath(e.path)], [t('close'), null]].forEach(([l, fn], i) => {
+      const b = document.createElement('button');
+      b.className = i ? 'ghost' : 'primary';
+      b.textContent = l;
+      b.onclick = () => { $('#dlg').hidden = true; if (fn) fn(); };
+      box.appendChild(b);
+    });
+  }
 
   // ---------- Tresor (1.4) ----------
   let vaultPw = '';
@@ -1249,6 +1334,7 @@
   function smartKind(urls) {
     const u = urls[0];
     if (!u) return null;
+    if (isPinBoard(u)) return ['📌', 'pin'];
     if (urls.some((x) => x.includes('list=') || /\/playlist/i.test(x))) return ['📃', 'playlist'];
     if (AUDIO_HOSTS.some((h) => u.toLowerCase().includes(h))) return ['🎵', 'audio'];
     if (SHORT_HINTS.some((h) => u.toLowerCase().includes(h))) return ['📱', 'short'];
@@ -1300,17 +1386,17 @@
       return;
     }
     matchFor = '';
-    goLabel.textContent = t('smart_go');
+    goLabel.textContent = t(smartNow === 'pin' ? 'pin_open' : 'smart_go');
     $('#smartE').textContent = k[0];
     $('#smartT').textContent = t('smart_' + k[1]);
     $('#smartS').textContent = t('smart_' + k[1] + '_d');
   }
   linkEl.addEventListener('input', updateSmart);
   setInterval(updateSmart, 1500);
-  $('#smartGo').addEventListener('click', () => (smartNow === 'match' ? startMatch() : (smartNow === 'audio' ? $('#btnAudio') : $('#btnVideo')).click()));
+  $('#smartGo').addEventListener('click', () => smartNow === 'pin' ? pinBoardDialog(findUrls(linkEl.value)[0]) : (smartNow === 'match' ? startMatch() : (smartNow === 'audio' ? $('#btnAudio') : $('#btnVideo')).click()));
 
   const _applyLang = applyLang;
   applyLang = function () { _applyLang(); updateSmart(); dubRender(); };
 
-  window.NJ_DEMO = { show, enqueue, fail: (msg) => { const d = downloads[0]; if (d) { if (d.state === 'running') api.cancel(d.id); setTimeout(() => onEvent({ id: d.id, kind: 'done', ok: false, error: msg }), 50); } }, parseSubs, errInfo, normUrl, shareApp, statsAsk, setLang: (l) => { lang = l; applyLang(); }, history: (h) => { history = h; renderHistory(); renderFavorites(); }, favs: (ids) => { favs = new Set(ids); renderHistory(); renderFavorites(); }, closeDialog: () => ($('#dlg').hidden = true), openSheet, openPlayer, openTools, consentDialog, toolEvent: onToolEvent, runTool };
+  window.NJ_DEMO = { show, enqueue, fail: (msg) => { const d = downloads[0]; if (d) { if (d.state === 'running') api.cancel(d.id); setTimeout(() => onEvent({ id: d.id, kind: 'done', ok: false, error: msg }), 50); } }, parseSubs, errInfo, normUrl, shareApp, statsAsk, setLang: (l) => { lang = l; applyLang(); }, history: (h) => { history = h; renderHistory(); renderFavorites(); }, favs: (ids) => { favs = new Set(ids); renderHistory(); renderFavorites(); }, closeDialog: () => ($('#dlg').hidden = true), openSheet, openPlayer, openTools, consentDialog, toolEvent: onToolEvent, runTool, compressDialog, pinBoardDialog };
 })();

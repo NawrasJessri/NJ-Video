@@ -2,6 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
@@ -192,6 +193,11 @@
             android:theme="@style/Theme.Seal" />
 
         <activity
+            android:name=".ui.page.nj.NjPinActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Seal" />
+
+        <activity
             android:name=".ui.page.nj.NjFbStoriesActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:windowSoftInputMode="adjustResize"
@@ -239,6 +245,16 @@
         <receiver
             android:name=".ui.page.nj.NjWxAlertReceiver"
             android:exported="false" />
+
+        <!-- 4.18.0: Downloads nach dem Neustart fortsetzen -->
+        <receiver
+            android:name=".ui.page.nj.NjResumeReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
 
         <receiver
             android:name=".NjWidgetProvider"

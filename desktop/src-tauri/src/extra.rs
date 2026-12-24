@@ -545,6 +545,34 @@ mod tests {
     }
 
     #[test]
+    fn size_and_pinterest() {
+        // 3 Min. 1080p → 25 MB: 480p
+        let (bps, h, ok, already) = size_plan(180.0, 120 << 20, 1080, 25 << 20);
+        assert!(ok && !already);
+        assert_eq!(h, 480);
+        assert!((bps as f64 + 128_000.0) * 180.0 / 8.0 < (25u64 << 20) as f64);
+        assert!(size_plan(60.0, 10 << 20, 720, 16 << 20).3);
+        assert!(!size_plan(3600.0, 900 << 20, 1080, 5 << 20).2);
+        assert_eq!(board_path("https://de.pinterest.com/nawras/wohnen%20ideen/?x=1"), Some(("nawras".into(), "wohnen ideen".into())));
+        assert_eq!(board_path("https://www.pinterest.com/pin/123/"), None);
+        assert_eq!(board_path("https://www.pinterest.com/nawras/"), None);
+        assert_eq!(board_path("https://www.youtube.com/a/b/"), None);
+        let v: serde_json::Value = serde_json::from_str(r#"{"resource_response":{"bookmark":"Y2","data":[
+            {"type":"pin","id":"1","images":{"236x":{"url":"https://i.pinimg.com/236x/a.jpg"},"orig":{"url":"https://i.pinimg.com/originals/a.jpg"}}},
+            {"type":"pin","id":"2","videos":{"video_list":{"V_HLSV4":{"url":"https://v/b.m3u8"},"V_720P":{"url":"https://v/b720.mp4","width":720},"V_EXP3":{"url":"https://v/b3.mp4","width":360}}}},
+            {"type":"pin","id":"3","story_pin_data":{"pages":[{"blocks":[{"video":{"video_list":{"V_HLSV3_MOBILE":{"url":"https://v/c.m3u8"}}}}]}]}},
+            {"type":"story","id":"9"},{"type":"pin","id":"4"}]}}"#).unwrap();
+        let (pins, next) = parse_feed(&v);
+        assert_eq!(next.as_deref(), Some("Y2"));
+        assert_eq!(pins.iter().map(|p| p.id.as_str()).collect::<Vec<_>>(), ["1", "2", "3"]);
+        assert_eq!(pins[0].image.as_deref(), Some("https://i.pinimg.com/originals/a.jpg"));
+        assert_eq!(pins[1].video.as_deref(), Some("https://v/b720.mp4"));
+        assert!(pins[2].ytdlp && pins[2].video.is_none());
+        assert_eq!(safe_name("a/b?"), "a b");
+        assert_eq!(url_enc("a b/ü"), "a%20b%2F%C3%BC");
+    }
+
+    #[test]
     fn og_parsing() {
         let html = r#"<meta property="og:image" content="https://a.example/x.jpg?x=1&amp;y=2"><meta property="og:image:width" content="10"><META name="twitter:image" content='https://b.example/y.png'>"#;
         assert_eq!(image_urls(html), vec!["https://a.example/x.jpg?x=1&y=2", "https://b.example/y.png"]);
@@ -578,4 +606,215 @@ mod tests {
         let (_, n) = remove(&[media.join("x.mp4.part").to_string_lossy().into()], false);
         assert_eq!(n, 1);
     }
+}
+
+// ---------------------------------------------------------------- 1.13: Größe nach Ziel
+
+/// Plan für „auf X MB verkleinern“: (Video-Bitrate bit/s, Höhe, machbar, schon kleiner).
+pub fn size_plan(dur_s: f64, src_bytes: u64, src_h: u32, target_bytes: u64) -> (u32, u32, bool, bool) {
+    let already = src_bytes > 0 && src_bytes <= target_bytes;
+    let sec = dur_s.max(1.0);
+    let total = target_bytes as f64 * 8.0 * 0.94 / sec;
+    let video = total - 128_000.0;
+    let h = if video >= 2_600_000.0 { 1080 } else if video >= 1_300_000.0 { 720 } else if video >= 650_000.0 { 480 } else if video >= 320_000.0 { 360 } else { 240 };
+    let height = if src_h > 0 && src_h < h { src_h } else { h };
+    (video.max(100_000.0) as u32, height, video >= 120_000.0, already)
+}
+
+// ---------------------------------------------------------------- 1.13: Pinterest-Pinnwand
+
+fn url_enc(s: &str) -> String {
+    s.bytes()
+        .map(|b| if b.is_ascii_alphanumeric() || b"-_.~".contains(&b) { (b as char).to_string() } else { format!("%{b:02X}") })
+        .collect()
+}
+
+fn url_dec(s: &str) -> String {
+    let b = s.as_bytes();
+    let mut out = Vec::new();
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == b'%' && i + 2 < b.len() {
+            if let Ok(v) = u8::from_str_radix(&s[i + 1..i + 3], 16) {
+                out.push(v);
+                i += 3;
+                continue;
+            }
+        }
+        out.push(b[i]);
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).to_string()
+}
+
+/// (Benutzer, Pinnwand) aus einer Pinnwand-Adresse – nicht für Pins, Suche, Profile.
+pub fn board_path(url: &str) -> Option<(String, String)> {
+    let u = url.trim();
+    let rest = u.strip_prefix("https://").or(u.strip_prefix("http://"))?;
+    let (host, path) = rest.split_once('/')?;
+    let host = host.to_lowercase();
+    if !(host.starts_with("pinterest.") || host.contains(".pinterest.")) {
+        return None;
+    }
+    let path = path.split(['?', '#']).next().unwrap_or("");
+    let seg: Vec<&str> = path.split('/').filter(|s| !s.is_empty()).collect();
+    if !(2..=3).contains(&seg.len()) {
+        return None;
+    }
+    const RESERVED: [&str; 17] = ["pin", "search", "ideas", "today", "_", "explore", "business", "settings", "categories", "topics", "pin-builder", "resource", "news_hub", "login", "signup", "videos", "_tools"];
+    if RESERVED.contains(&seg[0].to_lowercase().as_str()) || ["_saved", "_created", "pins", "boards"].contains(&seg[1].to_lowercase().as_str()) {
+        return None;
+    }
+    Some((seg[0].to_string(), url_dec(seg[1])))
+}
+
+/// Ein Pin für die Galerie. `video` = direkte MP4; `ytdlp` = nur HLS/Einbettung → normaler Download.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Pin {
+    pub id: String,
+    pub thumb: Option<String>,
+    pub image: Option<String>,
+    pub video: Option<String>,
+    pub ytdlp: bool,
+}
+
+fn s_of(v: &serde_json::Value) -> Option<String> {
+    v.as_str().filter(|s| !s.is_empty()).map(|s| s.to_string())
+}
+
+fn best_video(list: &serde_json::Value) -> (Option<String>, bool) {
+    let Some(m) = list.as_object() else { return (None, false) };
+    let mut best: Option<(i64, String)> = None;
+    let mut hls = false;
+    for (k, v) in m {
+        let Some(u) = s_of(&v["url"]) else { continue };
+        if k.to_uppercase().contains("HLS") || u.contains(".m3u8") {
+            hls = true;
+            continue;
+        }
+        let w = v["width"].as_i64().unwrap_or(0);
+        if best.as_ref().map_or(true, |(bw, _)| w > *bw) {
+            best = Some((w, u));
+        }
+    }
+    let mp4 = best.map(|b| b.1);
+    let only_hls = mp4.is_none() && hls;
+    (mp4, only_hls)
+}
+
+pub fn parse_pin(o: &serde_json::Value) -> Option<Pin> {
+    if o["type"].as_str() != Some("pin") {
+        return None;
+    }
+    let id = s_of(&o["id"])?;
+    let img = |keys: &[&str]| keys.iter().find_map(|k| s_of(&o["images"][*k]["url"]));
+    let mut list = o["videos"]["video_list"].clone();
+    let mut story_img = None;
+    if !list.is_object() {
+        if let Some(pages) = o["story_pin_data"]["pages"].as_array() {
+            'outer: for p in pages {
+                for b in p["blocks"].as_array().into_iter().flatten() {
+                    if b["video"]["video_list"].is_object() {
+                        list = b["video"]["video_list"].clone();
+                        break 'outer;
+                    }
+                    if story_img.is_none() {
+                        story_img = ["originals", "orig", "736x"].iter().find_map(|k| s_of(&b["image"]["images"][*k]["url"]));
+                    }
+                }
+            }
+        }
+    }
+    let (mp4, hls) = best_video(&list);
+    let embedded = o["domain"].as_str().map(|d| d.to_lowercase()) != Some("uploaded by user".into()) && s_of(&o["embed"]["src"]).is_some();
+    let image = img(&["orig", "originals", "736x", "474x"]).or(story_img);
+    let thumb = img(&["236x", "474x", "orig"]).or(image.clone());
+    if image.is_none() && mp4.is_none() && !hls && !embedded {
+        return None;
+    }
+    let ytdlp = mp4.is_none() && (hls || embedded);
+    Some(Pin { id, thumb, image, video: mp4, ytdlp })
+}
+
+/// Eine Seite von BoardFeedResource → Pins + nächstes Lesezeichen.
+pub fn parse_feed(v: &serde_json::Value) -> (Vec<Pin>, Option<String>) {
+    let rr = if v["resource_response"].is_object() { &v["resource_response"] } else { v };
+    let pins = rr["data"].as_array().map(|a| a.iter().filter_map(parse_pin).collect()).unwrap_or_default();
+    let bm = s_of(&rr["bookmark"]).filter(|b| b != "-end-" && b != "null");
+    (pins, bm)
+}
+
+const PIN_UA: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36";
+
+fn pin_api(a: &ureq::Agent, resource: &str, options: serde_json::Value) -> Result<serde_json::Value, String> {
+    let data = url_enc(&serde_json::json!({ "options": options }).to_string());
+    a.get(&format!("https://www.pinterest.com/resource/{resource}Resource/get/?data={data}"))
+        .set("User-Agent", PIN_UA)
+        .set("X-Pinterest-PWS-Handler", "www/[username].js")
+        .set("Accept", "application/json")
+        .call()
+        .map_err(|e| e.to_string())?
+        .into_string()
+        .map_err(|e| e.to_string())
+        .and_then(|t| serde_json::from_str(&t).map_err(|e| e.to_string()))
+}
+
+/// Lädt die Liste einer öffentlichen Pinnwand (höchstens 500 Pins): {name, pins}.
+pub fn pinterest_board(url: &str) -> Result<serde_json::Value, String> {
+    let a = agent();
+    let mut real = url.to_string();
+    if url.contains("pin.it/") {
+        if let Ok(r) = a.get(url).set("User-Agent", PIN_UA).call() {
+            real = r.get_url().to_string();
+        }
+    }
+    let (user, slug) = board_path(&real).ok_or("not a board")?;
+    let board = pin_api(&a, "Board", serde_json::json!({ "username": user, "slug": slug }))?;
+    let board = &board["resource_response"]["data"];
+    let id = s_of(&board["id"]).ok_or("board")?;
+    let name = s_of(&board["name"]).unwrap_or(slug);
+    let mut pins: Vec<Pin> = Vec::new();
+    let mut bookmark: Option<String> = None;
+    loop {
+        let mut opt = serde_json::json!({ "board_id": id, "page_size": 50 });
+        if let Some(b) = &bookmark {
+            opt["bookmarks"] = serde_json::json!([b]);
+        }
+        let (page, next) = parse_feed(&pin_api(&a, "BoardFeed", opt)?);
+        let empty = page.is_empty();
+        for p in page {
+            if !pins.iter().any(|x| x.id == p.id) {
+                pins.push(p);
+            }
+        }
+        bookmark = next;
+        if bookmark.is_none() || empty || pins.len() >= 500 {
+            break;
+        }
+    }
+    pins.truncate(500);
+    Ok(serde_json::json!({ "name": name, "pins": pins }))
+}
+
+pub fn safe_name(s: &str) -> String {
+    let t: String = s.chars().map(|c| if "\\/:*?\"<>|\n\r\t".contains(c) { ' ' } else { c }).collect();
+    let t: String = t.trim().chars().take(60).collect();
+    if t.is_empty() { "Pinterest".into() } else { t }
+}
+
+/// Speichert einen Pin (Bild oder MP4) als `<dir>/<name>.<ext>`.
+pub fn pinterest_save_one(pin: &Pin, dir: &Path, name: &str) -> Result<String, String> {
+    let u = pin.video.clone().or(pin.image.clone()).ok_or("empty")?;
+    std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    let r = agent().get(&u).set("User-Agent", PIN_UA).set("Referer", "https://www.pinterest.com/").call().map_err(|e| e.to_string())?;
+    let ext = if pin.video.is_some() {
+        "mp4".to_string()
+    } else {
+        let e = u.rsplit('.').next().unwrap_or("jpg").split('?').next().unwrap_or("jpg").to_lowercase();
+        if ["jpg", "jpeg", "png", "webp", "gif"].contains(&e.as_str()) { e } else { "jpg".into() }
+    };
+    let p = dir.join(format!("{name}.{ext}"));
+    let mut f = std::fs::File::create(&p).map_err(|e| e.to_string())?;
+    std::io::copy(&mut r.into_reader().take(500 * 1024 * 1024), &mut f).map_err(|e| e.to_string())?;
+    Ok(p.to_string_lossy().to_string())
 }

@@ -149,6 +149,14 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
                         }
                     state.copy(downloadState = downloadState)
                 }
+        // 4.18.0: unterbrochene (nicht vom Nutzer abgebrochene) Aufgaben merken → nach dem Neustart fortsetzen
+        runCatching {
+            com.junkfood.seal.ui.page.nj.NjBootResume.markInterrupted(
+                PreferenceUtil.decodeTaskListBackup().filter { (_, st) ->
+                    st.downloadState.let { it is Running || it is FetchingInfo || it == Idle || it == ReadyWithInfo }
+                }.keys.map { it.id }
+            )
+        }
         taskList.forEach(::enqueue)
     }
 
@@ -379,6 +387,8 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
                         val text =
                             appContext.getString(
                                 if (pathList.isEmpty()) R.string.status_completed
+                                // 4.18.0: TikTok ohne Wasserzeichen
+                                else if (!preferences.extractAudio && com.junkfood.seal.ui.page.nj.NjTikTok.isTikTok(url)) R.string.nj_tt_done
                                 else R.string.download_finish_notification
                             )
                         FileUtil.createIntentForOpeningFile(pathList.firstOrNull()).run {

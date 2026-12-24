@@ -5,6 +5,11 @@
 - Portable (ohne Installation, ZIP entpacken und „NJ Video.exe“ starten): https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Portable.zip
 - Browser-Erweiterung für Chrome/Edge: https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Browser-Extension.zip
 
+### Neu in 1.13
+- **„Wohin schickst du es?“** (Entwurf „ج“): Verkleinern nach Ziel – E-Mail 25 MB, schnelle Nachricht 16 MB, Platz sparen (halbe Größe) oder eigene MB; Bitrate und Höhe aus der Dauer berechnet (`extra::size_plan`, `nj_media_probe`, `nj_compress … targetMb`)
+- **Pinterest-Pinnwand** (Entwurf „ب“): Smart-Karte „📌“ → Galerie mit Auswahl, speichert nach „NJ Video\Bilder\<Pinnwand>“ (`nj_pinterest`, `nj_pin_save`); reine HLS-Videos gehen als normaler Download an yt-dlp
+- **TikTok ohne Wasserzeichen** (Entwurf „أ“): Format mit Wasserzeichen ausgeschlossen, grüne Marke in den Downloads
+
 ### Neu in 1.12
 - **Update mit einem Klick**: „Installieren und neu starten“ installiert still im Hintergrund und startet NJ Video neu (`nj_install_update`), „Was ist neu?“ direkt im Hinweis
 - **Saubere Links**: Tracking-Teile (si, fbclid, utm_* …) werden entfernt, derselbe Link wird nicht doppelt geladen

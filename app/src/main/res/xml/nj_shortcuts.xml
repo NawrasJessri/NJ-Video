@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Lange auf das App-Symbol drücken (3.2.0) -->
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 4.18.0: Direktziele im Teilen-Menü (Kategorien = NjDirectShare.CAT_*) -->
+    <share-target android:targetClass="com.junkfood.seal.NjShareVideoActivity">
+        <data android:mimeType="text/plain" />
+        <category android:name="com.nawrasjessri.njvideo.NJ_SHARE_VIDEO" />
+    </share-target>
+    <share-target android:targetClass="com.junkfood.seal.NjShareAudioActivity">
+        <data android:mimeType="text/plain" />
+        <category android:name="com.nawrasjessri.njvideo.NJ_SHARE_AUDIO" />
+    </share-target>
     <shortcut
         android:enabled="true"
         android:icon="@mipmap/ic_launcher_round"

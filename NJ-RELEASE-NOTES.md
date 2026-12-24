@@ -1,3 +1,12 @@
+## NJ Video 4.18.0
+
+- **„Wohin schickst du es?“** (Entwurf „ج“, Idee aus LibreGet): `NjCompress.kt` neu – Ziele E-Mail 25 MB, schnelle Nachricht 16 MB, Platz sparen (halbe Größe, mind. 2 MB), eigene MB. `NjSizeTarget.plan` rechnet Video-Bitrate (94 % des Ziels minus 128 kbit/s Ton) und Höhe (1080/720/480/360/240, nie über der Quelle) aus Dauer und Ziel; zu groß geraten → ein zweiter Lauf mit 72 % Bitrate. Kopie in `Video/Komprimiert/`, Original bleibt.
+- **Pinterest-Pinnwand** (Entwurf „ب“): `NjPinterest` (öffentliche BoardResource/BoardFeedResource wie yt-dlp, `pin.it` wird aufgelöst, höchstens 500 Pins; Bilder `orig`, Videos beste MP4 aus `video_list`, nur HLS/Einbettung → yt-dlp), Galerie `NjPinActivity` (3 Spalten, alle gewählt, Antippen wählt ab, „✓ الكل“/„لا شيء“), Speichern nach `Bilder/NJ Video/<Pinnwand>` mit Fortschritt + Benachrichtigung. Erkennung `NjSmartLink.PinBoard` auf der Startseite.
+- **TikTok ohne Wasserzeichen** (Entwurf „أ“): `NjTikTok.CLEAN_FORMAT` schließt `format_note*=watermark`/`download_addr` aus; grüne Marke „✓ بدون علامة مائية“ im Vorschaubild der Downloads, Fertig-Meldung „نظيف بدون علامة“.
+- **Direktziele im Teilen-Menü** (Entwurf „ب“): `NjDirectShare` (dynamische, langlebige Shortcuts + `<share-target>` in `nj_shortcuts.xml`, goldene Symbole „NJ ▶“/„NJ ♪“), Bestätigung „⬇ بدأ التنزيل في NJ Video · فيديو“.
+- **Weiter nach dem Neustart** (Entwurf „أ“): `DownloaderV2.enqueueFromBackup` merkt unterbrochene Aufgaben (`NjBootResume`), `NjResumeReceiver` (BOOT_COMPLETED) → `NjResumeWorker` (mit Netz, 20 s Verzögerung) startet sie neu (`--continue`), Benachrichtigung „🔄 نكمل N تنزيلات توقفت“ mit Fortschritt, „إيقاف مؤقت“ und „عرض“.
+- Tests `Nj418Test`, Vorschau `Nj418ShotTest` (→ `app/build/nj-shots/418/`). Pinterest, TikTok, Teilen-Menü und Neustart nur auf dem Gerät prüfbar.
+
 ## NJ Video 4.17.0
 
 - **Beitragstext** (Entwurf „ب“, Idee aus Vidate): `NjCaption` (NjDl417.kt) speichert Beschreibung + Hashtags (yt-dlp `description`/`tags`, Hashtags aus dem Text, sonst Schlagwörter als #Wort) nach jedem Download in `filesDir/nj_captions/<md5(Pfad)>.json` (Hook in `DownloadUtil.insertInfoIntoDownloadHistory`). In ملفاتي Knopf „📝 النص“ (Raster) bzw. Symbol (Liste) → Blatt `NjCaptionSheet`: Alles / nur Text / nur # / einzelne Hashtags, „أعد النشر مع ذكر صاحبه“ (Datei + Text + „📹 المصدر: @konto“), Schalter „automatisch kopieren“.

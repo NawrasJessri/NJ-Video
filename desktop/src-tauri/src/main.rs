@@ -242,6 +242,11 @@ fn default_dirs(app: &AppHandle) -> (PathBuf, PathBuf) {
 // ---------------------------------------------------------------- yt-dlp-Argumente
 
 /// Formatauswahl mit sicherem Standard: MP4 (H.264 + AAC) spielt auf jedem Gerät.
+pub fn is_tiktok(url: &str) -> bool {
+    let u = url.to_lowercase();
+    ["tiktok.com", "vm.tiktok.", "vt.tiktok.", "tiktokv.com"].iter().any(|h| u.contains(h))
+}
+
 pub fn build_args(job: &Job, ffmpeg_dir: &Path) -> Vec<String> {
     let mut a: Vec<String> = vec![
         "--newline".into(),
@@ -296,10 +301,12 @@ pub fn build_args(job: &Job, ffmpeg_dir: &Path) -> Vec<String> {
                 "--merge-output-format".into(), "webm/mkv".into(),
             ]),
             _ => {
+                // 1.13: TikTok ohne Wasserzeichen – die gekennzeichnete Kopie ausschließen
+                let tt = if is_tiktok(&job.url) { "b[format_note!*=watermark][format_id!*=download]/" } else { "" };
                 // MP4: zuerst H.264 + AAC (überall abspielbar), sonst bestes Verfügbares
                 a.extend([
                     "-f".into(),
-                    format!("bv*{hf}[vcodec^=avc1]+ba[acodec^=mp4a]/b{hf}[ext=mp4]/bv*{hf}[vcodec^=avc1]+ba/bv*{hf}+ba/b{hf}/b"),
+                    format!("{tt}bv*{hf}[vcodec^=avc1]+ba[acodec^=mp4a]/b{hf}[ext=mp4]/bv*{hf}[vcodec^=avc1]+ba/bv*{hf}+ba/b{hf}/b"),
                     "--merge-output-format".into(), "mp4/mkv".into(),
                 ]);
             }
@@ -668,11 +675,20 @@ fn nj_tray_labels(items: State<TrayItems>, open: String, video: String, audio: S
 
 /// Video verkleinern (z. B. für WhatsApp) – Original bleibt erhalten.
 #[tauri::command]
-fn nj_compress(app: AppHandle, jobs: State<Jobs>, id: String, input: String, height: u32) -> Result<String, String> {
+fn nj_compress(app: AppHandle, jobs: State<Jobs>, id: String, input: String, height: u32, target_mb: Option<f64>) -> Result<String, String> {
     let tools = tools_dir(&app);
     let inp = PathBuf::from(&input);
     let stem = inp.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| "video".into());
-    let out = inp.with_file_name(format!("{stem} ({height}p).mp4"));
+    // 1.13: Größe nach Ziel (Entwurf „ج“) – Bitrate und Höhe aus Dauer und Ziel-MB
+    let plan = target_mb.filter(|m| *m > 0.0).map(|mb| {
+        let (dur, h, size) = media_probe(&app, &input);
+        extra::size_plan(dur, size, h, (mb * 1024.0 * 1024.0) as u64)
+    });
+    let height = plan.map(|p| p.1).unwrap_or(height);
+    let out = match target_mb {
+        Some(mb) if plan.is_some() => inp.with_file_name(format!("{stem} ({} MB).mp4", (mb * 10.0).round() / 10.0)),
+        _ => inp.with_file_name(format!("{stem} ({height}p).mp4")),
+    };
     // Dauer mit ffprobe
     let dur = tool_command(&app, &tools.join(bin_name("ffprobe")))
         .args(["-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", &input])
@@ -681,9 +697,15 @@ fn nj_compress(app: AppHandle, jobs: State<Jobs>, id: String, input: String, hei
         .and_then(|o| String::from_utf8_lossy(&o.stdout).trim().parse::<f64>().ok())
         .unwrap_or(0.0);
     let scale = format!("scale=-2:'min({height},ih)'");
+    let rate: Vec<String> = match plan {
+        Some((bps, ..)) => vec!["-b:v".into(), bps.to_string(), "-maxrate".into(), ((bps as f64 * 1.15) as u32).to_string(), "-bufsize".into(), (bps * 2).to_string(),
+            "-b:a".into(), "128k".into()],
+        None => vec!["-crf".into(), "28".into(), "-b:a".into(), "96k".into()],
+    };
     let mut child = tool_command(&app, &tools.join(bin_name("ffmpeg")))
-        .args(["-y", "-i", &input, "-vf", &scale, "-c:v", "libx264", "-preset", "veryfast", "-crf", "28",
-            "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", "-progress", "pipe:1", "-nostats"])
+        .args(["-y", "-i", &input, "-vf", &scale, "-c:v", "libx264", "-preset", "veryfast", "-c:a", "aac"])
+        .args(&rate)
+        .args(["-movflags", "+faststart", "-progress", "pipe:1", "-nostats"])
         .arg(&out)
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
@@ -1016,6 +1038,65 @@ async fn nj_lyrics(path: String, title: String, artist: String, duration: u64) -
     .map_err(|e| e.to_string())?
 }
 
+/// 1.13: Dauer (s), kürzere Seite (px) und Größe (Bytes) einer Videodatei.
+fn media_probe(app: &AppHandle, input: &str) -> (f64, u32, u64) {
+    let tools = tools_dir(app);
+    let out = tool_command(app, &tools.join(bin_name("ffprobe")))
+        .args(["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height:format=duration", "-of", "default=nw=1", input])
+        .output()
+        .map(|o| String::from_utf8_lossy(&o.stdout).to_string())
+        .unwrap_or_default();
+    let mut dur = 0.0;
+    let (mut w, mut h) = (0u32, 0u32);
+    for l in out.lines() {
+        if let Some(v) = l.strip_prefix("duration=") { dur = v.trim().parse().unwrap_or(0.0); }
+        if let Some(v) = l.strip_prefix("width=") { w = v.trim().parse().unwrap_or(0); }
+        if let Some(v) = l.strip_prefix("height=") { h = v.trim().parse().unwrap_or(0); }
+    }
+    let short = if w > 0 && h > 0 { w.min(h) } else { h };
+    (dur, short, std::fs::metadata(input).map(|m| m.len()).unwrap_or(0))
+}
+
+#[tauri::command]
+fn nj_media_probe(app: AppHandle, input: String) -> serde_json::Value {
+    let (dur, h, size) = media_probe(&app, &input);
+    serde_json::json!({ "duration": dur, "height": h, "size": size })
+}
+
+/// 1.13: Pinterest-Pinnwand lesen (Entwurf „ب“).
+#[tauri::command]
+async fn nj_pinterest(url: String) -> Result<serde_json::Value, String> {
+    tauri::async_runtime::spawn_blocking(move || extra::pinterest_board(&url)).await.map_err(|e| e.to_string())?
+}
+
+/// 1.13: gewählte Pins nach „NJ Video\Bilder\<Pinnwand>“ speichern; Fortschritt als Ereignis „pprogress“/„pdone“.
+#[tauri::command]
+fn nj_pin_save(app: AppHandle, id: String, board: String, pins: Vec<extra::Pin>) -> Result<String, String> {
+    let (video, _) = default_dirs(&app);
+    let base = video.parent().map(|p| p.join("Bilder")).unwrap_or_else(|| video.join("Bilder"));
+    let name = extra::safe_name(&board);
+    let dir = base.join(&name);
+    let dir_s = dir.to_string_lossy().to_string();
+    std::thread::spawn(move || {
+        let total = pins.len().max(1);
+        let mut ok = 0;
+        for (i, p) in pins.iter().enumerate() {
+            if !p.ytdlp && extra::pinterest_save_one(p, &dir, &format!("{name} {}", i + 1)).is_ok() {
+                ok += 1;
+            }
+            let mut e = ev(&id, "pprogress");
+            e.percent = Some((i + 1) as f64 * 100.0 / total as f64);
+            let _ = app.emit("nj-event", e);
+        }
+        let mut e = ev(&id, "pdone");
+        e.ok = Some(true);
+        e.title = Some(ok.to_string());
+        e.path = Some(dir.to_string_lossy().to_string());
+        let _ = app.emit("nj-event", e);
+    });
+    Ok(dir_s)
+}
+
 /// Bilder aus einem öffentlichen Beitrag (Instagram, Facebook …) nach „NJ Video\Bilder“.
 #[tauri::command]
 async fn nj_images(app: AppHandle, url: String) -> Result<Vec<String>, String> {
@@ -1325,7 +1406,7 @@ fn main() {
             nj_open, nj_reveal, nj_open_log, nj_settings, nj_tray_labels, nj_compress,
             nj_tool, nj_images, nj_match, nj_lyrics, nj_vault_state, nj_vault_setpw, nj_vault_list, nj_vault_add, nj_vault_restore,
             nj_vault_delete, nj_clean_scan, nj_clean_delete, nj_install_update,
-            nj_toast_url, nj_toast_action, nj_subs
+            nj_toast_url, nj_toast_action, nj_subs, nj_media_probe, nj_pinterest, nj_pin_save
         ])
         .run(tauri::generate_context!())
         .expect("NJ Video konnte nicht gestartet werden");
@@ -1354,6 +1435,14 @@ mod tests {
         Job { id: "t".into(), url: std::env::var("NJ_TEST_URL").unwrap_or("https://example.com/v.mp4".into()),
             audio, quality: quality.into(), format: format.into(), subs: false, playlist: false, thumb: false,
             dir: std::env::var("NJ_TEST_DIR").unwrap_or(std::env::temp_dir().join("تنزيلات NJ").to_string_lossy().into()) }
+    }
+
+    #[test]
+    fn tiktok_clean() {
+        let mut j = job(false, "mp4", "720");
+        j.url = "https://www.tiktok.com/@nj/video/1".into();
+        assert!(build_args(&j, Path::new("C:/bin")).iter().any(|x| x.starts_with("b[format_note!*=watermark]")));
+        assert!(!build_args(&job(false, "mp4", "720"), Path::new("C:/bin")).iter().any(|x| x.contains("watermark")));
     }
 
     #[test]
