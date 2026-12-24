@@ -958,7 +958,7 @@
     <string name="nj_section_quick">Quick download</string>
     <string name="nj_battery_title">Battery protection</string>
     <string name="nj_battery_desc">Pause downloads when the battery is low, continue when charging</string>
-    <string name="nj_quick_tips">Faster: in “Share” choose “NJ · Video”, “NJ · Audio MP3” or “NJ · For status” – or long-press the app icon. The “NJ” tile in the quick settings and the home-screen widgets download the copied link.</string>
+    <string name="nj_quick_tips">Faster: tap “Share” → NJ Video and choose video, audio or status – or turn on instant download. Or long-press the app icon. The “NJ” quick tile and the widget download the copied link.</string>
     <string name="nj_dup_title">Already downloaded!</string>
     <string name="nj_dup_text">You already downloaded “%1$s”. Open it instead of downloading again and save your data?</string>
     <string name="nj_dup_open">Open</string>
@@ -1530,7 +1530,7 @@
     <string name="nj_qbar_status">Status</string>
     <string name="nj_qbar_set_title">Download buttons in notifications</string>
     <string name="nj_qbar_set_desc">Copy a link, pull down notifications and choose Video, Audio or Status – without opening the app</string>
-    <string name="nj_whats_new_body">• 🔁 Settings: the word from Nawras is now at the top, the update check a slim bar at the bottom – the whole page without scrolling\n• 🌍 NJ Video now speaks French, Spanish and Ukrainian – choose your language in Settings\n• 🌐 Watch in your language: a YouTube video in another language? We download automatic subtitles in the app language with it – and in the player you choose: subtitles or a voice in your language\n• ❓ “Where is the copy link button?” – illustrated help for each app next to the link field\n• ⚙️ Settings as neat tiles without scrolling – long-press any tile to see what it does\n• 📐 Lighter pages: My files, My music and the word from Nawras are smaller and clearer</string>
+    <string name="nj_whats_new_body">• ⬇ Easier sharing: tap “Share” → NJ Video – a small sheet: video, audio or status with one click\n• ⚡ Instant download: turn it on once, and next time the download starts by itself after 2 seconds with your last choice – “Change” is always there\n• 📌 NJ Video at the top of the share menu: one entry instead of five, and Android learns from your use – you can also pin it with a long press\n• ↩️ After choosing, you are right back in the app you came from</string>
     <string name="nj_tour_welcome_kicker">Welcome to</string>
     <string name="nj_tour_welcome_body">Download any video with one click – simple, fast and free.</string>
     <string name="nj_tour_by">Idea and development</string>
@@ -1922,4 +1922,20 @@
     <string name="nj_lw_body">We followed the language of your phone.</string>
     <string name="nj_lw_ok">Perfect 👍</string>
     <string name="nj_lw_other">Another language:</string>
+    <string name="nj_ss_video">Video</string>
+    <string name="nj_ss_audio">Audio</string>
+    <string name="nj_ss_status">Status</string>
+    <string name="nj_ss_status_sub">WhatsApp</string>
+    <string name="nj_ss_instant">⚡ Download instantly next time, without asking</string>
+    <string name="nj_ss_pill_video">Downloading video · %1$s</string>
+    <string name="nj_ss_pill_audio">Downloading audio · MP3</string>
+    <string name="nj_ss_pill_status">Preparing for your status</string>
+    <string name="nj_ss_starts">Starts in 2 seconds</string>
+    <string name="nj_ss_change">Change</string>
+    <string name="nj_ss_pin">📌 Tip: long-press NJ Video in the share menu and choose “Pin” – it will always appear first.</string>
+    <string name="nj_ss_got_it">Got it</string>
+    <string name="nj_ss_more">Advanced download</string>
+    <string name="nj_ss_links">%1$d links</string>
+    <string name="nj_ss_setting">Instant download from Share</string>
+    <string name="nj_ss_setting_desc">Starts with your last choice after 2 seconds – “Change” is always there</string>
 </resources>

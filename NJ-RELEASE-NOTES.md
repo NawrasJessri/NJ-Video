@@ -1,3 +1,10 @@
+## NJ Video 4.21.0
+
+- **Teilen-Blatt „أ+ج“** (Wunsch des Nutzers: „Laden muss im Teilen-Menü ganz vorne stehen“): neues einziges Teilen-Ziel `NjShareSheetActivity` (NjShareSheet.kt, durchsichtig, Signature Dark). Ohne Sofort-Modus Blatt unten (Vorschaubild bei YouTube aus der Video-ID, Titel aus `EXTRA_SUBJECT`, Tasten 🎬 Video · Qualität / 🎵 Audio MP3 / 📱 Status, letzte Wahl golden, Schalter „⚡ nächstes Mal sofort“, „تنزيل متقدّم ›“ → App, Unterschrift „فكرة وتطوير · نورس جسري“). Mit Sofort-Modus schmale Leiste mit Ring (2 s, letzte Wahl) und „تغيير“ → Blatt. Danach sofort zurück in die Quell-App.
+- **Weniger Einträge im Teilen-Menü:** SEND-Filter von MainActivity, QuickDownloadActivity und `NjShareVideo/Audio/StatusActivity` entfernt (Klassen bleiben für Widget, Kachel, Shortcuts). `<share-target>` zeigt jetzt auf das Blatt; Direktziele `nj_ds_video/audio` laden über `EXTRA_SHORTCUT_ID` sofort ohne Blatt.
+- **Rangfolge:** `NjDirectShare.reportUsed` (`ShortcutManagerCompat.reportShortcutUsed`) nach jedem Download aus Teilen/Widget/Kachel – Android stuft NJ Video dann höher ein. Einmaliger Hinweis „📌 lange drücken → anpinnen“ ab dem zweiten Teilen (Android 10+).
+- `NjPasteActivity.startDownloads` (gemeinsame Logik inkl. „Schon geladen?“ und Warten auf den Dienst), `NjSharePrefs` (`nj_ss_instant`, `nj_ss_last`, `nj_ss_uses`, `nj_ss_pin_seen`), Schalter in Einstellungen → Download. Vorschau `Nj421ShotTest` (→ `app/build/nj-shots/421/`).
+
 ## NJ Video 4.20.1
 
 - **Einstellungen umgestellt** (Wunsch des Nutzers): „كلمة من نورس“ (kompakt, Anführungszeichen in der Textzeile) steht jetzt oben, die Update-Suche ist unten eine schmale Leiste in einer Zeile ohne Foto (`NjProfileCard(slim = true)`: Name ✏️ · ✨ Version → „Was ist neu“ · Taste). Die ganze Seite passt ohne Scrollen (360 dp bis Schrift 1,3; Test `p414a/b`).

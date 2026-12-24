@@ -959,7 +959,7 @@
     <string name="nj_section_quick">تنزيل سريع</string>
     <string name="nj_battery_title">حماية البطارية</string>
     <string name="nj_battery_desc">إيقاف التنزيل مؤقتاً عند ضعف البطارية، والمتابعة عند الشحن</string>
-    <string name="nj_quick_tips">أسرع: من «مشاركة» اختر «NJ · فيديو» أو «NJ · صوت MP3» أو «NJ · لحالة واتساب» – أو اضغط طويلاً على أيقونة التطبيق. وزر «NJ» في القائمة السريعة والودجت ينزّلان الرابط المنسوخ.</string>
+    <string name="nj_quick_tips">أسرع: من «مشاركة» اختر NJ Video ثم فيديو أو صوت أو للحالة – أو فعّل التنزيل الفوري. أو اضغط مطولاً على أيقونة التطبيق. وزر «NJ» في القائمة السريعة والودجت ينزّلان الرابط المنسوخ.</string>
     <string name="nj_dup_title">نزّلته من قبل!</string>
     <string name="nj_dup_text">نزّلت «%1$s» من قبل. هل تفتحه بدل تنزيله من جديد وتوفّر باقتك؟</string>
     <string name="nj_dup_open">افتحه</string>
@@ -1540,7 +1540,7 @@
     <string name="nj_qbar_status">للحالة</string>
     <string name="nj_qbar_set_title">أزرار التنزيل في الإشعارات</string>
     <string name="nj_qbar_set_desc">انسخ الرابط، اسحب الإشعارات واضغط فيديو أو صوت أو للحالة – دون فتح التطبيق</string>
-    <string name="nj_whats_new_body">• 🔁 الإعدادات: «كلمة من نورس» صارت في الأعلى، والتحقق من التحديث شريط صغير في الأسفل – كل الصفحة بدون تمرير\n• 🌍 NJ Video يتحدث الآن الفرنسية والإسبانية والأوكرانية – اختر لغتك من الإعدادات\n• 🌐 شاهد بلغتك: فيديو يوتيوب بلغة أخرى؟ ننزّل معه ترجمة تلقائية بلغة التطبيق – وتختار في المشغّل: ترجمة أو صوت بلغتك\n• ❓ «أين زر نسخ الرابط؟» – شرح مصوّر لكل تطبيق بجانب خانة الرابط\n• ⚙️ الإعدادات بمربعات أنيقة بدون تمرير – اضغط مطولاً على أي مربع لترى شرحه\n• 📐 صفحات أخفّ: ملفاتي وموسيقاي وكلمة من نورس أصغر وأوضح</string>
+    <string name="nj_whats_new_body">• ⬇ مشاركة أسهل: اضغط «مشاركة» ← NJ Video – لوحة صغيرة: فيديو أو صوت أو للحالة بضغطة زر\n• ⚡ التنزيل الفوري: فعّله مرة واحدة، وفي المرة القادمة يبدأ التنزيل وحده بعد ثانيتين باختيارك الأخير – وزر «تغيير» موجود دائماً\n• 📌 NJ Video في أول قائمة المشاركة: خيار واحد بدل خمسة، والهاتف يتعلّم من استخدامك – ويمكنك تثبيته بالضغط المطوّل\n• ↩️ بعد الاختيار تعود فوراً إلى التطبيق الذي كنت فيه</string>
     <string name="nj_tour_welcome_kicker">أهلاً بك في</string>
     <string name="nj_tour_welcome_body">نزّل أي فيديو بضغطة زر واحدة – ببساطة وسرعة ومجاناً.</string>
     <string name="nj_tour_by">فكرة وتطوير</string>
@@ -1932,4 +1932,20 @@
     <string name="nj_lw_body">اتّبعنا لغة هاتفك.</string>
     <string name="nj_lw_ok">ممتاز 👍</string>
     <string name="nj_lw_other">لغة أخرى:</string>
+    <string name="nj_ss_video">فيديو</string>
+    <string name="nj_ss_audio">صوت</string>
+    <string name="nj_ss_status">للحالة</string>
+    <string name="nj_ss_status_sub">واتساب</string>
+    <string name="nj_ss_instant">⚡ نزّل فوراً في المرة القادمة بدون سؤال</string>
+    <string name="nj_ss_pill_video">جارٍ تنزيل الفيديو · %1$s</string>
+    <string name="nj_ss_pill_audio">جارٍ تنزيل الصوت · MP3</string>
+    <string name="nj_ss_pill_status">جارٍ التحضير للحالة</string>
+    <string name="nj_ss_starts">يبدأ خلال ثانيتين</string>
+    <string name="nj_ss_change">تغيير</string>
+    <string name="nj_ss_pin">📌 نصيحة: اضغط مطوّلاً على NJ Video في قائمة المشاركة واختر «تثبيت» ليظهر دائماً في الأول.</string>
+    <string name="nj_ss_got_it">فهمت</string>
+    <string name="nj_ss_more">تنزيل متقدّم</string>
+    <string name="nj_ss_links">%1$d روابط</string>
+    <string name="nj_ss_setting">تنزيل فوري من المشاركة</string>
+    <string name="nj_ss_setting_desc">يبدأ بعد ثانيتين باختيارك الأخير – ويبقى زر «تغيير» متاحاً</string>
 </resources>

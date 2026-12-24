@@ -298,44 +298,11 @@ open class NjPasteActivity : Activity() {
                 close()
             }
             else -> {
-                // „Schon geladen?“ – Daten sparen (3.2.0)
                 val ctx = applicationContext
                 val mode = mode()
+                val shared = sharedText() != null
                 kotlinx.coroutines.MainScope().launch {
-                    val dup = runCatching { com.junkfood.seal.ui.page.nj.NjQuick.alreadyDownloaded(urls) }.getOrDefault(emptyList())
-                    val dupUrls = dup.map { it.videoUrl }.toSet()
-                    val fresh = urls.filter { u -> dup.none { d -> com.junkfood.seal.ui.page.nj.NjQuick.sameUrl(d.videoUrl, u) } }
-                    if (fresh.isEmpty()) {
-                        Toast.makeText(ctx, ctx.getString(R.string.nj_dup_quick, dup.first().videoTitle), Toast.LENGTH_LONG).show()
-                    } else {
-                        val downloader = KoinJavaComponent.get<DownloaderV2>(DownloaderV2::class.java)
-                        when (mode) {
-                            MODE_AUDIO -> NjDownloads.enqueueAudio(downloader, fresh)
-                            else -> {
-                                if (mode == MODE_STATUS) com.junkfood.seal.ui.page.nj.NjQuick.markForStatus(fresh)
-                                NjDownloads.enqueueVideo(downloader, fresh, com.junkfood.seal.ui.page.nj.NjDataSaver.quality(ctx), NJ_SUBTITLES.getBoolean(), rememberQuality = !com.junkfood.seal.ui.page.nj.NjDataSaver.active(ctx))
-                            }
-                        }
-                        Toast.makeText(
-                            ctx,
-                            when {
-                                mode == MODE_STATUS -> R.string.nj_quick_status_queued
-                                // 4.18.0: aus dem Teilen-Menü – klare Bestätigung ohne die App zu öffnen
-                                sharedText() != null && mode == MODE_AUDIO -> R.string.nj_ds_started_audio
-                                sharedText() != null -> R.string.nj_ds_started_video
-                                else -> R.string.nj_added_to_queue
-                            },
-                            Toast.LENGTH_SHORT,
-                        ).show()
-                    }
-                    if (dupUrls.isNotEmpty() && fresh.isNotEmpty()) Toast.makeText(ctx, R.string.nj_dup_some_skipped, Toast.LENGTH_SHORT).show()
-                    // 3.4.2: Erst schließen, wenn der Download-Dienst läuft. Android 12+ verbietet das Starten des
-                    // Vordergrund-Dienstes aus dem Hintergrund – schloss sich das Fenster zu früh, startete nichts.
-                    if (fresh.isNotEmpty()) {
-                        App.startService()
-                        var waited = 0
-                        while (!App.isServiceRunning && waited < 3000) { kotlinx.coroutines.delay(100); waited += 100 }
-                    }
+                    startDownloads(ctx, urls, mode, shared)
                     close()
                 }
             }
@@ -354,6 +321,51 @@ open class NjPasteActivity : Activity() {
         const val MODE_VIDEO = "video"
         const val MODE_AUDIO = "audio"
         const val MODE_STATUS = "status"
+
+        /**
+         * Reiht die Links ein (mit „Schon geladen?“-Prüfung), zeigt die Bestätigung und wartet, bis der
+         * Download-Dienst läuft (3.4.2: Android 12+ verbietet den Start aus dem Hintergrund). Seit 4.21.0 auch
+         * vom Teilen-Blatt genutzt. Gibt true zurück, wenn etwas Neues gestartet wurde.
+         */
+        suspend fun startDownloads(ctx: android.content.Context, urls: List<String>, mode: String, shared: Boolean): Boolean {
+            // „Schon geladen?“ – Daten sparen (3.2.0)
+            val dup = runCatching { com.junkfood.seal.ui.page.nj.NjQuick.alreadyDownloaded(urls) }.getOrDefault(emptyList())
+            val dupUrls = dup.map { it.videoUrl }.toSet()
+            val fresh = urls.filter { u -> dup.none { d -> com.junkfood.seal.ui.page.nj.NjQuick.sameUrl(d.videoUrl, u) } }
+            if (fresh.isEmpty()) {
+                Toast.makeText(ctx, ctx.getString(R.string.nj_dup_quick, dup.first().videoTitle), Toast.LENGTH_LONG).show()
+            } else {
+                val downloader = KoinJavaComponent.get<DownloaderV2>(DownloaderV2::class.java)
+                when (mode) {
+                    MODE_AUDIO -> NjDownloads.enqueueAudio(downloader, fresh)
+                    else -> {
+                        if (mode == MODE_STATUS) com.junkfood.seal.ui.page.nj.NjQuick.markForStatus(fresh)
+                        NjDownloads.enqueueVideo(downloader, fresh, com.junkfood.seal.ui.page.nj.NjDataSaver.quality(ctx), NJ_SUBTITLES.getBoolean(), rememberQuality = !com.junkfood.seal.ui.page.nj.NjDataSaver.active(ctx))
+                    }
+                }
+                // 4.21.0: Nutzung melden – Android stellt die Direktziele dann weiter oben im Teilen-Menü dar
+                com.junkfood.seal.ui.page.nj.NjDirectShare.reportUsed(ctx, audio = mode == MODE_AUDIO)
+                Toast.makeText(
+                    ctx,
+                    when {
+                        mode == MODE_STATUS -> R.string.nj_quick_status_queued
+                        // 4.18.0: aus dem Teilen-Menü – klare Bestätigung ohne die App zu öffnen
+                        shared && mode == MODE_AUDIO -> R.string.nj_ds_started_audio
+                        shared -> R.string.nj_ds_started_video
+                        else -> R.string.nj_added_to_queue
+                    },
+                    Toast.LENGTH_SHORT,
+                ).show()
+            }
+            if (dupUrls.isNotEmpty() && fresh.isNotEmpty()) Toast.makeText(ctx, R.string.nj_dup_some_skipped, Toast.LENGTH_SHORT).show()
+            // 3.4.2: Erst schließen, wenn der Download-Dienst läuft.
+            if (fresh.isNotEmpty()) {
+                App.startService()
+                var waited = 0
+                while (!App.isServiceRunning && waited < 3000) { kotlinx.coroutines.delay(100); waited += 100 }
+            }
+            return fresh.isNotEmpty()
+        }
     }
 }
 

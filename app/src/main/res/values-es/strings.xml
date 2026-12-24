@@ -953,7 +953,7 @@
     <string name="nj_section_quick">Descarga rápida</string>
     <string name="nj_battery_title">Protección de batería</string>
     <string name="nj_battery_desc">Pausa las descargas con poca batería y sigue al cargar</string>
-    <string name="nj_quick_tips">Más rápido: en «Compartir» elige «NJ · Vídeo», «NJ · Audio MP3» o «NJ · Para estado», o mantén pulsado el icono de la app. El mosaico «NJ» de ajustes rápidos y los widgets descargan el enlace copiado.</string>
+    <string name="nj_quick_tips">Más rápido: «Compartir» → NJ Video y elige vídeo, audio o estado, o activa la descarga exprés. O mantén pulsado el icono. El mosaico «NJ» y el widget descargan el enlace copiado.</string>
     <string name="nj_dup_title">¡Ya descargado!</string>
     <string name="nj_dup_text">Ya descargaste «%1$s». ¿Lo abres en lugar de descargarlo de nuevo y ahorras datos?</string>
     <string name="nj_dup_open">Abrir</string>
@@ -1917,5 +1917,21 @@
         <item quantity="other">%d pistas</item>
     </plurals>
     <string name="nj_note_mother_day">may1</string>
-    <string name="nj_whats_new_body">• 🔁 Ajustes: las palabras de Nawras ahora arriba y la búsqueda de actualización como barra fina abajo: toda la página sin desplazarse\n• 🌍 NJ Video ya habla francés, español y ucraniano: elige tu idioma en Ajustes\n• 🌐 Ver en tu idioma: ¿un vídeo de YouTube en otro idioma? Descargamos con él subtítulos automáticos en el idioma de la app, y en el reproductor eliges: subtítulos o voz en tu idioma\n• ❓ «¿Dónde está el botón de copiar enlace?»: ayuda ilustrada para cada app junto al campo del enlace\n• ⚙️ Ajustes en mosaicos claros sin desplazarse: mantén pulsado un mosaico para ver qué hace\n• 📐 Páginas más ligeras: Archivos, Mi música y las palabras de Nawras, más compactas y claras</string>
+    <string name="nj_whats_new_body">• ⬇ Compartir más fácil: «Compartir» → NJ Video – un pequeño panel: vídeo, audio o estado con un clic\n• ⚡ Descarga exprés: actívala una vez y la próxima vez la descarga empieza sola a los 2 segundos con tu última elección; «Cambiar» siempre está ahí\n• 📌 NJ Video arriba en el menú de compartir: una entrada en vez de cinco, Android aprende de tu uso; también puedes fijarlo con una pulsación larga\n• ↩️ Tras elegir, vuelves al instante a la app de la que venías</string>
+    <string name="nj_ss_video">Vídeo</string>
+    <string name="nj_ss_audio">Audio</string>
+    <string name="nj_ss_status">Estado</string>
+    <string name="nj_ss_status_sub">WhatsApp</string>
+    <string name="nj_ss_instant">⚡ La próxima vez, descargar sin preguntar</string>
+    <string name="nj_ss_pill_video">⬇ Vídeo · %1$s</string>
+    <string name="nj_ss_pill_audio">⬇ Audio · MP3</string>
+    <string name="nj_ss_pill_status">⬇ Para tu estado</string>
+    <string name="nj_ss_starts">Empieza en 2 s</string>
+    <string name="nj_ss_change">Cambiar</string>
+    <string name="nj_ss_pin">📌 Consejo: mantén pulsado NJ Video en el menú de compartir y elige «Fijar»: aparecerá siempre el primero.</string>
+    <string name="nj_ss_got_it">Entendido</string>
+    <string name="nj_ss_more">Descarga avanzada</string>
+    <string name="nj_ss_links">%1$d enlaces</string>
+    <string name="nj_ss_setting">Descarga exprés</string>
+    <string name="nj_ss_setting_desc">Empieza a los 2 segundos con tu última elección; «Cambiar» sigue disponible</string>
 </resources>

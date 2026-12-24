@@ -13,4 +13,12 @@
         <item name="android:windowContentOverlay">@null</item>
     </style>
 
+    <!-- 4.21.0: Teilen-Blatt – durchsichtig, ohne Fensteranimation (das Blatt animiert selbst) -->
+    <style name="Theme.NjShareSheet" parent="Theme.Seal.Dialog">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
+
 </resources>

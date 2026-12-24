@@ -335,3 +335,8 @@
 - **Senden an TV (Chromecast/DLNA) gestrichen** – Nutzer (Dezember 2026): „لا حاجة لهذه الميزة“, nicht erneut vorschlagen.
 - **Text aus Video (OCR) gestrichen** – Nutzer (Dezember 2026): „تجاوز هذه الميزة“, nicht erneut vorschlagen.
 - Offen: 4.21 KI-Untertitel auf dem Gerät (erst Entwürfe, nur nach Zustimmung).
+
+## Seit 4.21.0
+- Teilen-Blatt „أ+ج“ (`NjShareSheet.kt`, Wunsch: Laden ganz vorne im Teilen-Menü): **einziges** SEND-Ziel `NjShareSheetActivity` – SEND-Filter von MainActivity/QuickDownload/`NjShare*Activity` entfernt, nicht wieder hinzufügen (verwässert die Rangfolge).
+  Blatt (أ) bzw. bei `NjSharePrefs.instant()` Leiste mit 2-s-Ring (ج), „تغيير“ → Blatt. `<share-target>` zeigt auf das Blatt, Direktziele über `EXTRA_SHORTCUT_ID` ohne Blatt.
+- `NjDirectShare.reportUsed` nach jedem Download über `NjPasteActivity.startDownloads` (gemeinsame Logik). Hinweis „anpinnen“ einmalig ab dem 2. Teilen. Vorschau `Nj421ShotTest`. Teilen-Menü nur auf dem Gerät prüfbar.

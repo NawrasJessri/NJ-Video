@@ -948,7 +948,7 @@
     <string name="nj_section_quick">Schnell herunterladen</string>
     <string name="nj_battery_title">Akku-Schutz</string>
     <string name="nj_battery_desc">Downloads bei schwachem Akku pausieren, beim Laden fortsetzen</string>
-    <string name="nj_quick_tips">Schneller: Unter „Teilen“ „NJ · Video“, „NJ · Audio MP3“ oder „NJ · Für Status“ wählen – oder lange auf das App-Symbol drücken. Die Kachel „NJ“ in den Schnelleinstellungen und die Widgets laden den kopierten Link.</string>
+    <string name="nj_quick_tips">Schneller: „Teilen“ → NJ Video und Video, Audio oder Status wählen – oder Sofort-Laden einschalten. Oder lange auf das App-Symbol drücken. Die „NJ“-Kachel und das Widget laden den kopierten Link.</string>
     <string name="nj_dup_title">Schon geladen!</string>
     <string name="nj_dup_text">Du hast „%1$s“ schon geladen. Öffnen statt erneut laden und Datenvolumen sparen?</string>
     <string name="nj_dup_open">Öffnen</string>
@@ -1525,7 +1525,7 @@
     <string name="nj_qbar_status">Status</string>
     <string name="nj_qbar_set_title">Download-Knöpfe in der Benachrichtigung</string>
     <string name="nj_qbar_set_desc">Link kopieren, Benachrichtigungen herunterziehen und Video, Ton oder Status wählen – ohne die App zu öffnen</string>
-    <string name="nj_whats_new_body">• 🔁 Einstellungen: das Wort von Nawras steht jetzt oben, die Update-Suche als schmale Leiste unten – die ganze Seite ohne Scrollen\n• 🌍 NJ Video spricht jetzt Französisch, Spanisch und Ukrainisch – Sprache in den Einstellungen wählen\n• 🌐 In deiner Sprache ansehen: YouTube-Video in einer anderen Sprache? Wir laden automatische Untertitel in der App-Sprache mit – im Player wählst du: Untertitel oder Stimme in deiner Sprache\n• ❓ „Wo ist der Knopf zum Link-Kopieren?“ – bebilderte Hilfe für jede App neben dem Linkfeld\n• ⚙️ Einstellungen als übersichtliche Kacheln ohne Scrollen – lange drücken zeigt die Erklärung\n• 📐 Leichtere Seiten: Meine Dateien, Meine Musik und das Wort von Nawras kleiner und klarer</string>
+    <string name="nj_whats_new_body">• ⬇ Leichter teilen: „Teilen“ → NJ Video – ein kleines Blatt: Video, Audio oder Status mit einem Klick\n• ⚡ Sofort laden: einmal einschalten, beim nächsten Mal startet der Download nach 2 Sekunden von selbst mit deiner letzten Wahl – „Ändern“ ist immer da\n• 📌 NJ Video ganz oben im Teilen-Menü: ein Eintrag statt fünf, Android lernt aus deiner Nutzung – oder lange drücken und anpinnen\n• ↩️ Nach der Wahl bist du sofort wieder in der App, aus der du kamst</string>
     <string name="nj_tour_welcome_kicker">Willkommen bei</string>
     <string name="nj_tour_welcome_body">Lade jedes Video mit einem Klick – einfach, schnell und kostenlos.</string>
     <string name="nj_tour_by">Idee und Entwicklung</string>
@@ -1917,4 +1917,20 @@
     <string name="nj_lw_body">Wir sind der Sprache deines Handys gefolgt.</string>
     <string name="nj_lw_ok">Perfekt 👍</string>
     <string name="nj_lw_other">Andere Sprache:</string>
+    <string name="nj_ss_video">Video</string>
+    <string name="nj_ss_audio">Audio</string>
+    <string name="nj_ss_status">Status</string>
+    <string name="nj_ss_status_sub">WhatsApp</string>
+    <string name="nj_ss_instant">⚡ Nächstes Mal sofort laden, ohne zu fragen</string>
+    <string name="nj_ss_pill_video">Video wird geladen · %1$s</string>
+    <string name="nj_ss_pill_audio">Audio wird geladen · MP3</string>
+    <string name="nj_ss_pill_status">Wird für den Status vorbereitet</string>
+    <string name="nj_ss_starts">Startet in 2 Sekunden</string>
+    <string name="nj_ss_change">Ändern</string>
+    <string name="nj_ss_pin">📌 Tipp: Im Teilen-Menü lange auf NJ Video drücken und „Anpinnen“ wählen – dann steht es immer ganz vorne.</string>
+    <string name="nj_ss_got_it">Verstanden</string>
+    <string name="nj_ss_more">Erweitert laden</string>
+    <string name="nj_ss_links">%1$d Links</string>
+    <string name="nj_ss_setting">Sofort laden beim Teilen</string>
+    <string name="nj_ss_setting_desc">Startet nach 2 Sekunden mit deiner letzten Wahl – „Ändern“ bleibt möglich</string>
 </resources>

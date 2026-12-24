@@ -458,6 +458,18 @@ fun NjSettingsPage(
                     watchLang = !watchLang
                     NjWatchLang.set(watchLang)
                 }
+                // 4.21.0: Teilen-Blatt – sofort mit der letzten Wahl
+                var ssInstant by remember { mutableStateOf(com.junkfood.seal.NjSharePrefs.instant()) }
+                GlassRow(
+                    icon = Icons.Outlined.Bolt,
+                    tint = GlassTint.Gold,
+                    title = stringResource(R.string.nj_ss_setting),
+                    subtitle = stringResource(R.string.nj_ss_setting_desc),
+                    checked = ssInstant,
+                ) {
+                    ssInstant = !ssInstant
+                    com.junkfood.seal.NjSharePrefs.setInstant(ssInstant)
+                }
                 var saver by remember { mutableStateOf(NjDataSaver.enabled()) }
                 GlassRow(
                     icon = Icons.Outlined.DataSaverOn,

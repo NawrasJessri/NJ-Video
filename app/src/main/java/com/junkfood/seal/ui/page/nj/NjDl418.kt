@@ -44,6 +44,11 @@ object NjDirectShare {
         one("nj_ds_audio", com.junkfood.seal.R.string.nj_ds_audio, CAT_AUDIO, com.junkfood.seal.NjShareAudioActivity::class.java, true)
     }
 
+    /** 4.21.0: Nutzung melden – ohne diese Meldung stuft Android die Direktziele im Teilen-Menü nach unten. */
+    fun reportUsed(context: android.content.Context, audio: Boolean) {
+        runCatching { androidx.core.content.pm.ShortcutManagerCompat.reportShortcutUsed(context, if (audio) "nj_ds_audio" else "nj_ds_video") }
+    }
+
     /** Goldener Kreis mit „NJ“ und kleinem Zeichen (adaptiv: Inhalt im sicheren Innenbereich). */
     internal fun icon(audio: Boolean): android.graphics.Bitmap {
         val s = 216
