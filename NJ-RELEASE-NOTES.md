@@ -1,3 +1,7 @@
+## NJ Video 4.20.1
+
+- **Einstellungen umgestellt** (Wunsch des Nutzers): „كلمة من نورس“ (kompakt, Anführungszeichen in der Textzeile) steht jetzt oben, die Update-Suche ist unten eine schmale Leiste in einer Zeile ohne Foto (`NjProfileCard(slim = true)`: Name ✏️ · ✨ Version → „Was ist neu“ · Taste). Die ganze Seite passt ohne Scrollen (360 dp bis Schrift 1,3; Test `p414a/b`).
+
 ## NJ Video 4.20.0
 
 - **Neue Sprachen Français, Español, Українська** (Entwurf „أ+ج“): alle NJ-Texte (~1340 je Sprache, inkl. `nj_note_*`-Wortlisten, Plural `nj_music_count`) in `values-fr|es|uk`; Muttertag je Land (`mayL` = letzter Sonntag im Mai für fr, `may1` es, `may2` uk). Sprachblatt `NjLanguageSheet` (Telefonsprache + 2×3 Karten mit Begrüßung), Willkommensblatt `NjLangWelcomeSheet` einmalig, wenn das Telefon fr/es/uk spricht.

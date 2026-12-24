@@ -1,5 +1,7 @@
 package com.junkfood.seal.ui.page.nj
 
+import androidx.compose.foundation.layout.widthIn
+
 import androidx.compose.foundation.background
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.graphics.Color
@@ -87,12 +89,42 @@ fun NjCatHeader(title: Int, onBack: () -> Unit) {
 
 /** Profilkarte: Foto, eigener Name (änderbar), Version und Update-Zustand. */
 @Composable
-fun NjProfileCard(updateAvailable: Boolean, readyToInstall: Boolean = false, label: String? = null, onUpdate: (() -> Unit)? = null) {
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+fun NjProfileCard(updateAvailable: Boolean, readyToInstall: Boolean = false, label: String? = null, slim: Boolean = false, onUpdate: (() -> Unit)? = null) {
     val c = LocalGlassColors.current
     var name by remember { mutableStateOf(NjGreeting.name()) }
     var ask by remember { mutableStateOf(false) }
     // 4.13.0: Update-Knopf in der Profilkarte (früher eigene Karte darunter) – weniger Scrollen
     GlassCard(Modifier.fillMaxWidth(), onClick = { ask = true }) {
+        if (slim) {
+            // 4.20.1 (Wunsch des Nutzers): unten als schlanke Leiste in einer Zeile ohne Foto – das Foto steht schon in „كلمة من نورس“ oben;
+            // bei großer Schrift rutscht die Taste in die nächste Zeile (FlowRow) statt Wörter zu brechen
+            val ver = com.junkfood.seal.BuildConfig.VERSION_NAME.substringBefore('-')
+            androidx.compose.foundation.layout.FlowRow(
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 7.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("✏️ " + name.ifEmpty { stringResource(R.string.app_name) }, color = c.ink, fontSize = 14.5.sp, fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 120.dp).padding(end = 8.dp))
+                Text(
+                    if (updateAvailable) "v$ver · " + stringResource(R.string.nj_sum_update_avail) else "✨ $ver",
+                    color = GlassPalette.Gold, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable { NjBus.showWhatsNew.value = true }.padding(vertical = 2.dp),
+                )
+                if (onUpdate != null)
+                    Text(
+                        label ?: ("🔄 " + stringResource(if (readyToInstall) R.string.nj_upd_install_now else R.string.nj_upd_check_short)),
+                        color = if (updateAvailable || readyToInstall) Color(0xFF13284A) else GlassPalette.Teal,
+                        fontSize = 12.5.sp, fontWeight = FontWeight.Bold, maxLines = 1, textAlign = TextAlign.Center,
+                        modifier = Modifier.clip(RoundedCornerShape(14.dp))
+                            .background(if (updateAvailable || readyToInstall) GlassPalette.Gold else c.chip)
+                            .clickable(onClick = onUpdate).padding(horizontal = 10.dp, vertical = 6.dp),
+                    )
+            }
+        } else
+        // 4.20.1 (Wunsch des Nutzers): unten als schlanke Leiste ohne Foto – das Foto steht schon in „كلمة من نورس“ oben
         Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             NjAvatar(size = 44.dp, modifier = Modifier.border(2.dp, GlassPalette.Gold, CircleShape))
             Column(Modifier.weight(1f)) {

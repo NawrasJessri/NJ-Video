@@ -227,23 +227,8 @@ fun NjSettingsPage(
             // 4.16.0: einfacher Modus – große Taste zurück, ganz oben
             val easyOn by NjEasy.on.collectAsState()
             if (easyOn) NjEasyExit { NjEasy.set(false) }
-            NjProfileCard(release != null, readyToInstall = readyRel != null, label = updLabel) {
-                val rel = release
-                when {
-                    updProgress != null || updCheck == NjNote.Check.Checking -> Unit
-                    readyRel != null -> NjUpdate.install(context)
-                    rel != null -> NjUpdate.downloadAndInstall(context, rel)
-                    updCheck == NjNote.Check.Failed -> com.junkfood.seal.util.UpdateUtil.openInBrowser(context)
-                    else -> {
-                        updCheck = NjNote.Check.Checking
-                        scope.launch {
-                            val r = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { com.junkfood.seal.util.UpdateUtil.checkForUpdate(context) } }
-                            r.onSuccess { f -> if (f != null) { NjBus.availableRelease.value = f; updCheck = NjNote.Check.Found } else updCheck = NjNote.Check.Latest }
-                                .onFailure { updCheck = NjNote.Check.Failed }
-                        }
-                    }
-                }
-            }
+            // 4.20.1 (Wunsch des Nutzers): „كلمة من نورس“ oben, Update-Leiste unten – alles ohne Scrollen
+            if (query.isBlank() && !searchOpen) NjNawrasNote(showUpdate = false)
             if (searchOpen || query.isNotEmpty())
             NjSettingsSearch(query, { query = it }) { e ->
                 query = ""
@@ -265,9 +250,23 @@ fun NjSettingsPage(
                         NjSmartTile(Icons.Outlined.Info, GlassTint.Slate, R.string.nj_cat_about, R.string.nj_cat_about) { open(R.string.nj_cat_about) },
                     )
                 )
-                // 4.15.1: „كلمة من نورس“ im freien Platz unter den Bereichen (Wunsch des Nutzers, rot markiert);
-                // Update steckt schon in der Profilkarte → hier ohne Update-Zeile
-                NjNawrasNote(showUpdate = false)
+                NjProfileCard(release != null, readyToInstall = readyRel != null, label = updLabel, slim = true) {
+                    val rel = release
+                    when {
+                        updProgress != null || updCheck == NjNote.Check.Checking -> Unit
+                        readyRel != null -> NjUpdate.install(context)
+                        rel != null -> NjUpdate.downloadAndInstall(context, rel)
+                        updCheck == NjNote.Check.Failed -> com.junkfood.seal.util.UpdateUtil.openInBrowser(context)
+                        else -> {
+                            updCheck = NjNote.Check.Checking
+                            scope.launch {
+                                val r = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { com.junkfood.seal.util.UpdateUtil.checkForUpdate(context) } }
+                                r.onSuccess { f -> if (f != null) { NjBus.availableRelease.value = f; updCheck = NjNote.Check.Found } else updCheck = NjNote.Check.Latest }
+                                    .onFailure { updCheck = NjNote.Check.Failed }
+                            }
+                        }
+                    }
+                }
             }
         } else {
             NjCatHeader(cat) { cat = 0 }

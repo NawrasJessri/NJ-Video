@@ -189,10 +189,14 @@ fun NjNawrasNote(modifier: Modifier = Modifier, showUpdate: Boolean = true) {
                 Box(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     // 4.15.2: ohne Überschrift „كلمة من نورس“ (Nutzer: der Name steht schon in der Unterschrift) – nur ein feines Anführungszeichen
-                    Text("❝", color = gold, fontSize = 18.sp, lineHeight = 18.sp, fontWeight = FontWeight.ExtraBold)
+                    // 4.20.1: kompakt – Anführungszeichen in derselben Zeile wie der Text (eine Zeile weniger)
+                    if (showUpdate) Text("❝", color = gold, fontSize = 18.sp, lineHeight = 18.sp, fontWeight = FontWeight.ExtraBold)
                     AnimatedContent(idx, transitionSpec = { fadeIn(tween(420)) togetherWith fadeOut(tween(220)) }, label = "note") { i ->
                         // 4.20.0 (Plan 2): in den Einstellungen schlanker – höchstens drei Zeilen, damit die Seite ohne Scrollen passt
-                        Text(msgs.getOrElse(i) { "" }, color = c.ink, fontSize = if (showUpdate) 14.5.sp else 13.5.sp, lineHeight = if (showUpdate) 22.sp else 19.sp, fontWeight = FontWeight.Medium,
+                        val m = msgs.getOrElse(i) { "" }
+                        Text(if (showUpdate) androidx.compose.ui.text.AnnotatedString(m) else androidx.compose.ui.text.buildAnnotatedString {
+                                pushStyle(androidx.compose.ui.text.SpanStyle(color = gold, fontWeight = FontWeight.ExtraBold)); append("❝ "); pop(); append(m)
+                            }, color = c.ink, fontSize = if (showUpdate) 14.5.sp else 13.5.sp, lineHeight = if (showUpdate) 22.sp else 19.sp, fontWeight = FontWeight.Medium,
                             maxLines = if (showUpdate) Int.MAX_VALUE else 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     }
                 }
