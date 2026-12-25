@@ -190,6 +190,8 @@ fun NjSkyCard(
     onOpenRoute: (String) -> Unit,
     /** 4.12.0 (Entwurf „ب“): mit Link schrumpft die Karte zu einer schmalen Leiste – weniger Scrollen. */
     collapsed: Boolean = false,
+    /** Verdichtungsstufe der Startseite (siehe [NjHomeFit]); 0 = bisheriges Aussehen. */
+    dense: Int = 0,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -280,10 +282,10 @@ fun NjSkyCard(
     ) {
         NjSkyGlow(kind, night, Modifier.matchParentSize())
         if (night && (kind == null || kind == NjWeather.Kind.Clear || kind == NjWeather.Kind.Partly)) NjStars(live, Modifier.matchParentSize())
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = if (compact) 12.dp else 16.dp), verticalArrangement = Arrangement.spacedBy(if (compact) 7.dp else 10.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = if (dense >= 4) 8.dp else if (dense >= 1) 10.dp else if (compact) 12.dp else 16.dp), verticalArrangement = Arrangement.spacedBy(if (dense >= 1) 5.dp else if (compact) 7.dp else 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 NjAvatar(
-                    size = 46.dp,
+                    size = if (dense >= 4) 40.dp else 46.dp,
                     modifier = Modifier.border(2.dp, GlassPalette.Gold, CircleShape).clip(CircleShape).clickable { onOpenRoute(Route.NJ_ABOUT) },
                 )
                 Spacer(Modifier.size(12.dp))
@@ -293,7 +295,7 @@ fun NjSkyCard(
                     if (name.isNotEmpty())
                         Text(stringResource(R.string.nj_greet_name, name).trim(), color = Color.White, fontSize = if (compact) 17.sp else 19.sp,
                             fontWeight = FontWeight.ExtraBold, lineHeight = if (compact) 21.sp else 23.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    NjAutoText(date, Color.White.copy(alpha = .72f), 12.sp, fontWeight = FontWeight.SemiBold, minSize = 8.sp, fallbackLines = if (compact) 1 else 2)
+                    if (dense < 4) NjAutoText(date, Color.White.copy(alpha = .72f), 12.sp, fontWeight = FontWeight.SemiBold, minSize = 8.sp, fallbackLines = if (compact) 1 else 2)
                 }
                 if (compact && shownWx != null) {
                     Spacer(Modifier.size(6.dp))
@@ -322,13 +324,16 @@ fun NjSkyCard(
             )
             if (shownWx != null && compact) {
                 val place = listOfNotNull(shownWx.city.takeIf { it.isNotBlank() }?.let { "📍 $it" }, NjWeather.age(shownWx)?.toString())
-                NjAutoText(
+                if (dense < 4) NjAutoText(
                     (listOf(stringResource(shownWx.kind.label), "↑" + njTemp(shownWx.max) + "  ↓" + njTemp(shownWx.min)) + place).joinToString("  ·  "),
                     Color.White.copy(alpha = .85f), 12.5.sp, fontWeight = FontWeight.Bold, minSize = 9.sp, fallbackLines = 2,
                     modifier = Modifier.clickable { wxDialog = true },
                 )
-                NjWeather.hint(shownWx)?.let { h -> NjHintPill(njHintText(h)) }
-                if (shownWx.hours.isNotEmpty()) {
+                NjWeather.hint(shownWx)?.let { h ->
+                    if (dense >= 3) Text(njHintText(h), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, lineHeight = 18.sp)
+                    else NjHintPill(njHintText(h))
+                }
+                if (dense < 2 && shownWx.hours.isNotEmpty()) {
                     if (hoursOpen) NjHourCurve(shownWx, animate = !reduced, compact = true, modifier = Modifier.fillMaxWidth().clickable { if (big) hoursOpen = false })
                     else NjSkyChip(stringResource(R.string.nj_sky_hours)) { hoursOpen = true }
                 }
