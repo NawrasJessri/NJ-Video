@@ -1938,4 +1938,11 @@
     <string name="nj_ss_links">%1$d links</string>
     <string name="nj_ss_setting">Instant download from Share</string>
     <string name="nj_ss_setting_desc">Starts with your last choice after 2 seconds – “Change” is always there</string>
+    <string name="nj_ann_tag">Announcement</string>
+    <string name="nj_ann_close">Close</string>
+    <string name="nj_ann_more">Learn more</string>
+    <string name="nj_ann_from">From %1$s</string>
+    <string name="nj_ann_test_on">Test mode on: the announcement in test mode appears every time you open the app (only on this phone).</string>
+    <string name="nj_ann_test_off">Test mode off.</string>
+    <string name="nj_ann_test_badge">Test</string>
 </resources>

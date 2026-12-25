@@ -1933,4 +1933,11 @@
     <string name="nj_ss_links">%1$d Links</string>
     <string name="nj_ss_setting">Sofort laden beim Teilen</string>
     <string name="nj_ss_setting_desc">Startet nach 2 Sekunden mit deiner letzten Wahl – „Ändern“ bleibt möglich</string>
+    <string name="nj_ann_tag">Hinweis</string>
+    <string name="nj_ann_close">Schließen</string>
+    <string name="nj_ann_more">Mehr erfahren</string>
+    <string name="nj_ann_from">Von %1$s</string>
+    <string name="nj_ann_test_on">Testmodus an: Der Hinweis im Testmodus erscheint bei jedem Öffnen (nur auf diesem Handy).</string>
+    <string name="nj_ann_test_off">Testmodus aus.</string>
+    <string name="nj_ann_test_badge">Test</string>
 </resources>

@@ -1,0 +1,23 @@
+{
+  "_hinweis": "إعلان من نورس – status: off (لا شيء) | test (وضع التجربة فقط) | all (للجميع مرة واحدة). عند كل إعلان جديد غيّر id.",
+  "id": "2026-12-sample",
+  "status": "off",
+  "until": "",
+  "title": {
+    "ar": "هنا عنوان إعلانك",
+    "en": "Your announcement title",
+    "de": "Titel deines Hinweises"
+  },
+  "body": {
+    "ar": "نص قصير من سطرين أو ثلاثة يشرح الفكرة بوضوح، مع رابط لمن يريد معرفة المزيد.",
+    "en": "A short text of two or three lines that explains the idea clearly, with a link for anyone who wants to know more.",
+    "de": "Ein kurzer Text mit zwei oder drei Zeilen, der die Idee klar erklärt – mit Link für alle, die mehr wissen möchten."
+  },
+  "button": {
+    "ar": "اعرف المزيد",
+    "en": "Learn more",
+    "de": "Mehr erfahren"
+  },
+  "url": "https://nawrasjessri.github.io/NJ-Video/",
+  "image": ""
+}

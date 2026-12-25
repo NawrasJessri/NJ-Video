@@ -1948,4 +1948,11 @@
     <string name="nj_ss_links">%1$d روابط</string>
     <string name="nj_ss_setting">تنزيل فوري من المشاركة</string>
     <string name="nj_ss_setting_desc">يبدأ بعد ثانيتين باختيارك الأخير – ويبقى زر «تغيير» متاحاً</string>
+    <string name="nj_ann_tag">إعلان</string>
+    <string name="nj_ann_close">إغلاق</string>
+    <string name="nj_ann_more">اعرف المزيد</string>
+    <string name="nj_ann_from">من %1$s</string>
+    <string name="nj_ann_test_on">وضع التجربة مفعّل: يظهر الإعلان التجريبي عند كل فتح للتطبيق (على هذا الهاتف فقط).</string>
+    <string name="nj_ann_test_off">تم إيقاف وضع التجربة.</string>
+    <string name="nj_ann_test_badge">تجربة</string>
 </resources>

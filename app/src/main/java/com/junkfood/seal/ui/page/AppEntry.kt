@@ -483,6 +483,14 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
                 langWelcome = false
             }
 
+        // 4.22.0: „إعلان من نورس“ – kleine Datei auf der Website, einmal je Gerät (Testmodus: jedes Öffnen)
+        LaunchedEffect(disclaimerOk) { if (disclaimerOk && !kids) com.junkfood.seal.ui.page.nj.NjAnnounce.check(context) }
+        val ann by com.junkfood.seal.ui.page.nj.NjAnnounce.current.collectAsStateWithLifecycle()
+        ann?.let { a ->
+            if (settled && disclaimerOk && !kids && !showWhatsNew && !onboarding && !langWelcome && (!NjLock.lockEnabled() || unlockedNow))
+                com.junkfood.seal.ui.page.nj.NjAnnounceSheet(a) { com.junkfood.seal.ui.page.nj.NjAnnounce.done(a) }
+        }
+
         // Anonyme Zählung (3.1.0): einmal fragen – nicht in derselben Sitzung wie „Was ist neu“
         val hadWhatsNew = remember(disclaimerOk) { showWhatsNew || com.junkfood.seal.ui.page.nj.NjOnboarding.pending.value }
         var askStats by remember { mutableStateOf(com.junkfood.seal.ui.page.nj.NjStats.choice() == 0) }

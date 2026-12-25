@@ -1934,4 +1934,11 @@
     <string name="nj_ss_links">%1$d enlaces</string>
     <string name="nj_ss_setting">Descarga exprés</string>
     <string name="nj_ss_setting_desc">Empieza a los 2 segundos con tu última elección; «Cambiar» sigue disponible</string>
+    <string name="nj_ann_tag">Anuncio</string>
+    <string name="nj_ann_close">Cerrar</string>
+    <string name="nj_ann_more">Saber más</string>
+    <string name="nj_ann_from">De %1$s</string>
+    <string name="nj_ann_test_on">Modo de prueba activado: el anuncio de prueba aparece cada vez que abres la app (solo en este teléfono).</string>
+    <string name="nj_ann_test_off">Modo de prueba desactivado.</string>
+    <string name="nj_ann_test_badge">Prueba</string>
 </resources>

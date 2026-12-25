@@ -1934,4 +1934,11 @@
     <string name="nj_ss_links">%1$d liens</string>
     <string name="nj_ss_setting">Téléchargement express</string>
     <string name="nj_ss_setting_desc">Démarre après 2 secondes avec ton dernier choix – « Modifier » reste disponible</string>
+    <string name="nj_ann_tag">Annonce</string>
+    <string name="nj_ann_close">Fermer</string>
+    <string name="nj_ann_more">En savoir plus</string>
+    <string name="nj_ann_from">De %1$s</string>
+    <string name="nj_ann_test_on">Mode test activé : l’annonce de test s’affiche à chaque ouverture (sur ce téléphone uniquement).</string>
+    <string name="nj_ann_test_off">Mode test désactivé.</string>
+    <string name="nj_ann_test_badge">Test</string>
 </resources>

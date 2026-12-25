@@ -226,7 +226,18 @@ fun NjNawrasNote(modifier: Modifier = Modifier, showUpdate: Boolean = true) {
                     }.padding(6.dp).size(18.dp),
                 )
                 Box(Modifier.weight(1f))
-                Text(stringResource(R.string.nj_note_sign), color = gold, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(end = 4.dp))
+                // 4.22.0: 7× tippen = Testmodus für „إعلان من نورس“ (nur dieses Gerät)
+                var signTaps by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
+                Text(
+                    stringResource(R.string.nj_note_sign), color = gold, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(
+                        interactionSource = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                        indication = null,
+                    ) {
+                        signTaps++
+                        if (signTaps >= 7) { signTaps = 0; NjAnnounce.toggleTest(context, scope) }
+                    }.padding(end = 4.dp),
+                )
             }
             if (showUpdate) {
             // feine Trennlinie

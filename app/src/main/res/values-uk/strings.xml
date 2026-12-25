@@ -1938,4 +1938,11 @@
     <string name="nj_ss_links">Посилань: %1$d</string>
     <string name="nj_ss_setting">Миттєве завантаження</string>
     <string name="nj_ss_setting_desc">Починається через 2 секунди з вашим останнім вибором – «Змінити» завжди доступно</string>
+    <string name="nj_ann_tag">Оголошення</string>
+    <string name="nj_ann_close">Закрити</string>
+    <string name="nj_ann_more">Докладніше</string>
+    <string name="nj_ann_from">Від %1$s</string>
+    <string name="nj_ann_test_on">Тестовий режим увімкнено: тестове оголошення з’являтиметься під час кожного відкриття (лише на цьому телефоні).</string>
+    <string name="nj_ann_test_off">Тестовий режим вимкнено.</string>
+    <string name="nj_ann_test_badge">Тест</string>
 </resources>
