@@ -15,7 +15,7 @@
   (`tools/promo-video/photo_hq.png` bzw. `app/src/main/res/drawable-nodpi/nj_profile.webp`), Name „نورس جسري“ / „Nawras Jessri“,
   **keine Berufsbezeichnung**. Weitere Fotos des Nutzers (dauerhaftes Referenzarchiv, frei für Designs zu bearbeiten):
   `tools/promo-video/photos/` (01 Medaille, 02 Plakat nur als Referenz – enthält Berufsbezeichnungen, nicht übernehmen,
-  03–10 Alltagsfotos). Foto mit Kind wurde bewusst nicht gespeichert. Plakat: `node tools/promo-video/poster.js <datei>.png 4` (3840×4800).
+  03–10 Alltagsfotos, 11/12 Aleppo-Zitadelle + Burg Cochem mit Namen, 12 = Facebook-Beitrag 4.21). Foto mit Kind wurde bewusst nicht gespeichert. Plakat: `node tools/promo-video/poster.js <datei>.png 4` (3840×4800).
 
 ## Erklärvideo (nur auf ausdrücklichen Wunsch)
 **Regel des Nutzers (Dezember 2026): „لا تصنع فيديوهات اذا لم اطلب منك ذلك“ – keine Videos erzeugen, wenn er nicht danach fragt (auch nicht nach Releases).** Wenn gewünscht:
