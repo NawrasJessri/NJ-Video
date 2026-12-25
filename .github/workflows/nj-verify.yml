@@ -60,7 +60,8 @@ jobs:
         with:
           name: nj-verify
           path: |
-            app/build/nj-shots/
+            app/build/nj-shots/verify/
+            app/build/nj-shots/homefit/
             app/build/test-results/testGenericDebugUnitTest/
           retention-days: 5
           if-no-files-found: warn
