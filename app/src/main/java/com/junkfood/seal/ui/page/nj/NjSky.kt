@@ -293,7 +293,8 @@ fun NjSkyCard(
                     // 4.9.4: Name in eigener Zeile – nie abgeschnitten (auf dem Gerät fehlte „يا نورس“)
                     NjAutoText(stringResource(res), Color.White, if (compact) 19.sp else 21.sp, minSize = 12.sp, fallbackLines = 2)
                     if (name.isNotEmpty())
-                        Text(stringResource(R.string.nj_greet_name, name).trim(), color = Color.White, fontSize = if (compact) 17.sp else 19.sp,
+                        // Komma aus „, Nawras“ (de/en) entfällt, weil der Name in eigener Zeile steht
+                        Text(stringResource(R.string.nj_greet_name, name).trim(',', ' '), color = Color.White, fontSize = if (compact) 17.sp else 19.sp,
                             fontWeight = FontWeight.ExtraBold, lineHeight = if (compact) 21.sp else 23.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     if (dense < 4) NjAutoText(date, Color.White.copy(alpha = .72f), 12.sp, fontWeight = FontWeight.SemiBold, minSize = 8.sp, fallbackLines = if (compact) 1 else 2)
                 }
