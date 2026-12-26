@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -214,7 +215,9 @@ fun GlassCard(
                 .shadow(14.dp, shape, ambientColor = c.shadow, spotColor = c.shadow)
                 .clip(shape)
                 .background(if (strong) c.glassStrong else c.glass)
-                .border(1.dp, c.stroke, shape)
+                .njGlassSheen(c.isDark)
+                .then(if (c.isDark) Modifier.border(1.dp, GlassGoldHairline, shape) else Modifier.border(1.dp, c.stroke, shape))
+                .then(if (onClick != null || onLongClick != null) Modifier.njPressGlow(interaction) else Modifier)
                 .then(
                     if (onLongClick != null)
                         Modifier.combinedClickable(
@@ -294,7 +297,7 @@ fun GlassBigButton(
     val pressed by interaction.collectIsPressedAsState()
     val scale by
         animateFloatAsState(
-            if (pressed) .95f else 1f,
+            if (pressed) .94f else 1f,
             spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
             label = "bigScale",
         )
@@ -312,7 +315,9 @@ fun GlassBigButton(
                 .clip(shape)
                 .background(Brush.linearGradient(listOf(glassTop, glassBottom)))
                 .background(Brush.verticalGradient(listOf(tint.c1.copy(alpha = if (g.isDark) .10f else .12f), Color.Transparent)))
+                .njGlassSheen(g.isDark)
                 .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = if (g.isDark) .28f else .9f), tint.c2.copy(alpha = .25f))), shape)
+                .njPressGlow(interaction, tint.c1)
                 .clickable(interactionSource = interaction, indication = null, enabled = enabled) {
                     view.slightHapticFeedback()
                     onClick()
@@ -352,7 +357,7 @@ fun GlassPrimaryButton(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) .96f else 1f, label = "btnScale")
+    val scale by animateFloatAsState(if (pressed) .94f else 1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium), label = "btnScale")
     val shape = RoundedCornerShape(20.dp)
     val onTint = if (tint == GlassTint.Gold) GlassPalette.Navy else Color.White
     val label: @Composable (Modifier) -> Unit = { m ->
@@ -380,6 +385,7 @@ fun GlassPrimaryButton(
             .shadow(10.dp, shape)
             .clip(shape)
             .background(brush)
+            .njPressGlow(interaction, if (tint == GlassTint.Gold) Color.White else Color(0xFFF2C66D))
             .clickable(interactionSource = interaction, indication = null) {
                 view.slightHapticFeedback()
                 onClick()
@@ -692,7 +698,25 @@ fun GlassBottomBar(
     val c = rememberGlassColors()
     val shape = RoundedCornerShape(30.dp)
     val view = LocalView.current
-    Row(
+    val reduced = com.junkfood.seal.ui.page.nj.rememberNjReducedMotion()
+    val hPad = if (items.size > 4) 12.dp else if (large) 22.dp else 16.dp
+    val vPad = if (large) 8.dp else 6.dp
+    val iconSize = if (large) 30.dp else 24.dp
+    val pillW = iconSize + hPad * 2
+    val pillH = iconSize + vPad * 2
+    val sel = items.indexOfFirst { it.route == currentRoute }
+    // 4.24.0 (Entwurf 4): eine goldene Pille gleitet zwischen den Tasten, mit Lichtspur und Punkt
+    val pos by animateFloatAsState(
+        sel.coerceAtLeast(0).toFloat(),
+        if (reduced) androidx.compose.animation.core.snap() else spring(dampingRatio = .72f, stiffness = 260f),
+        label = "pillPos",
+    )
+    val trail by animateFloatAsState(
+        sel.coerceAtLeast(0).toFloat(),
+        if (reduced) androidx.compose.animation.core.snap() else spring(dampingRatio = 1f, stiffness = 90f),
+        label = "pillTrail",
+    )
+    androidx.compose.foundation.layout.BoxWithConstraints(
         modifier =
             modifier
                 .navigationBarsPadding()
@@ -701,63 +725,76 @@ fun GlassBottomBar(
                 .shadow(18.dp, shape, ambientColor = c.shadow, spotColor = c.shadow)
                 .clip(shape)
                 .background(c.glassStrong)
-                .border(1.dp, c.stroke, shape)
-                .padding(vertical = 8.dp, horizontal = 4.dp),
-        horizontalArrangement = Arrangement.SpaceAround,
+                .njGlassSheen(c.isDark)
+                .then(if (c.isDark) Modifier.border(1.dp, GlassGoldHairline, shape) else Modifier.border(1.dp, c.stroke, shape))
+                .padding(vertical = 8.dp, horizontal = 4.dp)
     ) {
-        items.forEach { item ->
-            val selected = item.route == currentRoute
-            val pillScale by
-                animateFloatAsState(
-                    if (selected) 1f else .85f,
-                    spring(dampingRatio = Spring.DampingRatioMediumBouncy),
-                    label = "pill",
-                )
-            Column(
-                modifier =
-                    Modifier.weight(1f)
-                        // kleiner Radius: 18 dp schnitt unten die letzten Buchstaben an („Meine Musik“, „Einstellungen“)
-                        .clip(RoundedCornerShape(10.dp))
-                        .clickable {
-                            view.slightHapticFeedback()
-                            onSelect(item.route)
-                        }
-                        .padding(vertical = 2.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
+        val slot = maxWidth / items.size.coerceAtLeast(1)
+        if (sel >= 0) {
+            val lo = minOf(pos, trail); val hi = maxOf(pos, trail)
+            // Lichtspur zwischen alter und neuer Position
+            if (hi - lo > .02f)
                 Box(
-                    Modifier.scale(pillScale)
-                        .clip(RoundedCornerShape(16.dp))
-                        .then(
-                            if (selected)
-                                Modifier.background(
-                                    Brush.linearGradient(
-                                        listOf(GlassTint.Gold.c1, GlassTint.Gold.c2)
-                                    )
-                                )
-                            else Modifier
-                        )
-                        .padding(horizontal = if (items.size > 4) 12.dp else if (large) 22.dp else 16.dp, vertical = if (large) 8.dp else 6.dp),
-                    contentAlignment = Alignment.Center,
+                    Modifier.offset(x = slot * lo + (slot - pillW) / 2, y = 2.dp)
+                        .width(slot * (hi - lo) + pillW)
+                        .height(pillH)
+                        .clip(RoundedCornerShape(pillH / 2))
+                        .background(GlassTint.Gold.c1.copy(alpha = .22f))
+                )
+            Box(
+                Modifier.offset(x = slot * pos + (slot - pillW) / 2, y = 2.dp)
+                    .size(pillW, pillH)
+                    .shadow(8.dp, RoundedCornerShape(16.dp), ambientColor = GlassTint.Gold.c2, spotColor = GlassTint.Gold.c2)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Brush.linearGradient(listOf(GlassTint.Gold.c1, GlassTint.Gold.c2)))
+            )
+            Box(
+                Modifier.align(Alignment.BottomStart)
+                    .offset(x = slot * pos + slot / 2 - 2.5.dp, y = 6.dp)
+                    .size(5.dp)
+                    .clip(CircleShape)
+                    .background(GlassTint.Gold.c1)
+            )
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
+            items.forEach { item ->
+                val selected = item.route == currentRoute
+                val iconScale by animateFloatAsState(if (selected) 1.08f else 1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy), label = "ic")
+                Column(
+                    modifier =
+                        Modifier.weight(1f)
+                            // kleiner Radius: 18 dp schnitt unten die letzten Buchstaben an („Meine Musik“, „Einstellungen“)
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable {
+                                view.slightHapticFeedback()
+                                onSelect(item.route)
+                            }
+                            .padding(vertical = 2.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Icon(
-                        item.icon,
-                        contentDescription = item.label,
-                        tint = if (selected) Color.White else c.inkSoft,
-                        modifier = Modifier.size(if (large) 30.dp else 24.dp),
+                    Box(
+                        Modifier.size(pillW, pillH),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            item.icon,
+                            contentDescription = item.label,
+                            tint = if (selected) Color.White else c.inkSoft,
+                            modifier = Modifier.size(iconSize).scale(iconScale),
+                        )
+                    }
+                    // 4.8.0: bei großer Schrift verkleinern statt „Meine …“ abzuschneiden
+                    com.junkfood.seal.ui.page.nj.NjAutoText(
+                        item.label,
+                        if (selected) c.ink else c.inkSoft,
+                        // Leiste wächst mit großer Schrift höchstens auf 115 % (wie Android-Systemleisten) – sonst passt „Einstellungen“ nicht
+                        ((if (large) 15f else if (items.size > 4) 10.5f else 11.5f) * barScale).sp,
+                        fontWeight = FontWeight.Bold,
+                        minSize = (6.5f * barScale).sp,
+                        modifier = Modifier.padding(horizontal = 1.dp),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     )
                 }
-                // 4.8.0: bei großer Schrift verkleinern statt „Meine …“ abzuschneiden
-                com.junkfood.seal.ui.page.nj.NjAutoText(
-                    item.label,
-                    if (selected) c.ink else c.inkSoft,
-                    // Leiste wächst mit großer Schrift höchstens auf 115 % (wie Android-Systemleisten) – sonst passt „Einstellungen“ nicht
-                    ((if (large) 15f else if (items.size > 4) 10.5f else 11.5f) * barScale).sp,
-                    fontWeight = FontWeight.Bold,
-                    minSize = (6.5f * barScale).sp,
-                    modifier = Modifier.padding(horizontal = 1.dp),
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                )
             }
         }
     }

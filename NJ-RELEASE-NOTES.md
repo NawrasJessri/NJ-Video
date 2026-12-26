@@ -1,3 +1,14 @@
+## NJ Video 4.24.0 – „اللمسة الفاخرة“
+
+Fünf Entwürfe vom Nutzer genehmigt (keine Änderung an Anordnung oder Menüs):
+1. **Tasten-Reaktion**: `njPressGlow` (goldene Welle ab der Fingerstelle) an GlassCard, GlassBigButton, GlassPrimaryButton; Federung .94 (MediumBouncy).
+2. **Download fertig**: Kapsel zeigt erst `NjCheckBurst` (Ring zeichnet sich, Haken, Lichtschein) mit „تم الحفظ في ملفاتي“, dann wie bisher „Abspielen“.
+3. **Skelett**: VideoCardV2 zeigt Schimmer für fehlendes Vorschaubild und unbekannten Titel.
+4. **Untere Leiste**: eine goldene Pille gleitet (Feder), Lichtspur zwischen alter und neuer Position, Punkt unter der Auswahl.
+5. **Glas-Schliff** (`GlassLux.kt`): Körnung, Lichtkante oben, dunkel eine feine Goldkante.
+
+Alle Bewegungen ruhen bei „Animationen aus“. Ankündigung (ann.json) bleibt unverändert; Zähler läuft weiter.
+
 ## NJ Video 4.23.2
 
 - **Ankündigung höchstens N-mal** (Wunsch des Nutzers: „nur zweimal, nicht immer“): neues Feld `times` in `ann.json` (1–5, Standard 1); gezählt je Gerät und `id` in `nj_ann_seen` als `id#n` (alter Wert `id` = einmal). Aktuell `times: 2`. Testmodus zeigt weiterhin bei jedem Öffnen.

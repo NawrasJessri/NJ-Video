@@ -1525,7 +1525,7 @@
     <string name="nj_qbar_status">Status</string>
     <string name="nj_qbar_set_title">Download-Knöpfe in der Benachrichtigung</string>
     <string name="nj_qbar_set_desc">Link kopieren, Benachrichtigungen herunterziehen und Video, Ton oder Status wählen – ohne die App zu öffnen</string>
-    <string name="nj_whats_new_body">• 📢 Hinweise von Nawras: seltene, kurze Hinweise in der App – erscheinen nur einmal, mit einem Klick geschlossen, ohne Tracking\n• ✨ Animationen auch wieder im Energiesparmodus\n• 🏠 Startseite ohne Scrollen: Die Seite passt sich deinem Handy und deiner Schriftgröße an – alles bleibt im Blick\n• 🎵 Das Lied des Tages ist bei wenig Platz eine schmale Zeile, Video und Audio sind immer erreichbar\n• 🔤 Klarere Texte: Im Linkfeld, in der unteren Leiste und beim Datum wird nichts mehr abgeschnitten\n• 🛡️ Zuverlässigere Updates: Jede Version wird automatisch geprüft, bevor sie bei dir ankommt</string>
+    <string name="nj_whats_new_body">• ✨ Edles Gefühl: Tasten geben nach, federn sanft zurück und leuchten golden an der Fingerstelle\n• ✅ Download fertig: ein goldener Ring zeichnet sich, der Haken leuchtet, dann ist „Abspielen“ bereit\n• ⏳ Elegantes Laden: sanfter Schimmer in Form des Videos statt eines Drehkreises\n• 🧭 Die goldene Pille gleitet jetzt zwischen den Tasten der unteren Leiste\n• 🪟 Feineres Glas: zarte Körnung, Lichtkante an jeder Karte und tiefere Schatten</string>
     <string name="nj_tour_welcome_kicker">Willkommen bei</string>
     <string name="nj_tour_welcome_body">Lade jedes Video mit einem Klick – einfach, schnell und kostenlos.</string>
     <string name="nj_tour_by">Idee und Entwicklung</string>
@@ -1940,4 +1940,5 @@
     <string name="nj_ann_test_on">Testmodus an: Der Hinweis im Testmodus erscheint bei jedem Öffnen (nur auf diesem Handy).</string>
     <string name="nj_ann_test_off">Testmodus aus.</string>
     <string name="nj_ann_test_badge">Test</string>
+    <string name="nj_lux_saved">In deinen Dateien gespeichert</string>
 </resources>

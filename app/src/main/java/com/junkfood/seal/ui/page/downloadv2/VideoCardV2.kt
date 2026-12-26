@@ -51,6 +51,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import com.junkfood.seal.ui.page.nj.njShimmer
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -297,13 +298,15 @@ private fun CardImage(modifier: Modifier = Modifier, thumbnailModel: Any? = null
             contentScale = ContentScale.Crop,
         )
     } else {
-        Surface(
+        // 4.24.0 (Entwurf 3): Schimmer statt leerer Fläche, solange das Vorschaubild fehlt
+        Box(
             modifier =
                 modifier
                     .padding()
                     .fillMaxWidth()
-                    .aspectRatio(16f / 9f, matchHeightConstraintsFirst = true),
-            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    .aspectRatio(16f / 9f, matchHeightConstraintsFirst = true)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                    .njShimmer()
         ) {}
     }
 }
@@ -328,6 +331,7 @@ private fun ListItemImage(modifier: Modifier = Modifier, thumbnailModel: Any? = 
                     .aspectRatio(16f / 9f, matchHeightConstraintsFirst = true)
                     .clip(MaterialTheme.shapes.extraSmall)
                     .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                    .njShimmer()
         ) {}
     }
 }
@@ -344,6 +348,13 @@ private fun TitleText(
         horizontalAlignment = Alignment.Start,
         verticalArrangement = Arrangement.Top,
     ) {
+        // 4.24.0: Titel noch unbekannt → Skelett-Zeilen statt leerem Platz
+        if (title.isBlank() || title.startsWith("http")) {
+            Box(Modifier.fillMaxWidth(.9f).height(13.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(7.dp)).njShimmer())
+            Spacer(Modifier.height(7.dp))
+            Box(Modifier.fillMaxWidth(.55f).height(11.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(6.dp)).njShimmer())
+            return@Column
+        }
         Text(
             text = title,
             style = MaterialTheme.typography.titleSmall,

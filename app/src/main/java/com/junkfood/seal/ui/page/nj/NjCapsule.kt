@@ -29,6 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -77,6 +78,7 @@ fun NjDownloadCapsule(
     var expanded by remember { mutableStateOf(false) }
     var done by remember { mutableStateOf<Pair<String, String>?>(null) }
     var hadActive by remember { mutableStateOf(false) }
+    var burst by remember { mutableStateOf(false) }
     // Übergang „lädt“ → „fertig“: letzte fertige Datei merken, Vibration, nach 6 s ausblenden
     LaunchedEffect(active.isEmpty()) {
         if (active.isNotEmpty()) {
@@ -89,7 +91,11 @@ fun NjDownloadCapsule(
             val path = (last?.value?.downloadState as? Task.DownloadState.Completed)?.filePath
             if (path != null) {
                 done = path to last.value.viewState.title
+                burst = true
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                // 4.24.0 (Entwurf 2): erst goldener Haken, dann „Abspielen“
+                delay(1100)
+                burst = false
                 delay(6000)
                 done = null
             }
@@ -124,12 +130,15 @@ fun NjDownloadCapsule(
                 .padding(horizontal = 14.dp, vertical = 8.dp),
         ) {
             AnimatedContent(
-                targetState = done != null,
+                targetState = if (done == null) 0 else if (burst) 1 else 2,
                 transitionSpec = { (scaleIn(NjMotion.expressive(), initialScale = .6f) + fadeIn()) togetherWith (scaleOut(targetScale = .6f) + fadeOut()) },
                 label = "morph",
-            ) { finished ->
+            ) { phase ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (finished) {
+                    if (phase == 1) {
+                        NjCheckBurst(Modifier.size(30.dp))
+                        Text(stringResource(R.string.nj_lux_saved), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                    } else if (phase == 2) {
                         Box(Modifier.size(26.dp).clip(RoundedCornerShape(13.dp)).background(GlassPalette.Gold), contentAlignment = Alignment.Center) {
                             Text("▶", color = GlassPalette.Navy, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
                         }
@@ -183,5 +192,41 @@ fun NjRing(progress: Float, modifier: Modifier) {
         val sz = Size(size.width - w, size.height - w)
         drawArc(Color.White.copy(alpha = .18f), 0f, 360f, false, tl, sz, style = Stroke(w))
         drawArc(GlassPalette.Gold, spin, 360f * p, false, tl, sz, style = Stroke(w, cap = StrokeCap.Round))
+    }
+}
+
+
+/** 4.24.0: goldener Kreis zeichnet sich, Haken erscheint, kurzer Lichtschein. */
+@Composable
+fun NjCheckBurst(modifier: Modifier) {
+    val reduced = rememberNjReducedMotion()
+    val ring = remember { androidx.compose.animation.core.Animatable(if (reduced) 1f else 0f) }
+    val tick = remember { androidx.compose.animation.core.Animatable(if (reduced) 1f else 0f) }
+    val glow = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(Unit) {
+        if (reduced) return@LaunchedEffect
+        ring.animateTo(1f, androidx.compose.animation.core.tween(420, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+        launch { glow.animateTo(1f, androidx.compose.animation.core.tween(220)); glow.animateTo(0f, androidx.compose.animation.core.tween(480)) }
+        tick.animateTo(1f, androidx.compose.animation.core.tween(300, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+    }
+    val gold = Color(0xFFF2C66D)
+    androidx.compose.foundation.Canvas(modifier) {
+        val sw = size.minDimension * .11f
+        if (glow.value > 0f) drawCircle(gold.copy(alpha = .45f * glow.value), radius = size.minDimension / 2 * (1f + .35f * glow.value))
+        drawArc(gold.copy(alpha = .25f), 0f, 360f, false, style = androidx.compose.ui.graphics.drawscope.Stroke(sw))
+        drawArc(gold, -90f, 360f * ring.value, false, style = androidx.compose.ui.graphics.drawscope.Stroke(sw, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+        if (tick.value > 0f) {
+            val w = size.width; val h = size.height
+            val a = androidx.compose.ui.geometry.Offset(w * .29f, h * .52f)
+            val b = androidx.compose.ui.geometry.Offset(w * .44f, h * .67f)
+            val c = androidx.compose.ui.geometry.Offset(w * .72f, h * .36f)
+            val l1 = (b - a).getDistance(); val l2 = (c - b).getDistance(); val d = (l1 + l2) * tick.value
+            val path = androidx.compose.ui.graphics.Path().apply {
+                moveTo(a.x, a.y)
+                if (d <= l1) lineTo(a.x + (b.x - a.x) * d / l1, a.y + (b.y - a.y) * d / l1)
+                else { lineTo(b.x, b.y); val t = (d - l1) / l2; lineTo(b.x + (c.x - b.x) * t, b.y + (c.y - b.y) * t) }
+            }
+            drawPath(path, gold, style = androidx.compose.ui.graphics.drawscope.Stroke(sw * 1.15f, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+        }
     }
 }
