@@ -1,0 +1,56 @@
+de_small_home_light  scroll=0dp
+    · Tippfläche 46 dp: von Nawras Jessri
+    · Tippfläche 23 dp: Regen  ·  ↑10°  ↓3°  ·  📍 Koblenz
+    · Tippfläche 30 dp: ?
+    · Tippfläche 40 dp: Einfügen
+de_small_home_dark  scroll=0dp
+    · Tippfläche 46 dp: von Nawras Jessri
+    · Tippfläche 23 dp: Regen  ·  ↑10°  ↓3°  ·  📍 Koblenz
+    · Tippfläche 30 dp: ?
+    · Tippfläche 40 dp: Einfügen
+de_small_homelink_light  scroll=0dp
+    · Tippfläche 40 dp: Löschen
+    · Tippfläche 44 dp: 🎬 Video
+    · Tippfläche 44 dp: 🎵 Audio
+    · Tippfläche 35 dp: 📱 Bereit für WhatsApp
+    · Tippfläche 35 dp: ▶ Vor dem Laden anhören
+    · Tippfläche 35 dp: ⏰ Später
+    · Tippfläche 35 dp: ⚙ Erweiterter Download
+    · Tippfläche 32 dp: ⚙ Ändern
+de_small_homelink_dark  scroll=0dp
+    · Tippfläche 40 dp: Löschen
+    · Tippfläche 44 dp: 🎬 Video
+    · Tippfläche 44 dp: 🎵 Audio
+    · Tippfläche 35 dp: 📱 Bereit für WhatsApp
+    · Tippfläche 35 dp: ▶ Vor dem Laden anhören
+    · Tippfläche 35 dp: ⏰ Später
+    · Tippfläche 35 dp: ⚙ Erweiterter Download
+    · Tippfläche 32 dp: ⚙ Ändern
+de_small_tools_light  scroll=44dp
+de_small_tools_dark  scroll=44dp
+de_small_files_light  scroll=0dp
+de_small_files_dark  scroll=0dp
+de_small_music_light  scroll=0dp
+    · Tippfläche 40 dp: 🚗
+    · Tippfläche 40 dp: Neue Liste
+de_small_music_dark  scroll=0dp
+    · Tippfläche 40 dp: 🚗
+    · Tippfläche 40 dp: Neue Liste
+de_small_settings_light  scroll=0dp
+    · Tippfläche 38 dp: ♡
+    · Tippfläche 30 dp: Als Bild teilen
+    · Tippfläche 27 dp: ✨ 4.22.0
+    · Tippfläche 35 dp: 🔄 Update
+de_small_settings_dark  scroll=0dp
+    · Tippfläche 38 dp: ♡
+    · Tippfläche 30 dp: Als Bild teilen
+    · Tippfläche 27 dp: ✨ 4.22.0
+    · Tippfläche 35 dp: 🔄 Update
+de_small_share_light  scroll=0dp
+    · Tippfläche 32 dp: ?
+    · Tippfläche 33 dp: Verstanden
+    · Tippfläche 36 dp: Erweitert laden ›
+de_small_share_dark  scroll=0dp
+    · Tippfläche 32 dp: ?
+    · Tippfläche 33 dp: Verstanden
+    · Tippfläche 36 dp: Erweitert laden ›
