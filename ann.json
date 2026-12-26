@@ -4,20 +4,20 @@
   "status": "test",
   "until": "",
   "title": {
-    "ar": "إطلاق مشروع تأسيس الجمعية العربية للمحاسبة والضرائب في ألمانيا",
-    "de": "Start der Gründung der Arabischen Vereinigung für Rechnungswesen und Steuern in Deutschland",
-    "en": "Launch of the Arab Association for Accounting and Taxes in Germany",
-    "fr": "Lancement de l’Association arabe de comptabilité et de fiscalité en Allemagne",
-    "es": "Nace la Asociación Árabe de Contabilidad e Impuestos en Alemania",
-    "uk": "Створюється Арабська асоціація бухгалтерського обліку та податків у Німеччині"
+    "ar": "عبد الهادي أبو حرب يطلق الجمعية العربية للمحاسبة والضرائب في ألمانيا",
+    "de": "Abdalhadi Abou Harb gründet die Arabische Vereinigung für Rechnungswesen und Steuern in Deutschland",
+    "en": "Abdalhadi Abou Harb launches the Arab Association for Accounting and Taxes in Germany",
+    "fr": "Abdalhadi Abou Harb lance l’Association arabe de comptabilité et de fiscalité en Allemagne",
+    "es": "Abdalhadi Abou Harb lanza la Asociación Árabe de Contabilidad e Impuestos en Alemania",
+    "uk": "Abdalhadi Abou Harb засновує Арабську асоціацію бухгалтерського обліку та податків у Німеччині"
   },
   "body": {
-    "ar": "منصة ودليل للمكاتب المحاسبية العربية، وورشات عمل ودورات تدريبية، ولقاءات دورية أونلاين وعلى أرض الواقع، وشراكات مع المكاتب الألمانية. تفاصيل العضوية وآلية الانضمام قريباً.",
-    "de": "Plattform und Verzeichnis arabischer Steuer- und Buchhaltungsbüros, Workshops und Schulungen, regelmäßige Treffen online und vor Ort sowie Kooperationen mit deutschen Kanzleien. Details zur Mitgliedschaft folgen in Kürze.",
-    "en": "A platform and directory for Arab accounting offices, workshops and training courses, regular meetings online and in person, and partnerships with German firms. Membership details coming soon.",
-    "fr": "Une plateforme et un annuaire des cabinets comptables arabes, des ateliers et formations, des rencontres régulières en ligne et sur place, et des partenariats avec des cabinets allemands. Détails de l’adhésion bientôt.",
-    "es": "Una plataforma y un directorio de despachos contables árabes, talleres y cursos, encuentros periódicos en línea y presenciales, y alianzas con despachos alemanes. Pronto, los detalles de la membresía.",
-    "uk": "Платформа й довідник арабських бухгалтерських бюро, воркшопи та курси, регулярні зустрічі онлайн і наживо, партнерство з німецькими бюро. Деталі членства — незабаром."
+    "ar": "مبادرة تجمع المكاتب المحاسبية العربية في ألمانيا: منصة ودليل للمكاتب، ورشات ودورات تدريبية، لقاءات دورية أونلاين وعلى أرض الواقع، وشراكات مع المكاتب الألمانية. تفاصيل العضوية وآلية الانضمام قريباً.",
+    "de": "Eine Initiative, die arabische Steuer- und Buchhaltungsbüros in Deutschland vernetzt: Plattform und Verzeichnis, Workshops und Schulungen, regelmäßige Treffen online und vor Ort sowie Kooperationen mit deutschen Kanzleien. Details zur Mitgliedschaft folgen in Kürze.",
+    "en": "An initiative bringing together Arab accounting offices in Germany: a platform and directory, workshops and training, regular meetings online and in person, and partnerships with German firms. Membership details coming soon.",
+    "fr": "Une initiative qui réunit les cabinets comptables arabes en Allemagne : plateforme et annuaire, ateliers et formations, rencontres régulières en ligne et sur place, partenariats avec des cabinets allemands. Détails de l’adhésion bientôt.",
+    "es": "Una iniciativa que reúne a los despachos contables árabes en Alemania: plataforma y directorio, talleres y formación, encuentros periódicos en línea y presenciales, y alianzas con despachos alemanes. Pronto, los detalles de la membresía.",
+    "uk": "Ініціатива, що об’єднує арабські бухгалтерські бюро в Німеччині: платформа й довідник, воркшопи та навчання, регулярні зустрічі онлайн і наживо, партнерство з німецькими бюро. Деталі членства — незабаром."
   },
   "button": {
     "ar": "تواصل الآن",
@@ -39,12 +39,12 @@
       "uk": "Abdalhadi Abou Harb"
     },
     "role": {
-      "ar": "للتواصل والاستفسار عن الجمعية",
-      "de": "Ansprechpartner für die Vereinigung",
-      "en": "Contact person for the association",
-      "fr": "Interlocuteur pour l’association",
-      "es": "Persona de contacto de la asociación",
-      "uk": "Контактна особа асоціації"
+      "ar": "مؤسس المبادرة · للتواصل والاستفسار",
+      "de": "Gründer der Initiative · Ansprechpartner",
+      "en": "Founder of the initiative · Contact",
+      "fr": "Fondateur de l’initiative · Contact",
+      "es": "Fundador de la iniciativa · Contacto",
+      "uk": "Засновник ініціативи · Контакт"
     },
     "photo": "https://raw.githubusercontent.com/NawrasJessri/NJ-Video/main/docs/assets/ann/abdalhadi.jpg"
   }
