@@ -19,13 +19,22 @@ on:
       - 'README.md'
       - 'SEAL-README.md'
       - '.nojekyll'
+      # reine Prüfung – kein neues Release derselben Version
+      - 'app/src/test/**'
+      - '.github/workflows/nj-verify.yml'
+      - '.github/workflows/nj-release.yml'
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
+  # Pflicht: Schlägt ein Test oder die Sichtprüfung fehl, wird nichts gebaut und nichts veröffentlicht.
+  verify:
+    uses: ./.github/workflows/nj-verify.yml
+
   build:
+    needs: verify
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
