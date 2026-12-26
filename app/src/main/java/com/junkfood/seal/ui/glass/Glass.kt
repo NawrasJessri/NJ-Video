@@ -755,7 +755,7 @@ fun GlassBottomBar(
                     ((if (large) 15f else if (items.size > 4) 10.5f else 11.5f) * barScale).sp,
                     fontWeight = FontWeight.Bold,
                     minSize = (6.5f * barScale).sp,
-                    modifier = Modifier.padding(horizontal = 3.dp),
+                    modifier = Modifier.padding(horizontal = 1.dp),
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 )
             }
