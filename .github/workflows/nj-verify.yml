@@ -65,3 +65,44 @@ jobs:
             app/build/test-results/testGenericDebugUnitTest/
           retention-days: 5
           if-no-files-found: warn
+
+  # Vom Nutzer am 26.12.2026 genehmigt. Nur auf Arbeitszweigen, nie auf main und nie im Release:
+  # legt Prüfbilder und Berichte im öffentlichen Zweig „verify-bilder“ ab (immer nur der letzte Lauf).
+  bilder:
+    if: always() && github.event_name == 'push' && github.ref != 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: nj-verify
+          path: lauf
+      - name: Zweig „verify-bilder“ ersetzen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir aus && cd aus
+          for o in verify homefit; do
+            d=$(find ../lauf -type d -path "*nj-shots/$o" | head -1)
+            if [ -n "$d" ]; then cp -r "$d" .; fi
+          done
+          python3 - <<'PY' > tests.txt
+          import glob, xml.etree.ElementTree as E
+          n = 0
+          for p in glob.glob('../lauf/**/TEST-*.xml', recursive=True):
+              r = E.parse(p).getroot()
+              n += int(r.get('tests', 0))
+              for c in r.iter('testcase'):
+                  x = c.find('failure')
+                  if x is not None:
+                      print('FEHLER', c.get('classname'), c.get('name'))
+                      print((x.text or '')[:2500])
+          print(n, 'Tests')
+          PY
+          echo "$GITHUB_REF_NAME $GITHUB_SHA $GITHUB_RUN_ID" > lauf.txt
+          git init -q -b verify-bilder
+          git add -A
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Prüfbilder $GITHUB_REF_NAME ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" verify-bilder
