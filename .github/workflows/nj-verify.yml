@@ -33,7 +33,14 @@ jobs:
       - name: Alle Tests und Bildschirmfotos
         run: |
           chmod +x gradlew
-          ./gradlew testGenericDebugUnitTest -PnoSplits --continue
+          # Neuer Versuch nur, wenn gar kein Test lief (z. B. Maven antwortet mit 429) – nie bei echten Testfehlern
+          for i in 1 2 3; do
+            ./gradlew testGenericDebugUnitTest -PnoSplits --continue && exit 0
+            ls app/build/test-results/testGenericDebugUnitTest/*.xml >/dev/null 2>&1 && exit 1
+            echo "Versuch $i ohne Testergebnis"
+            sleep $((i * 60))
+          done
+          exit 1
 
       - name: Kurzbericht
         if: always()
