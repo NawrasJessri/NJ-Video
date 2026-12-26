@@ -188,7 +188,7 @@ fun NjAnnounceContent(ann: NjAnnounce.Ann, onDone: () -> Unit) {
             AsyncImage(
                 model = ann.image, contentDescription = null, contentScale = ContentScale.Fit,
                 // eigenes Seitenverhältnis (quadratisch/hoch), nie beschneiden – Plakate enthalten Text
-                modifier = Modifier.fillMaxWidth().heightIn(max = 380.dp).clip(RoundedCornerShape(20.dp))
+                modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp).clip(RoundedCornerShape(20.dp))
                     .border(1.dp, Color.White.copy(alpha = .12f), RoundedCornerShape(20.dp)),
             )
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

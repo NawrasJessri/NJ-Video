@@ -1,31 +1,31 @@
 {
   "_hinweis": "إعلان من نورس – status: off (لا شيء) | test (وضع التجربة فقط) | all (للجميع مرة واحدة). عند كل إعلان جديد غيّر id.",
-  "id": "2026-12-sample",
-  "status": "off",
+  "id": "2026-12-avrs",
+  "status": "test",
   "until": "",
   "title": {
-    "ar": "هنا عنوان إعلانك",
-    "en": "Your announcement title",
-    "de": "Titel deines Hinweises",
-    "fr": "Titre de votre annonce",
-    "es": "Título de tu anuncio",
-    "uk": "Заголовок вашого оголошення"
+    "ar": "إطلاق مشروع تأسيس الجمعية العربية للمحاسبة والضرائب في ألمانيا",
+    "de": "Start der Gründung der Arabischen Vereinigung für Rechnungswesen und Steuern in Deutschland",
+    "en": "Launch of the Arab Association for Accounting and Taxes in Germany",
+    "fr": "Lancement de l’Association arabe de comptabilité et de fiscalité en Allemagne",
+    "es": "Nace la Asociación Árabe de Contabilidad e Impuestos en Alemania",
+    "uk": "Створюється Арабська асоціація бухгалтерського обліку та податків у Німеччині"
   },
   "body": {
-    "ar": "نص قصير من سطرين أو ثلاثة يشرح الفكرة بوضوح، مع رابط لمن يريد معرفة المزيد.",
-    "en": "A short text of two or three lines that explains the idea clearly, with a link for anyone who wants to know more.",
-    "de": "Ein kurzer Text mit zwei oder drei Zeilen, der die Idee klar erklärt – mit Link für alle, die mehr wissen möchten.",
-    "fr": "Un court texte de deux ou trois lignes qui explique clairement l’idée, avec un lien pour en savoir plus.",
-    "es": "Un texto breve de dos o tres líneas que explica la idea con claridad, con un enlace para saber más.",
-    "uk": "Короткий текст на два-три рядки, який чітко пояснює ідею, з посиланням для тих, хто хоче дізнатися більше."
+    "ar": "منصة ودليل للمكاتب المحاسبية العربية، وورشات عمل ودورات تدريبية، ولقاءات دورية أونلاين وعلى أرض الواقع، وشراكات مع المكاتب الألمانية. تفاصيل العضوية وآلية الانضمام قريباً.",
+    "de": "Plattform und Verzeichnis arabischer Steuer- und Buchhaltungsbüros, Workshops und Schulungen, regelmäßige Treffen online und vor Ort sowie Kooperationen mit deutschen Kanzleien. Details zur Mitgliedschaft folgen in Kürze.",
+    "en": "A platform and directory for Arab accounting offices, workshops and training courses, regular meetings online and in person, and partnerships with German firms. Membership details coming soon.",
+    "fr": "Une plateforme et un annuaire des cabinets comptables arabes, des ateliers et formations, des rencontres régulières en ligne et sur place, et des partenariats avec des cabinets allemands. Détails de l’adhésion bientôt.",
+    "es": "Una plataforma y un directorio de despachos contables árabes, talleres y cursos, encuentros periódicos en línea y presenciales, y alianzas con despachos alemanes. Pronto, los detalles de la membresía.",
+    "uk": "Платформа й довідник арабських бухгалтерських бюро, воркшопи та курси, регулярні зустрічі онлайн і наживо, партнерство з німецькими бюро. Деталі членства — незабаром."
   },
   "button": {
-    "ar": "اعرف المزيد",
-    "en": "Learn more",
-    "de": "Mehr erfahren",
-    "fr": "En savoir plus",
-    "es": "Saber más",
-    "uk": "Докладніше"
+    "ar": "تواصل مع عبد الهادي",
+    "de": "Abdalhadi kontaktieren",
+    "en": "Contact Abdalhadi",
+    "fr": "Contacter Abdalhadi",
+    "es": "Contactar a Abdalhadi",
+    "uk": "Зв’язатися з Абдальгаді"
   },
   "url": "https://www.facebook.com/share/1G5g7AbpGj/",
   "image": "https://nawrasjessri.github.io/NJ-Video/docs/assets/ann/avrs_abdalhadi.jpg"

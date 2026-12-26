@@ -340,3 +340,7 @@
 - Teilen-Blatt „أ+ج“ (`NjShareSheet.kt`, Wunsch: Laden ganz vorne im Teilen-Menü): **einziges** SEND-Ziel `NjShareSheetActivity` – SEND-Filter von MainActivity/QuickDownload/`NjShare*Activity` entfernt, nicht wieder hinzufügen (verwässert die Rangfolge).
   Blatt (أ) bzw. bei `NjSharePrefs.instant()` Leiste mit 2-s-Ring (ج), „تغيير“ → Blatt. `<share-target>` zeigt auf das Blatt, Direktziele über `EXTRA_SHORTCUT_ID` ohne Blatt.
 - `NjDirectShare.reportUsed` nach jedem Download über `NjPasteActivity.startDownloads` (gemeinsame Logik). Hinweis „anpinnen“ einmalig ab dem 2. Teilen. Vorschau `Nj421ShotTest`. Teilen-Menü nur auf dem Gerät prüfbar.
+
+## Seit 4.22.0
+- „إعلان من نورس“ (`NjAnnounce.kt`, Entwurf „أ“): Inhalt in `ann.json` im **Hauptordner** (Pages) – ohne neue App-Version änderbar. `status` off/test/all, neue Ankündigung = neue `id`, Texte in 6 Sprachen, Bild unter `docs/assets/ann/` (volles Seitenverhältnis). Testmodus: 7× auf die Unterschrift in „كلمة من نورس“. Kein Werbenetzwerk (Regel: kein Konto/Schlüssel). Datenschutz `n_ann`.
+- Erste Ankündigung: AVRS (Gründung) + Foto Abdalhadi Abou Harb, Link Facebook – zunächst `test`; erst auf „انشره“ des Nutzers `all` setzen (Push auf main genügt, keine neue Version).

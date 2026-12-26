@@ -1917,7 +1917,7 @@
         <item quantity="other">%d titres</item>
     </plurals>
     <string name="nj_note_mother_day">mayL</string>
-    <string name="nj_whats_new_body">• ⬇ Partage plus simple : « Partager » → NJ Video – un petit panneau : vidéo, audio ou statut en un clic\n• ⚡ Téléchargement express : active-le une fois, la prochaine fois il démarre seul après 2 secondes avec ton dernier choix – « Modifier » reste toujours là\n• 📌 NJ Video en tête du menu de partage : une seule entrée au lieu de cinq, Android apprend de ton usage – ou épingle-le d’un appui long\n• ↩️ Après ton choix, tu reviens aussitôt dans l’app d’origine</string>
+    <string name="nj_whats_new_body">• 📢 Annonces de Nawras : de rares annonces courtes dans l’appli – affichées une seule fois, fermées d’un clic, sans pistage\n• ⬇ Partage plus simple : « Partager » → NJ Video – un petit panneau : vidéo, audio ou statut en un clic\n• ⚡ Téléchargement express : active-le une fois, la prochaine fois il démarre seul après 2 secondes avec ton dernier choix – « Modifier » reste toujours là\n• 📌 NJ Video en tête du menu de partage : une seule entrée au lieu de cinq, Android apprend de ton usage – ou épingle-le d’un appui long\n• ↩️ Après ton choix, tu reviens aussitôt dans l’app d’origine</string>
     <string name="nj_ss_video">Vidéo</string>
     <string name="nj_ss_audio">Audio</string>
     <string name="nj_ss_status">Statut</string>
