@@ -3,6 +3,7 @@
 - **„إعلان من نورس“** (Entwurf „أ“, Wunsch des Nutzers: kostenlose Ankündigung ohne Werbenetzwerk): `NjAnnounce.kt` liest `ann.json` aus dem Hauptordner der Website (Ersatz: raw.githubusercontent). `status`: off / test / all; `id` je Ankündigung (einmal je Gerät), optional `until`, Texte je Sprache (App-Sprache → en → ar), Bild nur https (volles Seitenverhältnis, nie beschnitten), Knopf öffnet `url`.
 - **Testmodus:** 7× auf die Unterschrift in „كلمة من نورس“ (Einstellungen) tippen → Test-Ankündigungen erscheinen bei jedem Öffnen, mit Abzeichen „تجربة“. Kein Konto, keine Kennung, kein Tracking.
 - Erste Ankündigung (zunächst nur im Testmodus): Gründung der AVRS mit Kontakt zu Abdalhadi Abou Harb. Tests `Nj422ShotTest`.
+- **Bewegung wieder da:** `NjMotion.reduced` richtet sich nur noch nach „Animationen entfernen“ (Animator-Skala 0), nicht mehr nach dem Energiesparmodus – Tour, Himmel und Übergänge waren im Energiesparmodus still.
 
 ## NJ Video 4.22.0
 

@@ -217,3 +217,4 @@ Design steht in `docs/DESIGN.md`, Sicherheit und Datenschutz in `docs/SECURITY.m
 ## Seit 4.23.0
 - „إعلان من نورس“ (`NjAnnounce.kt`, Entwurf „أ“, Wunsch: kostenlose Ankündigung ohne Werbenetzwerk): Inhalt in `ann.json` im **Hauptordner** (Pages) – ohne neue App-Version änderbar. `status` off/test/all, neue Ankündigung = neue `id`, `until` optional, Texte in 6 Sprachen, Bild unter `docs/assets/ann/` (volles Seitenverhältnis, max. 300 dp). Testmodus: 7× auf die Unterschrift in „كلمة من نورس“. Datenschutz `n_ann`. Test `Nj422ShotTest`.
 - Erste Ankündigung: AVRS (Gründung) + Foto Abdalhadi Abou Harb (`avrs_abdalhadi.jpg`), Link Facebook – zunächst `test`; erst auf „انشره“ des Nutzers `all` setzen (Push auf main genügt, keine neue Version).
+- Bewegung: `NjMotion.reduced` nur bei Animator-Skala 0, nicht im Energiesparmodus (Nutzer vermisste die Motion).

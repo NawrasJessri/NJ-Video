@@ -1,7 +1,6 @@
 package com.junkfood.seal.ui.page.nj
 
 import android.content.Context
-import android.os.PowerManager
 import android.provider.Settings
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.SpringSpec
@@ -30,8 +29,9 @@ object NjMotion {
     fun reduced(context: Context): Boolean {
         forcedReduced?.let { return it }
         val scale = runCatching { Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) }.getOrDefault(1f)
-        val saver = runCatching { (context.getSystemService(Context.POWER_SERVICE) as PowerManager).isPowerSaveMode }.getOrDefault(false)
-        return scale == 0f || saver
+        // 4.23.0: Energiesparmodus schaltet die Bewegung NICHT mehr ab (Nutzer: „Motion verschwunden“) –
+        // nur „Animationen entfernen“ in den Android-Einstellungen zählt.
+        return scale == 0f
     }
 }
 

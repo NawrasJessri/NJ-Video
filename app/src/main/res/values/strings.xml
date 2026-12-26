@@ -1530,7 +1530,7 @@
     <string name="nj_qbar_status">Status</string>
     <string name="nj_qbar_set_title">Download buttons in notifications</string>
     <string name="nj_qbar_set_desc">Copy a link, pull down notifications and choose Video, Audio or Status – without opening the app</string>
-    <string name="nj_whats_new_body">• 📢 Announcements from Nawras: rare, short notes inside the app – shown only once, close with one tap, no tracking\n• 🏠 Home without scrolling: the page adapts to your phone and font size – everything stays in view\n• 🎵 Song of the day becomes one slim line when space is tight, so video and audio are always within reach\n• 🔤 Clearer text: nothing is cut off any more in the link field, the bottom bar and the date\n• 🛡️ More reliable updates: every version is now checked automatically before it reaches you</string>
+    <string name="nj_whats_new_body">• 📢 Announcements from Nawras: rare, short notes inside the app – shown only once, close with one tap, no tracking\n• ✨ Animations are back in battery saver mode\n• 🏠 Home without scrolling: the page adapts to your phone and font size – everything stays in view\n• 🎵 Song of the day becomes one slim line when space is tight, so video and audio are always within reach\n• 🔤 Clearer text: nothing is cut off any more in the link field, the bottom bar and the date\n• 🛡️ More reliable updates: every version is now checked automatically before it reaches you</string>
     <string name="nj_tour_welcome_kicker">Welcome to</string>
     <string name="nj_tour_welcome_body">Download any video with one click – simple, fast and free.</string>
     <string name="nj_tour_by">Idea and development</string>
