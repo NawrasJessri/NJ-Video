@@ -6,17 +6,26 @@
   "title": {
     "ar": "هنا عنوان إعلانك",
     "en": "Your announcement title",
-    "de": "Titel deines Hinweises"
+    "de": "Titel deines Hinweises",
+    "fr": "Titre de votre annonce",
+    "es": "Título de tu anuncio",
+    "uk": "Заголовок вашого оголошення"
   },
   "body": {
     "ar": "نص قصير من سطرين أو ثلاثة يشرح الفكرة بوضوح، مع رابط لمن يريد معرفة المزيد.",
     "en": "A short text of two or three lines that explains the idea clearly, with a link for anyone who wants to know more.",
-    "de": "Ein kurzer Text mit zwei oder drei Zeilen, der die Idee klar erklärt – mit Link für alle, die mehr wissen möchten."
+    "de": "Ein kurzer Text mit zwei oder drei Zeilen, der die Idee klar erklärt – mit Link für alle, die mehr wissen möchten.",
+    "fr": "Un court texte de deux ou trois lignes qui explique clairement l’idée, avec un lien pour en savoir plus.",
+    "es": "Un texto breve de dos o tres líneas que explica la idea con claridad, con un enlace para saber más.",
+    "uk": "Короткий текст на два-три рядки, який чітко пояснює ідею, з посиланням для тих, хто хоче дізнатися більше."
   },
   "button": {
     "ar": "اعرف المزيد",
     "en": "Learn more",
-    "de": "Mehr erfahren"
+    "de": "Mehr erfahren",
+    "fr": "En savoir plus",
+    "es": "Saber más",
+    "uk": "Докладніше"
   },
   "url": "https://nawrasjessri.github.io/NJ-Video/",
   "image": ""
