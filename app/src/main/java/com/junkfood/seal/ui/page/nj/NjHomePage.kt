@@ -226,7 +226,7 @@ fun NjHomePage(
                 .then(if (fit == "c") Modifier.heightIn(min = with(dens) { viewport.toDp() }) else Modifier)
                 .padding(horizontal = 18.dp)
                 .padding(top = if (level >= 1) 6.dp else 10.dp, bottom = bottomPadding + if (fit.isEmpty()) 12.dp else 0.dp),
-        verticalArrangement = Arrangement.spacedBy(if (level >= 1) 8.dp else if (urls.isEmpty()) 14.dp else 10.dp),
+        verticalArrangement = Arrangement.spacedBy(if (level >= 5) 6.dp else if (level >= 1) 8.dp else if (urls.isEmpty()) 14.dp else 10.dp),
     ) {
         // 4.16.0: einfacher Modus (Entwurf „أ“) – nur Feld, zwei große Tasten und „ملفاتي“; Dialoge unten bleiben
         val easy by NjEasy.on.collectAsState()
@@ -322,7 +322,7 @@ fun NjHomePage(
         // Großes Link-Feld
         GlassCard(modifier = Modifier.fillMaxWidth()) {
             Column(
-                Modifier.padding(if (level >= 1) 8.dp else if (urls.isEmpty()) 12.dp else 10.dp),
+                Modifier.padding(if (level >= 5) 5.dp else if (level >= 1) 8.dp else if (urls.isEmpty()) 12.dp else 10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 // 4.12.0: Überschrift nur noch bei geteiltem Link – das Feld selbst sagt „الصق رابطاً أو ابحث“

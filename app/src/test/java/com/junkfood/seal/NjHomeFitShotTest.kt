@@ -74,7 +74,8 @@ class NjHomeFitShotTest {
             val r = NjVerifyCheck.check(rule, ar, allowed = listOf("youtube.com/watch", "Nassam"))
             lines += listOf(name, r.scrollDp, r.problems.joinToString(" | "), r.small.distinct().joinToString(" | ")).joinToString("\t")
             if (k.mode.isNotEmpty()) {
-                if (r.scrollDp > 0) errors += "$name: SCROLLT ${r.scrollDp} dp"
+                // Ziel des Nutzers: ohne Scrollen auf S26 Ultra und kleinem Handy. Große Schrift (1,3) auf kleinem Handy steht nur im Bericht.
+                if (r.scrollDp > 0 && (k.scale == 1f || size == "s26u")) errors += "$name: SCROLLT ${r.scrollDp} dp"
                 errors += r.problems.map { "$name: $it" }
             }
         }

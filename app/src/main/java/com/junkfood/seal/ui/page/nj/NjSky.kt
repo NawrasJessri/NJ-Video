@@ -224,7 +224,12 @@ fun NjSkyCard(
     val hello = stringResource(res) + (if (name.isNotEmpty()) stringResource(R.string.nj_greet_name, name) else "")
     val shownWx = forced ?: if (wxOn) wx else null
     val mood = stringResource(remember(shownWx) { NjWeather.mood(shownWx) })
-    val date = remember { runCatching { SimpleDateFormat("EEEE · d MMMM", Locale.getDefault()).format(Date()) }.getOrDefault("") }
+    // schmale Anzeige/große Schrift: kurze Form, sonst fehlte der Monat; deutsch mit Punkt („26. Dezember“)
+    val tight = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 350 || androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.1f
+    val date = remember(tight) {
+        val day = if (Locale.getDefault().language == "de") "d." else "d"
+        runCatching { SimpleDateFormat(if (tight) "EEE · $day MMM" else "EEEE · $day MMMM", Locale.getDefault()).format(Date()) }.getOrDefault("")
+    }
     val active = downloader.njActive()
     val failed = downloader.njFailed()
     val shape = RoundedCornerShape(26.dp)
@@ -448,7 +453,7 @@ internal fun njTemp(t: Int): String = (if (t < 0) "‎" else "") + "$t°"
 
 @Composable
 private fun njHintText(h: NjWeather.Hint): String {
-    val at = h.hour?.let { "%02d:00".format(it) } ?: ""
+    val at = h.hour?.let { "%02d:%02d".format(it, 0) } ?: ""
     return when (h.kind) {
         NjWeather.HintKind.RainStops -> stringResource(R.string.nj_wxh_rain_stops, at)
         NjWeather.HintKind.RainAllDay -> stringResource(R.string.nj_wxh_rain_all)

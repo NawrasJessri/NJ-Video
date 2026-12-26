@@ -716,7 +716,8 @@ fun GlassBottomBar(
             Column(
                 modifier =
                     Modifier.weight(1f)
-                        .clip(RoundedCornerShape(18.dp))
+                        // kleiner Radius: 18 dp schnitt unten die letzten Buchstaben an („Meine Musik“, „Einstellungen“)
+                        .clip(RoundedCornerShape(10.dp))
                         .clickable {
                             view.slightHapticFeedback()
                             onSelect(item.route)
@@ -754,6 +755,7 @@ fun GlassBottomBar(
                     ((if (large) 15f else if (items.size > 4) 10.5f else 11.5f) * barScale).sp,
                     fontWeight = FontWeight.Bold,
                     minSize = (6.5f * barScale).sp,
+                    modifier = Modifier.padding(horizontal = 3.dp),
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 )
             }
