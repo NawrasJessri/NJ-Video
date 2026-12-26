@@ -26,9 +26,11 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
-          cache: gradle
 
       - uses: gradle/actions/setup-gradle@v3
+        with:
+          # auch auf Arbeitszweigen speichern, sonst lädt jeder Lauf alles neu und Maven antwortet mit 429
+          cache-read-only: false
 
       - name: Alle Tests und Bildschirmfotos
         run: |
