@@ -1525,7 +1525,7 @@
     <string name="nj_qbar_status">Status</string>
     <string name="nj_qbar_set_title">Download-Knöpfe in der Benachrichtigung</string>
     <string name="nj_qbar_set_desc">Link kopieren, Benachrichtigungen herunterziehen und Video, Ton oder Status wählen – ohne die App zu öffnen</string>
-    <string name="nj_whats_new_body">• 📢 Hinweise von Nawras: seltene, kurze Hinweise in der App – erscheinen nur einmal, mit einem Klick geschlossen, ohne Tracking\n• ⬇ Leichter teilen: „Teilen“ → NJ Video – ein kleines Blatt: Video, Audio oder Status mit einem Klick\n• ⚡ Sofort laden: einmal einschalten, beim nächsten Mal startet der Download nach 2 Sekunden von selbst mit deiner letzten Wahl – „Ändern“ ist immer da\n• 📌 NJ Video ganz oben im Teilen-Menü: ein Eintrag statt fünf, Android lernt aus deiner Nutzung – oder lange drücken und anpinnen\n• ↩️ Nach der Wahl bist du sofort wieder in der App, aus der du kamst</string>
+    <string name="nj_whats_new_body">• 📢 Hinweise von Nawras: seltene, kurze Hinweise in der App – erscheinen nur einmal, mit einem Klick geschlossen, ohne Tracking\n• 🏠 Startseite ohne Scrollen: Die Seite passt sich deinem Handy und deiner Schriftgröße an – alles bleibt im Blick\n• 🎵 Das Lied des Tages ist bei wenig Platz eine schmale Zeile, Video und Audio sind immer erreichbar\n• 🔤 Klarere Texte: Im Linkfeld, in der unteren Leiste und beim Datum wird nichts mehr abgeschnitten\n• 🛡️ Zuverlässigere Updates: Jede Version wird automatisch geprüft, bevor sie bei dir ankommt</string>
     <string name="nj_tour_welcome_kicker">Willkommen bei</string>
     <string name="nj_tour_welcome_body">Lade jedes Video mit einem Klick – einfach, schnell und kostenlos.</string>
     <string name="nj_tour_by">Idee und Entwicklung</string>

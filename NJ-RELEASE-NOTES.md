@@ -1,8 +1,15 @@
-## NJ Video 4.22.0
+## NJ Video 4.23.0
 
 - **„إعلان من نورس“** (Entwurf „أ“, Wunsch des Nutzers: kostenlose Ankündigung ohne Werbenetzwerk): `NjAnnounce.kt` liest `ann.json` aus dem Hauptordner der Website (Ersatz: raw.githubusercontent). `status`: off / test / all; `id` je Ankündigung (einmal je Gerät), optional `until`, Texte je Sprache (App-Sprache → en → ar), Bild nur https (volles Seitenverhältnis, nie beschnitten), Knopf öffnet `url`.
 - **Testmodus:** 7× auf die Unterschrift in „كلمة من نورس“ (Einstellungen) tippen → Test-Ankündigungen erscheinen bei jedem Öffnen, mit Abzeichen „تجربة“. Kein Konto, keine Kennung, kein Tracking.
 - Erste Ankündigung (zunächst nur im Testmodus): Gründung der AVRS mit Kontakt zu Abdalhadi Abou Harb. Tests `Nj422ShotTest`.
+
+## NJ Video 4.22.0
+
+- **Startseite ohne Scrollen** (Entwurf „A“ vom Nutzer): `NjHomeFit` – passt die Seite nicht, verdichtet sie sich Stufe für Stufe (engere Abstände → Lied des Tages als schmale Zeile → ohne Stundenkurve → Wetterhinweis als Zeile → ohne Datum/Infozeile → ohne Lied des Tages). Auf großen Handys bleibt alles wie gewohnt; mit Link wird die Download-Karte enger und „تنزيل متقدّم“ rückt in die Chip-Reihe. Himmelskarte nicht höher, Video/Audio-Tasten unverändert, Tippflächen ≥ 48 dp.
+- **Nichts mehr abgeschnitten:** Platzhalter im Linkfeld (Deutsch), Hilfetaste „؟“, Namen in der unteren Leiste, deutsches Datum in der Himmelskarte.
+- **Release nur nach bestandener Prüfung:** `nj-release.yml` ruft zuerst `nj-verify.yml` auf (alle Tests + Sichtprüfung ar/de, hell/dunkel, klein/groß). Schlägt etwas fehl, wird nichts gebaut und nichts veröffentlicht.
+- Tests `NjVerifyShotTest`, `NjHomeFitShotTest` (→ `app/build/nj-shots/verify|homefit/`), Skill `.claude/skills/verify`.
 
 ## NJ Video 4.21.0
 

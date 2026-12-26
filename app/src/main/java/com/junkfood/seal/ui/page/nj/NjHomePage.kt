@@ -32,13 +32,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -197,14 +199,27 @@ fun NjHomePage(
         return urls
     }
 
+    // 4.22.0: Startseite ohne Scrollen (siehe NjHomeFit): passt es nicht, eine Stufe dichter
+    val scroll = rememberScrollState()
+    val conf = androidx.compose.ui.platform.LocalConfiguration.current
+    val dens = androidx.compose.ui.platform.LocalDensity.current
+    val imeOpen by androidx.compose.runtime.rememberUpdatedState(androidx.compose.foundation.layout.WindowInsets.ime.getBottom(dens) > 0)
+    var level by remember(conf.screenWidthDp, conf.screenHeightDp, dens.fontScale, urls.isEmpty()) {
+        androidx.compose.runtime.mutableIntStateOf(0)
+    }
+    LaunchedEffect(level, scroll.maxValue) {
+        // zwei Bilder warten: maxValue gehört sonst noch zur vorigen Stufe
+        repeat(2) { androidx.compose.runtime.withFrameNanos {} }
+        if (!imeOpen && scroll.maxValue in 1 until Int.MAX_VALUE && level < NjHomeFit.MAX) level++
+    }
     Column(
         modifier =
             Modifier.fillMaxSize()
                 .statusBarsPadding()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scroll)
                 .padding(horizontal = 18.dp)
-                .padding(top = 10.dp, bottom = bottomPadding + 12.dp),
-        verticalArrangement = Arrangement.spacedBy(if (urls.isEmpty()) 14.dp else 10.dp),
+                .padding(top = if (level >= 1) 6.dp else 10.dp, bottom = bottomPadding),
+        verticalArrangement = Arrangement.spacedBy(if (level >= 5) 6.dp else if (level >= 1) 8.dp else if (urls.isEmpty()) 14.dp else 10.dp),
     ) {
         // 4.16.0: einfacher Modus (Entwurf „أ“) – nur Feld, zwei große Tasten und „ملفاتي“; Dialoge unten bleiben
         val easy by NjEasy.on.collectAsState()
@@ -268,6 +283,7 @@ fun NjHomePage(
             onOpenRoute = onOpenRoute,
             // 4.12.0: mit Link wird der Himmel zur schmalen Leiste (Entwurf „ب“ des Nutzers)
             collapsed = urls.isNotEmpty(),
+            dense = level,
         )
 
         // 3.4.0: Begrüßung + Anlass – seit 4.5.0 weiter unten (Signature Edition: Link einfügen zuerst)
@@ -296,7 +312,7 @@ fun NjHomePage(
         // Großes Link-Feld
         GlassCard(modifier = Modifier.fillMaxWidth()) {
             Column(
-                Modifier.padding(if (urls.isEmpty()) 12.dp else 10.dp),
+                Modifier.padding(if (level >= 5) 5.dp else if (level >= 1) 8.dp else if (urls.isEmpty()) 12.dp else 10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 // 4.12.0: Überschrift nur noch bei geteiltem Link – das Feld selbst sagt „الصق رابطاً أو ابحث“
@@ -324,7 +340,8 @@ fun NjHomePage(
                         },
                         modifier = Modifier.weight(1f),
                         placeholder = {
-                            Text(stringResource(R.string.nj_paste_or_search), color = c.inkSoft, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            // verkleinert sich statt „Link einfügen oder suc…“ (Sichtprüfung 12/2026)
+                            NjAutoText(stringResource(R.string.nj_paste_or_search), c.inkSoft, 15.sp, fontWeight = FontWeight.Normal, minSize = 11.sp, fallbackLines = 2)
                         },
                         textStyle =
                             TextStyle(
@@ -516,8 +533,8 @@ fun NjHomePage(
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
                     .background(Brush.linearGradient(listOf(GlassPalette.Teal.copy(alpha = .20f), GlassPalette.Gold.copy(alpha = .12f))))
-                    .padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                    .padding(if (level >= 2) 8.dp else 12.dp),
+                verticalArrangement = Arrangement.spacedBy(if (level >= 2) 5.dp else 8.dp),
             ) {
                 // 4.12.0: Kopf in einer Zeile (Titel – Hinweis), nur noch bei Listen – sonst sagt der Umschalter alles
                 if (smart == NjSmartLink.Playlist)
@@ -562,6 +579,11 @@ fun NjHomePage(
                         ) { preset = !preset }
                         if (single) NjOptChip("▶ " + stringResource(R.string.nj_listen_first), textColor = Color(0xFFB07A10)) { njListen(context, urls.first(), "") }
                         NjOptChip("⏰ " + stringResource(R.string.nj_later_btn)) { if (requireUrls() != null) showLater = true }
+                        // Startseite ohne Scrollen: „تنزيل متقدّم“ rückt in die Chip-Reihe
+                        if (level >= 3)
+                            NjOptChip("⚙ " + stringResource(R.string.nj_advanced_download)) {
+                                dialogViewModel.postAction(DownloadDialogViewModel.Action.ShowSheet(urls.ifEmpty { null }))
+                            }
                         if (single && NjPageVideos.offerFor(urls.first()))
                             NjOptChip("🔎 " + stringResource(R.string.nj_page_videos)) { showPage = true }
                     }
@@ -569,7 +591,7 @@ fun NjHomePage(
                     Text(stringResource(if (audioPick) R.string.nj_preset_listen_desc else R.string.nj_preset_whatsapp_desc), color = c.inkSoft, fontSize = 12.sp)
                 if (habit != null && habit == audioPick)
                     Text("🧠 " + stringResource(if (habit) R.string.nj_habit_audio else R.string.nj_habit_video), color = c.inkSoft, fontSize = 12.sp)
-                if (metered && !audioPick && smart != NjSmartLink.Playlist)
+                if (metered && !audioPick && smart != NjSmartLink.Playlist && level < 5)
                     Text("📶 " + stringResource(R.string.nj_net_mobile_hint, q.label), color = c.inkSoft, fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (showPage)
                     NjPageVideosDialog(urls.first(), audioPick, onDismiss = { showPage = false }) { picked ->
@@ -695,13 +717,18 @@ fun NjHomePage(
         }
 
         // 4.3.0: erweiterter Download (früher unter „Weitere Optionen“) als kleiner Link
-        Text(
+        val advancedInChips =
+            level >= 3 && smart != null &&
+                smart !in listOf(NjSmartLink.Match, NjSmartLink.FbStory, NjSmartLink.IgStory, NjSmartLink.PinBoard, NjSmartLink.Playlist)
+        if (!advancedInChips) Text(
             "⚙  " + stringResource(R.string.nj_advanced_download),
             color = c.inkSoft,
             fontSize = 13.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.align(Alignment.CenterHorizontally).clip(RoundedCornerShape(12.dp))
                 .clickable { dialogViewModel.postAction(DownloadDialogViewModel.Action.ShowSheet(urls.ifEmpty { null })) }
+                // volle 48 dp Tippfläche
+                .heightIn(min = 48.dp).wrapContentHeight()
                 .padding(horizontal = 12.dp, vertical = 4.dp),
         )
 
@@ -714,8 +741,7 @@ fun NjHomePage(
         // 4.10.1: Abkürzungen auf Wunsch des Nutzers entfernt – alle Werkzeuge im Tab „الأدوات“
 
         // 4.3.0: „لك“ – Begrüßung, Willkommen zurück, Wochenrückblick, Lied des Tages
-        NjPersonalCards()
-        Spacer(Modifier.height(4.dp))
+        if (level < 5) NjPersonalCards(slim = level >= 1)
     }
 
     // Qualitätsauswahl vor dem Video-Download

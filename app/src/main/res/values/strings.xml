@@ -1530,7 +1530,7 @@
     <string name="nj_qbar_status">Status</string>
     <string name="nj_qbar_set_title">Download buttons in notifications</string>
     <string name="nj_qbar_set_desc">Copy a link, pull down notifications and choose Video, Audio or Status – without opening the app</string>
-    <string name="nj_whats_new_body">• 📢 Announcements from Nawras: rare, short notes inside the app – shown only once, close with one tap, no tracking\n• ⬇ Easier sharing: tap “Share” → NJ Video – a small sheet: video, audio or status with one click\n• ⚡ Instant download: turn it on once, and next time the download starts by itself after 2 seconds with your last choice – “Change” is always there\n• 📌 NJ Video at the top of the share menu: one entry instead of five, and Android learns from your use – you can also pin it with a long press\n• ↩️ After choosing, you are right back in the app you came from</string>
+    <string name="nj_whats_new_body">• 📢 Announcements from Nawras: rare, short notes inside the app – shown only once, close with one tap, no tracking\n• 🏠 Home without scrolling: the page adapts to your phone and font size – everything stays in view\n• 🎵 Song of the day becomes one slim line when space is tight, so video and audio are always within reach\n• 🔤 Clearer text: nothing is cut off any more in the link field, the bottom bar and the date\n• 🛡️ More reliable updates: every version is now checked automatically before it reaches you</string>
     <string name="nj_tour_welcome_kicker">Welcome to</string>
     <string name="nj_tour_welcome_body">Download any video with one click – simple, fast and free.</string>
     <string name="nj_tour_by">Idea and development</string>

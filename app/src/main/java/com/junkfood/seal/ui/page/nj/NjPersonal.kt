@@ -6,7 +6,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -51,6 +53,9 @@ import kotlinx.coroutines.withContext
 
 /** 4.2.0 Persönlich 1: „Lied des Tages“ – jeden Tag ein anderes, aus den eigenen Lieblingsliedern. */
 object NjDaySong {
+    /** Nur für Vorschau-Tests. */
+    var forced: NjTrack? = null
+
     fun dayKey(cal: Calendar = Calendar.getInstance()) = cal.get(Calendar.YEAR) * 1000 + cal.get(Calendar.DAY_OF_YEAR)
 
     /** Bevorzugt oft gehörte Lieder (≥ 2×), sonst irgendein geladenes Lied – stabil für den ganzen Tag. */
@@ -223,17 +228,32 @@ object NjPrayer {
 
 /** Karten auf der Startseite: Willkommen zurück, Lied des Tages (4.9.0: Wochenrückblick entfernt). */
 @Composable
-fun NjPersonalCards() {
+fun NjPersonalCards(slim: Boolean = false) {
     val context = LocalContext.current
     val away = remember { NjWelcomeBack.daysAway() }
     var showBack by remember { mutableStateOf(away >= 7) }
     val song by produceState<NjTrack?>(null) {
-        value = withContext(Dispatchers.IO) { NjDaySong.pick(runCatching { NjLibrary.audio() }.getOrDefault(emptyList()), NjPlays.all()) }
+        value = NjDaySong.forced ?: withContext(Dispatchers.IO) { NjDaySong.pick(runCatching { NjLibrary.audio() }.getOrDefault(emptyList()), NjPlays.all()) }
     }
     var hideSong by remember { mutableStateOf(false) }
     val songVisible = song != null && !hideSong
     // Überschrift „لك“ nur, wenn mindestens eine Karte sichtbar ist
     if (!showBack && !songVisible) return
+    if (slim) {
+        // Startseite ohne Scrollen: Lied des Tages als eine Zeile
+        val t = song
+        if (songVisible && t != null) {
+            val c = LocalGlassColors.current
+            Text(
+                "▶  🎵 " + stringResource(R.string.nj_day_song) + "  ·  " + t.title,
+                color = c.ink, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.chip)
+                    .clickable { NjMusic.play(context, listOf(t), 0) }
+                    .heightIn(min = 48.dp).wrapContentHeight().padding(horizontal = 14.dp),
+            )
+        }
+        return
+    }
     NjForYouTitle()
     if (showBack)
         NjSoftCard("👋", stringResource(R.string.nj_welcome_back, NjGreeting.name().let { if (it.isEmpty()) "" else stringResource(R.string.nj_greet_name, it) }),

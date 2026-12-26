@@ -1917,7 +1917,7 @@
         <item quantity="other">%d pistas</item>
     </plurals>
     <string name="nj_note_mother_day">may1</string>
-    <string name="nj_whats_new_body">• 📢 Anuncios de Nawras: avisos breves y poco frecuentes en la app – solo aparecen una vez, se cierran con un clic y sin rastreo\n• ⬇ Compartir más fácil: «Compartir» → NJ Video – un pequeño panel: vídeo, audio o estado con un clic\n• ⚡ Descarga exprés: actívala una vez y la próxima vez la descarga empieza sola a los 2 segundos con tu última elección; «Cambiar» siempre está ahí\n• 📌 NJ Video arriba en el menú de compartir: una entrada en vez de cinco, Android aprende de tu uso; también puedes fijarlo con una pulsación larga\n• ↩️ Tras elegir, vuelves al instante a la app de la que venías</string>
+    <string name="nj_whats_new_body">• 📢 Anuncios de Nawras: avisos breves y poco frecuentes en la app – solo aparecen una vez, se cierran con un clic y sin rastreo\n• 🏠 Inicio sin desplazamiento: la página se adapta a tu móvil y al tamaño de letra; todo queda a la vista\n• 🎵 La canción del día ocupa una sola línea cuando falta espacio: vídeo y audio siempre a mano\n• 🔤 Textos más claros: ya no se corta nada en el campo del enlace, la barra inferior ni la fecha\n• 🛡️ Actualizaciones más fiables: cada versión se comprueba automáticamente antes de llegar a ti</string>
     <string name="nj_ss_video">Vídeo</string>
     <string name="nj_ss_audio">Audio</string>
     <string name="nj_ss_status">Estado</string>
