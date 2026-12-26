@@ -19,19 +19,19 @@ Ziel: Der Nutzer findet keinen Darstellungsfehler mehr selbst auf dem Handy.
      R=NawrasJessri/nj-video
      gh run list -R $R -w nj-verify.yml -b <zweig> -L 1        # Nummer
      gh run watch -R $R <nummer> --exit-status
-     gh run download -R $R <nummer> -n nj-verify -D /tmp/nj    # Bilder und Berichte, 5 Tage verfügbar
+     git clone --depth 1 -b verify-bilder https://github.com/$R /tmp/nj   # Bilder, Berichte, tests.txt
      ```
-   - Ist der Artefakt-Speicher in der Cloud-Sitzung gesperrt (Meldung „no rule or network setting allows this host“): nicht umgehen.
-     Den Nutzer bitten, die Datei `nj-verify` auf der Seite des Laufs herunterzuladen und anzuhängen, oder den gemeldeten Host freizugeben.
-     Ohne die Bilder gilt die Prüfung als **nicht** abgeschlossen.
-4. **Berichte lesen:** `nj-shots/verify/report_*.txt`. `✗` = Fehler, der das Release blockiert. `·` = kleine Tippfläche, nur Hinweis.
+     In `lauf.txt` prüfen, dass Zweig und Commit stimmen – scheitert schon der Bau, liegen dort noch die Bilder des vorigen Laufs.
+     Den Zweig `verify-bilder` füllt der Workflow selbst (vom Nutzer am 26.12.2026 genehmigt, öffentlich, nur der letzte Lauf).
+4. **Berichte lesen:** `verify/report_*.txt` (lokal unter `app/build/nj-shots/`). `✗` = Fehler, der das Release blockiert. `·` = kleine Tippfläche, nur Hinweis.
 5. **Bilder selbst ansehen**, nicht nur den Bericht:
-   `python3 .claude/skills/verify/scripts/sheets.py <ordner>/nj-shots/verify /tmp/nj/sheets` macht Übersichtsbögen. Achten auf:
+   `python3 .claude/skills/verify/scripts/sheets.py /tmp/nj/verify /tmp/sheets` macht Übersichtsbögen. Achten auf:
    - abgeschnittene oder mitten im Wort umbrochene Texte, „…“
    - Scrollen auf Seiten, die ganz passen sollen
    - Überlappungen, auch mit der unteren Leiste
    - Arabisch: Ausrichtung rechts, Pfeile und Reihenfolge gespiegelt, Satzzeichen am richtigen Ende
    - Kontrast in hell und dunkel
+   - Buchstaben an runden Ecken: Ausschnitte der unteren Leiste vergrößern, das erkennt der Bericht nicht
 6. **Beheben und Schritt 3–5 wiederholen**, bis alles grün ist. Die Ursache beheben: keine Prüfung lockern, keinen Test löschen.
    Darf eine Seite scrollen, muss der Nutzer zugestimmt haben.
 7. **Nutzer:** auf Arabisch berichten – was gefunden und behoben wurde, was offen ist, dazu die Bilder. Erst nach „نفذ“ nach `main`.
