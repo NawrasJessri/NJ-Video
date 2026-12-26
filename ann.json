@@ -28,5 +28,24 @@
     "uk": "Зв’язатися"
   },
   "url": "https://www.facebook.com/share/1G5g7AbpGj/",
-  "image": "https://nawrasjessri.github.io/NJ-Video/docs/assets/ann/avrs_abdalhadi.jpg"
+  "image": "https://raw.githubusercontent.com/NawrasJessri/NJ-Video/main/docs/assets/ann/avrs_abdalhadi.jpg",
+  "person": {
+    "name": {
+      "ar": "عبد الهادي أبو حرب",
+      "de": "Abdalhadi Abou Harb",
+      "en": "Abdalhadi Abou Harb",
+      "fr": "Abdalhadi Abou Harb",
+      "es": "Abdalhadi Abou Harb",
+      "uk": "Abdalhadi Abou Harb"
+    },
+    "role": {
+      "ar": "للتواصل والاستفسار عن الجمعية",
+      "de": "Ansprechpartner für die Vereinigung",
+      "en": "Contact person for the association",
+      "fr": "Interlocuteur pour l’association",
+      "es": "Persona de contacto de la asociación",
+      "uk": "Контактна особа асоціації"
+    },
+    "photo": "https://raw.githubusercontent.com/NawrasJessri/NJ-Video/main/docs/assets/ann/abdalhadi.jpg"
+  }
 }
