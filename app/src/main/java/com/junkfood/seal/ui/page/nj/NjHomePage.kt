@@ -32,7 +32,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -79,7 +78,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
@@ -201,31 +199,26 @@ fun NjHomePage(
         return urls
     }
 
-    // Startseite ohne Scrollen (Entwürfe a/b/c, siehe NjHomeFit): passt es nicht, eine Stufe dichter
-    val fit = NjHomeFit.mode()
+    // 4.22.0: Startseite ohne Scrollen (siehe NjHomeFit): passt es nicht, eine Stufe dichter
     val scroll = rememberScrollState()
     val conf = androidx.compose.ui.platform.LocalConfiguration.current
     val dens = androidx.compose.ui.platform.LocalDensity.current
     val imeOpen by androidx.compose.runtime.rememberUpdatedState(androidx.compose.foundation.layout.WindowInsets.ime.getBottom(dens) > 0)
-    var viewport by remember { androidx.compose.runtime.mutableIntStateOf(0) }
-    var level by remember(fit, conf.screenWidthDp, conf.screenHeightDp, dens.fontScale, urls.isEmpty()) {
-        androidx.compose.runtime.mutableIntStateOf(NjHomeFit.start(fit))
+    var level by remember(conf.screenWidthDp, conf.screenHeightDp, dens.fontScale, urls.isEmpty()) {
+        androidx.compose.runtime.mutableIntStateOf(0)
     }
-    if (fit.isNotEmpty())
-        LaunchedEffect(level, scroll.maxValue) {
-            // zwei Bilder warten: maxValue gehört sonst noch zur vorigen Stufe
-            repeat(2) { androidx.compose.runtime.withFrameNanos {} }
-            if (!imeOpen && scroll.maxValue in 1 until Int.MAX_VALUE && level < NjHomeFit.MAX) level++
-        }
+    LaunchedEffect(level, scroll.maxValue) {
+        // zwei Bilder warten: maxValue gehört sonst noch zur vorigen Stufe
+        repeat(2) { androidx.compose.runtime.withFrameNanos {} }
+        if (!imeOpen && scroll.maxValue in 1 until Int.MAX_VALUE && level < NjHomeFit.MAX) level++
+    }
     Column(
         modifier =
             Modifier.fillMaxSize()
                 .statusBarsPadding()
-                .onSizeChanged { viewport = it.height }
                 .verticalScroll(scroll)
-                .then(if (fit == "c") Modifier.heightIn(min = with(dens) { viewport.toDp() }) else Modifier)
                 .padding(horizontal = 18.dp)
-                .padding(top = if (level >= 1) 6.dp else 10.dp, bottom = bottomPadding + if (fit.isEmpty()) 12.dp else 0.dp),
+                .padding(top = if (level >= 1) 6.dp else 10.dp, bottom = bottomPadding),
         verticalArrangement = Arrangement.spacedBy(if (level >= 5) 6.dp else if (level >= 1) 8.dp else if (urls.isEmpty()) 14.dp else 10.dp),
     ) {
         // 4.16.0: einfacher Modus (Entwurf „أ“) – nur Feld, zwei große Tasten und „ملفاتي“; Dialoge unten bleiben
@@ -315,9 +308,6 @@ fun NjHomePage(
                 },
             )
         }
-
-        // Entwurf c: freier Platz liegt über dem Linkfeld, damit Feld und Tasten in der Daumenzone sitzen
-        if (fit == "c" && text.isEmpty()) Spacer(Modifier.weight(1f))
 
         // Großes Link-Feld
         GlassCard(modifier = Modifier.fillMaxWidth()) {
@@ -737,8 +727,8 @@ fun NjHomePage(
             fontWeight = FontWeight.Bold,
             modifier = Modifier.align(Alignment.CenterHorizontally).clip(RoundedCornerShape(12.dp))
                 .clickable { dialogViewModel.postAction(DownloadDialogViewModel.Action.ShowSheet(urls.ifEmpty { null })) }
-                // Entwürfe a–c: volle 48 dp Tippfläche
-                .then(if (fit.isEmpty()) Modifier else Modifier.heightIn(min = 48.dp).wrapContentHeight())
+                // volle 48 dp Tippfläche
+                .heightIn(min = 48.dp).wrapContentHeight()
                 .padding(horizontal = 12.dp, vertical = 4.dp),
         )
 
@@ -752,7 +742,6 @@ fun NjHomePage(
 
         // 4.3.0: „لك“ – Begrüßung, Willkommen zurück, Wochenrückblick, Lied des Tages
         if (level < 5) NjPersonalCards(slim = level >= 1)
-        if (fit.isEmpty()) Spacer(Modifier.height(4.dp))
     }
 
     // Qualitätsauswahl vor dem Video-Download

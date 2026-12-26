@@ -208,3 +208,8 @@ Design steht in `docs/DESIGN.md`, Sicherheit und Datenschutz in `docs/SECURITY.m
 - Teilen-Blatt „أ+ج“ (`NjShareSheet.kt`, Wunsch: Laden ganz vorne im Teilen-Menü): **einziges** SEND-Ziel `NjShareSheetActivity` – SEND-Filter von MainActivity/QuickDownload/`NjShare*Activity` entfernt, nicht wieder hinzufügen (verwässert die Rangfolge).
   Blatt (أ) bzw. bei `NjSharePrefs.instant()` Leiste mit 2-s-Ring (ج), „تغيير“ → Blatt. `<share-target>` zeigt auf das Blatt, Direktziele über `EXTRA_SHORTCUT_ID` ohne Blatt.
 - `NjDirectShare.reportUsed` nach jedem Download über `NjPasteActivity.startDownloads` (gemeinsame Logik). Hinweis „anpinnen“ einmalig ab dem 2. Teilen. Vorschau `Nj421ShotTest`. Teilen-Menü nur auf dem Gerät prüfbar.
+
+## Seit 4.22.0
+- Startseite ohne Scrollen (Entwurf „A“ vom Nutzer, B „ruhig“ und C „Daumenzone“ nicht gewählt): `NjHomeFit` (Stufen 0–5) + `level` in `NjHomePage` – `scroll.maxValue > 0` → nächste Stufe (nicht bei offener Tastatur). Weitergereicht als `dense` an `NjSkyCard` und `slim` an `NjPersonalCards`. Neue Elemente auf der Startseite brauchen eine Stufe, in der sie schmaler werden oder entfallen.
+- Bekannte Grenze: Schrift 1,3 auf sehr kleinem Handy (360×640) bzw. größter Anzeige scrollt mit Link oder laufenden Downloads noch 14–65 dp.
+- `nj-release.yml` baut nur nach grünem `nj-verify.yml`. Prüfbilder je Lauf im Branch `verify-bilder` (nur von Arbeitsbranches, Zustimmung des Nutzers); `lauf.txt` nennt den Commit – vergleichen, bei fehlgeschlagenem Bau bleiben alte Bilder stehen.

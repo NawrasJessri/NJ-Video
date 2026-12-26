@@ -147,3 +147,4 @@ Bei Widersprüchen gilt die höhere Versionsnummer. Vor jeder Änderung an Seite
 ## Seit 4.20.0
 - Einstellungen als Kacheln: `GlassTileGrid` (Glass.kt) – `GlassRow` wird zur Kachel, wenn `LocalGlassTiles` == aktuelle View (Dialoge/Blätter behalten Zeilen). Nicht mit `BoxWithConstraints` in der Kachel (Intrinsics-Absturz).
 - 4.20.1: Einstellungen-Startseite: „كلمة من نورس“ **oben**, Update unten als schlanke Leiste `NjProfileCard(slim = true)` (Wunsch des Nutzers) – nicht zurücktauschen. Prüfen mit `p414a/b`.
+- 4.22.0: Startseite passt ohne Scrollen (Entwurf „A“, `NjHomeFit`): Reihenfolge und Aussehen bleiben, nur bei Platzmangel stufenweise dichter. Prüfen mit `NjHomeFitShotTest`.

@@ -1917,7 +1917,7 @@
         <item quantity="other">%d titres</item>
     </plurals>
     <string name="nj_note_mother_day">mayL</string>
-    <string name="nj_whats_new_body">• ⬇ Partage plus simple : « Partager » → NJ Video – un petit panneau : vidéo, audio ou statut en un clic\n• ⚡ Téléchargement express : active-le une fois, la prochaine fois il démarre seul après 2 secondes avec ton dernier choix – « Modifier » reste toujours là\n• 📌 NJ Video en tête du menu de partage : une seule entrée au lieu de cinq, Android apprend de ton usage – ou épingle-le d’un appui long\n• ↩️ Après ton choix, tu reviens aussitôt dans l’app d’origine</string>
+    <string name="nj_whats_new_body">• 🏠 Accueil sans défilement : la page s’adapte à ton téléphone et à la taille du texte – tout reste visible\n• 🎵 La chanson du jour devient une simple ligne quand la place manque : vidéo et audio restent à portée de main\n• 🔤 Textes plus clairs : plus rien n’est coupé dans le champ du lien, la barre du bas et la date\n• 🛡️ Mises à jour plus fiables : chaque version est vérifiée automatiquement avant d’arriver chez toi</string>
     <string name="nj_ss_video">Vidéo</string>
     <string name="nj_ss_audio">Audio</string>
     <string name="nj_ss_status">Statut</string>

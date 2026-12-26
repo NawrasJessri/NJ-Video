@@ -1,3 +1,10 @@
+## NJ Video 4.22.0
+
+- **Startseite ohne Scrollen** (Entwurf „A“ vom Nutzer): `NjHomeFit` – passt die Seite nicht, verdichtet sie sich Stufe für Stufe (engere Abstände → Lied des Tages als schmale Zeile → ohne Stundenkurve → Wetterhinweis als Zeile → ohne Datum/Infozeile → ohne Lied des Tages). Auf großen Handys bleibt alles wie gewohnt; mit Link wird die Download-Karte enger und „تنزيل متقدّم“ rückt in die Chip-Reihe. Himmelskarte nicht höher, Video/Audio-Tasten unverändert, Tippflächen ≥ 48 dp.
+- **Nichts mehr abgeschnitten:** Platzhalter im Linkfeld (Deutsch), Hilfetaste „؟“, Namen in der unteren Leiste, deutsches Datum in der Himmelskarte.
+- **Release nur nach bestandener Prüfung:** `nj-release.yml` ruft zuerst `nj-verify.yml` auf (alle Tests + Sichtprüfung ar/de, hell/dunkel, klein/groß). Schlägt etwas fehl, wird nichts gebaut und nichts veröffentlicht.
+- Tests `NjVerifyShotTest`, `NjHomeFitShotTest` (→ `app/build/nj-shots/verify|homefit/`), Skill `.claude/skills/verify`.
+
 ## NJ Video 4.21.0
 
 - **Teilen-Blatt „أ+ج“** (Wunsch des Nutzers: „Laden muss im Teilen-Menü ganz vorne stehen“): neues einziges Teilen-Ziel `NjShareSheetActivity` (NjShareSheet.kt, durchsichtig, Signature Dark). Ohne Sofort-Modus Blatt unten (Vorschaubild bei YouTube aus der Video-ID, Titel aus `EXTRA_SUBJECT`, Tasten 🎬 Video · Qualität / 🎵 Audio MP3 / 📱 Status, letzte Wahl golden, Schalter „⚡ nächstes Mal sofort“, „تنزيل متقدّم ›“ → App, Unterschrift „فكرة وتطوير · نورس جسري“). Mit Sofort-Modus schmale Leiste mit Ring (2 s, letzte Wahl) und „تغيير“ → Blatt. Danach sofort zurück in die Quell-App.

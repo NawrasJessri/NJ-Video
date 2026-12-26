@@ -1,0 +1,4 @@
+• 🏠 Startseite ohne Scrollen: passt sich Handy und Schriftgröße an
+• 🎵 Lied des Tages bei wenig Platz als schmale Zeile, Video und Audio immer erreichbar
+• 🔤 Nichts mehr abgeschnitten: Linkfeld, untere Leiste, Datum
+• 🛡️ Jede Version wird automatisch geprüft, bevor sie erscheint

@@ -1,0 +1,4 @@
+• 🏠 Home without scrolling: adapts to your phone and font size
+• 🎵 Song of the day becomes one slim line when space is tight, video and audio always within reach
+• 🔤 Nothing cut off any more: link field, bottom bar, date
+• 🛡️ Every version is checked automatically before release

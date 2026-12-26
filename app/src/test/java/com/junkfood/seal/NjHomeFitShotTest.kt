@@ -8,7 +8,6 @@ import com.junkfood.seal.ui.common.Route
 import com.junkfood.seal.ui.page.downloadv2.configure.DownloadDialogViewModel
 import com.junkfood.seal.ui.page.nj.NjDaySong
 import com.junkfood.seal.ui.page.nj.NjGreeting
-import com.junkfood.seal.ui.page.nj.NjHomeFit
 import com.junkfood.seal.ui.page.nj.NjHomePage
 import com.junkfood.seal.ui.page.nj.NjMotion
 import com.junkfood.seal.ui.page.nj.NjTrack
@@ -24,16 +23,16 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** Startseite ohne Scrollen: heutiger Stand („now“) und Entwürfe a/b/c auf S26 Ultra, kleinem Handy und großer Anzeige. */
+/** 4.22.0: Startseite ohne Scrollen (`NjHomeFit`) auf S26 Ultra, kleinem Handy und großer Anzeige, Schrift 1,0/1,3. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(application = NjTestApp::class, sdk = [34])
 class NjHomeFitShotTest {
     @get:Rule val rule = createAndroidComposeRule<androidx.activity.ComponentActivity>()
 
-    @After fun reset() { NjHomeFit.forced = null; NjDaySong.forced = null }
+    @After fun reset() { NjDaySong.forced = null }
 
-    private class Case(val mode: String, val state: String, val scale: Float)
+    private class Case(val state: String, val scale: Float)
 
     private fun run(lang: String, size: String) {
         val ar = lang == "ar"
@@ -46,7 +45,7 @@ class NjHomeFitShotTest {
                 Task.State(Task.DownloadState.Running(taskId = "a", progress = .65f, progressText = "4.2 MiB/s"), null, Task.ViewState(title = "Deutsch A2", uploader = "YouTube"))
         ))
         val vm = DownloadDialogViewModel(idle)
-        val cases = listOf("", "a", "b", "c").flatMap { m -> listOf("empty", "song", "busy", "link").flatMap { s -> listOf(1f, 1.3f).map { Case(m, s, it) } } }
+        val cases = listOf("empty", "song", "busy", "link").flatMap { s -> listOf(1f, 1.3f).map { Case(s, it) } }
         val step = mutableIntStateOf(0)
         rule.setContent {
             key(step.intValue) {
@@ -62,22 +61,19 @@ class NjHomeFitShotTest {
         val errors = mutableListOf<String>()
         cases.forEachIndexed { i, k ->
             rule.runOnUiThread {
-                NjHomeFit.forced = k.mode.ifEmpty { null }
                 NjDaySong.forced = if (k.state == "song") NjTrack("/m.mp3", "Nassam Alayna El Hawa", "Fairuz") else null
                 step.intValue = if (i == 0) cases.size - 1 else 0
             }
             rule.mainClock.advanceTimeByFrame()
             rule.runOnUiThread { step.intValue = i }
             NjVerifyCheck.settle(rule)
-            val name = "${k.mode.ifEmpty { "now" }}_${k.state}_${size}_${lang}_${(k.scale * 10).toInt()}"
+            val name = "${k.state}_${size}_${lang}_${(k.scale * 10).toInt()}"
             NjVerifyCheck.save(rule, "homefit", name)
             val r = NjVerifyCheck.check(rule, ar, allowed = listOf("youtube.com/watch", "Nassam"))
             lines += listOf(name, r.scrollDp, r.problems.joinToString(" | "), r.small.distinct().joinToString(" | ")).joinToString("\t")
-            if (k.mode.isNotEmpty()) {
-                // Ziel des Nutzers: ohne Scrollen auf S26 Ultra und kleinem Handy. Große Schrift (1,3) auf kleinem Handy steht nur im Bericht.
-                if (r.scrollDp > 0 && (k.scale == 1f || size == "s26u")) errors += "$name: SCROLLT ${r.scrollDp} dp"
-                errors += r.problems.map { "$name: $it" }
-            }
+            // Ziel des Nutzers: ohne Scrollen auf S26 Ultra und kleinem Handy. Große Schrift (1,3) auf kleinem Handy steht nur im Bericht.
+            if (r.scrollDp > 0 && (k.scale == 1f || size == "s26u")) errors += "$name: SCROLLT ${r.scrollDp} dp"
+            errors += r.problems.map { "$name: $it" }
         }
         File(NjVerifyCheck.dir("homefit"), "report_${lang}_$size.tsv").writeText(lines.joinToString("\n") + "\n")
         assertTrue("Startseite:\n" + errors.joinToString("\n"), errors.isEmpty())

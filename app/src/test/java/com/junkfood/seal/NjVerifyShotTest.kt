@@ -63,8 +63,8 @@ class NjVerifyShotTest {
         val dl = NjVerifyCheck.downloader()
         val vm = DownloadDialogViewModel(dl)
         return listOf(
-            Page("home", Route.HOME, true, false) { NjHomePage(vm, {}, it, downloader = dl, initialText = "", hostDialogs = false) },
-            Page("homelink", Route.HOME, true, false) { NjHomePage(vm, {}, it, downloader = dl, initialText = url, hostDialogs = false) },
+            Page("home", Route.HOME, false, false) { NjHomePage(vm, {}, it, downloader = dl, initialText = "", hostDialogs = false) },
+            Page("homelink", Route.HOME, false, false) { NjHomePage(vm, {}, it, downloader = dl, initialText = url, hostDialogs = false) },
             Page("tools", Route.NJ_TOOLS, true, false) { NjToolsPage(bottomPadding = it, onOpenRoute = {}) },
             Page("files", Route.NJ_DOWNLOADS, true, false) { NjDownloadsPage(bottomPadding = it, onOpenHistory = {}, downloader = dl) },
             Page("music", Route.NJ_LIBRARY, true, true) { NjLibraryPage(bottomPadding = it, onOpenPlayer = { _, _ -> }) },
