@@ -219,3 +219,4 @@ Design steht in `docs/DESIGN.md`, Sicherheit und Datenschutz in `docs/SECURITY.m
 - Erste Ankündigung: AVRS (Gründung) + Foto Abdalhadi Abou Harb (`avrs_abdalhadi.jpg`), Link Facebook – zunächst `test`; erst auf „انشره“ des Nutzers `all` setzen (Push auf main genügt, keine neue Version).
 - Bewegung: `NjMotion.reduced` nur bei Animator-Skala 0, nicht im Energiesparmodus (Nutzer vermisste die Motion).
 - 4.23.1: Bilder der Ankündigung über raw.githubusercontent, `person` (Ansprechpartner-Karte), Eintritts-Animation; `ann.json`-Änderungen lösen kein Release aus.
+- 4.23.2: `times` in ann.json (wie oft je Gerät, 1–5), Zähler `nj_ann_seen` = `id#n`.

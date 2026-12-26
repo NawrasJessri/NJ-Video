@@ -75,6 +75,11 @@ class Nj422ShotTest {
         assertEquals("", a.image) // nur https
         assertEquals("عنوان", NjAnnounce.parse(j, "ar", "2026-12-25", "", false)!!.title)
         assertNull(NjAnnounce.parse(j, "ar", "2026-12-25", "a1", false)) // schon gesehen
+        val j2 = j.replace("\"status\":\"all\"", "\"status\":\"all\",\"times\":2")
+        assertNotNull(NjAnnounce.parse(j2, "ar", "2026-12-25", "a1#1", false)) // erst einmal gezeigt
+        assertNull(NjAnnounce.parse(j2, "ar", "2026-12-25", "a1#2", false)) // zweimal → fertig
+        assertNotNull(NjAnnounce.parse(j2, "ar", "2026-12-25", "b9#2", false)) // andere Ankündigung
+        assertEquals(1, NjAnnounce.shownCount("a1", "a1"))
         assertNotNull(NjAnnounce.parse(j, "ar", "2026-12-25", "a1", true)) // Testmodus zeigt immer
         assertNull(NjAnnounce.parse(j, "ar", "2027-02-01", "", false)) // abgelaufen
         val t = j.replace("\"all\"", "\"test\"")

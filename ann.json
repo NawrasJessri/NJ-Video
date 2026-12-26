@@ -1,5 +1,5 @@
 {
-  "_hinweis": "إعلان من نورس – status: off (لا شيء) | test (وضع التجربة فقط) | all (للجميع مرة واحدة). عند كل إعلان جديد غيّر id.",
+  "_hinweis": "إعلان من نورس – status: off | test (وضع التجربة فقط) | all (للجميع). times = عدد مرات الظهور لكل مستخدم (1–5). عند كل إعلان جديد غيّر id.",
   "id": "2026-12-avrs",
   "status": "test",
   "until": "",
@@ -47,5 +47,6 @@
       "uk": "Засновник ініціативи · Контакт"
     },
     "photo": "https://raw.githubusercontent.com/NawrasJessri/NJ-Video/main/docs/assets/ann/abdalhadi.jpg"
-  }
+  },
+  "times": 2
 }

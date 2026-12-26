@@ -1,3 +1,7 @@
+## NJ Video 4.23.2
+
+- **Ankündigung höchstens N-mal** (Wunsch des Nutzers: „nur zweimal, nicht immer“): neues Feld `times` in `ann.json` (1–5, Standard 1); gezählt je Gerät und `id` in `nj_ann_seen` als `id#n` (alter Wert `id` = einmal). Aktuell `times: 2`. Testmodus zeigt weiterhin bei jedem Öffnen.
+
 ## NJ Video 4.23.1
 
 - **Ankündigung verbessert** (Rückmeldung des Nutzers: ohne Bild, ohne Motion, Name von Abdalhadi fehlte): Bild über raw.githubusercontent (Pages-Pfad `docs/assets` lieferte nichts), Ladefläche mit Glanz, bei Fehler ausgeblendet; Teile gleiten nacheinander herein, Bild zoomt sanft, Glanz über dem goldenen Knopf, 📢 wackelt (alles still bei reduzierter Bewegung).

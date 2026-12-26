@@ -123,6 +123,13 @@ object NjAnnounce {
     }
 
     /** Liest die Datei; liefert die Anzeige oder null (aus, abgelaufen, schon gesehen …). */
+    /** Gespeichert als „id“ (alt = einmal gezeigt) oder „id#n“. */
+    fun shownCount(seen: String, id: String): Int = when {
+        seen == id -> 1
+        seen.startsWith("$id#") -> seen.substringAfter('#').toIntOrNull() ?: 1
+        else -> 0
+    }
+
     fun parse(json: String, lang: String, today: String, seen: String, test: Boolean): Ann? = runCatching {
         val o = JSONObject(json)
         val id = o.optString("id").trim()
@@ -131,7 +138,8 @@ object NjAnnounce {
         val until = o.optString("until").trim()
         if (until.isNotEmpty() && today > until) return null
         val show = when (status) {
-            "all" -> test || seen != id
+            // 4.23.2: „times“ = wie oft je Gerät (Standard 1, höchstens 5)
+            "all" -> test || shownCount(seen, id) < o.optInt("times", 1).coerceIn(1, 5)
             "test" -> test
             else -> false
         }
@@ -160,7 +168,10 @@ object NjAnnounce {
 
     /** Schließen oder Knopf: bei „all“ nie wieder zeigen (im Testmodus kommt er beim nächsten Öffnen wieder). */
     fun done(ann: Ann) {
-        if (ann.status == "all" && !testMode()) runCatching { SEEN.updateString(ann.id) }
+        if (ann.status == "all" && !testMode()) runCatching {
+            val n = shownCount(SEEN.getString(""), ann.id) + 1
+            SEEN.updateString("${ann.id}#$n")
+        }
         current.value = null
     }
 
