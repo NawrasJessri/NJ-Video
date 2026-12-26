@@ -112,8 +112,7 @@ class NjVerifyShotTest {
         for (i in 0 until list.size * 2) {
             val p = list[i / 2]
             rule.runOnUiThread { step.intValue = i }
-            rule.mainClock.advanceTimeBy(1500)
-            repeat(3) { rule.mainClock.advanceTimeByFrame(); rule.waitForIdle() }
+            NjVerifyCheck.settle(rule)
             val name = "${lang}_${size}_${p.name}_${if (i % 2 == 1) "dark" else "light"}"
             NjVerifyCheck.save(rule, "verify", name)
             val r = NjVerifyCheck.check(rule, ar, allowed = listOf(url, "Lied "))

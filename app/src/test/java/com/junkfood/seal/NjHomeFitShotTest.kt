@@ -68,8 +68,7 @@ class NjHomeFitShotTest {
             }
             rule.mainClock.advanceTimeByFrame()
             rule.runOnUiThread { step.intValue = i }
-            rule.mainClock.advanceTimeBy(2000)
-            repeat(3) { rule.mainClock.advanceTimeByFrame(); rule.waitForIdle() }
+            NjVerifyCheck.settle(rule)
             val name = "${k.mode.ifEmpty { "now" }}_${k.state}_${size}_${lang}_${(k.scale * 10).toInt()}"
             NjVerifyCheck.save(rule, "homefit", name)
             val r = NjVerifyCheck.check(rule, ar, allowed = listOf("youtube.com/watch", "Nassam"))

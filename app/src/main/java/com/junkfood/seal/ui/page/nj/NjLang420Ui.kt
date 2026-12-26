@@ -113,15 +113,21 @@ private val copyApps = listOf(
 fun NjCopyHelpButton(modifier: Modifier = Modifier) {
     var open by remember { mutableStateOf(false) }
     val c = LocalGlassColors.current
+    val dp1 = with(androidx.compose.ui.platform.LocalDensity.current) { 1.dp.toSp() }
+    androidx.compose.foundation.layout.Box(
+        modifier.size(30.dp).clip(androidx.compose.foundation.shape.CircleShape).background(c.chip).clickable { open = true },
+        contentAlignment = androidx.compose.ui.Alignment.Center,
+    ) {
+    // Größe in dp: der Kreis wächst bei großer Schrift nicht mit, das Zeichen wurde sonst abgeschnitten
     Text(
         "؟".let { if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) it else "?" },
         color = c.inkSoft,
-        fontSize = 16.sp,
+        fontSize = dp1 * 15,
+        lineHeight = dp1 * 22,
         fontWeight = FontWeight.ExtraBold,
         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-        modifier = modifier.size(30.dp).clip(androidx.compose.foundation.shape.CircleShape).background(c.chip)
-            .clickable { open = true }.padding(top = 2.dp),
     )
+    }
     if (open) NjCopyHelpSheet { open = false }
 }
 

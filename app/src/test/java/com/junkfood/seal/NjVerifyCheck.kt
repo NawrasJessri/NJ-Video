@@ -121,6 +121,13 @@ internal object NjVerifyCheck {
         bmp.recycle()
     }
 
+    /** Wie auf dem Gerät: nach jedem Bild wird neu gemessen – sonst bleiben NjAutoText und Verdichtung auf halbem Weg stehen. */
+    fun settle(rule: AndroidComposeTestRule<*, out ComponentActivity>) {
+        repeat(45) { rule.mainClock.advanceTimeByFrame(); rule.waitForIdle() }
+        rule.mainClock.advanceTimeBy(1200)
+        repeat(4) { rule.mainClock.advanceTimeByFrame(); rule.waitForIdle() }
+    }
+
     fun dir(folder: String) = File(System.getProperty("user.dir"), "build/nj-shots/$folder").apply { mkdirs() }
 
     class Result(val problems: List<String>, val scrollDp: Int, val small: List<String>)

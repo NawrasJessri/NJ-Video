@@ -350,7 +350,8 @@ fun NjHomePage(
                         },
                         modifier = Modifier.weight(1f),
                         placeholder = {
-                            Text(stringResource(R.string.nj_paste_or_search), color = c.inkSoft, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            // verkleinert sich statt „Link einfügen oder suc…“ (Sichtprüfung 12/2026)
+                            NjAutoText(stringResource(R.string.nj_paste_or_search), c.inkSoft, 15.sp, fontWeight = FontWeight.Normal, minSize = 11.sp, fallbackLines = 2)
                         },
                         textStyle =
                             TextStyle(
@@ -542,8 +543,8 @@ fun NjHomePage(
             Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
                     .background(Brush.linearGradient(listOf(GlassPalette.Teal.copy(alpha = .20f), GlassPalette.Gold.copy(alpha = .12f))))
-                    .padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                    .padding(if (level >= 2) 8.dp else 12.dp),
+                verticalArrangement = Arrangement.spacedBy(if (level >= 2) 5.dp else 8.dp),
             ) {
                 // 4.12.0: Kopf in einer Zeile (Titel – Hinweis), nur noch bei Listen – sonst sagt der Umschalter alles
                 if (smart == NjSmartLink.Playlist)
@@ -588,6 +589,11 @@ fun NjHomePage(
                         ) { preset = !preset }
                         if (single) NjOptChip("▶ " + stringResource(R.string.nj_listen_first), textColor = Color(0xFFB07A10)) { njListen(context, urls.first(), "") }
                         NjOptChip("⏰ " + stringResource(R.string.nj_later_btn)) { if (requireUrls() != null) showLater = true }
+                        // Startseite ohne Scrollen: „تنزيل متقدّم“ rückt in die Chip-Reihe
+                        if (level >= 3)
+                            NjOptChip("⚙ " + stringResource(R.string.nj_advanced_download)) {
+                                dialogViewModel.postAction(DownloadDialogViewModel.Action.ShowSheet(urls.ifEmpty { null }))
+                            }
                         if (single && NjPageVideos.offerFor(urls.first()))
                             NjOptChip("🔎 " + stringResource(R.string.nj_page_videos)) { showPage = true }
                     }
@@ -595,7 +601,7 @@ fun NjHomePage(
                     Text(stringResource(if (audioPick) R.string.nj_preset_listen_desc else R.string.nj_preset_whatsapp_desc), color = c.inkSoft, fontSize = 12.sp)
                 if (habit != null && habit == audioPick)
                     Text("🧠 " + stringResource(if (habit) R.string.nj_habit_audio else R.string.nj_habit_video), color = c.inkSoft, fontSize = 12.sp)
-                if (metered && !audioPick && smart != NjSmartLink.Playlist)
+                if (metered && !audioPick && smart != NjSmartLink.Playlist && level < 5)
                     Text("📶 " + stringResource(R.string.nj_net_mobile_hint, q.label), color = c.inkSoft, fontSize = 11.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (showPage)
                     NjPageVideosDialog(urls.first(), audioPick, onDismiss = { showPage = false }) { picked ->
@@ -721,7 +727,10 @@ fun NjHomePage(
         }
 
         // 4.3.0: erweiterter Download (früher unter „Weitere Optionen“) als kleiner Link
-        Text(
+        val advancedInChips =
+            level >= 3 && smart != null &&
+                smart !in listOf(NjSmartLink.Match, NjSmartLink.FbStory, NjSmartLink.IgStory, NjSmartLink.PinBoard, NjSmartLink.Playlist)
+        if (!advancedInChips) Text(
             "⚙  " + stringResource(R.string.nj_advanced_download),
             color = c.inkSoft,
             fontSize = 13.sp,

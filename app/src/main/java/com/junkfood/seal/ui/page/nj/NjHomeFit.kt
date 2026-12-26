@@ -8,6 +8,7 @@ package com.junkfood.seal.ui.page.nj
  *
  * Stufen: 1 engere Abstände, Lied des Tages als schmale Zeile · 2 ohne Stundenkurve (steht im Wetterfenster) ·
  * 3 Wetterhinweis als Zeile statt Pille · 4 ohne Datum/Infozeile, kleineres Foto · 5 ohne Lied des Tages
+ * Mit Link: 2 engere Download-Karte · 3 „تنزيل متقدّم“ in der Chip-Reihe · 5 ohne Hinweis zum mobilen Netz
  */
 object NjHomeFit {
     const val MAX = 5
