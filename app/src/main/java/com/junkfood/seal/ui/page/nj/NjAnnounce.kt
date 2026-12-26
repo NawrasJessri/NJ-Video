@@ -25,6 +25,13 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -76,6 +83,10 @@ object NjAnnounce {
         val button: String,
         val url: String,
         val image: String,
+        /** 4.23.1: Ansprechpartner (optional): Name, Zeile darunter, Foto (https). */
+        val personName: String = "",
+        val personRole: String = "",
+        val personPhoto: String = "",
     )
 
     /** Das Blatt, das gerade gezeigt werden soll (null = keins). */
@@ -130,7 +141,13 @@ object NjAnnounce {
         val title = pick(o, "title", lang)
         val body = pick(o, "body", lang)
         if (title.isBlank() && body.isBlank()) return null
-        Ann(id, status, title, body, pick(o, "button", lang), url, image)
+        val person = o.optJSONObject("person")
+        Ann(
+            id, status, title, body, pick(o, "button", lang), url, image,
+            personName = person?.let { pick(it, "name", lang) }.orEmpty(),
+            personRole = person?.let { pick(it, "role", lang) }.orEmpty(),
+            personPhoto = person?.optString("photo")?.trim()?.takeIf { it.startsWith("https://") }.orEmpty(),
+        )
     }.getOrNull()
 
     suspend fun check(context: Context) {
@@ -171,9 +188,54 @@ fun NjAnnounceSheet(ann: NjAnnounce.Ann, onDone: () -> Unit) {
     ) { NjAnnounceContent(ann, onDone) }
 }
 
+/** Eintritt nacheinander (4.23.1): jedes Teil gleitet mit Verzögerung herein. */
+@Composable
+private fun Modifier.annEnter(index: Int, reduced: Boolean): Modifier {
+    val p = remember { androidx.compose.animation.core.Animatable(if (reduced) 1f else 0f) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        if (!reduced) {
+            kotlinx.coroutines.delay(120L + index * 70L)
+            p.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = .8f, stiffness = 180f))
+        }
+    }
+    return this.graphicsLayer {
+        alpha = p.value.coerceIn(0f, 1f)
+        translationY = (1f - p.value) * 28.dp.toPx()
+    }
+}
+
 @Composable
 fun NjAnnounceContent(ann: NjAnnounce.Ann, onDone: () -> Unit) {
     val context = LocalContext.current
+    val reduced = rememberNjReducedMotion()
+    val loop = androidx.compose.animation.core.rememberInfiniteTransition(label = "ann")
+    // Glanz über dem goldenen Knopf und dem Bild
+    val shine by loop.animateFloat(
+        -1f, 2f,
+        androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(2600, delayMillis = 900, easing = androidx.compose.animation.core.LinearEasing)),
+        label = "shine",
+    )
+    // Lautsprecher wackelt leicht, goldener Rand pulsiert
+    val wiggle by loop.animateFloat(
+        -1f, 1f,
+        androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(1400), androidx.compose.animation.core.RepeatMode.Reverse),
+        label = "wiggle",
+    )
+    var imageFailed by remember { mutableStateOf(false) }
+    var imageLoaded by remember { mutableStateOf(false) }
+    val imgScale by androidx.compose.animation.core.animateFloatAsState(if (imageLoaded || reduced) 1f else 1.06f, androidx.compose.animation.core.tween(900), label = "img")
+    val imgAlpha by androidx.compose.animation.core.animateFloatAsState(if (imageLoaded) 1f else 0f, androidx.compose.animation.core.tween(if (reduced) 0 else 600), label = "imgA")
+    fun Modifier.shineOver(width: Float = .35f) = if (reduced) this else this.drawWithContent {
+        drawContent()
+        val x = shine * size.width
+        drawRect(
+            Brush.linearGradient(
+                listOf(Color.Transparent, Color.White.copy(alpha = .28f), Color.Transparent),
+                start = androidx.compose.ui.geometry.Offset(x - size.width * width, 0f),
+                end = androidx.compose.ui.geometry.Offset(x, size.height),
+            )
+        )
+    }
     Column(
         Modifier.fillMaxWidth()
             .background(Brush.verticalGradient(listOf(AnnNavy, AnnDeep)))
@@ -184,18 +246,30 @@ fun NjAnnounceContent(ann: NjAnnounce.Ann, onDone: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Box(Modifier.align(Alignment.CenterHorizontally).size(width = 42.dp, height = 4.dp).clip(CircleShape).background(Color.White.copy(alpha = .28f)))
-        if (ann.image.isNotEmpty())
-            AsyncImage(
-                model = ann.image, contentDescription = null, contentScale = ContentScale.Fit,
-                // eigenes Seitenverhältnis (quadratisch/hoch), nie beschneiden – Plakate enthalten Text
-                modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp).clip(RoundedCornerShape(20.dp))
-                    .border(1.dp, Color.White.copy(alpha = .12f), RoundedCornerShape(20.dp)),
-            )
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
-                "📢 " + stringResource(R.string.nj_ann_tag), color = AnnDeep, fontSize = 12.5.sp, fontWeight = FontWeight.ExtraBold,
-                modifier = Modifier.clip(CircleShape).background(Brush.horizontalGradient(listOf(AnnGoldLight, AnnGold))).padding(horizontal = 12.dp, vertical = 3.dp),
-            )
+        if (ann.image.isNotEmpty() && !imageFailed)
+            Box(
+                Modifier.fillMaxWidth().annEnter(0, reduced).clip(RoundedCornerShape(20.dp))
+                    .then(if (imageLoaded) Modifier else Modifier.heightIn(min = 220.dp).background(Color.White.copy(alpha = .06f)).shineOver(.5f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                AsyncImage(
+                    model = ann.image, contentDescription = null, contentScale = ContentScale.Fit,
+                    onSuccess = { imageLoaded = true },
+                    onError = { imageFailed = true },
+                    // eigenes Seitenverhältnis (quadratisch/hoch), nie beschneiden – Plakate enthalten Text
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp)
+                        .graphicsLayer { scaleX = imgScale; scaleY = imgScale; alpha = imgAlpha }
+                        .clip(RoundedCornerShape(20.dp)),
+                )
+            }
+        Row(Modifier.annEnter(1, reduced), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                Modifier.clip(CircleShape).background(Brush.horizontalGradient(listOf(AnnGoldLight, AnnGold))).padding(horizontal = 12.dp, vertical = 3.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("📢", fontSize = 12.5.sp, modifier = Modifier.graphicsLayer { rotationZ = if (reduced) 0f else wiggle * 10f })
+                Text(" " + stringResource(R.string.nj_ann_tag), color = AnnDeep, fontSize = 12.5.sp, fontWeight = FontWeight.ExtraBold)
+            }
             if (ann.status == "test")
                 Text(
                     stringResource(R.string.nj_ann_test_badge), color = AnnGold, fontSize = 12.5.sp, fontWeight = FontWeight.Bold,
@@ -203,16 +277,39 @@ fun NjAnnounceContent(ann: NjAnnounce.Ann, onDone: () -> Unit) {
                 )
         }
         if (ann.title.isNotBlank())
-            Text(ann.title, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 29.sp)
+            Text(ann.title, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 29.sp, modifier = Modifier.annEnter(2, reduced))
         if (ann.body.isNotBlank())
-            Text(ann.body, color = Color(0xFFC9D6EA), fontSize = 15.sp, lineHeight = 23.sp)
-        Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(ann.body, color = Color(0xFFC9D6EA), fontSize = 15.sp, lineHeight = 23.sp, modifier = Modifier.annEnter(3, reduced))
+        // Ansprechpartner – eigene, ruhige Glaskarte mit Foto im Goldring
+        if (ann.personName.isNotBlank())
+            Row(
+                Modifier.fillMaxWidth().annEnter(4, reduced).clip(RoundedCornerShape(18.dp))
+                    .background(Color.White.copy(alpha = .06f))
+                    .border(1.dp, Brush.horizontalGradient(listOf(AnnGold.copy(alpha = .55f), AnnGold.copy(alpha = .1f))), RoundedCornerShape(18.dp))
+                    .then(if (ann.url.isNotEmpty()) Modifier.clickable { NjAnnounce.open(context, ann); onDone() } else Modifier)
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (ann.personPhoto.isNotEmpty())
+                    AsyncImage(
+                        model = ann.personPhoto, contentDescription = null, contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(48.dp).clip(CircleShape)
+                            .border(2.dp, Brush.linearGradient(listOf(AnnGoldLight, AnnGold)), CircleShape)
+                            .background(Color.White.copy(alpha = .08f)),
+                    )
+                Column(Modifier.weight(1f)) {
+                    Text(ann.personName, color = Color.White, fontSize = 16.5.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 22.sp)
+                    if (ann.personRole.isNotBlank())
+                        Text(ann.personRole, color = AnnGold, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, lineHeight = 17.sp)
+                }
+            }
+        Row(Modifier.fillMaxWidth().padding(top = 4.dp).annEnter(5, reduced), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             if (ann.url.isNotEmpty())
                 Text(
                     ann.button.ifBlank { stringResource(R.string.nj_ann_more) }, color = AnnDeep, fontSize = 15.5.sp, fontWeight = FontWeight.ExtraBold,
                     textAlign = TextAlign.Center, maxLines = 2,
                     modifier = Modifier.weight(1f).clip(CircleShape).background(Brush.horizontalGradient(listOf(AnnGoldLight, AnnGold)))
-                        .clickable { NjAnnounce.open(context, ann); onDone() }.padding(vertical = 12.dp, horizontal = 10.dp),
+                        .shineOver().clickable { NjAnnounce.open(context, ann); onDone() }.padding(vertical = 12.dp, horizontal = 10.dp),
                 )
             Text(
                 stringResource(R.string.nj_ann_close), color = Color.White, fontSize = 15.5.sp, fontWeight = FontWeight.Bold,
@@ -223,7 +320,7 @@ fun NjAnnounceContent(ann: NjAnnounce.Ann, onDone: () -> Unit) {
             )
         }
         Row(
-            Modifier.align(Alignment.CenterHorizontally).padding(top = 4.dp),
+            Modifier.align(Alignment.CenterHorizontally).padding(top = 4.dp).annEnter(6, reduced),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Image(

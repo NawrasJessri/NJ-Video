@@ -4,6 +4,8 @@ on:
   push:
     branches: [ main ]
     paths-ignore:
+      - 'ann.json'          # Ankündigungen ändern ohne neue App-Version
+      - 'docs/assets/ann/**'
       - 'tools/**'
       - '.claude/**'
       - 'CLAUDE.md'

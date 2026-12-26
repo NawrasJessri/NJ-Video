@@ -1,3 +1,9 @@
+## NJ Video 4.23.1
+
+- **Ankündigung verbessert** (Rückmeldung des Nutzers: ohne Bild, ohne Motion, Name von Abdalhadi fehlte): Bild über raw.githubusercontent (Pages-Pfad `docs/assets` lieferte nichts), Ladefläche mit Glanz, bei Fehler ausgeblendet; Teile gleiten nacheinander herein, Bild zoomt sanft, Glanz über dem goldenen Knopf, 📢 wackelt (alles still bei reduzierter Bewegung).
+- **Ansprechpartner** in `ann.json` (`person`: name/role je Sprache, photo) → eigene Glaskarte mit Foto im Goldring.
+- `nj-release.yml` ignoriert `ann.json` und `docs/assets/ann/**` – Ankündigungen ändern löst kein Release aus.
+
 ## NJ Video 4.23.0
 
 - **„إعلان من نورس“** (Entwurf „أ“, Wunsch des Nutzers: kostenlose Ankündigung ohne Werbenetzwerk): `NjAnnounce.kt` liest `ann.json` aus dem Hauptordner der Website (Ersatz: raw.githubusercontent). `status`: off / test / all; `id` je Ankündigung (einmal je Gerät), optional `until`, Texte je Sprache (App-Sprache → en → ar), Bild nur https (volles Seitenverhältnis, nie beschnitten), Knopf öffnet `url`.
