@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -187,8 +186,9 @@ fun NjAnnounceContent(ann: NjAnnounce.Ann, onDone: () -> Unit) {
         Box(Modifier.align(Alignment.CenterHorizontally).size(width = 42.dp, height = 4.dp).clip(CircleShape).background(Color.White.copy(alpha = .28f)))
         if (ann.image.isNotEmpty())
             AsyncImage(
-                model = ann.image, contentDescription = null, contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(20.dp))
+                model = ann.image, contentDescription = null, contentScale = ContentScale.Fit,
+                // eigenes Seitenverhältnis (quadratisch/hoch), nie beschneiden – Plakate enthalten Text
+                modifier = Modifier.fillMaxWidth().heightIn(max = 380.dp).clip(RoundedCornerShape(20.dp))
                     .border(1.dp, Color.White.copy(alpha = .12f), RoundedCornerShape(20.dp)),
             )
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
