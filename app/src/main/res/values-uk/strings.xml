@@ -1921,7 +1921,7 @@
         <item quantity="other">%d треку</item>
     </plurals>
     <string name="nj_note_mother_day">may2</string>
-    <string name="nj_whats_new_body">• 🎬 Мініатюра плавно стає плеєром\n• 🪟 Справжнє скло під нижньою панеллю, «назад» із заокругленими кутами\n• 🌟 Новий старт: моє фото в золотому колі\n• 🎨 Сяйво кольору відео та цифри, що прокручуються\n• ✓ Нове «Уже завантажено», черга впорядковується перетягуванням</string>
+    <string name="nj_whats_new_body">• 🎬 Режим кіно: кольори сцени сяють навколо відео\n• 🖼️ Попередній кадр, коли тягнете шкалу\n• 🔅 Кнопки згасають під час перегляду\n• 🌅 Тло застосунку м’яко змінюється з часом доби\n• ✍️ Елегантніший шрифт заголовків</string>
     <string name="nj_ss_video">Відео</string>
     <string name="nj_ss_audio">Аудіо</string>
     <string name="nj_ss_status">Статус</string>
@@ -1956,4 +1956,9 @@
     <string name="nj_tour_lv_p1">Сяйво кольору відео та справжнє скло під панеллю</string>
     <string name="nj_tour_lv_p2">«Уже завантажено»: відкрий одним натиском і заощадь трафік</string>
     <string name="nj_tour_lv_p3">Утримуй завантаження в черзі й перетягни, щоб змінити порядок</string>
+    <string name="nj_tour_ci_title">Режим кіно</string>
+    <string name="nj_tour_ci_body">Плеєр стає кінозалом: кольори сцени оточують відео й змінюються разом із ним.</string>
+    <string name="nj_tour_ci_p1">Кадр над пальцем на шкалі</string>
+    <string name="nj_tour_ci_p2">Кнопки згасають і повертаються від дотику</string>
+    <string name="nj_tour_ci_p3">Тло змінюється з часом доби</string>
 </resources>

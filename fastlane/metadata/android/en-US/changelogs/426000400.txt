@@ -1,0 +1,1 @@
+• Cinema mode: scene colours around the video, preview frame on the timeline, background follows the time of day, more elegant headings.

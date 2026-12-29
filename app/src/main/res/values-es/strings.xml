@@ -1917,7 +1917,7 @@
         <item quantity="other">%d pistas</item>
     </plurals>
     <string name="nj_note_mother_day">may1</string>
-    <string name="nj_whats_new_body">• 🎬 La miniatura se convierte suavemente en el reproductor\n• 🪟 Cristal real tras la barra inferior, retroceso con esquinas redondeadas\n• 🌟 Nuevo inicio: mi foto en un anillo dorado\n• 🎨 Resplandor del color del vídeo y números que ruedan\n• ✓ Nueva hoja «Ya descargado», arrastra para ordenar descargas</string>
+    <string name="nj_whats_new_body">• 🎬 Modo cine: los colores de la escena brillan alrededor del vídeo\n• 🖼️ Vista previa al arrastrar la barra\n• 🔅 Los controles se atenúan mientras ves\n• 🌅 El fondo de la app cambia suavemente con la hora del día\n• ✍️ Una fuente más elegante para los títulos</string>
     <string name="nj_ss_video">Vídeo</string>
     <string name="nj_ss_audio">Audio</string>
     <string name="nj_ss_status">Estado</string>
@@ -1952,4 +1952,9 @@
     <string name="nj_tour_lv_p1">Resplandor del color del vídeo y cristal real tras la barra</string>
     <string name="nj_tour_lv_p2">«Ya descargado»: ábrelo con un clic y ahorra datos</string>
     <string name="nj_tour_lv_p3">Mantén pulsada una descarga en espera y arrástrala para ordenarla</string>
+    <string name="nj_tour_ci_title">Modo cine</string>
+    <string name="nj_tour_ci_body">El reproductor se convierte en una sala de cine: los colores de la escena rodean el vídeo y cambian con él.</string>
+    <string name="nj_tour_ci_p1">Vista previa sobre tu dedo en la barra</string>
+    <string name="nj_tour_ci_p2">Los controles se atenúan y vuelven al tocar</string>
+    <string name="nj_tour_ci_p3">El fondo sigue la hora del día</string>
 </resources>

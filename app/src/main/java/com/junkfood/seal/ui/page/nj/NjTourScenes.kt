@@ -9,6 +9,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -56,7 +57,7 @@ import kotlin.math.sin
  * 4.15.0 – Jede Seite der Tour bekommt ihre eigene Bewegungsidee (Wunsch des Nutzers: „راقية وجميلة لكن كلها متشابهة كفكرة“).
  * Alle Szenen 250×250 dp, eine Endlosschleife `t` (0…1); bei reduzierter Bewegung ein ruhiges Standbild.
  */
-enum class TourScene { Orbit, Paste, Morph, Share, Stack, Vinyl, Cut, Sky, Confetti, Gift, Grow }
+enum class TourScene { Orbit, Paste, Morph, Share, Stack, Vinyl, Cut, Sky, Confetti, Gift, Grow, Cinema }
 
 private val TAU = (2 * PI).toFloat()
 
@@ -82,6 +83,7 @@ fun TourSceneView(scene: TourScene, icon: ImageVector, tint: GlassTint, live: Bo
             TourScene.Confetti -> SceneConfetti(t, icon, tint, iconSize)
             TourScene.Gift -> SceneGift(t, icon, tint, iconSize)
             TourScene.Grow -> SceneGrow(t)
+            TourScene.Cinema -> SceneCinema(t)
             TourScene.Orbit -> GlassBadge(icon, tint, iconSize)
         }
     }
@@ -288,6 +290,55 @@ private fun SceneGrow(t: Float) {
                 .size(42.dp).clip(RoundedCornerShape(21.dp)).background(Color.Black.copy(alpha = .45f)),
             contentAlignment = Alignment.Center,
         ) { Text("▶", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Black) }
+    }
+}
+
+/**
+ * 4.26.0 „وضع السينما“: dunkle Leinwand, Licht in den Farben des Bildes wechselt (Sonnenuntergang → Meer),
+ * dann gleitet der Finger über die Zeitleiste und das Vorschaubild erscheint darüber.
+ */
+@Composable
+private fun SceneCinema(t: Float) {
+    val sea = seg(t, .25f, .45f) * (1f - seg(t, .85f, 1f))
+    val warm = listOf(Color(0xFFF7A35C), Color(0xFFE86A5C), Color(0xFF8E3A8A))
+    val cool = listOf(Color(0xFF3FB6E8), Color(0xFF2BB3A9), Color(0xFF3D5BD9))
+    val cols = warm.indices.map { androidx.compose.ui.graphics.lerp(warm[it], cool[it], sea) }
+    val scrub = seg(t, .5f, .62f) * (1f - seg(t, .9f, .97f))
+    val pos = .3f + .4f * seg(t, .55f, .85f)
+    Box(Modifier.size(230.dp, 200.dp).clip(RoundedCornerShape(26.dp)).background(Color(0xFF05070C)), contentAlignment = Alignment.TopCenter) {
+        Canvas(Modifier.fillMaxSize()) {
+            fun light(c: Color, x: Float, y: Float, r: Float) =
+                drawCircle(Brush.radialGradient(listOf(c.copy(alpha = .6f), Color.Transparent), Offset(x, y), r), r, Offset(x, y))
+            light(cols[1], size.width * .5f, size.height * .32f, size.width * .75f)
+            light(cols[0], 0f, size.height * .25f, size.width * .55f)
+            light(cols[2], size.width, size.height * .25f, size.width * .55f)
+        }
+        // Bild
+        Box(
+            Modifier.padding(top = 26.dp).size(180.dp, 101.dp).shadow(18.dp, RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp))
+                .background(Brush.linearGradient(cols)),
+        ) {
+            Canvas(Modifier.fillMaxSize()) {
+                drawCircle(Color(0xFFFFE6A3).copy(alpha = 1f - sea * .6f), size.height * .13f, Offset(size.width * .72f, size.height * .32f))
+                val path = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(0f, size.height); lineTo(size.width * .3f, size.height * .55f); lineTo(size.width * .5f, size.height * .75f)
+                    lineTo(size.width * .72f, size.height * .5f); lineTo(size.width, size.height); close()
+                }
+                drawPath(path, Color(0xFF14102A).copy(alpha = .75f))
+            }
+        }
+        // Zeitleiste + Vorschau
+        Canvas(Modifier.padding(top = 172.dp).size(180.dp, 6.dp)) {
+            drawRoundRect(Color.White.copy(alpha = .25f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(3.dp.toPx()))
+            drawRoundRect(GlassPalette.Gold, size = Size(size.width * pos, size.height), cornerRadius = androidx.compose.ui.geometry.CornerRadius(3.dp.toPx()))
+            drawCircle(Color.White, 6.dp.toPx() * (1f + .3f * scrub), Offset(size.width * pos, size.height / 2))
+        }
+        Box(
+            Modifier.offset(x = ((pos - .5f) * 180f).dp, y = 128.dp)
+                .graphicsLayer { alpha = scrub; scaleX = .7f + .3f * scrub; scaleY = .7f + .3f * scrub; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(.5f, 1f) }
+                .size(64.dp, 36.dp).clip(RoundedCornerShape(8.dp)).background(Brush.linearGradient(cols.reversed()))
+                .border(1.5.dp, GlassPalette.Gold, RoundedCornerShape(8.dp)),
+        )
     }
 }
 

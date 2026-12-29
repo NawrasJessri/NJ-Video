@@ -47,6 +47,8 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.input.pointer.pointerInput
+import kotlinx.coroutines.flow.collectLatest
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -235,6 +237,60 @@ fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
         return
     }
 
+    // 4.26.0 (Entwurf أ) Kinomodus: Seite immer dunkel, beim Abspielen Licht in den Farben des Bildes;
+    // nach 3 s ohne Berührung treten Titel und Bedienelemente zurück.
+    val grab = remember(path) { NjFrameGrab(context, path) }
+    DisposableEffect(grab) { onDispose { grab.release() } }
+    var cineColors by remember(path) { mutableStateOf<List<Color>?>(null) }
+    LaunchedEffect(playing, path) {
+        while (playing && !audio) {
+            NjCinema.colors(grab.frame(player.currentPosition, 72, 40))?.let { cineColors = it }
+            delay(2600)
+        }
+    }
+    val reducedMotion = rememberNjReducedMotion()
+    val cineGlow by androidx.compose.animation.core.animateFloatAsState(
+        if (playing && !audio) 1f else .35f, androidx.compose.animation.core.tween(if (reducedMotion) 0 else 1200), label = "cine",
+    )
+    var touches by remember { mutableIntStateOf(0) }
+    var idle by remember { mutableStateOf(false) }
+    LaunchedEffect(touches, playing) {
+        idle = false
+        if (playing && !audio) { delay(3000); idle = true }
+    }
+    val dimA by androidx.compose.animation.core.animateFloatAsState(if (idle) .28f else 1f, androidx.compose.animation.core.tween(if (idle) 900 else 220), label = "dim")
+    val hostView = androidx.compose.ui.platform.LocalView.current
+    DisposableEffect(Unit) {
+        val ctl = activity?.window?.let { androidx.core.view.WindowCompat.getInsetsController(it, hostView) }
+        val prev = ctl?.isAppearanceLightStatusBars
+        ctl?.isAppearanceLightStatusBars = false
+        onDispose { if (prev != null) ctl.isAppearanceLightStatusBars = prev }
+    }
+    // 4.26.0 (Entwurf ج): Vorschaubild beim Ziehen der Zeitleiste
+    var seekFrame by remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+    LaunchedEffect(grab) {
+        androidx.compose.runtime.snapshotFlow { dragging?.let { (it * duration / 1000f).toLong() } }
+            .collectLatest { sec ->
+                if (sec == null) { seekFrame = null; return@collectLatest }
+                delay(50)
+                grab.frame(sec * 1000, 256, 144)?.asImageBitmap()?.let { seekFrame = it }
+            }
+    }
+
+    CompositionLocalProvider(LocalGlassColors provides com.junkfood.seal.ui.glass.GlassPalette.Dark) {
+    val c = LocalGlassColors.current
+    Box(
+        Modifier.fillMaxSize().pointerInput(Unit) {
+            awaitPointerEventScope {
+                while (true) {
+                    awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                    touches++
+                }
+            }
+        }
+    ) {
+    NjCinemaBackdrop(cineColors, cineGlow)
+
     Column(
         Modifier.fillMaxSize()
             .statusBarsPadding()
@@ -243,7 +299,7 @@ fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.graphicsLayer { alpha = dimA }, verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
                 Icon(Icons.AutoMirrored.Outlined.ArrowBack, stringResource(R.string.back), tint = c.ink)
             }
@@ -268,7 +324,7 @@ fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
         val glowA by androidx.compose.animation.core.animateFloatAsState(if (tint != null) .5f else 0f, androidx.compose.animation.core.tween(700), label = "glow")
         Box(
             Modifier.fillMaxWidth()
-                .njAmbientGlow(tint, glowA)
+                .njAmbientGlow(cineColors?.get(1) ?: tint, glowA)
                 .aspectRatio(16f / 9f)
                 .njShared(njMediaKey(path), 26.dp)
                 .clip(RoundedCornerShape(26.dp))
@@ -322,6 +378,7 @@ fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
             }
         }
 
+        Column(Modifier.graphicsLayer { alpha = dimA }, verticalArrangement = Arrangement.spacedBy(14.dp)) {
         if (!audio)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 NjVideoChip(Icons.Outlined.Fullscreen, stringResource(R.string.nj_fullscreen), Modifier.weight(1f)) { full = true }
@@ -400,6 +457,21 @@ fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 // Zeitleiste – immer links→rechts, auch auf Arabisch
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        val frac = dragging
+                        if (frac != null && !audio && duration > 0) {
+                            val density = androidx.compose.ui.platform.LocalDensity.current
+                            val pw = with(density) { 132.dp.roundToPx() }
+                            val ph = with(density) { 116.dp.roundToPx() }
+                            val maxW = constraints.maxWidth
+                            val x = (frac * maxW - pw / 2f).toInt().coerceIn(0, (maxW - pw).coerceAtLeast(0))
+                            androidx.compose.ui.window.Popup(
+                                alignment = Alignment.TopStart,
+                                offset = androidx.compose.ui.unit.IntOffset(x, -ph + with(density) { 8.dp.roundToPx() }),
+                                properties = androidx.compose.ui.window.PopupProperties(focusable = false, clippingEnabled = false),
+                            ) { NjSeekPreview(seekFrame, formatTime((frac * duration).toLong())) }
+                        }
+                    }
                     Column {
                         Slider(
                             value = dragging ?: if (duration > 0) position.toFloat() / duration else 0f,
@@ -595,6 +667,9 @@ fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
                 }
             }
         }
+    }
+    }
+    }
     }
 }
 

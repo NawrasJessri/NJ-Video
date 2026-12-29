@@ -44,6 +44,7 @@ import androidx.compose.material.icons.outlined.LibraryMusic
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material.icons.outlined.Videocam
+import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -131,6 +132,9 @@ private val featurePages =
         // 4.25.0 „الحركة الحية“
         TourPage(TourKind.Feature, Icons.Outlined.AutoAwesome, GlassTint.Rose, R.string.nj_tour_lv_title, R.string.nj_tour_lv_body,
             listOf(R.string.nj_tour_lv_p1, R.string.nj_tour_lv_p2, R.string.nj_tour_lv_p3), listOf("🎬", "🎨", "✓"), TourScene.Grow),
+        // 4.26.0 „وضع السينما“
+        TourPage(TourKind.Feature, Icons.Outlined.Movie, GlassTint.Violet, R.string.nj_tour_ci_title, R.string.nj_tour_ci_body,
+            listOf(R.string.nj_tour_ci_p1, R.string.nj_tour_ci_p2, R.string.nj_tour_ci_p3), listOf("🎬", "🖼️", "🌅"), TourScene.Cinema),
         TourPage(TourKind.Feature, Icons.Outlined.WbSunny, GlassTint.Blue, R.string.nj_tour_sk_title, R.string.nj_tour_sk_body,
             listOf(R.string.nj_tour_sk_p1, R.string.nj_tour_sk_p2, R.string.nj_tour_sk_p3), listOf("🌤️", "☔", "8°"), TourScene.Sky),
         TourPage(TourKind.Finish, Icons.Outlined.Celebration, GlassTint.Gold, R.string.nj_tour_end_title, R.string.nj_tour_end_body,

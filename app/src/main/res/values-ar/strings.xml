@@ -1540,7 +1540,7 @@
     <string name="nj_qbar_status">للحالة</string>
     <string name="nj_qbar_set_title">أزرار التنزيل في الإشعارات</string>
     <string name="nj_qbar_set_desc">انسخ الرابط، اسحب الإشعارات واضغط فيديو أو صوت أو للحالة – دون فتح التطبيق</string>
-    <string name="nj_whats_new_body">• 🎬 الصورة تكبر بنعومة لتصبح المشغّل\n• 🪟 زجاج حقيقي خلف الشريط السفلي، ورجوع بحواف دائرية\n• 🌟 بداية جديدة: صورتي في حلقة ذهبية\n• 🎨 وهج بلون الفيديو، وأرقام تتدحرج بنعومة\n• ✓ «نزّلته من قبل» بتصميم جديد، وترتيب التنزيلات بالسحب</string>
+    <string name="nj_whats_new_body">• 🎬 وضع السينما: ألوان المشهد حول الفيديو\n• 🖼️ صورة اللقطة عند سحب شريط التقدّم\n• 🔅 الأزرار تخفت أثناء المشاهدة\n• 🌅 الخلفية تتلوّن مع وقت اليوم\n• ✍️ خط أرقى للعناوين</string>
     <string name="nj_tour_welcome_kicker">أهلاً بك في</string>
     <string name="nj_tour_welcome_body">نزّل أي فيديو بضغطة زر واحدة – ببساطة وسرعة ومجاناً.</string>
     <string name="nj_tour_by">فكرة وتطوير</string>
@@ -1966,4 +1966,9 @@
     <string name="nj_tour_lv_p1">وهج بلون الفيديو وزجاج حقيقي خلف الشريط</string>
     <string name="nj_tour_lv_p2">«نزّلته من قبل»: افتحه بضغطة زر ووفّر باقتك</string>
     <string name="nj_tour_lv_p3">اضغط مطوّلاً على تنزيل منتظر واسحبه لتغيير الترتيب</string>
+    <string name="nj_tour_ci_title">وضع السينما</string>
+    <string name="nj_tour_ci_body">المشغّل يصبح صالة عرض: ألوان المشهد تحيط بالفيديو وتتغيّر معه.</string>
+    <string name="nj_tour_ci_p1">صورة اللقطة فوق إصبعك عند سحب الشريط</string>
+    <string name="nj_tour_ci_p2">الأزرار تخفت أثناء المشاهدة وتعود عند لمس الشاشة</string>
+    <string name="nj_tour_ci_p3">خلفية التطبيق تتلوّن مع وقت اليوم</string>
 </resources>

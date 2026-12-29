@@ -139,6 +139,12 @@ fun rememberGlassColors(): GlassColors {
 @Composable
 fun GlassBackground(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
     val colors = rememberGlassColors()
+    // 4.26.0 (Entwurf د): Hintergrund atmet mit der Tageszeit – nur die Verlaufsfarben, Karten/Texte bleiben gleich
+    val hour = rememberNjHour()
+    val (t1, t2) = NjDayTone.at(hour, colors.isDark)
+    val k = if (colors.isDark) .42f else .5f
+    val bg1 by androidx.compose.animation.animateColorAsState(androidx.compose.ui.graphics.lerp(colors.bg1, t1, k), androidx.compose.animation.core.tween(2400), label = "bg1")
+    val bg2 by androidx.compose.animation.animateColorAsState(androidx.compose.ui.graphics.lerp(colors.bg2, t2, k * .8f), androidx.compose.animation.core.tween(2400), label = "bg2")
     CompositionLocalProvider(
         LocalGlassColors provides colors,
         LocalTextStyle provides LocalTextStyle.current.copy(lineHeight = TextUnit.Unspecified),
@@ -149,8 +155,8 @@ fun GlassBackground(modifier: Modifier = Modifier, content: @Composable BoxScope
                     .fillMaxSize()
                     .background(
                         Brush.linearGradient(
-                            0f to colors.bg1,
-                            0.55f to colors.bg2,
+                            0f to bg1,
+                            0.55f to bg2,
                             1f to colors.bg3,
                             start = Offset.Zero,
                             end = Offset(900f, 2200f),
@@ -831,4 +837,54 @@ fun NjSealSkin(content: @Composable () -> Unit) {
             content()
         }
     }
+}
+
+
+/**
+ * 4.26.0 (Entwurf د): Tagesfarben für den Hintergrund – Fajr golden, Tag klares Blau, Abend orange/violett,
+ * Nacht Marine. Weich interpoliert, damit der Wechsel nur als Stimmung wahrgenommen wird.
+ */
+object NjDayTone {
+    /** Für Tests: feste Stunde (0–24). */
+    @Volatile var fixedHour: Float? = null
+
+    private class Tone(val l1: Long, val l2: Long, val d1: Long, val d2: Long)
+
+    private val Night = Tone(0xFFCCD6F2, 0xFFD3CCEB, 0xFF0B1526, 0xFF101C3A)
+    private val Dawn = Tone(0xFFFFE6BC, 0xFFF8D2C2, 0xFF2A2236, 0xFF2E2440)
+    private val Day = Tone(0xFFD8EAFF, 0xFFD3F1EA, 0xFF0E2140, 0xFF12305A)
+    private val Dusk = Tone(0xFFFFD0A0, 0xFFDDC4F0, 0xFF2C1E34, 0xFF2A1F46)
+
+    private val anchors = listOf(
+        0f to Night, 4.5f to Night, 6.5f to Dawn, 9.5f to Day, 16f to Day, 18.5f to Dusk, 20.5f to Night, 24f to Night,
+    )
+
+    fun now(): Float =
+        fixedHour ?: java.util.Calendar.getInstance().let { it.get(java.util.Calendar.HOUR_OF_DAY) + it.get(java.util.Calendar.MINUTE) / 60f }
+
+    fun at(hour: Float, dark: Boolean): Pair<Color, Color> {
+        val h = ((hour % 24f) + 24f) % 24f
+        val i = anchors.indexOfLast { it.first <= h }.coerceIn(0, anchors.size - 2)
+        val (h0, a) = anchors[i]
+        val (h1, b) = anchors[i + 1]
+        val t = if (h1 > h0) ((h - h0) / (h1 - h0)).coerceIn(0f, 1f) else 0f
+        val e = t * t * (3 - 2 * t)
+        fun mix(x: Long, y: Long) = androidx.compose.ui.graphics.lerp(Color(x), Color(y), e)
+        return if (dark) mix(a.d1, b.d1) to mix(a.d2, b.d2) else mix(a.l1, b.l1) to mix(a.l2, b.l2)
+    }
+}
+
+/** Aktuelle Stunde; wird beim Zurückkehren in die App aufgefrischt (keine Dauer-Schleife). */
+@Composable
+fun rememberNjHour(): Float {
+    var hour by androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(NjDayTone.now()) }
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(owner) {
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, ev ->
+            if (ev == androidx.lifecycle.Lifecycle.Event.ON_RESUME) hour = NjDayTone.now()
+        }
+        owner.lifecycle.addObserver(obs)
+        onDispose { owner.lifecycle.removeObserver(obs) }
+    }
+    return hour
 }

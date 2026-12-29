@@ -1917,7 +1917,7 @@
         <item quantity="other">%d titres</item>
     </plurals>
     <string name="nj_note_mother_day">mayL</string>
-    <string name="nj_whats_new_body">• 🎬 La miniature devient le lecteur en douceur\n• 🪟 Vrai verre derrière la barre du bas, retour aux coins arrondis\n• 🌟 Nouveau démarrage : ma photo dans un anneau doré\n• 🎨 Lueur aux couleurs de la vidéo et chiffres qui défilent\n• ✓ Nouvelle fiche « Déjà téléchargé », glisse pour réordonner</string>
+    <string name="nj_whats_new_body">• 🎬 Mode cinéma : les couleurs de la scène illuminent la vidéo\n• 🖼️ Un aperçu en faisant glisser la barre\n• 🔅 Les commandes s’estompent pendant la lecture\n• 🌅 Le fond de l’app change doucement selon l’heure\n• ✍️ Une police plus élégante pour les titres</string>
     <string name="nj_ss_video">Vidéo</string>
     <string name="nj_ss_audio">Audio</string>
     <string name="nj_ss_status">Statut</string>
@@ -1952,4 +1952,9 @@
     <string name="nj_tour_lv_p1">Lueur aux couleurs de la vidéo et vrai verre derrière la barre</string>
     <string name="nj_tour_lv_p2">« Déjà téléchargé » : ouvre-le en un clic et économise tes données</string>
     <string name="nj_tour_lv_p3">Appui long sur un téléchargement en attente, puis glisse pour le déplacer</string>
+    <string name="nj_tour_ci_title">Mode cinéma</string>
+    <string name="nj_tour_ci_body">Le lecteur devient une salle de cinéma : les couleurs de la scène entourent la vidéo et évoluent avec elle.</string>
+    <string name="nj_tour_ci_p1">Un aperçu au-dessus du doigt sur la barre</string>
+    <string name="nj_tour_ci_p2">Les commandes s’estompent, reviennent au toucher</string>
+    <string name="nj_tour_ci_p3">Le fond suit l’heure de la journée</string>
 </resources>

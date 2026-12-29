@@ -1,3 +1,13 @@
+## NJ Video 4.26.0 – „وضع السينما“
+
+Vier Entwürfe (أ ج د هـ), Auswahl dem Entwickler überlassen:
+- **أ Kinomodus** (`NjCinema.kt`): Player-Seite immer dunkel (Statusleiste hell), beim Abspielen Licht in den Farben des laufenden Bildes (`NjFrameGrab` holt alle 2,6 s ein kleines Bild, `NjCinema.colors` → links/Mitte/rechts, weich überblendet). Nach 3 s ohne Berührung treten Titel und Bedienelemente zurück (Alpha .28), jede Berührung holt sie zurück.
+- **ج Vorschau auf der Zeitleiste**: beim Ziehen ein Bild der Stelle mit Goldrahmen und Zeit über dem Finger (`NjSeekPreview`, Popup, ohne Layout-Sprung).
+- **د Hintergrund atmet** (`NjDayTone`, `rememberNjHour` in `GlassBackground`): Fajr golden, Tag blau, Abend orange/violett, Nacht Marine; nur Verlaufsfarben, Karten/Texte unverändert; aktualisiert beim Zurückkehren in die App.
+- **هـ Überschriften in IBM Plex Sans Arabic** (SIL OFL, `assets/licenses`): `CairoFamily` nimmt für Bold/ExtraBold/Black Plex, Fließtext bleibt Cairo.
+
+Neue Tour-Folie „وضع السينما“ (`TourScene.Cinema`). Tests `Nj426CinemaShotTest`, Tour 0–10.
+
 ## NJ Video 4.25.0 – „الحركة الحية“
 
 Zehn genehmigte Ideen (Wunsch: kein Scrollen, edle moderne Bewegung):

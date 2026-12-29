@@ -1530,7 +1530,7 @@
     <string name="nj_qbar_status">Status</string>
     <string name="nj_qbar_set_title">Download buttons in notifications</string>
     <string name="nj_qbar_set_desc">Copy a link, pull down notifications and choose Video, Audio or Status – without opening the app</string>
-    <string name="nj_whats_new_body">• 🎬 The thumbnail grows smoothly into the player\n• 🪟 Real glass behind the bottom bar, rounded back swipe\n• 🌟 New start screen: my photo in a gold ring\n• 🎨 A glow in the video’s colour, plus rolling numbers\n• ✓ New “Already downloaded” sheet, drag to reorder downloads</string>
+    <string name="nj_whats_new_body">• 🎬 Cinema mode: the scene’s colours glow around the video\n• 🖼️ A preview frame when you drag the timeline\n• 🔅 Controls fade while you watch\n• 🌅 The app background changes gently with the time of day\n• ✍️ A more elegant font for headings</string>
     <string name="nj_tour_welcome_kicker">Welcome to</string>
     <string name="nj_tour_welcome_body">Download any video with one click – simple, fast and free.</string>
     <string name="nj_tour_by">Idea and development</string>
@@ -1956,4 +1956,9 @@
     <string name="nj_tour_lv_p1">A glow in the video’s colour and real glass behind the bar</string>
     <string name="nj_tour_lv_p2">“Already downloaded”: open it with one click and save data</string>
     <string name="nj_tour_lv_p3">Long-press a waiting download and drag it to reorder</string>
+    <string name="nj_tour_ci_title">Cinema mode</string>
+    <string name="nj_tour_ci_body">The player becomes a screening room: the scene’s colours surround the video and change with it.</string>
+    <string name="nj_tour_ci_p1">A preview frame above your finger on the timeline</string>
+    <string name="nj_tour_ci_p2">Controls fade while watching, back on touch</string>
+    <string name="nj_tour_ci_p3">The background follows the time of day</string>
 </resources>

@@ -21,7 +21,16 @@ private fun cairo(weight: Int) =
     )
 
 /** Cairo: gut lesbar für Arabisch (RTL) und Deutsch. */
-val CairoFamily = FontFamily(cairo(400), cairo(500), cairo(600), cairo(700), cairo(800))
+/**
+ * 4.26.0 (Entwurf هـ): Überschriften (Bold/ExtraBold) in IBM Plex Sans Arabic (SIL OFL, Lizenz unter
+ * assets/licenses), Fließtext bleibt Cairo. So erhalten alle fetten Titel den neuen Schnitt ohne Einzeländerungen.
+ */
+val CairoFamily = FontFamily(
+    cairo(400), cairo(500), cairo(600),
+    Font(R.font.plex_arabic_bold, FontWeight.Bold),
+    Font(R.font.plex_arabic_bold, FontWeight.ExtraBold),
+    Font(R.font.plex_arabic_bold, FontWeight.Black),
+)
 
 val Typography =
     Typography().run {
