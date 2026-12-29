@@ -102,7 +102,7 @@ fun NjRecentStrip() {
         Row(Modifier.padding(9.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             recent.forEach { info ->
                 Column(
-                    Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).clickable { NjBus.playerItem.value = info.videoPath to info.videoTitle },
+                    Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).clickable { NjBus.play(info.videoPath, info.videoTitle) },
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         NjGridThumb(info)
@@ -178,7 +178,7 @@ fun NjStudioPicker(onDismiss: () -> Unit) {
     val list = remember(all) { njRecent(all, 30) }
     var picked by remember { mutableStateOf<DownloadedVideoInfo?>(null) }
     picked?.let { info ->
-        NjToolsSheet(info, onDismiss = onDismiss, onPlay = { NjBus.playerItem.value = info.videoPath to info.videoTitle })
+        NjToolsSheet(info, onDismiss = onDismiss, onPlay = { NjBus.play(info.videoPath, info.videoTitle) })
         return
     }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = c.glassStrong, contentColor = c.ink) {

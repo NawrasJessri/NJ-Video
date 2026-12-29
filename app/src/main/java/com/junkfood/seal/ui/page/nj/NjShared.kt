@@ -40,6 +40,16 @@ object NjBus {
     /** Datei für den internen Player: Pfad und Titel. */
     val playerItem = MutableStateFlow<Pair<String, String>?>(null)
 
+    /** 4.25.0: jede Bitte, den Player zu öffnen (zählt hoch) – vorher setzten Startseite/Blatt/Benachrichtigung nur das Element. */
+    val playRequest = MutableStateFlow(0)
+    /** Zuletzt erledigte Bitte – nach Drehen/Neuaufbau nicht erneut öffnen. */
+    @Volatile var playHandled = 0
+
+    fun play(path: String, title: String) {
+        playerItem.value = path to title
+        playRequest.value++
+    }
+
     /** Musik-Benachrichtigung/Widget → Player für den aktuellen Titel öffnen (3.6.0) */
     val openMusic = MutableStateFlow(false)
 

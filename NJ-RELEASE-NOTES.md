@@ -14,6 +14,8 @@ Zehn genehmigte Ideen (Wunsch: kein Scrollen, edle moderne Bewegung):
 
 **Absturz behoben** (Gerätebericht 4.24.0, Android 17): `IndexOutOfBoundsException` in `Transition.calculateTotalDurationNanos` – `NjSnapshotWake` meldete Snapshot-Änderungen auf einem Hintergrund-Thread, während Animationen auf dem Haupt-Thread liefen. Jetzt nur noch auf dem Haupt-Thread (wie Composes GlobalSnapshotManager); Test `NjSnapshotWakeMainTest`.
 
+**Nachtrag (Wunsch 1+2):** Player öffnet sich jetzt auch von „Zuletzt geladen“ (Startseite), aus „نزّلته من قبل“ und aus Benachrichtigungen (`NjBus.play` + `playRequest`; vorher wurde nur das Element gesetzt, ohne Seitenwechsel) – mit gemeinsamem Bildübergang. Feine Haptik (`NjHaptic`): Tick beim Goldring, Bestätigung beim Haken; Bestätigung beim Aufspringen des Hakens im Blatt.
+
 Außerdem: Datum der Himmelskarte bei großer Schrift auf Arabisch ohne Wochentag (Monat fehlte an langen Tagen wie „الثلاثاء“); Prüftest der Ankündigung unabhängig vom Live-Status. Neue Tour-Folie „الحركة الحية“ (`TourScene.Grow`). Alles still bei „Animationen aus“.
 
 ## NJ Video 4.24.0 – „اللمسة الفاخرة“

@@ -67,6 +67,7 @@ fun NjDupSheet(info: DownloadedVideoInfo, onOpen: () -> Unit, onAgain: () -> Uni
 fun NjDupContent(info: DownloadedVideoInfo, onOpen: () -> Unit, onAgain: () -> Unit) {
     val c = LocalGlassColors.current
     val reduced = rememberNjReducedMotion()
+    val view = androidx.compose.ui.platform.LocalView.current
     val meta by produceState<Pair<Long, Long>?>(null, info.videoPath) {
         value = withContext(Dispatchers.IO) {
             runCatching { File(info.videoPath).let { if (it.exists()) it.lastModified() to it.length() else null } }.getOrNull()
@@ -77,6 +78,8 @@ fun NjDupContent(info: DownloadedVideoInfo, onOpen: () -> Unit, onAgain: () -> U
     LaunchedEffect(Unit) {
         launch { rise.animateTo(1f, tween(380)) }
         kotlinx.coroutines.delay(160)
+        // 4.25.0: weiche Bestätigung, wenn der goldene Haken aufspringt
+        NjHaptic.confirm(view)
         pop.animateTo(1f, spring(dampingRatio = .45f, stiffness = 420f))
     }
     Column(

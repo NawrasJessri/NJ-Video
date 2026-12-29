@@ -79,6 +79,7 @@ fun NjDownloadCapsule(
     var done by remember { mutableStateOf<Pair<String, String>?>(null) }
     var hadActive by remember { mutableStateOf(false) }
     var burst by remember { mutableStateOf(false) }
+    val view = androidx.compose.ui.platform.LocalView.current
     // Übergang „lädt“ → „fertig“: letzte fertige Datei merken, Vibration, nach 6 s ausblenden
     LaunchedEffect(active.isEmpty()) {
         if (active.isNotEmpty()) {
@@ -92,9 +93,12 @@ fun NjDownloadCapsule(
             if (path != null) {
                 done = path to last.value.viewState.title
                 burst = true
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                // 4.25.0: feine Haptik im Takt der Animation – Tick beim Ring, Bestätigung beim Haken
+                NjHaptic.tick(view)
+                delay(420)
+                NjHaptic.confirm(view)
                 // 4.24.0 (Entwurf 2): erst goldener Haken, dann „Abspielen“
-                delay(1100)
+                delay(680)
                 burst = false
                 delay(6000)
                 done = null

@@ -269,3 +269,20 @@ fun NjEmptyState(
 private fun Modifier.androidxPadding() = this.then(Modifier.padding(horizontal = 20.dp, vertical = 16.dp))
 private fun Modifier.androidxPaddingTop() = this.then(Modifier.padding(top = 4.dp))
 private fun Modifier.androidxSize(d: androidx.compose.ui.unit.Dp) = this.then(Modifier.size(d))
+
+/**
+ * 4.25.0: feine Haptik – kurzer „Tick“ und weiche „Bestätigung“ (Android 11+), sonst sanfter Klick.
+ * Respektiert die Systemeinstellung „Vibration bei Berührung“.
+ */
+object NjHaptic {
+    fun tick(view: android.view.View) {
+        view.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+    }
+
+    fun confirm(view: android.view.View) {
+        view.performHapticFeedback(
+            if (android.os.Build.VERSION.SDK_INT >= 30) android.view.HapticFeedbackConstants.CONFIRM
+            else android.view.HapticFeedbackConstants.VIRTUAL_KEY
+        )
+    }
+}

@@ -916,7 +916,7 @@ fun NjHomePage(
             onOpen = {
                 dupAsk = null
                 text = ""
-                NjBus.playerItem.value = info.videoPath to info.videoTitle
+                NjBus.play(info.videoPath, info.videoTitle)
             },
             onAgain = { dupAsk = null; go() },
             onDismiss = { dupAsk = null },

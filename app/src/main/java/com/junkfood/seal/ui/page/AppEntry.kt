@@ -231,6 +231,15 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
     }
     // 3.6.0 Musik: Verbindung zum Dienst (zeigt den Mini-Player beim Weiterhören)
     LaunchedEffect(Unit) { com.junkfood.seal.ui.page.nj.NjMusic.with(context) }
+    // 4.25.0: Player auch von Startseite, Blatt „نزّلته من قبل“ und Benachrichtigung öffnen
+    val playRequest by NjBus.playRequest.collectAsStateWithLifecycle()
+    LaunchedEffect(playRequest) {
+        if (playRequest > NjBus.playHandled) {
+            NjBus.playHandled = playRequest
+            if (navController.currentDestination?.route != Route.NJ_PLAYER)
+                navController.navigate(Route.NJ_PLAYER) { launchSingleTop = true }
+        }
+    }
     val openMusic by NjBus.openMusic.collectAsStateWithLifecycle()
     LaunchedEffect(openMusic) {
         if (openMusic) {
