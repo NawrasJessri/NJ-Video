@@ -12,6 +12,8 @@ Zehn genehmigte Ideen (Wunsch: kein Scrollen, edle moderne Bewegung):
 10. **„نزّلته من قبل“** als Blatt (`NjDupSheet`): Vorschaubild mit Haken, Datum und Größe, „▶ افتحه“ / „نزّل مرة أخرى“.
 13. **Warteschlange ordnen** (`NjQueueOrder`, `NjReorderColumn`): lange drücken, ziehen, Haptik und Goldrand; der Downloader startet in dieser Reihenfolge.
 
+**Absturz behoben** (Gerätebericht 4.24.0, Android 17): `IndexOutOfBoundsException` in `Transition.calculateTotalDurationNanos` – `NjSnapshotWake` meldete Snapshot-Änderungen auf einem Hintergrund-Thread, während Animationen auf dem Haupt-Thread liefen. Jetzt nur noch auf dem Haupt-Thread (wie Composes GlobalSnapshotManager); Test `NjSnapshotWakeMainTest`.
+
 Außerdem: Datum der Himmelskarte bei großer Schrift auf Arabisch ohne Wochentag (Monat fehlte an langen Tagen wie „الثلاثاء“); Prüftest der Ankündigung unabhängig vom Live-Status. Neue Tour-Folie „الحركة الحية“ (`TourScene.Grow`). Alles still bei „Animationen aus“.
 
 ## NJ Video 4.24.0 – „اللمسة الفاخرة“

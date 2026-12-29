@@ -554,16 +554,27 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
 object NjSnapshotWake {
     private val started = java.util.concurrent.atomic.AtomicBoolean(false)
     private val pending = java.util.concurrent.atomic.AtomicBoolean(false)
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    // 4.25.0: Absturz-Fix (IndexOutOfBounds in Transition.calculateTotalDurationNanos): die Meldung lief auf einem
+    // Hintergrund-Thread und kreuzte sich mit laufenden Animationen auf dem Haupt-Thread. Wie Composes eigener
+    // GlobalSnapshotManager jetzt nur noch auf dem Haupt-Thread – der existiert auch ohne offene Oberfläche.
+    private val main: ((Runnable) -> Unit) by lazy {
+        val looper = runCatching { android.os.Looper.getMainLooper() }.getOrNull()
+        if (looper != null) android.os.Handler(looper).let { h -> { r: Runnable -> h.post(r); Unit } }
+        else { r: Runnable -> CoroutineScope(Dispatchers.Default).launch { r.run() }; Unit } // nur reine JVM-Tests
+    }
 
     fun start() {
         if (!started.compareAndSet(false, true)) return
         androidx.compose.runtime.snapshots.Snapshot.registerGlobalWriteObserver {
             if (pending.compareAndSet(false, true)) {
-                scope.launch {
+                main(Runnable {
                     pending.set(false)
-                    androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
-                }
+                    try {
+                        androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
+                    } catch (e: IndexOutOfBoundsException) {
+                        Log.w(TAG, "snapshot notify", e)
+                    }
+                })
             }
         }
     }
