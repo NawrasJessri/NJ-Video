@@ -182,6 +182,7 @@ fun NjGridThumb(info: DownloadedVideoInfo, modifier: Modifier = Modifier) {
         modifier
             .fillMaxWidth()
             .aspectRatio(16f / 10f)
+            .njShared(njMediaKey(info.videoPath))
             .clip(shape)
             .background(
                 Brush.linearGradient(

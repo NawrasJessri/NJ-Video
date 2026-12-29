@@ -1,3 +1,19 @@
+## NJ Video 4.25.0 – „الحركة الحية“
+
+Zehn genehmigte Ideen (Wunsch: kein Scrollen, edle moderne Bewegung):
+1. **Gemeinsamer Übergang**: `SharedTransitionLayout` um den NavHost; Vorschaubild in „ملفاتي“ (`NjGridThumb`) und Player-Bild teilen `njMediaKey(path)` – das Bild wächst zum Player und kehrt zurück; Vorschaubild blendet ins Video über.
+2. **Echtes Glas**: Haze 1.5.4 (`hazeSource` am Inhalt, `njBarGlass` an `GlassBottomBar`), ab Android 12; sonst wie bisher.
+3. **Zurück-Wischen**: `NjPageFrame` gibt jeder Seite beim Wechsel runde Ecken, eine feine Goldkante und eigene Fläche (wirkt mit Predictive Back ab Android 14).
+4. **Startbild**: Foto im sich schließenden Goldring → „NJ Video“ mit Lichtstreif → „فكرة وتطوير · نورس جسري“ (unter 1 s).
+5. **Farbe aus dem Vorschaubild** (`NjTint`, ohne Bibliothek): Schein hinter dem Player, Farbhauch auf `VideoCardV2`.
+6. **Rollende Ziffern** (`NjRollingText`) in der Download-Kapsel; Ziffern immer LTR.
+7. **Neigung**: Glanz, Sterne und Wetterbild der Himmelskarte wandern leicht beim Kippen (Rotationssensor); Höhe unverändert.
+8. **Leere Zustände** (`NjEmptyState`): schwebendes Symbol, kreisende Goldfunken, warmer Satz, „الذهاب إلى الرئيسية“ (Dateien, Favoriten, Papierkorb).
+10. **„نزّلته من قبل“** als Blatt (`NjDupSheet`): Vorschaubild mit Haken, Datum und Größe, „▶ افتحه“ / „نزّل مرة أخرى“.
+13. **Warteschlange ordnen** (`NjQueueOrder`, `NjReorderColumn`): lange drücken, ziehen, Haptik und Goldrand; der Downloader startet in dieser Reihenfolge.
+
+Außerdem: Datum der Himmelskarte bei großer Schrift auf Arabisch ohne Wochentag (Monat fehlte an langen Tagen wie „الثلاثاء“); Prüftest der Ankündigung unabhängig vom Live-Status. Neue Tour-Folie „الحركة الحية“ (`TourScene.Grow`). Alles still bei „Animationen aus“.
+
 ## NJ Video 4.24.0 – „اللمسة الفاخرة“
 
 Fünf Entwürfe vom Nutzer genehmigt (keine Änderung an Anordnung oder Menüs):

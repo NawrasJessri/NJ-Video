@@ -1530,7 +1530,7 @@
     <string name="nj_qbar_status">Status</string>
     <string name="nj_qbar_set_title">Download buttons in notifications</string>
     <string name="nj_qbar_set_desc">Copy a link, pull down notifications and choose Video, Audio or Status – without opening the app</string>
-    <string name="nj_whats_new_body">• ✨ Luxury touch: buttons press in, bounce back gently and glow gold where your finger lands\n• ✅ Download finished: a gold ring draws itself, the check mark shines, then “Play” is ready\n• ⏳ Elegant loading: a soft shimmer in the shape of the video instead of a spinning circle\n• 🧭 The gold pill now glides between the tabs of the bottom bar\n• 🪟 Finer glass: subtle grain, a light edge on every card and deeper shadows</string>
+    <string name="nj_whats_new_body">• 🎬 The thumbnail grows smoothly into the player\n• 🪟 Real glass behind the bottom bar, rounded back swipe\n• 🌟 New start screen: my photo in a gold ring\n• 🎨 A glow in the video’s colour, plus rolling numbers\n• ✓ New “Already downloaded” sheet, drag to reorder downloads</string>
     <string name="nj_tour_welcome_kicker">Welcome to</string>
     <string name="nj_tour_welcome_body">Download any video with one click – simple, fast and free.</string>
     <string name="nj_tour_by">Idea and development</string>
@@ -1946,4 +1946,14 @@
     <string name="nj_ann_test_off">Test mode off.</string>
     <string name="nj_ann_test_badge">Test</string>
     <string name="nj_lux_saved">Saved to your files</string>
+    <string name="nj_empty_files_title">Your library is waiting for its first video</string>
+    <string name="nj_empty_go_home">Go to home</string>
+    <string name="nj_dup_in_files">Already in your files ✓</string>
+    <string name="nj_dup_save_data">Open it now and save data, or download it again with one click.</string>
+    <string name="nj_queue_reorder_hint">Waiting – long-press and drag to change the order</string>
+    <string name="nj_tour_lv_title">Living motion</string>
+    <string name="nj_tour_lv_body">Everything flows: the thumbnail grows into the player and slides back.</string>
+    <string name="nj_tour_lv_p1">A glow in the video’s colour and real glass behind the bar</string>
+    <string name="nj_tour_lv_p2">“Already downloaded”: open it with one click and save data</string>
+    <string name="nj_tour_lv_p3">Long-press a waiting download and drag it to reorder</string>
 </resources>

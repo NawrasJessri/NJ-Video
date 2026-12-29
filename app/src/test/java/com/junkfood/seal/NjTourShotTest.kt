@@ -66,9 +66,9 @@ class NjTourShotTest {
             }
             save("${prefix}_$name")
         }
-        for (p in 0..8) shot(p, true, 1f, false, "p${p}_dark")
-        for (p in 0..8) shot(p, false, 1f, false, "p${p}_light")
-        for (p in listOf(0, 1, 3, 8)) shot(p, true, 1.3f, false, "p${p}_big")
+        for (p in 0..9) shot(p, true, 1f, false, "p${p}_dark")
+        for (p in 0..9) shot(p, false, 1f, false, "p${p}_light")
+        for (p in listOf(0, 1, 3, 7, 9)) shot(p, true, 1.3f, false, "p${p}_big")
         shot(0, true, 1f, true, "update_dark")
         shot(0, false, 1.3f, true, "update_big_light")
         NjOnboarding.forcedPage = null

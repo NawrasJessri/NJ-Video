@@ -1540,7 +1540,7 @@
     <string name="nj_qbar_status">للحالة</string>
     <string name="nj_qbar_set_title">أزرار التنزيل في الإشعارات</string>
     <string name="nj_qbar_set_desc">انسخ الرابط، اسحب الإشعارات واضغط فيديو أو صوت أو للحالة – دون فتح التطبيق</string>
-    <string name="nj_whats_new_body">• ✨ لمسة فاخرة: الأزرار تنضغط وترتد بنعومة مع وهج ذهبي من مكان إصبعك\n• ✅ لحظة اكتمال التنزيل: دائرة ذهبية تُرسم وعلامة ✓ تلمع، ثم يجهز زر «تشغيل»\n• ⏳ تحميل أنيق: بريق ناعم بشكل الفيديو بدل الدائرة الدوّارة\n• 🧭 الحبّة الذهبية تنزلق الآن بين أزرار الشريط السفلي\n• 🪟 زجاج أرقى: ملمس ناعم، وخط ضوء أعلى كل بطاقة، وظلال أعمق</string>
+    <string name="nj_whats_new_body">• 🎬 الصورة تكبر بنعومة لتصبح المشغّل\n• 🪟 زجاج حقيقي خلف الشريط السفلي، ورجوع بحواف دائرية\n• 🌟 بداية جديدة: صورتي في حلقة ذهبية\n• 🎨 وهج بلون الفيديو، وأرقام تتدحرج بنعومة\n• ✓ «نزّلته من قبل» بتصميم جديد، وترتيب التنزيلات بالسحب</string>
     <string name="nj_tour_welcome_kicker">أهلاً بك في</string>
     <string name="nj_tour_welcome_body">نزّل أي فيديو بضغطة زر واحدة – ببساطة وسرعة ومجاناً.</string>
     <string name="nj_tour_by">فكرة وتطوير</string>
@@ -1956,4 +1956,14 @@
     <string name="nj_ann_test_off">تم إيقاف وضع التجربة.</string>
     <string name="nj_ann_test_badge">تجربة</string>
     <string name="nj_lux_saved">تم الحفظ في ملفاتي</string>
+    <string name="nj_empty_files_title">مكتبتك تنتظر أول فيديو</string>
+    <string name="nj_empty_go_home">الذهاب إلى الرئيسية</string>
+    <string name="nj_dup_in_files">موجود في ملفاتي ✓</string>
+    <string name="nj_dup_save_data">افتحه الآن ووفّر باقتك، أو نزّله من جديد بضغطة زر.</string>
+    <string name="nj_queue_reorder_hint">في الانتظار – اضغط مطوّلاً واسحب لتغيير الترتيب</string>
+    <string name="nj_tour_lv_title">الحركة الحية</string>
+    <string name="nj_tour_lv_body">كل شيء ينساب بنعومة: الصورة تكبر لتصبح المشغّل وتعود لمكانها.</string>
+    <string name="nj_tour_lv_p1">وهج بلون الفيديو وزجاج حقيقي خلف الشريط</string>
+    <string name="nj_tour_lv_p2">«نزّلته من قبل»: افتحه بضغطة زر ووفّر باقتك</string>
+    <string name="nj_tour_lv_p3">اضغط مطوّلاً على تنزيل منتظر واسحبه لتغيير الترتيب</string>
 </resources>

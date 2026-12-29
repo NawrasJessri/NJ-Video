@@ -47,7 +47,7 @@ android {
         applicationId = "com.nawrasjessri.njvideo"
         minSdk = 24
         targetSdk = 36
-        versionCode = 424_000_400
+        versionCode = 425_000_400
         check(versionCode == currentVersionCode)
 
         versionName = baseVersionName
@@ -174,6 +174,7 @@ dependencies {
     implementation(libs.bundles.accompanist)
 
     implementation(libs.coil.kt.compose)
+    implementation(libs.haze) // 4.25.0: echter Glas-Weichzeichner hinter der unteren Leiste (Android 12+)
 
     implementation(libs.kotlinx.serialization.json)
 

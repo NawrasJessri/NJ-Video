@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -93,7 +94,7 @@ fun NjTrashPage(onBack: () -> Unit) {
             Text(stringResource(R.string.nj_trash_desc, NjTrash.DAYS), color = c.inkSoft, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 6.dp))
         }
         if (items.isEmpty())
-            item { Text(stringResource(R.string.nj_trash_empty), color = c.inkSoft, fontSize = 15.sp, modifier = Modifier.padding(24.dp)) }
+            item { NjEmptyState(Icons.Outlined.DeleteOutline, com.junkfood.seal.ui.glass.GlassTint.Teal, stringResource(R.string.nj_trash_empty), null) }
         items(items, key = { it.file.absolutePath }) { it0 ->
             GlassCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

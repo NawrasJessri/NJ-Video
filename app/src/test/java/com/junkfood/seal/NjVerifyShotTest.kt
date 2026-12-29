@@ -83,7 +83,9 @@ class NjVerifyShotTest {
             // 4.23.0: „إعلان من نورس“ (Bild ist im Test nicht ladbar → ohne Bild)
             Page("announce", null, false, false) {
                 val a = com.junkfood.seal.ui.page.nj.NjAnnounce.parse(
-                    java.io.File(System.getProperty("user.dir"), "../ann.json").readText(),
+                    // Ankündigung kann live „off“ sein – die Gestaltung wird trotzdem geprüft
+                    java.io.File(System.getProperty("user.dir"), "../ann.json").readText()
+                        .replace(Regex("\"status\"\\s*:\\s*\"off\""), "\"status\": \"all\""),
                     if (ar) "ar" else "de", "2026-12-26", "", true,
                 )!!.copy(image = "")
                 Box(Modifier.fillMaxSize().background(Color(0xFF2A3446)), contentAlignment = androidx.compose.ui.Alignment.BottomCenter) {

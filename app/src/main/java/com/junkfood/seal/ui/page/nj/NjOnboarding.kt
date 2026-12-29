@@ -128,6 +128,9 @@ private val featurePages =
             listOf(R.string.nj_tour_mu_p1, R.string.nj_tour_mu_p2, R.string.nj_tour_mu_p3), listOf("🎵", "🎤", "🚗"), TourScene.Vinyl),
         TourPage(TourKind.Feature, Icons.Outlined.AutoFixHigh, GlassTint.Rose, R.string.nj_tour_to_title, R.string.nj_tour_to_body,
             listOf(R.string.nj_tour_to_p1, R.string.nj_tour_to_p2, R.string.nj_tour_to_p3), listOf("✂️", "🔒", "GIF"), TourScene.Cut),
+        // 4.25.0 „الحركة الحية“
+        TourPage(TourKind.Feature, Icons.Outlined.AutoAwesome, GlassTint.Rose, R.string.nj_tour_lv_title, R.string.nj_tour_lv_body,
+            listOf(R.string.nj_tour_lv_p1, R.string.nj_tour_lv_p2, R.string.nj_tour_lv_p3), listOf("🎬", "🎨", "✓"), TourScene.Grow),
         TourPage(TourKind.Feature, Icons.Outlined.WbSunny, GlassTint.Blue, R.string.nj_tour_sk_title, R.string.nj_tour_sk_body,
             listOf(R.string.nj_tour_sk_p1, R.string.nj_tour_sk_p2, R.string.nj_tour_sk_p3), listOf("🌤️", "☔", "8°"), TourScene.Sky),
         TourPage(TourKind.Finish, Icons.Outlined.Celebration, GlassTint.Gold, R.string.nj_tour_end_title, R.string.nj_tour_end_body,

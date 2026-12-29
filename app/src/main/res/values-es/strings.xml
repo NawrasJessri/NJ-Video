@@ -1917,7 +1917,7 @@
         <item quantity="other">%d pistas</item>
     </plurals>
     <string name="nj_note_mother_day">may1</string>
-    <string name="nj_whats_new_body">• ✨ Toque de lujo: los botones se hunden, rebotan con suavidad y brillan en dorado bajo tu dedo\n• ✅ Descarga terminada: un anillo dorado se dibuja, la marca brilla y luego «Reproducir» está listo\n• ⏳ Carga elegante: un brillo suave con la forma del vídeo en lugar de un círculo girando\n• 🧭 La píldora dorada ahora se desliza entre las pestañas de la barra inferior\n• 🪟 Cristal más fino: grano sutil, un borde de luz en cada tarjeta y sombras más profundas</string>
+    <string name="nj_whats_new_body">• 🎬 La miniatura se convierte suavemente en el reproductor\n• 🪟 Cristal real tras la barra inferior, retroceso con esquinas redondeadas\n• 🌟 Nuevo inicio: mi foto en un anillo dorado\n• 🎨 Resplandor del color del vídeo y números que ruedan\n• ✓ Nueva hoja «Ya descargado», arrastra para ordenar descargas</string>
     <string name="nj_ss_video">Vídeo</string>
     <string name="nj_ss_audio">Audio</string>
     <string name="nj_ss_status">Estado</string>
@@ -1942,4 +1942,14 @@
     <string name="nj_ann_test_off">Modo de prueba desactivado.</string>
     <string name="nj_ann_test_badge">Prueba</string>
     <string name="nj_lux_saved">Guardado en tus archivos</string>
+    <string name="nj_empty_files_title">Tu biblioteca espera su primer vídeo</string>
+    <string name="nj_empty_go_home">Ir al inicio</string>
+    <string name="nj_dup_in_files">Ya está en tus archivos ✓</string>
+    <string name="nj_dup_save_data">Ábrelo ahora y ahorra datos, o descárgalo de nuevo con un clic.</string>
+    <string name="nj_queue_reorder_hint">En espera – mantén pulsado y arrastra para cambiar el orden</string>
+    <string name="nj_tour_lv_title">Movimiento vivo</string>
+    <string name="nj_tour_lv_body">Todo fluye: la miniatura se convierte en el reproductor y vuelve a su sitio.</string>
+    <string name="nj_tour_lv_p1">Resplandor del color del vídeo y cristal real tras la barra</string>
+    <string name="nj_tour_lv_p2">«Ya descargado»: ábrelo con un clic y ahorra datos</string>
+    <string name="nj_tour_lv_p3">Mantén pulsada una descarga en espera y arrástrala para ordenarla</string>
 </resources>

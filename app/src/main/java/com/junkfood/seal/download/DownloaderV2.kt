@@ -284,11 +284,16 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
     private fun doYourWork() {
         if (taskStateMap.countRunning() >= MAX_CONCURRENCY) return
 
+        // 4.25.0: vom Nutzer verschobene Reihenfolge zuerst, sonst wie bisher (Downloads vor Infoabruf)
         taskStateMap.entries
-            .sortedBy { (_, state) -> state.downloadState }
-            .firstOrNull { (_, state) ->
-                state.downloadState == ReadyWithInfo || state.downloadState == Idle
-            }
+            .filter { (_, state) -> state.downloadState == ReadyWithInfo || state.downloadState == Idle }
+            .sortedWith(
+                compareBy<Map.Entry<Task, Task.State>>(
+                    { com.junkfood.seal.ui.page.nj.NjQueueOrder.rank(it.key.id) },
+                    { it.value.downloadState },
+                )
+            )
+            .firstOrNull()
             ?.let { (task, state) ->
                 when (state.downloadState) {
                     Idle -> task.prepare()

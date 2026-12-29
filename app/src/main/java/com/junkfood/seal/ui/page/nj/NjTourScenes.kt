@@ -56,7 +56,7 @@ import kotlin.math.sin
  * 4.15.0 – Jede Seite der Tour bekommt ihre eigene Bewegungsidee (Wunsch des Nutzers: „راقية وجميلة لكن كلها متشابهة كفكرة“).
  * Alle Szenen 250×250 dp, eine Endlosschleife `t` (0…1); bei reduzierter Bewegung ein ruhiges Standbild.
  */
-enum class TourScene { Orbit, Paste, Morph, Share, Stack, Vinyl, Cut, Sky, Confetti, Gift }
+enum class TourScene { Orbit, Paste, Morph, Share, Stack, Vinyl, Cut, Sky, Confetti, Gift, Grow }
 
 private val TAU = (2 * PI).toFloat()
 
@@ -81,6 +81,7 @@ fun TourSceneView(scene: TourScene, icon: ImageVector, tint: GlassTint, live: Bo
             TourScene.Sky -> SceneSky(t)
             TourScene.Confetti -> SceneConfetti(t, icon, tint, iconSize)
             TourScene.Gift -> SceneGift(t, icon, tint, iconSize)
+            TourScene.Grow -> SceneGrow(t)
             TourScene.Orbit -> GlassBadge(icon, tint, iconSize)
         }
     }
@@ -245,6 +246,48 @@ private fun SceneStack(t: Float, tint: GlassTint, chips: List<String>) {
     // Speichern-Haken springt aus der mittleren Karte
     Box(Modifier.offset(x = 46.dp, y = (-62).dp).graphicsLayer { alpha = save; scaleX = .5f + .5f * save; scaleY = .5f + .5f * save }) {
         GlassBadge(Icons.Outlined.Download, GlassTint.Gold, 44.dp)
+    }
+}
+
+/**
+ * 4.25.0 „الحركة الحية“: kleines Vorschaubild wächst mit Farbschein zum Player (▶), Fortschritt rollt,
+ * dann gleitet es zurück an seinen Platz.
+ */
+@Composable
+private fun SceneGrow(t: Float) {
+    val grow = seg(t, .12f, .42f) * (1f - seg(t, .78f, .95f))
+    val play = seg(t, .42f, .55f) * (1f - seg(t, .72f, .8f))
+    val glowC = Color(0xFFE86A5C)
+    val w = 70f + 150f * grow
+    val h = w * 9f / 16f
+    // Farbschein in der Leitfarbe des Bilds
+    Box(
+        Modifier.size((w + 60).dp, (h + 50).dp).graphicsLayer { alpha = .25f + .55f * grow }
+            .background(Brush.radialGradient(listOf(glowC.copy(alpha = .55f), Color.Transparent)))
+    )
+    Box(
+        Modifier.offset(x = (-50f * (1f - grow)).dp, y = (30f * (1f - grow)).dp).size(w.dp, h.dp)
+            .shadow((6 + 12 * grow).dp, RoundedCornerShape((10 + 8 * grow).dp)).clip(RoundedCornerShape((10 + 8 * grow).dp))
+            .background(Brush.linearGradient(listOf(Color(0xFFF7A35C), glowC, Color(0xFF6A2C70)))),
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.size(w.dp, h.dp)) {
+            // Berge + Sonne als „Vorschaubild“
+            drawCircle(Color(0xFFFFE6A3), size.height * .12f, Offset(size.width * .74f, size.height * .3f))
+            val path = androidx.compose.ui.graphics.Path().apply {
+                moveTo(0f, size.height); lineTo(size.width * .35f, size.height * .45f); lineTo(size.width * .55f, size.height * .7f)
+                lineTo(size.width * .75f, size.height * .5f); lineTo(size.width, size.height); close()
+            }
+            drawPath(path, Color(0xFF2B1B3D).copy(alpha = .8f))
+            // Fortschritt unten
+            drawRect(Color.White.copy(alpha = .3f * grow), Offset(0f, size.height - 4.dp.toPx()), Size(size.width, 4.dp.toPx()))
+            drawRect(Color(0xFFF2C66D).copy(alpha = grow), Offset(0f, size.height - 4.dp.toPx()), Size(size.width * seg(t, .45f, .75f), 4.dp.toPx()))
+        }
+        Box(
+            Modifier.graphicsLayer { alpha = play; scaleX = .6f + .4f * play; scaleY = .6f + .4f * play }
+                .size(42.dp).clip(RoundedCornerShape(21.dp)).background(Color.Black.copy(alpha = .45f)),
+            contentAlignment = Alignment.Center,
+        ) { Text("▶", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Black) }
     }
 }
 

@@ -1917,7 +1917,7 @@
         <item quantity="other">%d titres</item>
     </plurals>
     <string name="nj_note_mother_day">mayL</string>
-    <string name="nj_whats_new_body">• ✨ Touche de luxe : les boutons s’enfoncent, rebondissent en douceur et brillent d’or sous ton doigt\n• ✅ Téléchargement terminé : un anneau doré se dessine, la coche brille, puis « Lire » est prêt\n• ⏳ Chargement élégant : un doux scintillement à la forme de la vidéo au lieu d’un cercle qui tourne\n• 🧭 La pastille dorée glisse désormais entre les onglets de la barre du bas\n• 🪟 Verre plus raffiné : grain subtil, liseré lumineux sur chaque carte et ombres plus profondes</string>
+    <string name="nj_whats_new_body">• 🎬 La miniature devient le lecteur en douceur\n• 🪟 Vrai verre derrière la barre du bas, retour aux coins arrondis\n• 🌟 Nouveau démarrage : ma photo dans un anneau doré\n• 🎨 Lueur aux couleurs de la vidéo et chiffres qui défilent\n• ✓ Nouvelle fiche « Déjà téléchargé », glisse pour réordonner</string>
     <string name="nj_ss_video">Vidéo</string>
     <string name="nj_ss_audio">Audio</string>
     <string name="nj_ss_status">Statut</string>
@@ -1942,4 +1942,14 @@
     <string name="nj_ann_test_off">Mode test désactivé.</string>
     <string name="nj_ann_test_badge">Test</string>
     <string name="nj_lux_saved">Enregistré dans tes fichiers</string>
+    <string name="nj_empty_files_title">Ta bibliothèque attend sa première vidéo</string>
+    <string name="nj_empty_go_home">Aller à l’accueil</string>
+    <string name="nj_dup_in_files">Déjà dans tes fichiers ✓</string>
+    <string name="nj_dup_save_data">Ouvre-le maintenant et économise tes données, ou télécharge-le à nouveau en un clic.</string>
+    <string name="nj_queue_reorder_hint">En attente – appui long puis glisse pour changer l’ordre</string>
+    <string name="nj_tour_lv_title">Mouvement vivant</string>
+    <string name="nj_tour_lv_body">Tout s’enchaîne : la miniature devient le lecteur puis reprend sa place.</string>
+    <string name="nj_tour_lv_p1">Lueur aux couleurs de la vidéo et vrai verre derrière la barre</string>
+    <string name="nj_tour_lv_p2">« Déjà téléchargé » : ouvre-le en un clic et économise tes données</string>
+    <string name="nj_tour_lv_p3">Appui long sur un téléchargement en attente, puis glisse pour le déplacer</string>
 </resources>

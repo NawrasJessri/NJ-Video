@@ -27,6 +27,7 @@ import com.junkfood.seal.ui.common.motion.EmphasizedAccelerate
 import com.junkfood.seal.ui.common.motion.EmphasizedDecelerate
 import com.junkfood.seal.ui.common.motion.materialSharedAxisXIn
 import com.junkfood.seal.ui.common.motion.materialSharedAxisXOut
+import com.junkfood.seal.ui.page.nj.NjPageFrame
 
 const val DURATION_ENTER = 400
 const val DURATION_EXIT = 200
@@ -41,6 +42,15 @@ private val fadeSpring =
 private val fadeTween = tween<Float>(durationMillis = DURATION_EXIT)
 
 private val fadeSpec = fadeTween
+
+/** 4.25.0: jede Seite kennt ihren Übergang (für gemeinsame Bilder) und bekommt runde Ecken beim Wechsel. */
+private fun njWrap(
+    content: @Composable AnimatedVisibilityScope.(NavBackStackEntry) -> Unit
+): @Composable AnimatedVisibilityScope.(NavBackStackEntry) -> Unit = { entry ->
+    androidx.compose.runtime.CompositionLocalProvider(com.junkfood.seal.ui.page.nj.LocalNjNavScope provides this) {
+        NjPageFrame { content(entry) }
+    }
+}
 
 fun NavGraphBuilder.animatedComposable(
     route: String,
@@ -83,7 +93,7 @@ fun NavGraphBuilder.animatedComposablePredictiveBack(
                     animationSpec = tween(durationMillis = 350, easing = EmphasizedAccelerate),
                 )
         },
-        content = content,
+        content = njWrap(content),
     )
 
 fun NavGraphBuilder.animatedComposableLegacy(
@@ -108,7 +118,7 @@ fun NavGraphBuilder.animatedComposableLegacy(
         popExitTransition = {
             materialSharedAxisXOut(targetOffsetX = { (it * initialOffset).toInt() })
         },
-        content = content,
+        content = njWrap(content),
     )
 
 fun NavGraphBuilder.animatedComposableVariant(
@@ -131,7 +141,7 @@ fun NavGraphBuilder.animatedComposableVariant(
             slideOutHorizontally(exitTween(), targetOffsetX = { (it * initialOffset).toInt() }) +
                 fadeOut(fadeSpec)
         },
-        content = content,
+        content = njWrap(content),
     )
 
 val springSpec =
@@ -156,7 +166,7 @@ fun NavGraphBuilder.slideInVerticallyComposable(
         popExitTransition = {
             slideOutVertically(targetOffsetY = { it }, animationSpec = enterTween()) + fadeOut()
         },
-        content = content,
+        content = njWrap(content),
     )
 
 /**
@@ -177,5 +187,5 @@ fun NavGraphBuilder.animatedComposableZoom(
         popExitTransition = {
             scaleOut(spring(dampingRatio = 1f, stiffness = 500f), targetScale = 0.82f) + fadeOut(tween(220))
         },
-        content = content,
+        content = njWrap(content),
     )

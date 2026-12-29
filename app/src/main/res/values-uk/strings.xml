@@ -1921,7 +1921,7 @@
         <item quantity="other">%d треку</item>
     </plurals>
     <string name="nj_note_mother_day">may2</string>
-    <string name="nj_whats_new_body">• ✨ Розкішний дотик: кнопки натискаються, м’яко пружинять і світяться золотом під пальцем\n• ✅ Завантаження готове: золоте коло малюється, позначка сяє, і кнопка «Відтворити» готова\n• ⏳ Елегантне завантаження: м’яке мерехтіння у формі відео замість кола, що крутиться\n• 🧭 Золота капсула тепер плавно ковзає між вкладками нижньої панелі\n• 🪟 Вишуканіше скло: тонка зернистість, світлий край кожної картки та глибші тіні</string>
+    <string name="nj_whats_new_body">• 🎬 Мініатюра плавно стає плеєром\n• 🪟 Справжнє скло під нижньою панеллю, «назад» із заокругленими кутами\n• 🌟 Новий старт: моє фото в золотому колі\n• 🎨 Сяйво кольору відео та цифри, що прокручуються\n• ✓ Нове «Уже завантажено», черга впорядковується перетягуванням</string>
     <string name="nj_ss_video">Відео</string>
     <string name="nj_ss_audio">Аудіо</string>
     <string name="nj_ss_status">Статус</string>
@@ -1946,4 +1946,14 @@
     <string name="nj_ann_test_off">Тестовий режим вимкнено.</string>
     <string name="nj_ann_test_badge">Тест</string>
     <string name="nj_lux_saved">Збережено у файлах</string>
+    <string name="nj_empty_files_title">Твоя бібліотека чекає на перше відео</string>
+    <string name="nj_empty_go_home">На головну</string>
+    <string name="nj_dup_in_files">Уже у твоїх файлах ✓</string>
+    <string name="nj_dup_save_data">Відкрий зараз і заощадь трафік – або завантаж знову одним натиском.</string>
+    <string name="nj_queue_reorder_hint">В очікуванні – утримуй і перетягни, щоб змінити порядок</string>
+    <string name="nj_tour_lv_title">Жива анімація</string>
+    <string name="nj_tour_lv_body">Усе плавно: мініатюра стає плеєром і повертається назад.</string>
+    <string name="nj_tour_lv_p1">Сяйво кольору відео та справжнє скло під панеллю</string>
+    <string name="nj_tour_lv_p2">«Уже завантажено»: відкрий одним натиском і заощадь трафік</string>
+    <string name="nj_tour_lv_p3">Утримуй завантаження в черзі й перетягни, щоб змінити порядок</string>
 </resources>

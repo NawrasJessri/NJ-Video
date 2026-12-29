@@ -1525,7 +1525,7 @@
     <string name="nj_qbar_status">Status</string>
     <string name="nj_qbar_set_title">Download-Knöpfe in der Benachrichtigung</string>
     <string name="nj_qbar_set_desc">Link kopieren, Benachrichtigungen herunterziehen und Video, Ton oder Status wählen – ohne die App zu öffnen</string>
-    <string name="nj_whats_new_body">• ✨ Edles Gefühl: Tasten geben nach, federn sanft zurück und leuchten golden an der Fingerstelle\n• ✅ Download fertig: ein goldener Ring zeichnet sich, der Haken leuchtet, dann ist „Abspielen“ bereit\n• ⏳ Elegantes Laden: sanfter Schimmer in Form des Videos statt eines Drehkreises\n• 🧭 Die goldene Pille gleitet jetzt zwischen den Tasten der unteren Leiste\n• 🪟 Feineres Glas: zarte Körnung, Lichtkante an jeder Karte und tiefere Schatten</string>
+    <string name="nj_whats_new_body">• 🎬 Das Vorschaubild wächst sanft zum Player\n• 🪟 Echtes Glas hinter der unteren Leiste, Zurückwischen mit runden Ecken\n• 🌟 Neuer Start: mein Foto im goldenen Ring\n• 🎨 Schein in Videofarbe und rollende Zahlen\n• ✓ Neues „Schon heruntergeladen“, Downloads per Ziehen ordnen</string>
     <string name="nj_tour_welcome_kicker">Willkommen bei</string>
     <string name="nj_tour_welcome_body">Lade jedes Video mit einem Klick – einfach, schnell und kostenlos.</string>
     <string name="nj_tour_by">Idee und Entwicklung</string>
@@ -1941,4 +1941,14 @@
     <string name="nj_ann_test_off">Testmodus aus.</string>
     <string name="nj_ann_test_badge">Test</string>
     <string name="nj_lux_saved">In deinen Dateien gespeichert</string>
+    <string name="nj_empty_files_title">Deine Bibliothek wartet auf das erste Video</string>
+    <string name="nj_empty_go_home">Zur Startseite</string>
+    <string name="nj_dup_in_files">Schon in deinen Dateien ✓</string>
+    <string name="nj_dup_save_data">Öffne es jetzt und spare Datenvolumen – oder lade es mit einem Klick neu.</string>
+    <string name="nj_queue_reorder_hint">Wartend – lange drücken und ziehen, um die Reihenfolge zu ändern</string>
+    <string name="nj_tour_lv_title">Lebendige Bewegung</string>
+    <string name="nj_tour_lv_body">Alles fließt: Das Vorschaubild wächst zum Player und gleitet zurück.</string>
+    <string name="nj_tour_lv_p1">Schein in Videofarbe und echtes Glas hinter der Leiste</string>
+    <string name="nj_tour_lv_p2">„Schon heruntergeladen“: mit einem Klick öffnen und Daten sparen</string>
+    <string name="nj_tour_lv_p3">Wartenden Download lange drücken und ziehen, um ihn umzuordnen</string>
 </resources>

@@ -146,14 +146,10 @@ fun NjDownloadCapsule(
                         Text(done?.second.orEmpty(), color = Color.White.copy(alpha = .75f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 150.dp))
                     } else {
                         NjRing(progress, Modifier.size(26.dp))
-                        Text(
-                            listOfNotNull(
-                                "⬇ ${active.size}",
-                                if (progress >= 0) "${(progress * 100).toInt()} %" else null,
-                                speed,
-                            ).joinToString(" · "),
-                            color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1,
-                        )
+                        Text("⬇ ${active.size}", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                        // 4.25.0: Prozent rollen wie ein Zählwerk
+                        if (progress >= 0) NjRollingText("${(progress * 100).toInt()}%", Color.White, 14.sp, FontWeight.ExtraBold)
+                        if (speed != null) Text(speed, color = Color.White.copy(alpha = .85f), fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                     }
                 }
             }
@@ -164,7 +160,7 @@ fun NjDownloadCapsule(
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             NjRing(p, Modifier.size(18.dp))
                             Text(st.viewState.title.ifEmpty { t.url }, color = Color.White.copy(alpha = .9f), fontSize = 12.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                            if (p >= 0) Text("${(p * 100).toInt()}%", color = GlassPalette.Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            if (p >= 0) NjRollingText("${(p * 100).toInt()}%", GlassPalette.Gold, 12.sp, FontWeight.Bold)
                         }
                     }
                     Text(

@@ -129,29 +129,11 @@ fun NjFavoritesPage(
         }
         if (items.isEmpty())
             item {
-                GlassCard(Modifier.fillMaxWidth()) {
-                    Column(
-                        Modifier.fillMaxWidth().padding(28.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        GlassIcon(Icons.Outlined.StarOutline, GlassTint.Gold, size = 62.dp)
-                        Text(
-                            stringResource(R.string.nj_favorites_empty),
-                            color = c.ink,
-                            fontSize = 17.sp,
-                            fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.Center,
-                        )
-                        if (!readOnly)
-                            Text(
-                                stringResource(R.string.nj_favorites_how),
-                                color = c.inkSoft,
-                                fontSize = 13.sp,
-                                textAlign = TextAlign.Center,
-                            )
-                    }
-                }
+                NjEmptyState(
+                    Icons.Outlined.StarOutline, GlassTint.Gold,
+                    stringResource(R.string.nj_favorites_empty),
+                    if (!readOnly) stringResource(R.string.nj_favorites_how) else null,
+                )
             }
         items(items, key = { it.id }) { info ->
             NjMediaItem(info = info, onClick = { onPlay(info) }) {

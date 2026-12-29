@@ -46,6 +46,8 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -257,9 +259,18 @@ fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
         }
 
         // Bild bzw. Audio-Cover
+        // 4.25.0 (Entwurf 5): Schein in der Farbe des Vorschaubilds hinter dem Bild
+        val tint by androidx.compose.runtime.produceState<Color?>(NjTint.of(NjLocalThumb.cached(path)?.frame), path) {
+            if (value == null) value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                NjTint.of(NjLocalThumb.load(path, wantFrame = true).frame)
+            }
+        }
+        val glowA by androidx.compose.animation.core.animateFloatAsState(if (tint != null) .5f else 0f, androidx.compose.animation.core.tween(700), label = "glow")
         Box(
             Modifier.fillMaxWidth()
+                .njAmbientGlow(tint, glowA)
                 .aspectRatio(16f / 9f)
+                .njShared(njMediaKey(path), 26.dp)
                 .clip(RoundedCornerShape(26.dp))
                 .background(Color.Black)
                 .border(1.dp, c.stroke, RoundedCornerShape(26.dp)),
@@ -279,6 +290,14 @@ fun NjPlayerPage(path: String, title: String, onBack: () -> Unit) {
                 }
             } else {
                 NjVideoSurface(player, Modifier.fillMaxSize(), subSize = subSize, subBox = subBox)
+                // 4.25.0: das Vorschaubild bleibt kurz sichtbar und blendet in das laufende Video über
+                val cover = remember(path) { NjLocalThumb.cached(path)?.frame }
+                if (cover != null) {
+                    val coverAlpha = remember { androidx.compose.animation.core.Animatable(1f) }
+                    LaunchedEffect(path) { kotlinx.coroutines.delay(650); coverAlpha.animateTo(0f, androidx.compose.animation.core.tween(450)) }
+                    if (coverAlpha.value > 0f)
+                        androidx.compose.foundation.Image(cover.asImageBitmap(), null, Modifier.fillMaxSize().graphicsLayer { alpha = coverAlpha.value }, contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                }
                 Box(
                     Modifier.align(Alignment.TopStart).padding(10.dp).clip(RoundedCornerShape(12.dp))
                         .background(Color.Black.copy(alpha = .4f)).clickable { locked = true }.padding(horizontal = 8.dp, vertical = 4.dp)

@@ -93,6 +93,7 @@ fun NjDownloadsPage(
     onOpenFavorites: () -> Unit = {},
     downloader: DownloaderV2 = koinInject(),
     onOpenTrash: () -> Unit = {},
+    onGoHome: (() -> Unit)? = null,
 ) {
     val c = LocalGlassColors.current
     val context = LocalContext.current
@@ -185,29 +186,40 @@ fun NjDownloadsPage(
             }
         if (tasks.isEmpty()) {
             item {
-                GlassCard(Modifier.fillMaxWidth()) {
-                    Column(
-                        Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        GlassIcon(Icons.Rounded.Download, GlassTint.Blue, size = 48.dp)
-                        Text(
-                            stringResource(R.string.nj_downloads_empty),
-                            color = c.ink,
-                            fontSize = 17.sp,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        Text(
-                            stringResource(R.string.nj_downloads_empty_desc),
-                            color = c.inkSoft,
-                            fontSize = 13.sp,
+                // 4.25.0 (Entwurf 8): lebendiger leerer Zustand mit Weg zurück zur Startseite
+                NjEmptyState(
+                    Icons.Rounded.Download, GlassTint.Blue,
+                    stringResource(R.string.nj_empty_files_title),
+                    stringResource(R.string.nj_downloads_empty_desc),
+                    action = onGoHome?.let { stringResource(R.string.nj_empty_go_home) },
+                    onAction = onGoHome,
+                )
+            }
+        }
+        // 4.25.0 (Entwurf 13): wartende Downloads – lange drücken und verschieben
+        val waiting = NjQueueOrder.sort(
+            tasks.filter { it.second.downloadState == DownloadState.Idle || it.second.downloadState == DownloadState.ReadyWithInfo },
+            { it.first.id }, { it.first.timeCreated },
+        )
+        if (waiting.size >= 2)
+            item(key = "nj-waiting") {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("⇅  " + stringResource(R.string.nj_queue_reorder_hint), color = c.inkSoft, fontSize = 12.5.sp, modifier = Modifier.padding(horizontal = 6.dp))
+                    NjReorderColumn(waiting, key = { it.first.id }, onMove = { l -> NjQueueOrder.set(l.map { it.first.id }) }) { (task, state), _ ->
+                        NjTaskItem(
+                            task = task,
+                            state = state,
+                            onPause = { downloader.cancel(task) },
+                            onResume = { downloader.restart(task) },
+                            onDelete = { downloader.cancel(task); downloader.remove(task) },
+                            onOpen = { path -> onPlay(path, state.viewState.title) },
+                            onShare = { path -> njSharePaths(context, listOf(path)) },
                         )
                     }
                 }
             }
-        }
-        items(tasks, key = { it.first.id }) { (task, state) ->
+        val waitIds = if (waiting.size >= 2) waiting.map { it.first.id }.toSet() else emptySet()
+        items(tasks.filter { it.first.id !in waitIds }, key = { it.first.id }) { (task, state) ->
             NjTaskItem(
                 task = task,
                 state = state,

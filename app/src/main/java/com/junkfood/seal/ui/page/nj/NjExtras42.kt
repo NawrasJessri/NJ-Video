@@ -1,5 +1,7 @@
 package com.junkfood.seal.ui.page.nj
 
+import kotlinx.coroutines.launch
+import androidx.compose.ui.draw.drawWithContent
 import android.content.Context
 import android.media.MediaMetadataRetriever
 import android.media.audiofx.LoudnessEnhancer
@@ -195,7 +197,11 @@ fun NjStorageCard(onClean: () -> Unit) {
     }
 }
 
-/** Extra 8: kurze Startanimation (unter 1 Sekunde) – NJ-Logo mit goldenem Lichtstreif, nur beim Kaltstart. */
+/**
+ * Startanimation beim Kaltstart (unter 1 Sekunde).
+ * 4.25.0 (Entwurf 4): sein Foto in einem goldenen Ring, der sich schließt → „NJ Video“ mit goldenem Lichtstreif
+ * → „فكرة وتطوير · نورس جسري“. Bei „Animationen aus“ sofort weg.
+ */
 object NjSplashState {
     @Volatile var shown = false
 }
@@ -203,35 +209,80 @@ object NjSplashState {
 @Composable
 fun NjSplash() {
     if (NjSplashState.shown) return
+    if (rememberNjReducedMotion()) { NjSplashState.shown = true; return }
     var visible by remember { mutableStateOf(true) }
-    val scale = remember { Animatable(.7f) }
-    val shine = remember { Animatable(-1f) }
+    val ring = remember { Animatable(0f) }      // Goldring schließt sich
+    val photo = remember { Animatable(.82f) }   // Foto wächst federnd hinein
+    val title = remember { Animatable(0f) }     // Titel steigt auf
+    val shine = remember { Animatable(-1f) }    // Lichtstreif über den Titel
+    val sign = remember { Animatable(0f) }      // Signatur blendet ein
     val fade = remember { Animatable(1f) }
     LaunchedEffect(Unit) {
-        scale.animateTo(1f, tween(380, easing = FastOutSlowInEasing))
-        shine.animateTo(1.2f, tween(360))
-        fade.animateTo(0f, tween(220))
+        kotlinx.coroutines.coroutineScope {
+            launch { photo.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = .6f, stiffness = 380f)) }
+            ring.animateTo(1f, tween(320, easing = FastOutSlowInEasing))
+            launch { title.animateTo(1f, tween(240, easing = FastOutSlowInEasing)) }
+            launch { kotlinx.coroutines.delay(90); sign.animateTo(1f, tween(220)) }
+            shine.animateTo(1.3f, tween(330))
+        }
+        kotlinx.coroutines.delay(60)
+        fade.animateTo(0f, tween(200))
         NjSplashState.shown = true
         visible = false
     }
     if (!visible) return
+    val gold = GlassPalette.Gold
     Box(
-        Modifier.fillMaxSize().graphicsLayer { alpha = fade.value }
-            .background(Brush.verticalGradient(listOf(Color(0xFF1D1540), Color(0xFF0B0818))))
+        Modifier.fillMaxSize().graphicsLayer { alpha = fade.value; val sc = 1f + (1f - fade.value) * .06f; scaleX = sc; scaleY = sc }
+            .background(Brush.verticalGradient(listOf(Color(0xFF14233F), Color(0xFF0A1222))))
             .clickable(enabled = false) {},
         contentAlignment = Alignment.Center,
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.graphicsLayer { scaleX = scale.value; scaleY = scale.value }) {
-            Box(Modifier.size(120.dp).clip(RoundedCornerShape(32.dp)).background(Brush.linearGradient(listOf(Color(0xFFFFE08A), Color(0xFFE9A93A), Color(0xFFB8741A)))), contentAlignment = Alignment.Center) {
-                Text("NJ", color = Color(0xFF2A1A00), fontSize = 50.sp, fontWeight = FontWeight.Black)
-                // Lichtstreif
-                Box(
-                    Modifier.fillMaxSize().graphicsLayer { translationX = shine.value * 260f }
-                        .background(Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = .55f), Color.Transparent)))
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Box(Modifier.size(132.dp), contentAlignment = Alignment.Center) {
+                androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                    val w = 3.5.dp.toPx()
+                    // weicher Schein hinter dem Ring
+                    drawCircle(Brush.radialGradient(listOf(gold.copy(alpha = .28f * ring.value), Color.Transparent)), radius = size.minDimension / 2f)
+                    drawArc(
+                        Brush.sweepGradient(listOf(Color(0xFFFFE6A3), gold, Color(0xFFB8741A), Color(0xFFFFE6A3))),
+                        startAngle = -90f, sweepAngle = 360f * ring.value, useCenter = false,
+                        topLeft = androidx.compose.ui.geometry.Offset(w, w),
+                        size = androidx.compose.ui.geometry.Size(size.width - 2 * w, size.height - 2 * w),
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(w, cap = androidx.compose.ui.graphics.StrokeCap.Round),
+                    )
+                }
+                com.junkfood.seal.ui.component.NjAvatar(
+                    size = 112.dp,
+                    modifier = Modifier.graphicsLayer { scaleX = photo.value; scaleY = photo.value; alpha = ((photo.value - .82f) / .18f).coerceIn(0f, 1f) },
                 )
             }
-            Text("NJ Video", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-            Text("نورس جسري · Nawras Jessri", color = GlassPalette.Gold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            // Titel mit goldenem Lichtstreif, der nur über die Schrift läuft
+            Text(
+                "NJ Video", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier
+                    .graphicsLayer {
+                        alpha = title.value; translationY = (1f - title.value) * 14.dp.toPx()
+                        compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen
+                    }
+                    .drawWithContent {
+                        drawContent()
+                        val x = shine.value * size.width * 1.4f
+                        drawRect(
+                            Brush.linearGradient(
+                                listOf(Color.Transparent, Color(0xFFFFE6A3), Color.Transparent),
+                                start = androidx.compose.ui.geometry.Offset(x - 50f, 0f),
+                                end = androidx.compose.ui.geometry.Offset(x + 50f, size.height),
+                            ),
+                            blendMode = androidx.compose.ui.graphics.BlendMode.SrcAtop,
+                        )
+                    },
+            )
+            Text(
+                stringResource(R.string.nj_about_dev) + " · " + stringResource(R.string.nj_name),
+                color = gold, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.graphicsLayer { alpha = sign.value },
+            )
         }
     }
 }

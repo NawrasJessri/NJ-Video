@@ -221,3 +221,4 @@ Design steht in `docs/DESIGN.md`, Sicherheit und Datenschutz in `docs/SECURITY.m
 - 4.23.1: Bilder der Ankündigung über raw.githubusercontent, `person` (Ansprechpartner-Karte), Eintritts-Animation; `ann.json`-Änderungen lösen kein Release aus.
 - 4.23.2: `times` in ann.json (wie oft je Gerät, 1–5), Zähler `nj_ann_seen` = `id#n`.
 - 4.24.0 „اللمسة الفاخرة“: `ui/glass/GlassLux.kt` (`njPressGlow`, `njGlassSheen`, `GlassGoldHairline`), gleitende Pille in `GlassBottomBar`, `NjCheckBurst` in `NjCapsule.kt`, Skelett in `VideoCardV2`. Vorschau `Nj424LuxShotTest`.
+- 4.25.0 „الحركة الحية“: `ui/page/nj/NjLive.kt` (`njShared`/`njMediaKey`, `NjPageFrame`, `NjRollingText`, `rememberNjTilt`/`njParallax`, `NjTint`/`njAmbientGlow`, `NjEmptyState`), `NjDupSheet.kt`, `NjQueueOrder.kt` (+ Reihenfolge in `DownloaderV2.doYourWork`), Haze-Glas `njBarGlass` in `GlassLux.kt`, neues `NjSplash`. Vorschau `Nj425LiveShotTest`.

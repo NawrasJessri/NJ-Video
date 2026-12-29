@@ -724,7 +724,7 @@ fun GlassBottomBar(
                 .fillMaxWidth()
                 .shadow(18.dp, shape, ambientColor = c.shadow, spotColor = c.shadow)
                 .clip(shape)
-                .background(c.glassStrong)
+                .njBarGlass(c)
                 .njGlassSheen(c.isDark)
                 .then(if (c.isDark) Modifier.border(1.dp, GlassGoldHairline, shape) else Modifier.border(1.dp, c.stroke, shape))
                 .padding(vertical = 8.dp, horizontal = 4.dp)

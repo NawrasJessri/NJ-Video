@@ -228,7 +228,14 @@ fun NjSkyCard(
     val tight = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 350 || androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.1f
     val date = remember(tight) {
         val day = if (Locale.getDefault().language == "de") "d." else "d"
-        runCatching { SimpleDateFormat(if (tight) "EEE · $day MMM" else "EEEE · $day MMMM", Locale.getDefault()).format(Date()) }.getOrDefault("")
+        // 4.25.0: Arabisch kennt keine kurzen Wochentage („الثلاثاء“ bleibt lang) – eng nur Tag + Monat, sonst fehlte der Monat
+        val ar = Locale.getDefault().language == "ar"
+        val fmt = when {
+            !tight -> "EEEE · $day MMMM"
+            ar -> "$day MMMM"
+            else -> "EEE · $day MMM"
+        }
+        runCatching { SimpleDateFormat(fmt, Locale.getDefault()).format(Date()) }.getOrDefault("")
     }
     val active = downloader.njActive()
     val failed = downloader.njFailed()
@@ -285,8 +292,10 @@ fun NjSkyCard(
             .background(Brush.linearGradient(colors))
             .border(1.dp, Color.White.copy(alpha = .16f), shape)
     ) {
-        NjSkyGlow(kind, night, Modifier.matchParentSize())
-        if (night && (kind == null || kind == NjWeather.Kind.Clear || kind == NjWeather.Kind.Partly)) NjStars(live, Modifier.matchParentSize())
+        // 4.25.0: feine Tiefe beim Kippen – Glanz und Sterne wandern ein wenig (Karte bleibt gleich hoch)
+        val tilt = rememberNjTilt()
+        NjSkyGlow(kind, night, Modifier.matchParentSize().njParallax(tilt, 10.dp))
+        if (night && (kind == null || kind == NjWeather.Kind.Clear || kind == NjWeather.Kind.Partly)) NjStars(live, Modifier.matchParentSize().njParallax(tilt, 6.dp))
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = if (dense >= 4) 8.dp else if (dense >= 1) 10.dp else if (compact) 12.dp else 16.dp), verticalArrangement = Arrangement.spacedBy(if (dense >= 1) 5.dp else if (compact) 7.dp else 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 NjAvatar(
@@ -311,7 +320,7 @@ fun NjSkyCard(
                     Box(
                         Modifier.size(118.dp, 54.dp).clip(RoundedCornerShape(16.dp)).clickable { wxDialog = true },
                     ) {
-                        NjWxArt(phase, kind, night, !reduced, Modifier.align(Alignment.CenterStart).size(84.dp, 52.dp).njFloat(!reduced))
+                        NjWxArt(phase, kind, night, !reduced, Modifier.align(Alignment.CenterStart).size(84.dp, 52.dp).njFloat(!reduced).njParallax(tilt, (-4).dp))
                         Box(Modifier.align(Alignment.CenterEnd)) {
                             NjTempCount(shownWx.temp, with(d) { 40.dp.toSp() }, animate = !reduced)
                         }
@@ -319,7 +328,7 @@ fun NjSkyCard(
                 }
                 if (shownWx == null) {
                     Spacer(Modifier.size(8.dp))
-                    NjWxArt(phase, kind, night, live, Modifier.size(84.dp, 50.dp))
+                    NjWxArt(phase, kind, night, live, Modifier.size(84.dp, 50.dp).njParallax(tilt, (-4).dp))
                 }
             }
             // Die feine Zeile – größer und mit ruhigem Zeilenabstand (Wunsch des Nutzers)
@@ -362,7 +371,7 @@ fun NjSkyCard(
                         val place = listOfNotNull(shownWx.city.takeIf { it.isNotBlank() }?.let { "📍 $it" }, NjWeather.age(shownWx)?.toString()).joinToString(" · ")
                         if (place.isNotEmpty()) NjAutoText(place, Color.White.copy(alpha = .72f), 12.sp, fontWeight = FontWeight.SemiBold, minSize = 8.sp, fallbackLines = 2)
                     }
-                    NjWxArt(phase, kind, night, live, Modifier.size(if (big) 84.dp else 104.dp, if (big) 52.dp else 64.dp))
+                    NjWxArt(phase, kind, night, live, Modifier.size(if (big) 84.dp else 104.dp, if (big) 52.dp else 64.dp).njParallax(tilt, (-4).dp))
                 }
                 NjWeather.hint(shownWx)?.let { h -> NjHintPill(njHintText(h)) }
                 if (shownWx.hours.isNotEmpty()) {

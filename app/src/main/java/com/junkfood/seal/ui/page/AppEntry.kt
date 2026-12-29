@@ -10,6 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import dev.chrisbanes.haze.hazeSource
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -240,9 +241,15 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
         }
     }
 
+    val hazeState = remember { dev.chrisbanes.haze.HazeState() }
     GlassBackground {
+      androidx.compose.runtime.CompositionLocalProvider(com.junkfood.seal.ui.page.nj.LocalNjHaze provides hazeState) {
+      // 4.25.0: gemeinsame Übergänge (Vorschaubild → Player) + Quelle für den echten Glas-Weichzeichner
+      @OptIn(androidx.compose.animation.ExperimentalSharedTransitionApi::class)
+      androidx.compose.animation.SharedTransitionLayout(Modifier.align(Alignment.Center).fillMaxSize().then(Modifier.hazeSource(hazeState))) {
+      androidx.compose.runtime.CompositionLocalProvider(com.junkfood.seal.ui.page.nj.LocalNjShared provides this) {
         NavHost(
-            modifier = Modifier.align(Alignment.Center),
+            modifier = Modifier.fillMaxSize(),
             navController = navController,
             startDestination = Route.HOME,
         ) {
@@ -261,6 +268,7 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
                     onOpenFavorites = { navController.navigate(Route.NJ_FAVORITES) { launchSingleTop = true } },
                     onPlay = openPlayer,
                     onOpenTrash = { navController.navigate(Route.NJ_TRASH) { launchSingleTop = true } },
+                    onGoHome = { navigateTab(Route.HOME) },
                 )
             }
             animatedComposable(Route.NJ_TRASH) { com.junkfood.seal.ui.page.nj.NjTrashPage(onBack = onNavigateBack) }
@@ -347,6 +355,9 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
                 cookiesViewModel = cookiesViewModel,
             )
         }
+      }
+      }
+      }
 
         AnimatedVisibility(
             visible = showBar,
@@ -356,7 +367,7 @@ fun AppEntry(dialogViewModel: DownloadDialogViewModel) {
         ) {
             Column(modifier = Modifier.onSizeChanged { barHeightPx = it.height }) {
                 if (showMini) com.junkfood.seal.ui.page.nj.NjMiniPlayer(onOpen = openPlayer)
-                GlassBottomBar(items = barItems, currentRoute = currentRoute, large = easyMode, onSelect = navigateTab)
+                androidx.compose.runtime.CompositionLocalProvider(com.junkfood.seal.ui.page.nj.LocalNjHaze provides hazeState) { GlassBottomBar(items = barItems, currentRoute = currentRoute, large = easyMode, onSelect = navigateTab) }
             }
         }
 

@@ -54,6 +54,7 @@ import androidx.compose.ui.draw.clip
 import com.junkfood.seal.ui.page.nj.njShimmer
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -287,16 +288,27 @@ fun VideoCardV2Preview() {
 @Composable
 private fun CardImage(modifier: Modifier = Modifier, thumbnailModel: Any? = null) {
     if (thumbnailModel != null) {
-        AsyncImageImpl(
-            modifier =
-                modifier
-                    .padding()
-                    .fillMaxWidth()
-                    .aspectRatio(16f / 9f, matchHeightConstraintsFirst = true),
-            model = thumbnailModel,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-        )
+        // 4.25.0 (Entwurf 5): unten ein Hauch in der Leitfarbe des Bilds – die Karte „leuchtet“ passend
+        var tint by remember(thumbnailModel) { mutableStateOf<androidx.compose.ui.graphics.Color?>(null) }
+        val a by androidx.compose.animation.core.animateFloatAsState(if (tint != null) 1f else 0f, androidx.compose.animation.core.tween(600), label = "tint")
+        Box(modifier.padding().fillMaxWidth().aspectRatio(16f / 9f, matchHeightConstraintsFirst = true)) {
+            AsyncImageImpl(
+                modifier = Modifier.fillMaxSize(),
+                model = thumbnailModel,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                onState = { st ->
+                    if (st is coil.compose.AsyncImagePainter.State.Success && tint == null)
+                        tint = com.junkfood.seal.ui.page.nj.NjTint.of((st.result.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap)
+                },
+            )
+            tint?.let { t ->
+                Box(
+                    Modifier.fillMaxSize().graphicsLayer { alpha = a }
+                        .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(androidx.compose.ui.graphics.Color.Transparent, androidx.compose.ui.graphics.Color.Transparent, t.copy(alpha = .38f))))
+                )
+            }
+        }
     } else {
         // 4.24.0 (Entwurf 3): Schimmer statt leerer Fläche, solange das Vorschaubild fehlt
         Box(

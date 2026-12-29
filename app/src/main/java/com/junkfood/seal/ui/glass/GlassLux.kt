@@ -3,6 +3,7 @@ package com.junkfood.seal.ui.glass
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.runtime.LaunchedEffect
@@ -25,6 +26,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.unit.dp
 import com.junkfood.seal.ui.page.nj.rememberNjReducedMotion
 import kotlinx.coroutines.launch
+import dev.chrisbanes.haze.hazeEffect
 
 /**
  * 4.24.0 „Lüks-Schliff“ (Entwurf vom Nutzer genehmigt, Punkte 1 und 5):
@@ -83,3 +85,20 @@ fun Modifier.njGlassSheen(dark: Boolean): Modifier = drawBehind {
 
 /** Kaum sichtbare Goldkante unten (nur dunkel), gibt Tiefe. */
 val GlassGoldHairline = Brush.verticalGradient(listOf(Color.White.copy(alpha = .16f), Color(0xFFF2C66D).copy(alpha = .16f)))
+
+/**
+ * 4.25.0 (Entwurf 2): echter Weichzeichner hinter der Leiste – Inhalte scheinen farbig durch.
+ * Android 12+: Haze-Unschärfe; älter, Tests oder „Animationen aus“: wie bisher fast deckendes Glas.
+ */
+fun Modifier.njBarGlass(c: GlassColors): Modifier = composed {
+    val haze = com.junkfood.seal.ui.page.nj.LocalNjHaze.current
+    if (haze == null || android.os.Build.VERSION.SDK_INT < 31) return@composed this.then(Modifier.androidxBackground(c.glassStrong))
+    this.hazeEffect(haze) {
+        blurRadius = 26.dp
+            backgroundColor = if (c.isDark) Color(0xFF0B1526) else Color.White
+            tints = listOf(dev.chrisbanes.haze.HazeTint(if (c.isDark) Color(0xFF13284A).copy(alpha = .62f) else Color.White.copy(alpha = .62f)))
+            noiseFactor = 0f
+        }
+}
+
+private fun Modifier.androidxBackground(color: Color) = this.then(androidx.compose.ui.Modifier.background(color))

@@ -911,19 +911,15 @@ fun NjHomePage(
     }
 
     dupAsk?.let { (info, go) ->
-        AlertDialog(
-            onDismissRequest = { dupAsk = null },
-            icon = { Text("🧠", fontSize = 30.sp) },
-            title = { Text(stringResource(R.string.nj_dup_title)) },
-            text = { Text(stringResource(R.string.nj_dup_text, info.videoTitle)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    dupAsk = null
-                    text = ""
-                    NjBus.playerItem.value = info.videoPath to info.videoTitle
-                }) { Text("▶ " + stringResource(R.string.nj_dup_open), fontWeight = FontWeight.Bold) }
+        NjDupSheet(
+            info,
+            onOpen = {
+                dupAsk = null
+                text = ""
+                NjBus.playerItem.value = info.videoPath to info.videoTitle
             },
-            dismissButton = { TextButton(onClick = { dupAsk = null; go() }) { Text(stringResource(R.string.nj_dup_again)) } },
+            onAgain = { dupAsk = null; go() },
+            onDismiss = { dupAsk = null },
         )
     }
 
