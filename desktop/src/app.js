@@ -51,7 +51,27 @@
     const dark = th === 'dark' || (th === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
     document.documentElement.classList.toggle('dark', dark);
     $$('#themeSeg button').forEach((b) => b.classList.toggle('on', b.dataset.v === th));
+    dayTone();
   }
+  // 1.14: Hintergrund atmet mit der Tageszeit (wie Android 4.26) – nur die Verlaufsfarben
+  function dayTone() {
+    const dark = document.documentElement.classList.contains('dark');
+    const T = { n: ['#CCD6F2', '#D3CCEB', '#0B1526', '#101C3A'], f: ['#FFE6BC', '#F8D2C2', '#2A2236', '#2E2440'],
+      d: ['#D8EAFF', '#D3F1EA', '#0E2140', '#12305A'], a: ['#FFD0A0', '#DDC4F0', '#2C1E34', '#2A1F46'] };
+    const A = [[0, 'n'], [4.5, 'n'], [6.5, 'f'], [9.5, 'd'], [16, 'd'], [18.5, 'a'], [20.5, 'n'], [24, 'n']];
+    const now = new Date(), h = window.NJ_HOUR ?? now.getHours() + now.getMinutes() / 60;
+    let i = 0; while (i < A.length - 2 && A[i + 1][0] <= h) i++;
+    const t0 = Math.min(1, Math.max(0, (h - A[i][0]) / (A[i + 1][0] - A[i][0] || 1))), e = t0 * t0 * (3 - 2 * t0);
+    const hex = (c) => [1, 3, 5].map((k) => parseInt(c.substr(k, 2), 16));
+    const mix = (a, b, t) => { const x = hex(a), y = hex(b); return 'rgb(' + x.map((v, k) => Math.round(v + (y[k] - v) * t)).join(',') + ')'; };
+    const mixRgb = (a, b, t) => { const x = a.match(/\d+/g).map(Number), y = hex(b); return 'rgb(' + x.map((v, k) => Math.round(v + (y[k] - v) * t)).join(',') + ')'; };
+    const k0 = dark ? 2 : 0, base = dark ? ['#0B1526', '#13284A'] : ['#dbe9ff', '#f7e7d2'], w = dark ? 0.42 : 0.5;
+    const t1 = mix(T[A[i][1]][k0], T[A[i + 1][1]][k0], e), t2 = mix(T[A[i][1]][k0 + 1], T[A[i + 1][1]][k0 + 1], e);
+    const st = document.documentElement.style;
+    st.setProperty('--bg1', mixRgb(t1, base[0], 1 - w));
+    st.setProperty('--bg2', mixRgb(t2, base[1], 1 - w * 0.8));
+  }
+  setInterval(dayTone, 10 * 60 * 1000);
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 
   // ---------- Navigation ----------
@@ -600,6 +620,9 @@
     renderAb();
     $('#playerTitle').textContent = title || '';
     video.src = api.fileSrc(path);
+    pvid.src = isAudioPath(path) ? '' : api.fileSrc(path);
+    playIco(false);
+    cineOn();
     video.playbackRate = 1;
     $$('#speeds button').forEach((x) => x.classList.toggle('on', x.dataset.s === '1'));
     const at = store.get('pos', {})[path];
@@ -612,7 +635,92 @@
     video.play().catch(() => {});
     loadLyrics(path, title);
   }
-  function stopPlayer() { if (playerPath) savePos(); video.pause(); video.removeAttribute('src'); video.load(); playerPath = ''; }
+  function stopPlayer() { if (playerPath) savePos(); video.pause(); video.removeAttribute('src'); video.load(); playerPath = ''; cineOff(); }
+
+  // ---------- 1.14: Kinomodus, eigene Steuerleiste, Vorschaubild auf der Zeitleiste ----------
+  const pvid = $('#pvid');
+  const playIco = (p) => $('#pPlayIco').setAttribute('d', p ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M7 5v14l12-7z');
+  const fmtP = (x) => (isFinite(x) ? fmtTime(x) : '0:00');
+  let idleT = 0, cineT = 0;
+  const cineCanvas = document.createElement('canvas'); cineCanvas.width = 18; cineCanvas.height = 10;
+  function vivid([r, g, b]) {
+    const mx = Math.max(r, g, b) / 255, mn = Math.min(r, g, b) / 255, d = mx - mn;
+    let hh = 0;
+    if (d) hh = mx === r / 255 ? ((g - b) / 255 / d) % 6 : mx === g / 255 ? (b - r) / 255 / d + 2 : (r - g) / 255 / d + 4;
+    hh = (hh * 60 + 360) % 360;
+    const sat = mx ? d / mx : 0;
+    if (sat < 0.12) return '#B08A4A';
+    const s2 = Math.min(0.95, Math.max(0.45, sat * 1.25)), v = Math.min(0.95, Math.max(0.55, mx));
+    return `hsl(${hh.toFixed(0)} ${(s2 * 100).toFixed(0)}% ${(v * (1 - s2 / 2) * 100).toFixed(0)}%)`;
+  }
+  function sampleCine() {
+    if (!video.videoWidth || isAudioPath(playerPath)) return;
+    try {
+      const c = cineCanvas.getContext('2d', { willReadFrequently: true });
+      c.drawImage(video, 0, 0, 18, 10);
+      const px = c.getImageData(0, 0, 18, 10).data;
+      const cols = [0, 1, 2].map((part) => {
+        let r = 0, g = 0, b = 0, n = 0;
+        for (let x = part * 6; x < part * 6 + 6; x++) for (let y = 0; y < 10; y++) { const i = (y * 18 + x) * 4; r += px[i]; g += px[i + 1]; b += px[i + 2]; n++; }
+        return vivid([r / n, g / n, b / n]);
+      });
+      cols.forEach((c2, k) => document.body.style.setProperty('--c' + k, c2));
+    } catch { /* Bild nicht lesbar → goldene Standardfarben */ }
+  }
+  function cineOn() {
+    document.body.classList.add('cine');
+    clearInterval(cineT); cineT = setInterval(() => { if (!video.paused) sampleCine(); }, 2600);
+    wake();
+  }
+  function cineOff() { document.body.classList.remove('cine', 'idle'); clearInterval(cineT); clearTimeout(idleT); }
+  function wake() {
+    document.body.classList.remove('idle');
+    clearTimeout(idleT);
+    if (playerPath && !video.paused) idleT = setTimeout(() => document.body.classList.add('idle'), 3000);
+  }
+  ['mousemove', 'mousedown', 'keydown', 'wheel'].forEach((ev) => document.addEventListener(ev, () => { if (document.body.classList.contains('cine')) wake(); }, { passive: true }));
+  video.addEventListener('play', () => { playIco(true); document.body.style.setProperty('--glow', '1'); sampleCine(); wake(); });
+  video.addEventListener('pause', () => { playIco(false); document.body.style.setProperty('--glow', '.35'); wake(); });
+  video.addEventListener('loadeddata', sampleCine);
+  video.addEventListener('timeupdate', () => {
+    const p = video.duration ? video.currentTime / video.duration : 0;
+    $('#pfill').style.width = p * 100 + '%'; $('#pknob').style.left = p * 100 + '%';
+    $('#pTime').textContent = fmtP(video.currentTime);
+  });
+  video.addEventListener('loadedmetadata', () => { $('#pDur').textContent = fmtP(video.duration); });
+  const togglePlay = () => (video.paused ? video.play().catch(() => {}) : video.pause());
+  $('#pPlay').onclick = togglePlay;
+  video.addEventListener('click', togglePlay);
+  video.addEventListener('dblclick', () => $('#pFull').click());
+  $('#pBack').onclick = () => (video.currentTime = Math.max(0, video.currentTime - 10));
+  $('#pFwd').onclick = () => (video.currentTime = Math.min(video.duration || 0, video.currentTime + 10));
+  $('#pVol').oninput = (e) => (video.volume = +e.target.value);
+  $('#pFull').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : $('#pbox').requestFullscreen().catch(() => {}));
+  document.addEventListener('keydown', (e) => {
+    if (currentView !== 'player' || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
+    if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+    if (e.code === 'ArrowLeft') video.currentTime = Math.max(0, video.currentTime - 5);
+    if (e.code === 'ArrowRight') video.currentTime = Math.min(video.duration || 0, video.currentTime + 5);
+  });
+  const track = $('#ptrack');
+  const fracAt = (e) => { const r = track.getBoundingClientRect(); return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); };
+  let pvT = 0;
+  track.addEventListener('mousemove', (e) => {
+    if (!video.duration) return;
+    const f = fracAt(e), tt = f * video.duration, w = track.clientWidth;
+    const pv = $('#pprev');
+    pv.hidden = isAudioPath(playerPath);
+    pv.style.left = Math.min(w - 84, Math.max(84, f * w)) + 'px';
+    $('#ptip').textContent = fmtP(tt);
+    clearTimeout(pvT); pvT = setTimeout(() => { if (pvid.src) pvid.currentTime = tt; }, 40);
+  });
+  track.addEventListener('mouseleave', () => ($('#pprev').hidden = true));
+  track.addEventListener('mousedown', (e) => {
+    const seek = (ev) => { if (video.duration) video.currentTime = fracAt(ev) * video.duration; };
+    seek(e);
+    const up = () => { document.removeEventListener('mousemove', seek); document.removeEventListener('mouseup', up); };
+    document.addEventListener('mousemove', seek); document.addEventListener('mouseup', up);
+  });
 
   // ---------- 1.9: Liedtext (synchron) für Audio-Dateien ----------
   let lyr = [];

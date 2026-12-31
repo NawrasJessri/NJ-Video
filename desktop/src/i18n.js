@@ -1023,3 +1023,20 @@ Object.assign(window.NJ_I18N.en, {
   whats_new_body: "• 🎯 “Where will you send it?”: pick email, quick message or your own size – we work out the right quality\n• 📌 Whole Pinterest boards: paste the board link, choose pictures and videos and save them in their own folder\n• ✓ TikTok without watermark automatically, with a clear badge in downloads",
   whats_new_hl: "🎯|Where will you send it?|The right size\n📌|Pinterest boards|All pictures at once\n✓|Clean TikTok|No watermark",
 });
+
+// 1.14.0 – Was ist neu
+Object.assign(window.NJ_I18N.ar, {
+  wn_sub: "الإصدار 1.14.0:",
+  whats_new_body: "• 🎬 وضع السينما: ألوان المشهد تنتشر حول الفيديو، والأزرار تخفت أثناء المشاهدة\n• 🖼️ صورة اللقطة فوق المؤشر عند المرور على شريط التقدّم\n• 🌅 خلفية البرنامج تتلوّن بهدوء مع وقت اليوم\n• ✍️ خط أرقى للعناوين",
+  whats_new_hl: "🎬|وضع السينما|ألوان المشهد\n🖼️|صورة اللقطة|على شريط التقدّم\n🌅|خلفية حيّة|مع وقت اليوم",
+});
+Object.assign(window.NJ_I18N.de, {
+  wn_sub: "Version 1.14.0:",
+  whats_new_body: "• 🎬 Kinomodus: die Farben der Szene leuchten um das Video, die Bedienung tritt beim Schauen zurück\n• 🖼️ Vorschaubild über dem Mauszeiger auf der Zeitleiste\n• 🌅 Der Hintergrund färbt sich sanft mit der Tageszeit\n• ✍️ Elegantere Schrift für Überschriften",
+  whats_new_hl: "🎬|Kinomodus|Farben der Szene\n🖼️|Vorschaubild|Auf der Zeitleiste\n🌅|Lebendiger Hintergrund|Nach Tageszeit",
+});
+Object.assign(window.NJ_I18N.en, {
+  wn_sub: "Version 1.14.0:",
+  whats_new_body: "• 🎬 Cinema mode: the scene’s colours glow around the video, controls fade while you watch\n• 🖼️ A preview frame above the pointer on the timeline\n• 🌅 The background changes gently with the time of day\n• ✍️ A more elegant font for headings",
+  whats_new_hl: "🎬|Cinema mode|Scene colours\n🖼️|Preview frame|On the timeline\n🌅|Living background|By time of day",
+});

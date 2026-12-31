@@ -1,5 +1,8 @@
 /* NJ Video für Windows – NJ Signature Edition (hell: Glas „ج“, dunkel: Signature Dark „أ“) */
 @font-face{font-family:Cairo;src:url(assets/cairo.ttf);font-weight:100 900}
+/* 1.14: Überschriften (fett) in IBM Plex Sans Arabic (SIL OFL, assets/plex-OFL.txt), Fließtext Cairo */
+@font-face{font-family:NJ;src:url(assets/cairo.ttf);font-weight:100 650}
+@font-face{font-family:NJ;src:url(assets/plex.ttf);font-weight:651 900}
 :root{
   --bg1:#dbe9ff;--bg2:#f7e7d2;--bg3:#cfeee9;
   --glass:rgba(255,255,255,.70);--glass2:rgba(255,255,255,.86);--stroke:rgba(255,255,255,.85);
@@ -17,7 +20,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{font-family:Cairo,"Segoe UI",Tahoma,sans-serif;color:var(--ink);font-size:15px;overflow:hidden;
+body{font-family:NJ,Cairo,"Segoe UI",Tahoma,sans-serif;color:var(--ink);font-size:15px;overflow:hidden;
   background:linear-gradient(155deg,var(--bg1),var(--bg2) 55%,var(--bg3))}
 body::before,body::after{content:"";position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0}
 body::before{width:420px;height:420px;background:#f3cf7a;opacity:.35;top:-140px;inset-inline-end:-120px}
@@ -179,6 +182,44 @@ h3{font-size:14px;color:var(--soft);font-weight:800;margin:18px 6px 8px}
 .fmtrow .seg button i{position:absolute;top:-8px;inset-inline-end:-4px;font-style:normal;font-size:9px;background:var(--teal);color:#fff;border-radius:6px;padding:0 4px}
 .playerbox{padding:10px;margin-bottom:12px;background:#000;border-radius:20px}
 .playerbox video{width:100%;max-height:52vh;border-radius:12px;display:block;background:#000}
+/* 1.14 Kinomodus + eigene Steuerleiste mit Vorschaubild */
+@property --c0{syntax:'<color>';inherits:true;initial-value:#F2C66D}
+@property --c1{syntax:'<color>';inherits:true;initial-value:#E86A5C}
+@property --c2{syntax:'<color>';inherits:true;initial-value:#2BB3A9}
+.playerbox{position:relative;transition:box-shadow 1.2s}
+.pctl{display:flex;align-items:center;gap:10px;padding:10px 6px 2px;color:#fff;transition:opacity .4s}
+.pb{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.08);color:#fff;font-weight:800;font-size:13px;flex:none}
+.pb:hover{background:rgba(255,255,255,.16)}.pb.sm{width:auto;min-width:40px;padding:0 8px}
+#pPlay{background:linear-gradient(135deg,#F8DC98,#F2C66D);color:#0F2A4A}
+.pb svg{width:20px;height:20px;fill:currentColor;stroke:currentColor;stroke-width:0}
+#pFull svg{fill:none;stroke-width:2;stroke-linecap:round}
+.ptm{font-size:12.5px;color:#cbd5e6;min-width:38px;text-align:center;font-variant-numeric:tabular-nums}
+.ptrack{position:relative;flex:1;height:22px;cursor:pointer}
+.ptrack::before{content:"";position:absolute;left:0;right:0;top:9px;height:4px;border-radius:4px;background:rgba(255,255,255,.22)}
+.ptrack:hover::before{height:6px;top:8px}
+#pfill{position:absolute;left:0;top:9px;height:4px;border-radius:4px;background:linear-gradient(90deg,#F2C66D,#d9a441);width:0}
+.ptrack:hover #pfill{height:6px;top:8px}
+#pknob{position:absolute;top:4px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(242,198,109,.35);left:0}
+.pprev{position:absolute;bottom:26px;width:168px;margin-left:-84px;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.pprev video{width:168px;height:94px;object-fit:cover;border-radius:14px;border:2px solid #F2C66D;box-shadow:0 12px 30px rgba(0,0,0,.6);background:#101826}
+.pprev span{margin-top:4px;padding:0 8px;border-radius:9px;background:rgba(0,0,0,.65);color:#fff;font-weight:800;font-size:13px}
+.pprev em{width:0;height:0;border:7px solid transparent;border-top-color:#F2C66D}
+#pVol{width:80px;accent-color:#F2C66D}
+.playerbox:fullscreen{display:flex;flex-direction:column;justify-content:center;border-radius:0}
+.playerbox:fullscreen video{max-height:calc(100vh - 70px)}
+body.cine{--bg1:#05070C;--bg2:#05070C;--bg3:#05070C;--glass:rgba(20,36,58,.72);--glass2:rgba(26,44,70,.96);--stroke:rgba(255,255,255,.10);
+  --ink:#f1f4fa;--soft:#a9b6cc;--chip:rgba(255,255,255,.07);--shadow:0 14px 36px rgba(0,0,0,.55);--side:rgba(8,16,30,.55);color-scheme:dark;
+  background:#05070C;transition:--c0 1.8s,--c1 1.8s,--c2 1.8s}
+body.cine::before,body.cine::after{opacity:0}
+body.cine main::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;transition:opacity 1.2s;opacity:var(--glow,.35);
+  background:radial-gradient(ellipse 60% 45% at 58% 18%,color-mix(in srgb,var(--c1) 55%,transparent),transparent 70%),
+    radial-gradient(ellipse 40% 40% at 25% 12%,color-mix(in srgb,var(--c0) 50%,transparent),transparent 70%),
+    radial-gradient(ellipse 40% 40% at 92% 12%,color-mix(in srgb,var(--c2) 50%,transparent),transparent 70%),
+    linear-gradient(transparent 45%,#05070C 95%)}
+body.cine .playerbox{box-shadow:0 0 70px -10px color-mix(in srgb,var(--c1) 70%,transparent)}
+body.cine.idle #v-player>:not(.playerbox),body.cine.idle .side{opacity:.28;transition:opacity .9s}
+body.cine.idle .pctl{opacity:0}
+body.cine #v-player>*,body.cine .side{transition:opacity .25s}
 .cols2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
 .speeds{display:flex;gap:6px;padding:6px 10px 10px}
 .speeds button{flex:1;padding:9px 0;border-radius:12px;background:var(--chip);font-weight:800}

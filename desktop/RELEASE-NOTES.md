@@ -5,6 +5,13 @@
 - Portable (ohne Installation, ZIP entpacken und „NJ Video.exe“ starten): https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Portable.zip
 - Browser-Erweiterung für Chrome/Edge: https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Browser-Extension.zip
 
+### Neu in 1.14
+- **Kinomodus** (wie Android 4.26): Player-Seite dunkel, Licht in den Farben des laufenden Bildes (Canvas-Stichprobe alle 2,6 s, `--c0..--c2` mit `@property` weich überblendet); nach 3 s ohne Maus/Taste treten Seitenleiste, Titel und Karten zurück
+- **Eigene Steuerleiste** statt der Standard-Leiste: Abspielen, ±10 s, Zeit, goldene Zeitleiste, Lautstärke, Vollbild; Leertaste und Pfeiltasten
+- **Vorschaubild auf der Zeitleiste**: beim Überfahren ein Bild der Stelle mit Goldrahmen und Zeit (zweites stummes Video)
+- **Hintergrund nach Tageszeit** (`dayTone`): Fajr golden, Tag blau, Abend orange/violett, Nacht Marine
+- **Überschriften in IBM Plex Sans Arabic** (SIL OFL, `assets/plex-OFL.txt`), Fließtext Cairo
+
 ### Neu in 1.13
 - **„Wohin schickst du es?“** (Entwurf „ج“): Verkleinern nach Ziel – E-Mail 25 MB, schnelle Nachricht 16 MB, Platz sparen (halbe Größe) oder eigene MB; Bitrate und Höhe aus der Dauer berechnet (`extra::size_plan`, `nj_media_probe`, `nj_compress … targetMb`)
 - **Pinterest-Pinnwand** (Entwurf „ب“): Smart-Karte „📌“ → Galerie mit Auswahl, speichert nach „NJ Video\Bilder\<Pinnwand>“ (`nj_pinterest`, `nj_pin_save`); reine HLS-Videos gehen als normaler Download an yt-dlp
