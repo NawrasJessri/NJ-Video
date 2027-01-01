@@ -19,9 +19,8 @@ Bei Widersprüchen gilt die höhere Versionsnummer. Vor jeder Änderung an Seite
 - **Regel des Nutzers:** Bei jedem Update Website (Funktionen, Bilder, Texte ar/de/en) und QR-Codes mitziehen
   (QR `docs/assets/qr.png` + `nj_qr_site.png` zeigen fest auf https://nawrasjessri.github.io/NJ-Video/ – nur prüfen) und dem Nutzer am Ende
   den direkten Download-Link zum Kopieren geben: https://github.com/NawrasJessri/NJ-Video/releases/latest/download/NJ-Video.apk
-- Quelle: `docs/index.html` (ar/de/en, Glas-Design) mit Bildern in `docs/assets/`.
-- Pages veröffentlicht derzeit aus dem Hauptordner: nach jeder Änderung `python3 tools/site/sync_root.py` ausführen
-  (erzeugt `index.html` im Hauptordner). Adresse: https://nawrasjessri.github.io/NJ-Video/
+- Quelle: `tools/site/index.src.html` (ar/de/en/fr/es/uk) mit Bildern in `docs/assets/`; nach jeder Änderung `python3 tools/site/sync_root.py`.
+- Pages veröffentlicht aus `docs/` (geprüft 01.01.2027). Adresse: https://nawrasjessri.github.io/NJ-Video/
 
 ## Widget-Video („Schnellster Weg“)
 - `tools/promo-video/widget.html` (45 s, ar/de): Widget hinzufügen → Link kopieren → „الصق ونزّل“ tippen → lädt automatisch (Ring) → Benachrichtigung → Zusammenfassung → Abschluss.
