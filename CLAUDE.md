@@ -31,10 +31,12 @@ Neue Details dort eintragen, nicht hier. Diese Datei bleibt unter 6 KB.
 - Himmelskarte nie höher machen; die feine Wetterzeile bleibt sichtbar. Video/Audio-Tasten nicht vergrößern.
 
 ## Release (Android)
+**Takt (Wunsch des Nutzers, 01.01.2027): höchstens alle zwei Wochen ein stabiles Release.** Änderungen bis dahin auf einem Arbeitszweig sammeln, nicht auf `main`. Ausnahme nur: Absturz, Sicherheitsproblem oder eine Plattform lädt nicht mehr. Täglicher Link-Check: `nj-linkcheck.yml` (meldet als Issue `nj-linkcheck`).
+
 1. Skill `verify` ausführen (`.claude/skills/verify`): Tests grün, Bilder angesehen.
 2. `buildSrc/src/main/kotlin/Version.kt` **und** `versionCode` in `app/build.gradle.kts` erhöhen.
 3. `NJ-RELEASE-NOTES.md` und `nj_whats_new_body` aktualisieren; neue Funktion → eigene Tour-Folie (`NjTourScenes.kt`).
-4. Website mitziehen (`docs/index.html`, ar/de/en; QR nur prüfen), dann `python3 tools/site/sync_root.py`.
+4. Website mitziehen (`docs/index.html`, ar/de/en/fr/es/uk; QR nur prüfen), dann `python3 tools/site/sync_root.py`.
 5. Push auf `main` testet, baut und veröffentlicht. Bei fehlgeschlagenen Tests erscheint kein Release.
    Danach macht `nj-cleanup.yml` ältere Releases zu Entwürfen.
 6. Dem Nutzer den Link geben: https://github.com/NawrasJessri/NJ-Video/releases/latest/download/NJ-Video.apk

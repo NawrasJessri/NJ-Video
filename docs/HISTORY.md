@@ -50,7 +50,7 @@ Design steht in `docs/DESIGN.md`, Sicherheit und Datenschutz in `docs/SECURITY.m
 - Startseite: mit Link eine Download-Karte (Video/Audio-Umschalter, Vorschlag, „Jetzt herunterladen“, „Ändern“ → Qualitätsblatt); ohne Link Video/Audio-Tasten.
 - `NjErrors.kt` (`NjError.of(throwable)` → Ursache/Lösung, ggf. yt-dlp aktualisieren) – Anzeige in `NjDownloadsPage`.
 - README = NJ Video (Seal-README als `SEAL-README.md`), fastlane-Texte nur ar-SA/de-DE/en-US (Changelog je versionCode).
-  Anleitung für Uptodown/APKPure/IzzyOnDroid/F-Droid: `tools/stores/anleitung-stores.md`.
+  Anleitung für Uptodown/APKPure/IzzyOnDroid/F-Droid: `tools/stores/paket-anleitung-ar.md`.
 
 ## Seit 3.2.0
 - `NjDub.kt`: „In deiner Sprache hören“ im Player (Untertitel per yt-dlp/Datei → Android-TTS synchron, Originalton 22 %).

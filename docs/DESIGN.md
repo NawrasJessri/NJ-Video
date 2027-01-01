@@ -123,7 +123,7 @@ Bei Widersprüchen gilt die höhere Versionsnummer. Vor jeder Änderung an Seite
   4.9.4: Video/Audio-Tasten (`GlassBigButton`) kompakt als Glas-Tasten 62 dp (Entwurf „أ“ vom Nutzer, alte große Kacheln wirkten „altmodisch“) – nicht wieder vergrößern; 4.9.5: Name der Begrüßung in eigener Zeile (wurde abgeschnitten), feine Wetterzeile bleibt immer sichtbar (Nutzer).
   `NjQuickBar.kt`: feste Benachrichtigung „🎬 فيديو · 🎵 صوت · 📱 للحالة“ → `NjPasteActivity` (Schalter unter Schnellzugriff, Wiederherstellung in App.onCreate + NjAutoUpdate-Worker).
 - Store-Paket (Dezember 2026): `node tools/stores/store_shots.js` → fastlane `images/` (icon, featureGraphic.jpg, 8 phoneScreenshots je Sprache, Signature-Design);
-  Anleitung `tools/stores/paket-anleitung-ar.md`, IzzyOnDroid-Antrag `tools/stores/izzy-request.md`. Kein Google Play (Downloader-Richtlinie). **Kein Spenden-/Unterstützen-Knopf** (Wunsch des Nutzers).
+  Anleitung `tools/stores/paket-anleitung-ar.md`. Kein Antrag bei IzzyOnDroid (Richtlinie lehnt mit KI geschriebenen Code ab, Stand 01.01.2027). Kein Google Play (Downloader-Richtlinie). **Kein Spenden-/Unterstützen-Knopf** (Wunsch des Nutzers).
 
 ## Seit 4.10.0
 - Tour `NjOnboardingScreen(whatsNewVersion)` (NjOnboarding.kt): Erstinstallation (nach Zustimmung) und **nach jedem Update** (ersetzt `NjWhatsNewDialog`, erste Folie = `nj_whats_new_body`). Neue Funktionen → eigene Folie in `featurePages` (Texte `nj_tour_*`).

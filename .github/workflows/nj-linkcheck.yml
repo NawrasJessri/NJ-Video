@@ -1,0 +1,44 @@
+name: NJ Video – Täglicher Link-Check
+
+# Prüft jeden Morgen, ob yt-dlp die wichtigsten Plattformen noch lesen kann (ohne Videos zu laden).
+# Meldet nur als Issue, wenn eine Plattform zwei Tage nacheinander ausfällt. Kein Schlüssel nötig.
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency: nj-linkcheck
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache/restore@v4
+        with:
+          path: linkcheck-state.json
+          key: linkcheck-${{ github.run_id }}
+          restore-keys: linkcheck-
+      - run: pip install -q -U --pre "yt-dlp[default]"   # gleiche Nightly-Linie wie in der App
+      - id: check
+        run: python tools/linkcheck/check.py linkcheck-state.json
+      - uses: actions/cache/save@v4
+        with:
+          path: linkcheck-state.json
+          key: linkcheck-${{ github.run_id }}
+      - name: Ausfall melden
+        if: steps.check.outputs.alarms != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ALARMS: ${{ steps.check.outputs.alarms }}
+        run: |
+          gh label create nj-linkcheck --color D9A441 --force
+          gh issue create --label nj-linkcheck --title "⚠️ تعذّر التنزيل منذ يومين: $ALARMS" --body-file linkcheck-report.md

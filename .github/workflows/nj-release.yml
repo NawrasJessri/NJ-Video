@@ -16,6 +16,15 @@ on:
       - '.github/workflows/nj-upstream.yml'
       - 'docs/**'
       - 'index.html'
+      - 'ar/**'             # Sprachseiten der Website
+      - 'de/**'
+      - 'en/**'
+      - 'fr/**'
+      - 'es/**'
+      - 'uk/**'
+      - 'sitemap.xml'
+      - 'fastlane/**'       # Store-Texte und -Bilder
+      - '.github/workflows/nj-linkcheck.yml'
       - 'stats.html'
       - 'privacy.html'
       - 'README.md'

@@ -3,18 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NJ Video – نورس جسري</title>
-<meta name="description" content="NJ Video – حلّك البسيط لتنزيل الفيديو. للأندرويد وويندوز، مجاني، بلا إعلانات ولا تتبّع. فكرة وتطوير: نورس جسري (Nawras Jessri).">
-<meta property="og:title" content="NJ Video – حلّك البسيط لتنزيل الفيديو">
-<meta property="og:description" content="مجاني للأندرويد وويندوز · بلا إعلانات ولا تتبّع · فكرة وتطوير: نورس جسري">
-<meta property="og:image" content="https://nawrasjessri.github.io/NJ-Video/assets/og.jpg">
-<meta property="og:url" content="https://nawrasjessri.github.io/NJ-Video/">
+<!--META-->
+<title>NJ Video</title>
+<!--/META-->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#070b1a">
 <link rel="icon" href="assets/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap">
 <style>
+/* Cairo lokal (SIL OFL, assets/fonts/Cairo-OFL.txt) – kein Abruf bei Google */
+@font-face{font-family:Cairo;font-style:normal;font-weight:200 1000;font-display:swap;src:url(assets/fonts/cairo-arabic-wght-normal.woff2) format('woff2');unicode-range:U+20, U+A0, U+60C-60D, U+615, U+61B, U+61F, U+621-63A, U+640-656, U+658, U+660-671, U+679, U+67E, U+686, U+688, U+691, U+698, U+6A1, U+6A4, U+6A9, U+6AF, U+6BA, U+6BE, U+6C1-6C3, U+6CC, U+6D2-6D4, U+6F0-6F9, U+FB51, U+FB57-FB59, U+FB67-FB69, U+FB6B-FB6D, U+FB7B-FB7D, U+FB89, U+FB8B, U+FB8D, U+FB8F-FB91, U+FB93-FB95, U+FB9F, U+FBA7-FBA9, U+FBAB-FBAD, U+FBAF, U+FBB1-FBB9, U+FBBD-FBBE, U+FBE8-FBE9, U+FBFD-FBFF, U+FC43-FC44, U+FC64-FC65, U+FC67-FC6B, U+FC6D-FC71, U+FC73-FC77, U+FC79-FC7B, U+FC86-FC87, U+FC8A-FC8B, U+FC8D-FC8F, U+FC91-FC92, U+FC94, U+FC96, U+FCFB-FCFE, U+FD05-FD08, U+FD0D-FD10, U+FD17-FD1A, U+FD21-FD24, U+FD29-FD2C, U+FD3E-FD3F, U+FDF2, U+FE82, U+FE84, U+FE86, U+FE88, U+FE8A-FE8C, U+FE8E, U+FE90-FE92, U+FE94, U+FE96-FE98, U+FE9A-FE9C, U+FE9E-FEA0, U+FEA2-FEA4, U+FEA6-FEA8, U+FEAA, U+FEAC, U+FEAE, U+FEB0, U+FEB2-FEB4, U+FEB6-FEB8, U+FEBA-FEBC, U+FEBE-FEC0, U+FEC2-FEC4, U+FEC6-FEC8, U+FECA-FECC, U+FECE-FED0, U+FED2-FED4, U+FED6-FED8, U+FEDA-FEDC, U+FEDE-FEE0, U+FEE2-FEE4, U+FEE6-FEE8, U+FEEA-FEEC, U+FEEE, U+FEF0, U+FEF2-FEFC}
+@font-face{font-family:Cairo;font-style:normal;font-weight:200 1000;font-display:swap;src:url(assets/fonts/cairo-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+20, U+A0, U+100-130, U+134-137, U+139-13E, U+141-148, U+14A-151, U+154-17E, U+192, U+1FA-1FF, U+218-21B, U+237, U+2BC, U+2C7, U+2DD, U+1E80-1E85, U+1EF2-1EF3, U+1EF8-1EF9, U+2020}
+@font-face{font-family:Cairo;font-style:normal;font-weight:200 1000;font-display:swap;src:url(assets/fonts/cairo-latin-wght-normal.woff2) format('woff2');unicode-range:U+20-7E, U+A0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215}
 :root{
   /* NJ Signature Edition – dunkel „أ“: Nachtblau + Champagner-Gold */
   --bg:#0B1526;--bg2:#13284A;--ink:#F1F4FA;--soft:#A9B6CC;--card:rgba(20,36,58,.62);--card2:rgba(26,44,70,.86);--stroke:rgba(255,255,255,.10);
@@ -187,7 +186,7 @@ footer{padding:30px 0 50px}
   .feat{grid-template-columns:repeat(2,minmax(0,1fr))}
   .winsec,.steps,.priv{grid-template-columns:1fr}
   .bar nav{display:none}
-  .lang{margin-inline-start:auto}
+  .langsel{margin-inline-start:auto}
 }
 @media (max-width:560px){
   .phones{gap:10px}.ph{width:30%;border-width:4px;border-radius:20px}.ph.p1{width:36%;transform:translateY(-14px)}
@@ -242,12 +241,25 @@ footer{padding:30px 0 50px}
 :root[data-theme=light] .theme .sun{display:inline}:root[data-theme=light] .theme .moon{display:none}
 @media (prefers-color-scheme:light){:root:not([data-theme=dark]) .theme .sun{display:inline}:root:not([data-theme=dark]) .theme .moon{display:none}}
 
+.langsel{font:inherit;font-weight:800;font-size:14px;height:36px;padding-inline:10px;border-radius:12px;border:1px solid var(--stroke);background:var(--card2);color:var(--ink);cursor:pointer}
+.langsel option{color:#12223B;background:#fff}
+.langsel:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.onlynote{font-size:13.5px;font-weight:700;color:var(--soft);margin-top:10px}
+.iosnote{display:none;width:100%;max-width:560px;margin:0 auto 14px;padding:14px 18px;text-align:start;border:1px solid var(--gold2)}
+.iosnote b{display:block;font-size:17px}.iosnote p{font-size:14.5px;color:var(--soft);font-weight:600;line-height:1.6}
+.is-ios .iosnote{display:block}.is-ios .dlbar{display:none!important}
+.safe{margin-top:16px;padding:20px 22px}
+.safe b{font-size:18px}.safe p{color:var(--soft);font-size:15px;font-weight:600}
+.fp{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.fp [hidden]{display:none!important}
+.fp code{flex:1 1 260px;min-width:0;direction:ltr;text-align:left;font:600 13px/1.6 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;background:var(--chip);padding:10px 12px;border-radius:12px}
+.fp button,.fp a{font:inherit;font-size:14px;font-weight:800;min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:12px;border:1px solid var(--stroke);background:var(--card2);color:var(--ink);cursor:pointer;text-decoration:none}
 /* Handy: Download ohne Scrollen sichtbar + feste Taste beim Scrollen */
 .dlbar{display:none}
 @media (max-width:760px){
   .brand{white-space:nowrap}
   .hero>*{order:5}
-  .hero>.medal-wrap{order:1}.hero>.by{order:2}.hero>h1{order:3}.hero>.dl{order:4}
+  .hero>.medal-wrap{order:1}.hero>.by{order:2}.hero>h1{order:3}.hero>.iosnote{order:4}.hero>.dl{order:4}
   .hero .medal-wrap{width:132px;margin-bottom:8px}
   .hero h1{margin:6px 0 14px}
   .hero .dl{width:100%;margin:0 0 14px}
@@ -255,7 +267,7 @@ footer{padding:30px 0 50px}
   .dlbar{display:block;position:fixed;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;text-align:center;text-decoration:none;font-weight:900;font-size:17px;padding:15px;border-radius:18px;color:#14294d;background:linear-gradient(135deg,var(--gold),var(--gold2));box-shadow:0 10px 30px rgba(20,41,77,.35);transform:translateY(160%);visibility:hidden;transition:transform .25s,visibility .25s}
   .dlbar.on{transform:none;visibility:visible}
 }
-@media (max-width:359px){.bar{gap:6px;padding-inline:10px}.brand{font-size:15px;gap:6px}.brand img{width:30px;height:30px}.bar .lang button{padding-inline:7px}}
+@media (max-width:359px){.bar{gap:6px;padding-inline:10px}.brand{font-size:16px}.langsel{max-width:118px}}
 @media (prefers-reduced-motion:reduce){.dlbar{transition:none}}
 </style>
 </head>
@@ -267,9 +279,7 @@ footer{padding:30px 0 50px}
     <nav>
       <a href="#features" data-t="n_feat"></a><a href="#video" data-t="n_vid"></a><a href="#windows" data-t="n_win"></a><a href="#install" data-t="n_inst"></a><a href="#privacy" data-t="n_priv"></a>
     </nav>
-    <div class="lang" role="group" aria-label="Language">
-      <button data-l="ar">ع</button><button data-l="de">DE</button><button data-l="en">EN</button>
-    </div>
+    <select class="langsel" id="langSel" aria-label="Language"><option value="ar">العربية</option><option value="de">Deutsch</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="uk">Українська</option></select>
     <button class="theme" id="themeBtn" type="button" aria-label="Theme"><span class="moon">🌙</span><span class="sun">☀️</span></button>
     <a class="cta-s" href="https://github.com/NawrasJessri/NJ-Video/releases/latest/download/NJ-Video.apk" data-t="dl_s"></a>
   </div>
@@ -284,6 +294,7 @@ footer{padding:30px 0 50px}
     <span class="pill">✨ <span id="verA">Android 4.27.0</span> · <span data-t="new"></span></span>
     <h1><span data-t="h1a"></span><span class="grad" data-t="h1b"></span></h1>
     <p class="lead" data-t="lead"></p>
+    <div class="card iosnote" role="note"><b data-t="ios_t"></b><p data-t="ios_d"></p></div>
     <div class="dl">
       <a class="btn and" href="https://github.com/NawrasJessri/NJ-Video/releases/latest/download/NJ-Video.apk">
         <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg></span>
@@ -296,6 +307,7 @@ footer{padding:30px 0 50px}
       <a href="https://github.com/NawrasJessri/NJ-Video/releases/latest/download/NJ-Video-universal.apk" data-t="d_uni"></a>
       <a href="https://github.com/NawrasJessri/NJ-Video/releases/download/windows/NJ-Video-Portable.zip" data-t="d_port"></a>
     </div>
+    <p class="onlynote" data-t="only"></p>
     <div class="trust"><span data-t="c_free"></span><span data-t="c_noads"></span><span data-t="c_noacc"></span><span data-t="c_lang"></span><span id="verW">Windows</span></div>
     <div class="plat" aria-label="Platforms"><span>YouTube</span><span>Facebook</span><span>Instagram</span><span>TikTok</span><span>WhatsApp</span><span>Spotify</span></div>
     <div class="phones" aria-hidden="true">
@@ -405,6 +417,8 @@ footer{padding:30px 0 50px}
         <ol><li data-t="iw1"></li><li data-t="iw2"></li><li data-t="iw3"></li></ol>
         <div class="note" data-t="iw_note"></div></div>
     </div>
+    <div class="card safe rv" id="safe"><b data-t="safe_t"></b><p data-t="safe_d"></p>
+      <div class="fp"><code id="fpCode">…</code><button type="button" id="fpBtn" data-t="fp_copy"></button><a id="vtLink" hidden target="_blank" rel="noopener"></a></div></div>
   </section>
 
   <section id="privacy">
@@ -435,12 +449,13 @@ var b=document.getElementById('themeBtn');if(b)b.addEventListener('click',functi
 <script>
 const T = {
   ar: {
+    ios_t: "التطبيق غير متوفر لـ iPhone", ios_d: "يعمل NJ Video على هواتف أندرويد وأجهزة ويندوز فقط. أرسل رابط هذه الصفحة إلى من لديه أندرويد، أو نزّل نسخة ويندوز على حاسوبك.", only: "لهواتف أندرويد وأجهزة ويندوز · غير متوفر لـ iPhone", safe_t: "تأكّد من سلامة الملف", safe_d: "هذه بصمة SHA-256 للملف NJ-Video.apk في أحدث إصدار، مأخوذة مباشرة من GitHub. إن طابقت بصمة ملفك فهو الملف الأصلي ولم يغيّره أحد.", fp_copy: "نسخ البصمة", fp_done: "تم النسخ ✓", fp_none: "تعذّر جلب البصمة الآن", vt: "نتيجة فحص VirusTotal", m_title: "NJ Video – تنزيل الفيديو والصوت MP3 للأندرويد وويندوز", m_desc: "تطبيق مجاني لتنزيل الفيديو والصوت MP3 من يوتيوب وفيسبوك وإنستغرام وتيك توك، وحفظ حالات واتساب. بلا إعلانات وبلا حساب، للأندرويد وويندوز. فكرة وتطوير: نورس جسري.",
     h1a: 'نزّل أي فيديو', h1b: 'بضغطة زر واحدة', lead: 'حلّك البسيط لتنزيل الفيديو والموسيقى من يوتيوب وفيسبوك وإنستغرام وتيك توك – مجاني، بلا إعلانات ولا حساب.', dl_s: '⬇ تحميل', n_vid: 'الفيديو', c_noacc: 'بلا حساب',
     v_title: 'شاهد كيف يعمل التطبيق', v_sub: 'جولة كاملة في كل الميزات خطوة بخطوة – بالنص والموسيقى.', v_card: 'الدليل الكامل للتطبيق', v_len: '2:26 · بالعربية', v_phone: '📱 نسخة طولية للهاتف والحالة',
     b1: 'الصق الرابط وانتهى', b1d: 'فيديو أو صوت MP3 بالجودة التي تريد – وتنزيلاتك وأدواتك الذكية تحته مباشرة.', b2: 'الحالات والقصص', b2d: 'واتساب · فيسبوك · إنستغرام', b3: 'موسيقاي', b3d: 'كلمات · راديو · Android Auto', b4: 'الاستوديو', b4d: 'MP3 · قصّ · نغمة رنين', b5: 'الخزنة الخاصة', b5d: 'بالبصمة مع نسخة مشفّرة', more: 'كل الميزات', less: 'عرض أقل',
     dir: 'rtl', name: 'نورس جسري', name2: 'Nawras Jessri', by: 'فكرة وتطوير', tagline: 'حلّك البسيط لتنزيل الفيديو', idea: 'فكرة وتطوير: نورس جسري',
     n_feat: 'الميزات', n_win: 'ويندوز', n_inst: 'التثبيت', n_priv: 'الخصوصية',
-    c_free: 'مجاني', c_noads: 'بلا إعلانات', c_lang: 'عربي · Deutsch · English',
+    c_free: 'مجاني', c_noads: 'بلا إعلانات', c_lang: '6 لغات',
     d_and: 'تحميل للأندرويد', d_and_s: 'ملف APK · لأغلب الهواتف', d_win: 'تحميل لويندوز', d_win_s: 'برنامج التثبيت · ويندوز 10 و11',
     d_uni: 'نسخة أندرويد شاملة (للهواتف القديمة)', d_port: 'نسخة ويندوز محمولة بدون تثبيت (ZIP)',
     f28: 'تنزيل أذكى وأنظف', f28d: 'روابط نظيفة بلا تتبّع ولا تكرار، اختر مكان الحفظ، سلة محذوفات لمدة 30 يوماً، احمِ ملفاتك المهمة، مشاركة بلا بيانات مخفية، وأعد كل التنزيلات الفاشلة بضغطة زر. وتحديثات تُجهَّز مسبقاً عبر الواي فاي.',
@@ -493,12 +508,13 @@ const T = {
     foot: 'المطوّر غير مسؤول عن أي استخدام مخالف للقانون.',
   },
   de: {
+    ios_t: "Nicht für iPhone verfügbar", ios_d: "NJ Video läuft nur auf Android-Handys und Windows-PCs. Schicke den Link dieser Seite an jemanden mit Android oder lade die Windows-Version auf deinen PC.", only: "Für Android und Windows · nicht für iPhone", safe_t: "Datei selbst prüfen", safe_d: "Das ist der SHA-256-Fingerabdruck von NJ-Video.apk in der neuesten Version, direkt von GitHub. Stimmt er mit deiner Datei überein, ist es das unveränderte Original.", fp_copy: "Kopieren", fp_done: "Kopiert ✓", fp_none: "Fingerabdruck gerade nicht abrufbar", vt: "Ergebnis bei VirusTotal", m_title: "NJ Video – Video-Downloader und MP3 für Android & Windows", m_desc: "Kostenloser Video-Downloader: Videos und MP3 von YouTube, Facebook, Instagram und TikTok laden, WhatsApp-Status sichern. Ohne Werbung, ohne Konto. Idee & Entwicklung: Nawras Jessri.",
     h1a: 'Jedes Video laden', h1b: 'mit einem Klick', lead: 'Deine einfache Lösung für Videos und Musik von YouTube, Facebook, Instagram und TikTok – kostenlos, ohne Werbung und ohne Konto.', dl_s: '⬇ Laden', n_vid: 'Video', c_noacc: 'Ohne Konto',
     v_title: 'So funktioniert die App', v_sub: 'Ein kompletter Rundgang durch alle Funktionen – Schritt für Schritt mit Text und Musik.', v_card: 'Der komplette App-Guide', v_len: '2:26 · auf Deutsch', v_phone: '📱 Hochformat für Handy und Status',
     b1: 'Link einfügen – fertig', b1d: 'Video oder MP3 in deiner Qualität – Downloads und smarte Werkzeuge direkt darunter.', b2: 'Status & Storys', b2d: 'WhatsApp · Facebook · Instagram', b3: 'Meine Musik', b3d: 'Liedtext · Radio · Android Auto', b4: 'Studio', b4d: 'MP3 · Schnitt · Klingelton', b5: 'Privater Tresor', b5d: 'Fingerabdruck & verschlüsselte Sicherung', more: 'Alle Funktionen', less: 'Weniger anzeigen',
     dir: 'ltr', name: 'Nawras Jessri', name2: '', by: 'Idee & Entwicklung', tagline: 'Deine einfache Lösung zum Video-Download', idea: 'Idee & Entwicklung: Nawras Jessri',
     n_feat: 'Funktionen', n_win: 'Windows', n_inst: 'Installation', n_priv: 'Datenschutz',
-    c_free: 'Kostenlos', c_noads: 'Ohne Werbung', c_lang: 'عربي · Deutsch · English',
+    c_free: 'Kostenlos', c_noads: 'Ohne Werbung', c_lang: '6 Sprachen',
     d_and: 'Für Android laden', d_and_s: 'APK · für die meisten Handys', d_win: 'Für Windows laden', d_win_s: 'Installer · Windows 10 und 11',
     d_uni: 'Android-Universalversion (ältere Handys)', d_port: 'Windows portable ohne Installation (ZIP)',
     f28: 'Klüger und sauberer laden', f28d: 'Saubere Links ohne Tracking und ohne Doppelte, Speicherort wählen, Papierkorb für 30 Tage, wichtige Dateien schützen, Teilen ohne versteckte Daten und alle fehlgeschlagenen Downloads mit einem Klick neu starten. Updates werden im WLAN vorbereitet.',
@@ -551,12 +567,13 @@ const T = {
     foot: 'Der Entwickler übernimmt keine Haftung für eine rechtswidrige Nutzung.',
   },
   en: {
+    ios_t: "Not available for iPhone", ios_d: "NJ Video runs on Android phones and Windows PCs only. Send this page to someone with Android, or get the Windows version on your PC.", only: "For Android and Windows · not for iPhone", safe_t: "Check the file yourself", safe_d: "This is the SHA-256 fingerprint of NJ-Video.apk in the latest version, straight from GitHub. If it matches your file, you have the unchanged original.", fp_copy: "Copy", fp_done: "Copied ✓", fp_none: "Fingerprint not available right now", vt: "VirusTotal result", m_title: "NJ Video – free video & MP3 downloader for Android and Windows", m_desc: "Free video downloader for YouTube, Facebook, Instagram and TikTok: save videos, MP3 and WhatsApp statuses. No ads, no account. Idea & development: Nawras Jessri.",
     h1a: 'Download any video', h1b: 'with one click', lead: 'Your simple solution for videos and music from YouTube, Facebook, Instagram and TikTok – free, no ads, no account.', dl_s: '⬇ Get it', n_vid: 'Video', c_noacc: 'No account',
     v_title: 'See how it works', v_sub: 'A complete tour of every feature – step by step with text and music.', v_card: 'The complete app guide', v_len: '2:26 · in English', v_phone: '📱 Vertical version for phone and status',
     b1: 'Paste the link – done', b1d: 'Video or MP3 in the quality you want – downloads and smart tools right below.', b2: 'Status & stories', b2d: 'WhatsApp · Facebook · Instagram', b3: 'My music', b3d: 'Lyrics · radio · Android Auto', b4: 'Studio', b4d: 'MP3 · trim · ringtone', b5: 'Private vault', b5d: 'Fingerprint & encrypted backup', more: 'All features', less: 'Show less',
     dir: 'ltr', name: 'Nawras Jessri', name2: '', by: 'Idea & development', tagline: 'Your simple video downloader', idea: 'Idea & development: Nawras Jessri',
     n_feat: 'Features', n_win: 'Windows', n_inst: 'Install', n_priv: 'Privacy',
-    c_free: 'Free', c_noads: 'No ads', c_lang: 'عربي · Deutsch · English',
+    c_free: 'Free', c_noads: 'No ads', c_lang: '6 languages',
     d_and: 'Get it for Android', d_and_s: 'APK · for most phones', d_win: 'Get it for Windows', d_win_s: 'Installer · Windows 10 and 11',
     d_uni: 'Android universal version (older phones)', d_port: 'Windows portable without installing (ZIP)',
     f28: 'Smarter, cleaner downloads', f28d: 'Clean links without tracking or duplicates, choose where to save, a 30-day trash, protect important files, share without hidden data and retry all failed downloads with one click. Updates are prepared over Wi-Fi.',
@@ -608,33 +625,234 @@ const T = {
     p3: 'Open source', p_more: 'Full privacy policy and every permission explained →', p3d: 'Built on Seal, yt-dlp and FFmpeg (GPLv3) – the source code is on GitHub.',
     foot: 'The developer accepts no liability for unlawful use.',
   },
+  fr: {
+    ios_t: "Non disponible sur iPhone", ios_d: "NJ Video fonctionne uniquement sur téléphone Android et PC Windows. Envoyez cette page à quelqu’un qui a Android, ou installez la version Windows sur votre PC.", only: "Pour Android et Windows · pas pour iPhone", safe_t: "Vérifiez le fichier vous-même", safe_d: "Voici l’empreinte SHA-256 de NJ-Video.apk dans la dernière version, directement depuis GitHub. Si elle correspond à votre fichier, c’est l’original non modifié.", fp_copy: "Copier", fp_done: "Copié ✓", fp_none: "Empreinte indisponible pour le moment", vt: "Résultat VirusTotal", m_title: "NJ Video – télécharger vidéos et MP3 sur Android et Windows", m_desc: "Application gratuite pour télécharger vidéos et MP3 depuis YouTube, Facebook, Instagram et TikTok et enregistrer les statuts WhatsApp. Sans pub, sans compte. Par Nawras Jessri.",
+    h1a: 'Téléchargez toute vidéo', h1b: 'en un seul clic', lead: 'La solution simple pour télécharger vidéos et musique depuis YouTube, Facebook, Instagram et TikTok – gratuit, sans pub et sans compte.', dl_s: '⬇ Obtenir', n_vid: 'Vidéo', c_noacc: 'Sans compte',
+    v_title: 'Découvrez comment ça marche', v_sub: 'Une visite complète de toutes les fonctions, étape par étape, avec texte et musique.', v_card: 'Le guide complet de l’application', v_len: '2:26 · en anglais', v_phone: '📱 Version verticale pour téléphone et statut',
+    b1: 'Collez le lien, c’est fait', b1d: 'Vidéo ou MP3 dans la qualité de votre choix – téléchargements et outils juste en dessous.', b2: 'Statuts et stories', b2d: 'WhatsApp · Facebook · Instagram', b3: 'Ma musique', b3d: 'Paroles · radio · Android Auto', b4: 'Studio', b4d: 'MP3 · découpe · sonnerie', b5: 'Coffre privé', b5d: 'Empreinte et sauvegarde chiffrée', more: 'Toutes les fonctions', less: 'Afficher moins',
+    dir: 'ltr', name: 'Nawras Jessri', name2: '', by: 'Idée et développement', tagline: 'Votre téléchargeur de vidéos tout simple', idea: 'Idée et développement : Nawras Jessri',
+    n_feat: 'Fonctions', n_win: 'Windows', n_inst: 'Installation', n_priv: 'Confidentialité',
+    c_free: 'Gratuit', c_noads: 'Sans pub', c_lang: '6 langues',
+    d_and: 'Télécharger pour Android', d_and_s: 'APK · pour la plupart des téléphones', d_win: 'Télécharger pour Windows', d_win_s: 'Installateur · Windows 10 et 11',
+    d_uni: 'Version Android universelle (anciens téléphones)', d_port: 'Version Windows portable, sans installation (ZIP)',
+    f28: 'Téléchargements plus propres', f28d: 'Des liens sans traceurs ni doublons, le dossier de votre choix, une corbeille de 30 jours, la protection des fichiers importants, un partage sans données cachées et la relance de tous les échecs en un clic. Les mises à jour se préparent en Wi-Fi.',
+    f31: 'Plus de formats, plus de fiabilité', f31d: 'Choisissez le format audio (MP3, M4A, OPUS, FLAC, WAV) et vidéo (MP4, MKV). Si un téléchargement bloque, l’application essaie automatiquement d’autres méthodes.',
+    f34: 'Le mot du jour en image', f34d: 'Des mots pour le matin, le soir, le vendredi et les grandes occasions : gardez vos favoris avec ❤ et partagez-les en image élégante dans votre statut ou vos stories.',
+    f36: 'Texte de la publication', f36d: 'La description et les hashtags sont enregistrés avec chaque téléchargement : copiez tout, le texte seul ou les hashtags, ou republiez en citant l’auteur.',
+    f37: 'Navigateur et sites rapides', f37d: 'YouTube, Facebook, Instagram, TikTok et d’autres en un clic. Quand une vidéo est lancée, téléchargez-la avec le bouton doré.',
+    f45: 'Français, espagnol, ukrainien', f45d: 'NJ Video parle désormais six langues : arabe, allemand, anglais, français, espagnol et ukrainien. Il suit automatiquement la langue de votre téléphone.',
+    f46: 'Regardez dans votre langue', f46d: 'Une vidéo YouTube dans une autre langue ? Des sous-titres automatiques dans votre langue sont téléchargés avec elle. Dans le lecteur, choisissez sous-titres ou voix.',
+    f47: 'Où est « Copier le lien » ?', f47d: 'Une aide illustrée pour YouTube, Facebook, Instagram, TikTok et WhatsApp vous montre exactement où appuyer.',
+    f49: 'Tout sous les yeux, sans défiler', f49d: 'L’accueil s’adapte à votre téléphone et à la taille du texte : météo, lien, vidéo et audio sur un seul écran.',
+    f48: 'Partage en un clic', f48d: '« Partager » → NJ Video : un petit panneau pour vidéo, audio ou statut, ou un téléchargement immédiat après 2 secondes selon votre dernier choix. Vous revenez ensuite à votre application.',
+    f42: 'La chanson, pas le clip', f42d: 'Quand vous téléchargez l’audio d’un clip, NJ Video récupère la chanson originale, sans intro ni dialogues. Un bouton « Je veux le son du clip » reste disponible.',
+    f43: 'Passer ce qui n’est pas musical', f43d: 'Dans « Ma musique », les intros et dialogues des clips sont passés automatiquement, avec des repères gris et un bouton « Annuler ».',
+    f44: 'Des titres bien rangés', f44d: 'Modifiez titre, artiste, album et pochette dans le fichier, ou rangez tous les noms en un clic. Avec un fond animé tiré de la pochette.',
+    f39: 'Où allez-vous l’envoyer ?', f39d: 'Choisissez e-mail, message rapide ou votre propre taille : la bonne qualité est calculée et l’original reste intact.',
+    f40: 'Tableaux Pinterest complets', f40d: 'Collez le lien du tableau, choisissez images et vidéos, puis enregistrez-les dans un dossier à son nom. Et TikTok sans filigrane, automatiquement.',
+    f41: 'Directement depuis « Partager »', f41d: '« NJ · Vidéo » ou « NJ · Audio » lance le téléchargement sans ouvrir l’application, et le reprend après un redémarrage.',
+    f38: 'Un lecteur plus malin', f38d: 'Passez les silences dans les cours, verrouillez l’écran pour les enfants et sautez automatiquement les publicités intégrées aux vidéos YouTube.',
+    f35: 'Mode simple', f35d: 'De grands boutons et moins d’options pour les personnes âgées : collez le lien puis appuyez sur « Télécharger la vidéo » ou « Télécharger l’audio seul ». À activer dans les réglages.',
+    f33: 'Mise à jour en un clic et mot du jour', f33d: 'Trouvez et installez la dernière version en un clic, avec la progression. Chaque jour de nouveaux mots dans les réglages, et une visite animée pour chaque fonction.',
+    f32: 'Son de la vidéo et liens dans un texte', f32d: 'Coupez le son d’une vidéo, remplacez-le ou mélangez-le avec une chanson. Sélectionnez un lien dans un texte, puis « Télécharger avec NJ Video ». Suivi dans la barre d’état sur Android 16.',
+    f30: 'Visite illustrée', f30d: 'Au premier lancement et après chaque mise à jour, des écrans animés présentent chaque fonction. Avec un moteur de téléchargement actualisé, plus fiable sur YouTube.',
+    f29: 'Nouvelle carte du ciel', f29d: 'Petite et élégante : la température près du message d’accueil, les prochaines heures en courbe dorée et des conseils comme « La pluie s’arrête vers 17:00 ». Boutons « Vidéo · Audio · Statut » dans les notifications. Sous Windows : mise à jour en un clic.',
+    f27: 'Alerte météo du matin', f27d: 'Une seule notification discrète le matin, uniquement en cas de pluie, d’orage ou de grand froid. Météo aussi sur le widget et hors ligne. Sous Windows : la carte du ciel de votre ville.',
+    f26: 'La météo dans votre accueil', f26d: 'Température et ciel de votre région avec pluie, neige et nuages animés, et un message adapté à l’heure et au temps. Gratuit, sans compte.', f25: 'Carte du ciel', f25d: 'Un message selon l’heure avec soleil ou lune en mouvement et des suggestions utiles : lien copié, téléchargements en cours, relance des échecs en un clic. Choisissez vos raccourcis.', f_title: 'Tout ce qu’il vous faut dans une seule application', f_sub: 'Un design moderne et épuré, avec de grands boutons clairs, facile pour tous.', f18: 'Écoutez avant de télécharger', f18d: 'Lancez une chanson immédiatement, une radio à partir de n’importe quel titre, un son plus clair à volume égal, l’audio spatial et la lecture sans coupure.', f24: 'Design NJ Signature', f24d: 'Un mode clair plus lisible, un mode sombre bleu nuit et or, et une nouvelle barre : Accueil · Mes fichiers · Outils · Ma musique · Réglages.', f22: 'Téléchargements en mosaïque', f22d: 'De grandes vignettes avec la durée, un tri par date, taille, nom ou nombre de lectures, et la sélection de plusieurs fichiers à partager ou supprimer.', f23: 'Chaînes Telegram', f23d: 'Collez le lien d’une publication d’une chaîne publique pour enregistrer vidéo, photo ou message vocal, avec une explication claire pour les chaînes privées.', f20: 'Stories complètes, toutes enregistrées', f20d: 'Les stories Facebook s’affichent en entier à la largeur de l’écran. Enregistrez toutes celles d’une personne d’un coup, avec un compteur.', f21: 'Plusieurs liens en un clic', f21d: 'Copiez plusieurs liens et collez-les ensemble. L’outil de téléchargement s’actualise après chaque version.', f19: 'Un accueil plus malin', f19d: 'Lien → téléchargements → « Vos outils » au même endroit, un studio pour MP3, découpe et sonneries, et des réglages en 8 sections claires.', new: 'Nouveau',
+    f1: 'Collez le lien, c’est fait', f1d: 'Copiez le lien ou partagez-le vers NJ Video et choisissez une qualité jusqu’à 4K.',
+    f2: 'Vidéo ou audio', f2d: 'MP4 ou MP3 en un clic, avec sous-titres et playlists entières.',
+    f3: 'Statuts WhatsApp', f3d: 'Enregistrez les statuts automatiquement ou en un clic, avec un widget. Partagez-les ou republiez-les.',
+    f4: 'Découpe et stickers', f4d: 'Découpez un extrait et créez des stickers WhatsApp animés ou des GIF.',
+    f5: 'Améliorer le son', f5d: 'Moins de bruit, volume égal, voix plus claire et messages vocaux pour WhatsApp.',
+    f6: 'Mode enfants', f6d: 'Une interface simple et sûre avec une limite de temps.',
+    f7: 'Verrouillage et vie privée', f7d: 'Verrouillage par code ou empreinte : tout reste sur votre appareil.',
+    f8: 'Lecteur intelligent', f8d: 'Vitesses de lecture, répétition A–B et reprise là où vous vous êtes arrêté.',
+    f10: 'Parties pour statut et images', f10d: 'Découpez les vidéos en parties (30/60/90 s), envoyez-les toutes ensemble et enregistrez une image précise à tout moment.',
+    f11: 'Coffre et nettoyage', f11d: 'Un coffre privé par empreinte ou mot de passe avec sauvegarde chiffrée, et un nettoyage des doublons, restes et gros fichiers.',
+    f15: 'Votre musique avec paroles', f15d: 'Lecteur avec paroles synchronisées, listes intelligentes, favoris, minuterie de sommeil et « Associer et télécharger » depuis Spotify et Anghami. Android Auto inclus.', f16: 'Nouveau lecteur vidéo', f16d: 'Plein écran, image dans l’image, double appui ±10 s, gestes pour volume et luminosité, zoom et style des sous-titres.', f17: 'Mode cours', f17d: 'Des cours avec « Vous êtes à la leçon 5 » et « Continuer » : reprenez exactement où vous étiez.', f14: 'Écoutez dans votre langue', f14d: 'Le téléphone lit à voix haute les sous-titres traduits. Téléchargez depuis le menu de partage ou la bulle flottante, avec des parties prêtes pour le statut.',
+    f13: 'Un seul bouton, des messages clairs', f13d: 'L’application propose format et qualité avec un seul bouton, et explique simplement la cause et la solution de chaque erreur.', qr: 'Scannez le code avec l’appareil photo pour ouvrir la page',
+    f12: 'Fond animé et lien intelligent', f12d: 'Un extrait vidéo en fond d’écran, et un téléchargement qui reconnaît le type de lien.',
+    w_title: 'NJ Video pour Windows', w1: 'Le même design et la même simplicité sur votre PC', w2: 'Page « Outils » : découpe, parties pour statut, vitesse, stickers et son amélioré', w3: 'Détecte les liens copiés et reste près de l’horloge', w4: 'Mise à jour en un clic et version portable',
+    i_title: 'Installation pas à pas', i_sub: 'L’application ne vient pas d’une boutique : un avis habituel s’affiche pendant l’installation. C’est normal.',
+    i_and: 'Android', ia1: 'Appuyez sur « Télécharger pour Android » et attendez la fin.', ia2: 'Ouvrez NJ-Video.apk depuis la notification ou « Téléchargements ».', ia3: 'Si on vous le demande, autorisez l’installation depuis cette source.', ia4: 'Appuyez sur « Installer », puis « Ouvrir », et acceptez une fois les conditions.',
+    ia_note: 'Les prochaines mises à jour se font dans l’application en un clic.',
+    i_win: 'Windows', iw1: 'Cliquez sur « Télécharger pour Windows » et ouvrez NJ-Video-Setup.exe.', iw2: 'Si un avis bleu apparaît : « Informations complémentaires », puis « Exécuter quand même ».', iw3: 'Suivez les étapes : NJ Video apparaît dans le menu Démarrer.',
+    iw_note: 'Sans droits d’administrateur, installé pour votre compte uniquement.',
+    p_title: 'Confidentialité et conditions', p_sub: 'NJ Video est réservé à un usage privé et familial. Ne téléchargez que des contenus qui vous appartiennent ou dont le téléchargement est autorisé.',
+    p1: 'Aucune collecte de données', p1d: 'Ni compte, ni publicité, ni suivi. Téléchargements et réglages restent sur votre appareil.',
+    p2: 'Respectez les droits des autres', p2d: 'Respectez les droits des créateurs et ne republiez rien sans autorisation.',
+    p3: 'Code source ouvert', p_more: 'Politique de confidentialité complète et explication des autorisations →', p3d: 'Basé sur Seal, yt-dlp et FFmpeg (GPLv3). Le code source est sur GitHub.',
+    foot: 'Le développeur décline toute responsabilité en cas d’usage illicite.',
+  },
+  es: {
+    ios_t: "No disponible para iPhone", ios_d: "NJ Video solo funciona en móviles Android y PC con Windows. Envía esta página a alguien con Android o instala la versión de Windows en tu PC.", only: "Para Android y Windows · no para iPhone", safe_t: "Comprueba tú mismo el archivo", safe_d: "Esta es la huella SHA-256 de NJ-Video.apk en la última versión, directamente de GitHub. Si coincide con tu archivo, es el original sin cambios.", fp_copy: "Copiar", fp_done: "Copiado ✓", fp_none: "Huella no disponible ahora mismo", vt: "Resultado de VirusTotal", m_title: "NJ Video – descargar vídeos y MP3 en Android y Windows", m_desc: "Aplicación gratis para descargar vídeos y MP3 de YouTube, Facebook, Instagram y TikTok y guardar estados de WhatsApp. Sin anuncios ni cuenta. Por Nawras Jessri.",
+    h1a: 'Descarga cualquier vídeo', h1b: 'con un solo clic', lead: 'La solución sencilla para descargar vídeos y música de YouTube, Facebook, Instagram y TikTok: gratis, sin anuncios y sin cuenta.', dl_s: '⬇ Obtener', n_vid: 'Vídeo', c_noacc: 'Sin cuenta',
+    v_title: 'Mira cómo funciona', v_sub: 'Un recorrido completo por todas las funciones, paso a paso, con texto y música.', v_card: 'La guía completa de la aplicación', v_len: '2:26 · en inglés', v_phone: '📱 Versión vertical para móvil y estado',
+    b1: 'Pega el enlace y listo', b1d: 'Vídeo o MP3 con la calidad que quieras, y debajo tus descargas y utilidades.', b2: 'Estados e historias', b2d: 'WhatsApp · Facebook · Instagram', b3: 'Mi música', b3d: 'Letras · radio · Android Auto', b4: 'Estudio', b4d: 'MP3 · recorte · tono', b5: 'Caja fuerte privada', b5d: 'Huella y copia cifrada', more: 'Todas las funciones', less: 'Mostrar menos',
+    dir: 'ltr', name: 'Nawras Jessri', name2: '', by: 'Idea y desarrollo', tagline: 'Tu descargador de vídeos sencillo', idea: 'Idea y desarrollo: Nawras Jessri',
+    n_feat: 'Funciones', n_win: 'Windows', n_inst: 'Instalación', n_priv: 'Privacidad',
+    c_free: 'Gratis', c_noads: 'Sin anuncios', c_lang: '6 idiomas',
+    d_and: 'Descargar para Android', d_and_s: 'APK · para la mayoría de móviles', d_win: 'Descargar para Windows', d_win_s: 'Instalador · Windows 10 y 11',
+    d_uni: 'Versión universal de Android (móviles antiguos)', d_port: 'Versión portátil de Windows, sin instalar (ZIP)',
+    f28: 'Descargas más limpias', f28d: 'Enlaces sin rastreo ni duplicados, carpeta a tu elección, papelera de 30 días, protección de archivos importantes, compartir sin datos ocultos y reintentar todos los fallos con un clic. Las actualizaciones se preparan por wifi.',
+    f31: 'Más formatos, más fiabilidad', f31d: 'Elige el formato de audio (MP3, M4A, OPUS, FLAC, WAV) y de vídeo (MP4, MKV). Si una descarga se atasca, la aplicación prueba otras vías automáticamente.',
+    f34: 'La palabra del día como imagen', f34d: 'Palabras para la mañana, la noche, el viernes y las ocasiones especiales: guarda tus favoritas con ❤ y compártelas como imagen elegante en tu estado o historias.',
+    f36: 'Texto de la publicación', f36d: 'La descripción y los hashtags se guardan con cada descarga: copia todo, solo el texto o solo los hashtags, o vuelve a publicar citando al autor.',
+    f37: 'Navegador y sitios rápidos', f37d: 'YouTube, Facebook, Instagram, TikTok y más con un clic. Cuando se reproduzca un vídeo, descárgalo con el botón dorado.',
+    f45: 'Francés, español y ucraniano', f45d: 'NJ Video ya habla seis idiomas: árabe, alemán, inglés, francés, español y ucraniano. Sigue automáticamente el idioma de tu móvil.',
+    f46: 'Míralo en tu idioma', f46d: '¿Un vídeo de YouTube en otro idioma? Descargamos con él subtítulos automáticos en tu idioma. En el reproductor eliges subtítulos o voz.',
+    f47: '¿Dónde está «Copiar enlace»?', f47d: 'Ayuda ilustrada para YouTube, Facebook, Instagram, TikTok y WhatsApp: te muestra exactamente dónde pulsar.',
+    f49: 'Todo a la vista, sin desplazarte', f49d: 'El inicio se adapta a tu móvil y al tamaño del texto: tiempo, enlace, vídeo y audio en una sola pantalla.',
+    f48: 'Compartir con un clic', f48d: '«Compartir» → NJ Video: un pequeño panel para vídeo, audio o estado, o una descarga inmediata a los 2 segundos con tu última elección. Después vuelves a tu aplicación.',
+    f42: 'La canción, no el videoclip', f42d: 'Al descargar el audio de un videoclip, NJ Video obtiene la canción original, sin intro ni diálogos. También tienes el botón «Quiero el audio del videoclip».',
+    f43: 'Saltar lo que no es música', f43d: 'En «Mi música» se saltan solas las intros y los diálogos de los videoclips, con marcas grises y un botón «Deshacer».',
+    f44: 'Canciones bien ordenadas', f44d: 'Edita título, artista, álbum y portada dentro del archivo, u ordena todos los nombres con un clic. Con fondo animado a partir de la portada.',
+    f39: '¿A dónde lo vas a enviar?', f39d: 'Elige correo, mensaje rápido o un tamaño propio: calculamos la calidad adecuada y el original no se toca.',
+    f40: 'Tableros de Pinterest completos', f40d: 'Pega el enlace del tablero, elige imágenes y vídeos y guárdalos en una carpeta con su nombre. Y TikTok sin marca de agua, automáticamente.',
+    f41: 'Directo desde «Compartir»', f41d: '«NJ · Vídeo» o «NJ · Audio» inicia la descarga sin abrir la aplicación, y continúa sola tras reiniciar el móvil.',
+    f38: 'Un reproductor más listo', f38d: 'Salta los silencios en las clases, bloquea la pantalla para niños y omite automáticamente los anuncios dentro de los vídeos de YouTube.',
+    f35: 'Modo fácil', f35d: 'Botones grandes y menos opciones para personas mayores: pega el enlace y pulsa «Descargar vídeo» o «Descargar solo audio». Se activa en Ajustes.',
+    f33: 'Actualización con un clic y palabra diaria', f33d: 'Busca e instala la última versión con un clic y mira el progreso. Cada día hay palabras nuevas en Ajustes, y un recorrido animado por cada función.',
+    f32: 'Sonido del vídeo y enlaces en textos', f32d: 'Silencia un vídeo, cambia su sonido o mézclalo con una canción. Selecciona un enlace en cualquier texto y elige «Descargar con NJ Video». Progreso en la barra de estado en Android 16.',
+    f30: 'Recorrido ilustrado', f30d: 'En el primer inicio y tras cada actualización, pantallas animadas te muestran cada función. Con un motor de descarga actualizado, más fiable con YouTube.',
+    f29: 'Nueva tarjeta del cielo', f29d: 'Pequeña y elegante: la temperatura junto al saludo, las próximas horas como curva dorada y avisos como «La lluvia para hacia las 17:00». Botones «Vídeo · Audio · Estado» en las notificaciones. En Windows: actualización con un clic.',
+    f27: 'Aviso del tiempo por la mañana', f27d: 'Un único aviso discreto por la mañana, solo si hay lluvia, tormenta o mucho frío. El tiempo también en el widget y sin conexión. En Windows: la tarjeta del cielo de tu ciudad.',
+    f26: 'El tiempo en tu saludo', f26d: 'Temperatura y cielo de tu zona con lluvia, nieve y nubes animadas, y un saludo acorde con la hora y el tiempo. Gratis y sin cuenta.', f25: 'Tarjeta del cielo', f25d: 'Un saludo según la hora, con sol o luna en movimiento y sugerencias útiles: enlace copiado, descargas en curso y reintentar fallos con un clic. Elige tus accesos directos.', f_title: 'Todo lo que necesitas en una sola aplicación', f_sub: 'Un diseño moderno y limpio, con botones grandes y claros, fácil para todos.', f18: 'Escucha antes de descargar', f18d: 'Reproduce cualquier canción al instante, radio a partir de cualquier tema, sonido más claro con volumen uniforme, audio espacial y reproducción sin pausas.', f24: 'Diseño NJ Signature', f24d: 'Modo claro más legible, modo oscuro azul marino y dorado, y una barra nueva: Inicio · Archivos · Utilidades · Mi música · Ajustes.', f22: 'Descargas en mosaico', f22d: 'Miniaturas grandes con duración, orden por fecha, tamaño, nombre o reproducciones, y selección de varios archivos para compartir o eliminar.', f23: 'Canales de Telegram', f23d: 'Pega el enlace de una publicación de un canal público para guardar el vídeo, la foto o el mensaje de voz, con una explicación clara para los canales privados.', f20: 'Historias completas, todas guardadas', f20d: 'Las historias de Facebook se ven enteras a lo ancho de la pantalla. Guarda de una vez todas las de una persona, con contador.', f21: 'Varios enlaces con un clic', f21d: 'Copia varios enlaces y pégalos juntos. La herramienta de descarga se renueva tras cada versión.', f19: 'Un inicio más inteligente', f19d: 'Enlace → descargas → «Tus utilidades» en un mismo lugar, un estudio para MP3, recortes y tonos, y ajustes en 8 secciones claras.', new: 'Nuevo',
+    f1: 'Pega el enlace y listo', f1d: 'Copia el enlace o compártelo con NJ Video y elige una calidad de hasta 4K.',
+    f2: 'Vídeo o audio', f2d: 'MP4 o MP3 con un clic, con subtítulos y listas completas.',
+    f3: 'Estados de WhatsApp', f3d: 'Guarda los estados automáticamente o con un clic, con widget. Compártelos o publícalos de nuevo.',
+    f4: 'Recorte y stickers', f4d: 'Recorta un fragmento y crea stickers animados de WhatsApp o GIF.',
+    f5: 'Mejorar el sonido', f5d: 'Menos ruido, volumen uniforme, voz más clara y mensajes de voz para WhatsApp.',
+    f6: 'Modo infantil', f6d: 'Una interfaz sencilla y segura con límite de tiempo.',
+    f7: 'Bloqueo y privacidad', f7d: 'Bloqueo con PIN o huella: todo se queda en tu dispositivo.',
+    f8: 'Reproductor inteligente', f8d: 'Velocidades, repetición A–B y continuar donde lo dejaste.',
+    f10: 'Partes para estado e imágenes', f10d: 'Divide los vídeos en partes (30/60/90 s), envíalas todas juntas y guarda una imagen exacta de cualquier momento.',
+    f11: 'Caja fuerte y limpieza', f11d: 'Una caja fuerte privada con huella o contraseña y copia cifrada, y limpieza de duplicados, restos y archivos grandes.',
+    f15: 'Tu música con letras', f15d: 'Reproductor con letras sincronizadas, listas inteligentes, favoritos, temporizador y «Emparejar y descargar» desde Spotify y Anghami. También Android Auto.', f16: 'Nuevo reproductor de vídeo', f16d: 'Pantalla completa, imagen en imagen, doble toque ±10 s, gestos para volumen y brillo, zoom y estilo de subtítulos.', f17: 'Modo clases', f17d: 'Cursos con «Vas por la lección 5» y «Continuar»: sigue justo donde lo dejaste.', f14: 'Escúchalo en tu idioma', f14d: 'El móvil lee en voz alta los subtítulos traducidos. Descarga desde el menú de compartir o la burbuja flotante, con partes listas para el estado.',
+    f13: 'Un solo botón y mensajes claros', f13d: 'La aplicación sugiere formato y calidad con un botón y explica con palabras sencillas la causa y la solución de cada error.', qr: 'Escanea el código con la cámara para abrir la página',
+    f12: 'Fondo animado y enlace inteligente', f12d: 'Un fragmento de vídeo como fondo de pantalla y una descarga que reconoce el tipo de enlace.',
+    w_title: 'NJ Video para Windows', w1: 'El mismo diseño y la misma sencillez en tu PC', w2: 'Página «Herramientas»: recorte, partes para estado, velocidad, stickers y mejora de sonido', w3: 'Detecta enlaces copiados y se queda junto al reloj', w4: 'Actualización con un clic y versión portátil',
+    i_title: 'Instalación paso a paso', i_sub: 'La aplicación no viene de una tienda, así que aparece un aviso habitual al instalarla. Es normal.',
+    i_and: 'Android', ia1: 'Pulsa «Descargar para Android» y espera a que termine.', ia2: 'Abre NJ-Video.apk desde la notificación o «Descargas».', ia3: 'Si se te pide, permite instalar aplicaciones de esta fuente.', ia4: 'Pulsa «Instalar» y luego «Abrir», y acepta las condiciones una vez.',
+    ia_note: 'Las próximas actualizaciones se hacen dentro de la aplicación con un clic.',
+    i_win: 'Windows', iw1: 'Haz clic en «Descargar para Windows» y abre NJ-Video-Setup.exe.', iw2: 'Si aparece un aviso azul: «Más información» y luego «Ejecutar de todas formas».', iw3: 'Sigue los pasos: NJ Video aparece en el menú Inicio.',
+    iw_note: 'Sin permisos de administrador, se instala solo para tu cuenta.',
+    p_title: 'Privacidad y condiciones', p_sub: 'NJ Video es solo para uso privado y familiar. Descarga únicamente contenido tuyo o que tengas permiso para descargar.',
+    p1: 'Sin recopilar datos', p1d: 'Sin cuentas, sin anuncios y sin rastreo. Las descargas y los ajustes se quedan en tu dispositivo.',
+    p2: 'Respeta los derechos ajenos', p2d: 'Respeta los derechos de los creadores y no vuelvas a publicar nada sin permiso.',
+    p3: 'Código abierto', p_more: 'Política de privacidad completa y explicación de cada permiso →', p3d: 'Basado en Seal, yt-dlp y FFmpeg (GPLv3). El código fuente está en GitHub.',
+    foot: 'El desarrollador no se hace responsable del uso ilícito.',
+  },
+  uk: {
+    ios_t: "Недоступно для iPhone", ios_d: "NJ Video працює лише на телефонах Android і комп’ютерах Windows. Надішліть цю сторінку тому, хто має Android, або завантажте версію для Windows.", only: "Для Android і Windows · не для iPhone", safe_t: "Перевірте файл самостійно", safe_d: "Це відбиток SHA-256 файлу NJ-Video.apk останньої версії просто з GitHub. Якщо він збігається з вашим файлом, це незмінений оригінал.", fp_copy: "Копіювати", fp_done: "Скопійовано ✓", fp_none: "Відбиток зараз недоступний", vt: "Результат VirusTotal", m_title: "NJ Video – завантажити відео та MP3 на Android і Windows", m_desc: "Безкоштовний застосунок для завантаження відео та MP3 з YouTube, Facebook, Instagram і TikTok і збереження статусів WhatsApp. Без реклами й акаунта. Розробник: Nawras Jessri.",
+    h1a: 'Завантажуйте будь-яке відео', h1b: 'одним натисканням', lead: 'Просте рішення для завантаження відео й музики з YouTube, Facebook, Instagram і TikTok – безкоштовно, без реклами та без акаунта.', dl_s: '⬇ Завантажити', n_vid: 'Відео', c_noacc: 'Без акаунта',
+    v_title: 'Подивіться, як це працює', v_sub: 'Повний огляд усіх функцій крок за кроком – з текстом і музикою.', v_card: 'Повний посібник із застосунку', v_len: '2:26 · англійською', v_phone: '📱 Вертикальна версія для телефону й статусу',
+    b1: 'Вставте посилання – і готово', b1d: 'Відео або MP3 у потрібній якості – а нижче ваші завантаження й інструменти.', b2: 'Статуси й історії', b2d: 'WhatsApp · Facebook · Instagram', b3: 'Моя музика', b3d: 'Тексти · радіо · Android Auto', b4: 'Студія', b4d: 'MP3 · обрізка · рингтон', b5: 'Приватний сейф', b5d: 'Відбиток і зашифрована копія', more: 'Усі функції', less: 'Показати менше',
+    dir: 'ltr', name: 'Nawras Jessri', name2: '', by: 'Ідея та розробка', tagline: 'Простий завантажувач відео', idea: 'Ідея та розробка: Nawras Jessri',
+    n_feat: 'Функції', n_win: 'Windows', n_inst: 'Встановлення', n_priv: 'Приватність',
+    c_free: 'Безкоштовно', c_noads: 'Без реклами', c_lang: '6 мов',
+    d_and: 'Завантажити для Android', d_and_s: 'APK · для більшості телефонів', d_win: 'Завантажити для Windows', d_win_s: 'Інсталятор · Windows 10 і 11',
+    d_uni: 'Універсальна версія для Android (старі телефони)', d_port: 'Портативна версія для Windows без встановлення (ZIP)',
+    f28: 'Розумніші й чистіші завантаження', f28d: 'Посилання без відстеження та дублікатів, вибір місця збереження, кошик на 30 днів, захист важливих файлів, поширення без прихованих даних і повтор усіх невдалих завантажень одним натисканням. Оновлення готуються через Wi-Fi.',
+    f31: 'Більше форматів, більше надійності', f31d: 'Оберіть формат аудіо (MP3, M4A, OPUS, FLAC, WAV) і відео (MP4, MKV). Якщо завантаження зупинилося, застосунок автоматично пробує інші способи.',
+    f34: 'Слово дня як зображення', f34d: 'Слова для ранку, вечора, п’ятниці й особливих подій: зберігайте улюблені з ❤ і діліться ними як гарним зображенням у статусі чи історіях.',
+    f36: 'Текст допису', f36d: 'Опис і хештеги зберігаються з кожним завантаженням: скопіюйте все, лише текст чи лише хештеги або опублікуйте знову із зазначенням автора.',
+    f37: 'Браузер і швидкі сайти', f37d: 'YouTube, Facebook, Instagram, TikTok та інші одним натисканням. Коли відео відтворюється, завантажте його золотою кнопкою.',
+    f45: 'Французька, іспанська, українська', f45d: 'NJ Video тепер говорить шістьма мовами: арабською, німецькою, англійською, французькою, іспанською та українською – і автоматично обирає мову вашого телефону.',
+    f46: 'Дивіться своєю мовою', f46d: 'Відео на YouTube іншою мовою? Разом із ним завантажуються автоматичні субтитри вашою мовою. У програвачі оберіть субтитри або голос.',
+    f47: 'Де кнопка «Копіювати посилання»?', f47d: 'Ілюстрована підказка для YouTube, Facebook, Instagram, TikTok і WhatsApp точно показує, куди натиснути.',
+    f49: 'Усе перед очима, без гортання', f49d: 'Головна сторінка підлаштовується під телефон і розмір шрифту: погода, посилання, відео й аудіо на одному екрані.',
+    f48: 'Поширення одним натисканням', f48d: '«Поділитися» → NJ Video: невелика панель для відео, аудіо чи статусу або миттєве завантаження за 2 секунди з вашим останнім вибором. Потім ви повертаєтеся до свого застосунку.',
+    f42: 'Пісня, а не кліп', f42d: 'Коли ви завантажуєте аудіо з кліпу, NJ Video бере оригінальну пісню – без вступу й розмов. Є також кнопка «Хочу звук кліпу».',
+    f43: 'Пропуск немузичних частин', f43d: 'У «Моїй музиці» вступи й розмови з кліпів пропускаються автоматично – із сірими позначками та кнопкою «Скасувати».',
+    f44: 'Упорядковані назви пісень', f44d: 'Змінюйте назву, виконавця, альбом і обкладинку у файлі або впорядкуйте всі назви одним натисканням. З рухомим тлом з обкладинки.',
+    f39: 'Куди ви це надішлете?', f39d: 'Оберіть пошту, швидке повідомлення або власний розмір – ми підберемо якість, а оригінал залишиться без змін.',
+    f40: 'Цілі дошки Pinterest', f40d: 'Вставте посилання на дошку, оберіть зображення й відео та збережіть їх у папці з її назвою. А TikTok – автоматично без водяного знака.',
+    f41: 'Просто з меню «Поділитися»', f41d: '«NJ · Відео» або «NJ · Аудіо» починає завантаження без відкриття застосунку й продовжує його після перезапуску телефону.',
+    f38: 'Розумніший програвач', f38d: 'Пропуск тиші в уроках, блокування екрана для дітей і автоматичний пропуск реклами всередині відео YouTube.',
+    f35: 'Простий режим', f35d: 'Великі кнопки й менше параметрів для старших людей: вставте посилання й натисніть «Завантажити відео» або «Завантажити лише аудіо». Вмикається в налаштуваннях.',
+    f33: 'Оновлення одним натисканням і слово дня', f33d: 'Знайдіть і встановіть останню версію одним натисканням і стежте за перебігом. Щодня нові слова в налаштуваннях і анімований огляд кожної функції.',
+    f32: 'Звук відео та посилання в тексті', f32d: 'Вимкніть звук відео, замініть його або змішайте з піснею. Виділіть посилання в будь-якому тексті й оберіть «Завантажити з NJ Video». Перебіг – у рядку стану на Android 16.',
+    f30: 'Ілюстрований огляд', f30d: 'Під час першого запуску й після кожного оновлення анімовані екрани показують усі функції. А оновлений рушій надійніше завантажує з YouTube.',
+    f29: 'Нова картка неба', f29d: 'Невелика й вишукана: температура поруч із вітанням, наступні години золотою кривою та підказки на кшталт «Дощ припиниться близько 17:00». Кнопки «Відео · Аудіо · Статус» у сповіщеннях. У Windows – оновлення одним натисканням.',
+    f27: 'Ранкове сповіщення про погоду', f27d: 'Одне спокійне сповіщення зранку – лише якщо буде дощ, буря чи сильний мороз. Погода також у віджеті й без інтернету. У Windows – картка неба для вашого міста.',
+    f26: 'Погода у вашому вітанні', f26d: 'Температура й небо у вашій місцевості з анімованим дощем, снігом і хмарами та вітання відповідно до часу й погоди. Безкоштовно, без акаунта.', f25: 'Картка неба', f25d: 'Вітання відповідно до часу доби з рухомим сонцем чи місяцем і корисні підказки: скопійоване посилання, поточні завантаження, повтор невдалих одним натисканням. Оберіть власні ярлики.', f_title: 'Усе потрібне в одному застосунку', f_sub: 'Сучасний чистий дизайн із великими зрозумілими кнопками – легко для кожного.', f18: 'Послухайте перед завантаженням', f18d: 'Вмикайте будь-яку пісню одразу, радіо на основі будь-якої пісні, чіткіший звук з однаковою гучністю, об’ємне звучання та відтворення без пауз.', f24: 'Дизайн NJ Signature', f24d: 'Чіткіший світлий режим, темний синьо-золотий режим і нова панель: Головна · Мої файли · Інструменти · Моя музика · Параметри.', f22: 'Завантаження плитками', f22d: 'Великі мініатюри з тривалістю, сортування за датою, розміром, назвою чи кількістю відтворень і вибір кількох файлів для поширення або видалення.', f23: 'Канали Telegram', f23d: 'Вставте посилання на допис із публічного каналу, щоб зберегти відео, фото чи голосове повідомлення. Для приватних каналів є зрозуміле пояснення.', f20: 'Повні історії – збережіть усі', f20d: 'Історії Facebook показуються повністю на всю ширину екрана. Збережіть усі історії людини одразу, з лічильником.', f21: 'Кілька посилань одним натисканням', f21d: 'Скопіюйте кілька посилань і вставте їх разом. Інструмент завантаження оновлюється після кожної версії.', f19: 'Розумніша головна сторінка', f19d: 'Посилання → завантаження → «Ваші інструменти» в одному місці, студія для MP3, обрізки й рингтонів та налаштування у 8 зрозумілих розділах.', new: 'Нове',
+    f1: 'Вставте посилання – і готово', f1d: 'Скопіюйте посилання або поділіться ним із NJ Video й оберіть якість до 4K.',
+    f2: 'Відео або аудіо', f2d: 'MP4 чи MP3 одним натисканням – із субтитрами та цілими плейлистами.',
+    f3: 'Статуси WhatsApp', f3d: 'Зберігайте статуси автоматично або одним натисканням, є віджет. Діліться ними або публікуйте знову.',
+    f4: 'Обрізка й наліпки', f4d: 'Виріжте фрагмент і створіть анімовані наліпки WhatsApp або GIF.',
+    f5: 'Покращення звуку', f5d: 'Менше шуму, рівна гучність, чіткіший голос і голосові повідомлення для WhatsApp.',
+    f6: 'Дитячий режим', f6d: 'Простий і безпечний інтерфейс з обмеженням часу.',
+    f7: 'Блокування й приватність', f7d: 'Блокування PIN-кодом або відбитком – усе залишається на вашому пристрої.',
+    f8: 'Розумний програвач', f8d: 'Швидкість відтворення, повтор A–B і продовження з того самого місця.',
+    f10: 'Частини для статусу й кадри', f10d: 'Розділіть відео на частини (30/60/90 с), надішліть усі разом і збережіть точний кадр із будь-якого моменту.',
+    f11: 'Сейф і очищення', f11d: 'Приватний сейф з відбитком або паролем і зашифрованою копією та очищення дублікатів, залишків і великих файлів.',
+    f15: 'Ваша музика з текстами', f15d: 'Програвач із синхронним текстом, розумні списки, обране, таймер сну та «Знайти й завантажити» зі Spotify й Anghami. Також Android Auto.', f16: 'Новий відеопрогравач', f16d: 'Повний екран, картинка в картинці, подвійний дотик ±10 с, жести для гучності та яскравості, масштаб і стиль субтитрів.', f17: 'Режим уроків', f17d: 'Курси з «Ви на уроці 5» і «Продовжити» – починайте точно там, де зупинилися.', f14: 'Слухайте своєю мовою', f14d: 'Телефон читає вголос перекладені субтитри. Завантажуйте з меню «Поділитися» чи плаваючої кнопки, з готовими частинами для статусу.',
+    f13: 'Одна кнопка й зрозумілі повідомлення', f13d: 'Застосунок пропонує формат і якість однією кнопкою та простими словами пояснює причину й вирішення кожної помилки.', qr: 'Наведіть камеру телефону на код, щоб відкрити сторінку',
+    f12: 'Живі шпалери й розумне посилання', f12d: 'Фрагмент відео як шпалери телефону та завантаження, що розпізнає тип посилання.',
+    w_title: 'NJ Video для Windows', w1: 'Той самий дизайн і простота на комп’ютері', w2: 'Сторінка «Інструменти»: обрізка, частини для статусу, швидкість, наліпки й покращення звуку', w3: 'Помічає скопійовані посилання й працює біля годинника', w4: 'Оновлення одним натисканням і портативна версія',
+    i_title: 'Встановлення крок за кроком', i_sub: 'Застосунок не з магазину, тому під час встановлення з’являється звичне попередження. Це нормально.',
+    i_and: 'Android', ia1: 'Натисніть «Завантажити для Android» і дочекайтеся завершення.', ia2: 'Відкрийте NJ-Video.apk зі сповіщення або з «Завантажень».', ia3: 'Якщо з’явиться запит, дозвольте встановлення з цього джерела.', ia4: 'Натисніть «Встановити», потім «Відкрити» й один раз прийміть умови.',
+    ia_note: 'Наступні оновлення – просто в застосунку одним натисканням.',
+    i_win: 'Windows', iw1: 'Натисніть «Завантажити для Windows» і відкрийте NJ-Video-Setup.exe.', iw2: 'Якщо з’явиться синє вікно: «Докладніше», потім «Усе одно запустити».', iw3: 'Виконайте кроки – NJ Video з’явиться в меню «Пуск».',
+    iw_note: 'Без прав адміністратора, встановлюється лише для вашого облікового запису.',
+    p_title: 'Приватність та умови', p_sub: 'NJ Video призначений лише для приватного й сімейного користування. Завантажуйте тільки власний вміст або той, який вам дозволено завантажувати.',
+    p1: 'Без збору даних', p1d: 'Без акаунтів, реклами та відстеження. Завантаження й налаштування залишаються на вашому пристрої.',
+    p2: 'Поважайте права інших', p2d: 'Поважайте права авторів і нічого не публікуйте повторно без дозволу.',
+    p3: 'Відкритий код', p_more: 'Повна політика приватності та пояснення кожного дозволу →', p3d: 'На основі Seal, yt-dlp і FFmpeg (GPLv3). Вихідний код – на GitHub.',
+    foot: 'Розробник не несе відповідальності за незаконне використання.',
+  },
 };
-const vSuf = () => (lang === 'de' ? '-de' : lang === 'en' ? '-en' : '');
-let lang = (() => { try { return localStorage.getItem('nj_site_lang'); } catch { return null; } })()
-  || (['ar', 'de', 'en'].find((l) => (navigator.language || '').toLowerCase().startsWith(l)) ?? 'ar');
+const vSuf = () => (lang === 'ar' ? '' : lang === 'de' ? '-de' : '-en');
+const LANGS = Object.keys(T);
+// Sprachseiten (/de/, /en/ …) geben ihre Sprache vor, sonst letzte Wahl oder Gerätesprache
+let lang = document.documentElement.dataset.page
+  || (() => { try { const l = localStorage.getItem('nj_site_lang'); return LANGS.includes(l) ? l : null; } catch { return null; } })()
+  || (LANGS.find((l) => (navigator.language || '').toLowerCase().startsWith(l)) ?? 'ar');
+// Fingerabdruck der neuesten APK (von GitHub); VirusTotal-Link nur, wenn genau diese Datei in vt.json als geprüft steht
+let print = null, printFail = false, vt = null;
+function showPrint() {
+  const d = T[lang];
+  document.getElementById('fpCode').textContent = print || (printFail ? d.fp_none : '…');
+  const a = document.getElementById('vtLink'), r = vt && print && vt[print];
+  a.hidden = !r;
+  if (r) { a.href = 'https://www.virustotal.com/gui/file/' + print; a.textContent = d.vt + ': ' + r.found + '/' + r.engines; }
+}
 function apply() {
   const d = T[lang];
   document.documentElement.lang = lang;
   document.documentElement.dir = d.dir;
   document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = d[el.dataset.t] ?? ''; });
-  document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.l === lang));
-  document.title = 'NJ Video – ' + d.name;
+  document.getElementById('langSel').value = lang;
+  document.title = d.m_title;
+  showPrint();
   const vi = document.querySelector('#vbox img'), vl = document.querySelector('.vlinks a');
   if (vi && !document.getElementById('vbox').classList.contains('playing')) vi.setAttribute('src', vi.getAttribute('src').replace(/guide-poster(-de|-en)?\.jpg/, 'guide-poster' + vSuf() + '.jpg'));
   if (vl) vl.setAttribute('href', vl.getAttribute('href').replace(/NJ-Video-Guide(-de|-en)?-9x16/, 'NJ-Video-Guide' + vSuf() + '-9x16'));
   document.querySelectorAll('.phones img').forEach((im) => im.setAttribute('src', im.getAttribute('src').replace(/s_(link|downloads|player)(-de|-en)?\.jpg/, 's_$1' + vSuf() + '.jpg')));
   const mb = document.getElementById('moreBtn'); if (mb) mb.textContent = d[document.getElementById('feat').classList.contains('short') ? 'more' : 'less'];
 }
-document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('click', () => {
-  lang = b.dataset.l;
+document.getElementById('langSel').addEventListener('change', (e) => {
+  lang = e.target.value;
   try { localStorage.setItem('nj_site_lang', lang); } catch {}
+  if (document.documentElement.dataset.page) { location.href = '../' + lang + '/'; return; }
   apply();
-}));
+});
+if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.documentElement.classList.add('is-ios');
+document.getElementById('fpBtn').addEventListener('click', async (e) => {
+  if (!print) return;
+  try { await navigator.clipboard.writeText(print); } catch { getSelection().selectAllChildren(document.getElementById('fpCode')); return; }
+  e.target.textContent = T[lang].fp_done;
+  setTimeout(() => { e.target.textContent = T[lang].fp_copy; }, 1800);
+});
 apply();
 // Aktuelle Versionen direkt von GitHub
 fetch('https://api.github.com/repos/NawrasJessri/NJ-Video/releases/latest').then((r) => r.json()).then((r) => {
   if (r.tag_name) document.getElementById('verA').textContent = 'Android ' + r.tag_name.replace(/^v/, '');
-}).catch(() => {});
+  const f = (r.assets || []).find((x) => x.name === 'NJ-Video.apk');
+  print = f && f.digest ? f.digest.replace('sha256:', '') : null; printFail = !print; showPrint();
+}).catch(() => { printFail = true; showPrint(); });
+fetch('assets/vt.json').then((r) => (r.ok ? r.json() : null)).then((j) => { vt = j; showPrint(); }).catch(() => {});
 fetch('https://api.github.com/repos/NawrasJessri/NJ-Video/releases/tags/windows').then((r) => r.json()).then((r) => {
   const m = (r.name || '').match(/v([\d.]+)/);
   if (m) document.getElementById('verW').textContent = 'Windows ' + m[1];

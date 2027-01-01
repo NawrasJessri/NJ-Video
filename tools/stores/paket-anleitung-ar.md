@@ -1,27 +1,40 @@
-# حزمة نشر NJ Video في المتاجر
+# نشر NJ Video في Uptodown وAPKPure
 
-## محتوى الحزمة
-- `ar/` `de/` `en/`: العنوان والوصف القصير والوصف الكامل (نص عادي) و8 صور للمتجر (1080×1920) وصورة البانر (1024×500)
-- `icon-512.png`: أيقونة التطبيق
-- رابط ملف التطبيق (APK): https://github.com/NawrasJessri/NJ-Video/releases/latest/download/NJ-Video.apk
-- صفحة الخصوصية: https://nawrasjessri.github.io/NJ-Video/privacy.html
+تم التحقق من الروابط في 01.01.2027.
+
+## بيانات مشتركة
+- الاسم: NJ Video
+- اسم الحزمة: com.nawrasjessri.njvideo
+- المطوّر: Nawras Jessri
 - الموقع: https://nawrasjessri.github.io/NJ-Video/
+- الخصوصية: https://nawrasjessri.github.io/NJ-Video/privacy.html
+- الكود المصدري: https://github.com/NawrasJessri/NJ-Video
+- الرخصة: GPL-3.0 (مجاني، بلا إعلانات، بلا مشتريات)
+- ملف التطبيق: https://github.com/NawrasJessri/NJ-Video/releases/latest/download/NJ-Video.apk
 
-## Uptodown (حوالي 15 دقيقة)
-1. افتح https://developers.uptodown.com وأنشئ حساب مطوّر (مجاني).
-2. «Add new app» ← ارفع ملف `NJ-Video.apk` (نزّله أولاً من الرابط أعلاه).
-3. الفئة: Multimedia → Video ؛ اللغة: العربية + أضف الألمانية والإنجليزية.
-4. انسخ العنوان والوصف القصير والكامل من مجلد كل لغة.
-5. ارفع الأيقونة والصور الثمانية والبانر، وأضف رابط الخصوصية والموقع.
-6. أرسل للمراجعة (عادةً 1–3 أيام). عند كل إصدار جديد: «New version» ← ارفع الـ APK الجديد.
+ارفع دائماً ملف GitHub نفسه، حتى يبقى التوقيع نفسه وتعمل التحديثات.
 
-## APKPure
-1. افتح https://developer.apkpure.com وأنشئ حساب مطوّر.
-2. «Submit APK» ← نفس الخطوات: الملف، الوصف، الصور، رابط الخصوصية.
-3. ملاحظة: يجب أن يكون التوقيع نفسه في كل إصدار (وهو كذلك في إصدارات GitHub).
+## 1) Uptodown
+1. افتح https://en.uptodown.com/developers-console وأنشئ حساباً مجانياً.
+2. اختر Apps ثم Add new app، ثم نظام Android، وارفع NJ-Video.apk.
+3. الأيقونة: icon-512.png
+4. الصورة الرئيسية: banner-1024x500.jpg من مجلد اللغة، والصور 1 إلى 8 من المجلد نفسه.
+5. الوصف القصير: kurz.txt (الحد 70 حرفاً). الوصف الكامل: lang.txt. كرّر ذلك للعربية والألمانية والإنجليزية.
+6. التوزيع Free، بلا إعلانات، والرخصة GPL-3.0 مع رابط الكود المصدري.
+7. عند سؤال الموقع عن طبيعة التطبيق اذكر بوضوح أنه أداة تنزيل للاستخدام الشخصي.
+8. أرسل للمراجعة.
 
-## IzzyOnDroid
-- النص الجاهز بالإنجليزية في `izzy-request.md`.
-- افتح https://gitlab.com/IzzyOnDroid/repo/-/issues ← «New issue» (يحتاج حساب GitLab مجاني) ← الصق النص.
-- بعد القبول يأخذ Izzy كل إصدار جديد من GitHub تلقائياً – لا عمل إضافي.
-- قد يطلب استثناءً لحجم الملف (حوالي 44 ميغابايت) – سأساعدك في الرد.
+## 2) APKPure
+1. افتح https://developer.apkpure.com وسجّل الدخول.
+2. أضف التطبيق بالملفات والنصوص نفسها.
+
+## IzzyOnDroid وF-Droid: لا نرسل طلباً
+سياسة IzzyOnDroid ترفض التطبيقات التي كُتب كودها كلياً أو جزئياً بالذكاء الاصطناعي، والحجم المعتاد هناك 30 ميغابايت بينما ملفنا نحو 70.
+المصدر: https://izzyondroid.org/docs/general/AppInclusionPolicy/
+
+## مهم في 2027: التحقق من هوية المطوّر لدى Google
+Google تعمّم خلال 2027 اشتراط تسجيل المطوّر لتثبيت التطبيقات بالطريقة المعتادة على هواتف أندرويد المعتمدة.
+سجّل مبكراً: https://developer.android.com/developer-verification/guides
+
+## عند كل إصدار مستقر (كل أسبوعين)
+ارفع NJ-Video.apk الجديد في المتجرين، ثم افحصه في https://www.virustotal.com وأرسل النتيجة لإضافتها إلى الموقع.
