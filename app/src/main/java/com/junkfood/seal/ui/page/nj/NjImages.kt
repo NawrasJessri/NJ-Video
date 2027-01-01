@@ -45,19 +45,25 @@ object NjImages {
             .toList()
     }
 
+    /** Bild-Adressen, die die Seite für Link-Vorschauen bereitstellt (blockierend – nur im Hintergrund aufrufen). */
+    fun previewUrls(url: String): List<String> {
+        val candidates = mutableListOf<String>()
+        for (ua in listOf("facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)", "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", "WhatsApp/2.23")) {
+            val html = get(url, ua)?.use { r -> if (r.isSuccessful) r.body?.string() else null } ?: continue
+            candidates += imageUrls(html)
+            if (candidates.isNotEmpty()) break
+        }
+        // Instagram: direkte Medienadresse als Ersatz
+        Regex("instagram\\.com/(?:p|reel|tv)/([A-Za-z0-9_-]+)").find(url)?.let {
+            candidates += "https://www.instagram.com/p/${it.groupValues[1]}/media/?size=l"
+        }
+        return candidates.distinct()
+    }
+
     /** Lädt die Bilder des Beitrags und speichert sie unter „Bilder/NJ Video“. Ergebnis: Anzahl gespeicherter Bilder. */
     suspend fun download(context: Context, url: String): Int =
         withContext(Dispatchers.IO) {
-            val candidates = mutableListOf<String>()
-            for (ua in listOf("facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)", "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", "WhatsApp/2.23")) {
-                val html = get(url, ua)?.use { r -> if (r.isSuccessful) r.body?.string() else null } ?: continue
-                candidates += imageUrls(html)
-                if (candidates.isNotEmpty()) break
-            }
-            // Instagram: direkte Medienadresse als Ersatz
-            Regex("instagram\\.com/(?:p|reel|tv)/([A-Za-z0-9_-]+)").find(url)?.let {
-                candidates += "https://www.instagram.com/p/${it.groupValues[1]}/media/?size=l"
-            }
+            val candidates = previewUrls(url)
             var saved = 0
             val seen = mutableSetOf<Int>()
             for (img in candidates.distinct().take(10)) {

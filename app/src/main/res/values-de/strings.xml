@@ -1956,4 +1956,20 @@
     <string name="nj_tour_ci_p1">Vorschaubild über dem Finger auf der Zeitleiste</string>
     <string name="nj_tour_ci_p2">Bedienelemente treten zurück, bei Berührung wieder da</string>
     <string name="nj_tour_ci_p3">Der Hintergrund folgt der Tageszeit</string>
+    <!-- 4.28.0: Bilder eines Beitrags auswählen -->
+    <string name="nj_ss_photos">Bilder im Beitrag</string>
+    <string name="nj_ss_photos_sub">Ein Bild, mehrere oder alle</string>
+    <string name="nj_post_title">Was möchtest du speichern?</string>
+    <string name="nj_post_loading">Beitrag wird gelesen …</string>
+    <string name="nj_post_failed">Keine Bilder gefunden. Der Beitrag ist vielleicht privat oder die Seite verlangt eine Anmeldung.</string>
+    <string name="nj_post_all">Alle</string>
+    <string name="nj_post_photos">Nur Fotos</string>
+    <string name="nj_post_save_n">Auswahl speichern (%1$d)</string>
+    <string name="nj_post_saved">✓ Gespeichert: %1$d</string>
+    <string name="nj_post_some_failed">Nicht gespeichert: %1$d</string>
+    <string name="nj_post_where_photos">Fotos: Bilder › NJ Video</string>
+    <string name="nj_post_where_videos">Videos: Meine Dateien</string>
+    <string name="nj_post_show">Anzeigen</string>
+    <string name="nj_thumb_file">Videobild extra speichern</string>
+    <string name="nj_thumb_file_desc">Aus: Nur das Video wird gespeichert, ohne zusätzliches Bild in der Galerie</string>
 </resources>

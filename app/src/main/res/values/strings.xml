@@ -1961,4 +1961,20 @@
     <string name="nj_tour_ci_p1">A preview frame above your finger on the timeline</string>
     <string name="nj_tour_ci_p2">Controls fade while watching, back on touch</string>
     <string name="nj_tour_ci_p3">The background follows the time of day</string>
+    <!-- 4.28.0: Bilder eines Beitrags auswählen -->
+    <string name="nj_ss_photos">Pictures in the post</string>
+    <string name="nj_ss_photos_sub">One picture, several or all</string>
+    <string name="nj_post_title">Choose what to save</string>
+    <string name="nj_post_loading">Reading the post…</string>
+    <string name="nj_post_failed">We could not find any pictures. The post may be private, or the site asks for a login.</string>
+    <string name="nj_post_all">All</string>
+    <string name="nj_post_photos">Photos only</string>
+    <string name="nj_post_save_n">Save selected (%1$d)</string>
+    <string name="nj_post_saved">✓ Saved: %1$d</string>
+    <string name="nj_post_some_failed">Not saved: %1$d</string>
+    <string name="nj_post_where_photos">Photos: Pictures › NJ Video</string>
+    <string name="nj_post_where_videos">Videos: My files</string>
+    <string name="nj_post_show">Show</string>
+    <string name="nj_thumb_file">Save the video picture separately</string>
+    <string name="nj_thumb_file_desc">Off: only the video is saved, without an extra picture in your gallery</string>
 </resources>

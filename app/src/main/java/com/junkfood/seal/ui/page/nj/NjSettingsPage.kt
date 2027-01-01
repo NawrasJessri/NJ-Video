@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.outlined.ClosedCaption
 import androidx.compose.material.icons.outlined.LibraryMusic
 import androidx.compose.material.icons.outlined.Movie
+import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.FormatListNumbered
 import androidx.compose.material.icons.outlined.Replay
 import androidx.compose.material.icons.outlined.DarkMode
@@ -308,6 +309,18 @@ fun NjSettingsPage(
                     subtitle = NjFormats.label(remember(fmtTick) { NjFormats.video() }) ?: stringResource(R.string.nj_fmt_orig),
                 ) { fmtDlg = false }
                 fmtDlg?.let { a -> NjFormatDialog(a, onDismiss = { fmtDlg = null }) { fmtDlg = null; fmtTick++ } }
+                // 4.28.0: aus „كل الإعدادات › عام“ hierher – viele wunderten sich über ein zweites Bild neben dem Video
+                var thumbFile by remember { mutableStateOf(com.junkfood.seal.util.THUMBNAIL.getBoolean()) }
+                GlassRow(
+                    icon = Icons.Outlined.Image,
+                    tint = GlassTint.Teal,
+                    title = stringResource(R.string.nj_thumb_file),
+                    subtitle = stringResource(R.string.nj_thumb_file_desc),
+                    checked = thumbFile,
+                ) {
+                    thumbFile = !thumbFile
+                    com.junkfood.seal.util.THUMBNAIL.updateBoolean(thumbFile)
+                }
                 var sponsor by remember { mutableStateOf(com.junkfood.seal.util.SPONSORBLOCK.getBoolean()) }
                 GlassRow(
                     icon = Icons.Outlined.FastForward,
@@ -1006,6 +1019,7 @@ internal val njSettingsIndex =
         NjSetEntry(R.string.nj_vault, R.string.nj_vault_desc, R.string.nj_cat_privacy),
         NjSetEntry(R.string.nj_clean, R.string.nj_clean_desc, R.string.nj_cat_storage),
         NjSetEntry(R.string.nj_where_title, 0, R.string.nj_cat_download),
+        NjSetEntry(R.string.nj_thumb_file, R.string.nj_thumb_file_desc, R.string.nj_cat_download),
         NjSetEntry(R.string.nj_sponsor, R.string.nj_sponsor_desc, R.string.nj_cat_download),
         NjSetEntry(R.string.nj_names_channel, R.string.nj_names_channel_desc, R.string.nj_cat_download),
         NjSetEntry(R.string.nj_clean_share, R.string.nj_clean_share_desc, R.string.nj_cat_download),

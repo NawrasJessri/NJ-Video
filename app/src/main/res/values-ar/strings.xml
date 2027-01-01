@@ -1971,4 +1971,20 @@
     <string name="nj_tour_ci_p1">صورة اللقطة فوق إصبعك عند سحب الشريط</string>
     <string name="nj_tour_ci_p2">الأزرار تخفت أثناء المشاهدة وتعود عند لمس الشاشة</string>
     <string name="nj_tour_ci_p3">خلفية التطبيق تتلوّن مع وقت اليوم</string>
+    <!-- 4.28.0: Bilder eines Beitrags auswählen -->
+    <string name="nj_ss_photos">صور المنشور</string>
+    <string name="nj_ss_photos_sub">صورة واحدة أو عدة صور أو الكل</string>
+    <string name="nj_post_title">اختر ما تريد حفظه</string>
+    <string name="nj_post_loading">نقرأ المنشور…</string>
+    <string name="nj_post_failed">لم نجد صوراً. قد يكون المنشور خاصاً أو يطلب الموقع تسجيل الدخول.</string>
+    <string name="nj_post_all">الكل</string>
+    <string name="nj_post_photos">الصور فقط</string>
+    <string name="nj_post_save_n">حفظ المحدد (%1$d)</string>
+    <string name="nj_post_saved">✓ تم الحفظ: %1$d</string>
+    <string name="nj_post_some_failed">لم يُحفظ: %1$d</string>
+    <string name="nj_post_where_photos">الصور: الصور › NJ Video</string>
+    <string name="nj_post_where_videos">الفيديو: ملفاتي</string>
+    <string name="nj_post_show">عرض</string>
+    <string name="nj_thumb_file">حفظ صورة الفيديو كملف منفصل</string>
+    <string name="nj_thumb_file_desc">عند الإيقاف يُحفظ الفيديو وحده، دون صورة إضافية في المعرض</string>
 </resources>

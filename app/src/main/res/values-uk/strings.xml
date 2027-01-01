@@ -1961,4 +1961,20 @@
     <string name="nj_tour_ci_p1">Кадр над пальцем на шкалі</string>
     <string name="nj_tour_ci_p2">Кнопки згасають і повертаються від дотику</string>
     <string name="nj_tour_ci_p3">Тло змінюється з часом доби</string>
+    <!-- 4.28.0: Bilder eines Beitrags auswählen -->
+    <string name="nj_ss_photos">Зображення з допису</string>
+    <string name="nj_ss_photos_sub">Одне, кілька або всі</string>
+    <string name="nj_post_title">Що зберегти?</string>
+    <string name="nj_post_loading">Читаємо допис…</string>
+    <string name="nj_post_failed">Зображень не знайдено. Можливо, допис приватний або сайт вимагає входу.</string>
+    <string name="nj_post_all">Усе</string>
+    <string name="nj_post_photos">Лише фото</string>
+    <string name="nj_post_save_n">Зберегти вибране (%1$d)</string>
+    <string name="nj_post_saved">✓ Збережено: %1$d</string>
+    <string name="nj_post_some_failed">Не збережено: %1$d</string>
+    <string name="nj_post_where_photos">Фото: Pictures › NJ Video</string>
+    <string name="nj_post_where_videos">Відео: Мої файли</string>
+    <string name="nj_post_show">Показати</string>
+    <string name="nj_thumb_file">Зберігати зображення відео окремо</string>
+    <string name="nj_thumb_file_desc">Вимкнено: зберігається лише відео, без зайвого зображення в галереї</string>
 </resources>

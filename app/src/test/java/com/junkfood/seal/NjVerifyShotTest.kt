@@ -59,6 +59,9 @@ class NjVerifyShotTest {
     /** Neue oder geänderte Seite? Hier ergänzen: Name, Tab der Leiste, darf scrollen (klein/groß), Inhalt. */
     private class Page(val name: String, val tab: String?, val scrollSmall: Boolean, val scrollLarge: Boolean, val body: @Composable (androidx.compose.ui.unit.Dp) -> Unit)
 
+    private fun njPost() =
+        com.junkfood.seal.ui.page.nj.NjPostMedia.Post("Instagram", "nawrasjessri", (1..5).map { com.junkfood.seal.ui.page.nj.NjPostMedia.Item("https://c/$it", "", it == 4) })
+
     private fun pages(ar: Boolean): List<Page> {
         val dl = NjVerifyCheck.downloader()
         val vm = DownloadDialogViewModel(dl)
@@ -90,6 +93,22 @@ class NjVerifyShotTest {
                 )!!.copy(image = "")
                 Box(Modifier.fillMaxSize().background(Color(0xFF2A3446)), contentAlignment = androidx.compose.ui.Alignment.BottomCenter) {
                     com.junkfood.seal.ui.page.nj.NjAnnounceContent(a) {}
+                }
+            },
+            // 4.28.0: Bilder eines Beitrags auswählen
+            Page("postpick", null, true, true) {
+                com.junkfood.seal.ui.page.nj.NjPostPickScreen("", {}, preview = njPost(), previewPicked = setOf(0, 1, 3))
+            },
+            Page("postdone", null, false, false) {
+                com.junkfood.seal.ui.page.nj.NjPostPickScreen("", {}, preview = njPost(),
+                    previewSaving = com.junkfood.seal.ui.page.nj.NjPostMedia.Saving(3, 1, 4, true, listOf("content://1", "content://2", "/v/1.mp4")))
+            },
+            Page("sharepost", null, false, false) {
+                Box(Modifier.fillMaxSize().background(Color(0xFFDDE1E8))) {
+                    NjShareSheetUi(
+                        info = NjShareInfo("instagram.com", "instagram.com", null, "720p"),
+                        startInstant = false, last = "video", showPin = false, onPick = {}, onAdvanced = {}, onDismiss = {}, frozen = true, onPhotos = {},
+                    )
                 }
             },
             Page("share", null, false, false) {

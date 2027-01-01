@@ -1957,4 +1957,20 @@
     <string name="nj_tour_ci_p1">Vista previa sobre tu dedo en la barra</string>
     <string name="nj_tour_ci_p2">Los controles se atenúan y vuelven al tocar</string>
     <string name="nj_tour_ci_p3">El fondo sigue la hora del día</string>
+    <!-- 4.28.0: Bilder eines Beitrags auswählen -->
+    <string name="nj_ss_photos">Imágenes de la publicación</string>
+    <string name="nj_ss_photos_sub">Una imagen, varias o todas</string>
+    <string name="nj_post_title">¿Qué quieres guardar?</string>
+    <string name="nj_post_loading">Leyendo la publicación…</string>
+    <string name="nj_post_failed">No encontramos imágenes. Quizá la publicación es privada o el sitio pide iniciar sesión.</string>
+    <string name="nj_post_all">Todo</string>
+    <string name="nj_post_photos">Solo fotos</string>
+    <string name="nj_post_save_n">Guardar selección (%1$d)</string>
+    <string name="nj_post_saved">✓ Guardados: %1$d</string>
+    <string name="nj_post_some_failed">Sin guardar: %1$d</string>
+    <string name="nj_post_where_photos">Fotos: Pictures › NJ Video</string>
+    <string name="nj_post_where_videos">Vídeos: Archivos</string>
+    <string name="nj_post_show">Mostrar</string>
+    <string name="nj_thumb_file">Guardar la imagen del vídeo aparte</string>
+    <string name="nj_thumb_file_desc">Desactivado: solo se guarda el vídeo, sin otra imagen en la galería</string>
 </resources>

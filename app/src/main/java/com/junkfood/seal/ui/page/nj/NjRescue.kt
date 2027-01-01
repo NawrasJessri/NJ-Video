@@ -156,23 +156,32 @@ object NjRescue {
         runCatching { CookieManager.getInstance().getCookie("https://www.instagram.com") }.getOrNull()
             ?.let { Regex("""csrftoken=([^;]+)""").find(it)?.groupValues?.get(1) }
 
-    fun findInstagram(url: String): Found? {
-        val code = igCode(url) ?: return null
-        val ig = "https://www.instagram.com/"
+    private fun igRequests(code: String): List<Pair<String, Map<String, String>>> {
         val h = buildMap {
             put("X-IG-App-ID", IG_APP); put("X-ASBD-ID", "198387"); put("X-IG-WWW-Claim", "0")
             put("Origin", "https://www.instagram.com"); put("Referer", "https://www.instagram.com/p/$code/"); put("Accept", "*/*")
             igCsrf()?.let { put("X-CSRFToken", it) }
         }
         val vars = URLEncoder.encode("""{"shortcode":"$code","fetch_tagged_user_count":null,"hoisted_comment_id":null,"hoisted_reply_id":null}""", "UTF-8")
-        val tries = listOf(
+        return listOf(
             "https://i.instagram.com/api/v1/media/${igMediaId(code)}/info/" to h,
             "https://www.instagram.com/graphql/query/?doc_id=8845758582119845&variables=$vars" to h,
             "https://www.instagram.com/p/$code/embed/captioned/" to emptyMap(),
             "https://www.instagram.com/p/$code/" to emptyMap(),
         )
+    }
+
+    /** 4.28.0: Antworten der Instagram-Schnittstellen nacheinander (die nächste erst bei Bedarf). Teilen-Links werden aufgelöst. */
+    fun instagramBodies(url: String): Sequence<String> = sequence {
+        val code = igCode(url) ?: get(url)?.first?.let(::igCode) ?: return@sequence
+        igRequests(code).take(2).forEach { (u, h) -> get(u, h, "https://www.instagram.com/")?.second?.let { yield(it) } }
+    }
+
+    fun findInstagram(url: String): Found? {
+        val code = igCode(url) ?: return null
+        val ig = "https://www.instagram.com/"
         var imagesOnly: Found? = null
-        for ((u, hd) in tries) {
+        for ((u, hd) in igRequests(code)) {
             val body = get(u, hd, ig)?.second ?: continue
             val f = parse(body)
             if (f.videos.isNotEmpty()) return f
@@ -181,21 +190,31 @@ object NjRescue {
         return imagesOnly
     }
 
-    fun findThreads(url: String): Found? {
+    fun findThreads(url: String, all: Boolean = false): Found? {
         var (final, html) = get(url) ?: return null
         if (!final.contains("/post/")) {
             Regex("""https:(?:\\?/){2}www\.threads\.(?:net|com)(?:\\?/)@[A-Za-z0-9._]+(?:\\?/)post(?:\\?/)[A-Za-z0-9_-]+""").find(html)?.value
                 ?.replace("\\/", "/")
                 ?.let { get(it) }?.let { final = it.first; html = it.second }
         }
-        val f = parse(html, firstOnly = true)
+        val f = (if (all) threadsPost(html, final) else null) ?: parse(html, firstOnly = true)
         val author = Regex("""threads\.(?:net|com)/@([A-Za-z0-9._]+)""").find(final)?.groupValues?.get(1) ?: f.author
         return f.copy(author = author).takeIf { it.videos.isNotEmpty() || it.images.isNotEmpty() }
     }
 
+    /** Nur den verlinkten Threads-Beitrag lesen – die Seite enthält auch Antworten und andere Beiträge. */
+    private fun threadsPost(html: String, url: String): Found? {
+        val code = Regex("""/post/([A-Za-z0-9_-]+)""").find(url)?.groupValues?.get(1) ?: return null
+        val t = unescape(html)
+        val at = t.indexOf("\"code\":\"$code\"").takeIf { it >= 0 } ?: return null
+        val from = t.lastIndexOf("\"post\":", at).coerceAtLeast(0)
+        val to = t.indexOf("\"post\":", at).let { if (it < 0) t.length else it }
+        return parse(t.substring(from, to)).takeIf { it.videos.isNotEmpty() || it.images.isNotEmpty() }
+    }
+
     // ---------- Laden und speichern ----------
 
-    private fun fetch(url: String, referer: String, to: File, ua: String = UA): Boolean =
+    internal fun fetch(url: String, referer: String, to: File, ua: String = UA, minBytes: Long = 10_000): Boolean =
         runCatching {
                 val req = Request.Builder().url(url).header("User-Agent", ua).header("Referer", referer)
                 runCatching { CookieManager.getInstance().getCookie(url) }.getOrNull()?.takeIf { it.isNotBlank() }?.let { req.header("Cookie", it) }
@@ -203,7 +222,7 @@ object NjRescue {
                     if (!r.isSuccessful) return false
                     r.body?.byteStream()?.use { input -> to.outputStream().use { input.copyTo(it) } }
                 }
-                to.length() > 10_000
+                to.length() > minBytes
             }
             .getOrDefault(false)
 
@@ -296,7 +315,7 @@ object NjWebGrab {
             "var i=[].slice.call(document.querySelectorAll('img')).filter(function(e){return e.naturalWidth>=500&&/cdninstagram|fbcdn/.test(e.src)}).map(function(e){return e.src});" +
             "return JSON.stringify({v:v,ov:m('og:video'),oi:m('og:image'),i:i,u:location.href});})()"
 
-    suspend fun find(context: Context, url: String, timeoutMs: Long = 25_000): NjRescue.Found? =
+    suspend fun find(context: Context, url: String, timeoutMs: Long = 25_000, allImages: Boolean = false): NjRescue.Found? =
         kotlinx.coroutines.withTimeoutOrNull(timeoutMs) {
             withContext(Dispatchers.Main) {
                 val web = runCatching { android.webkit.WebView(context.applicationContext) }.getOrNull() ?: return@withContext null
@@ -341,11 +360,15 @@ object NjWebGrab {
                         o?.optString("oi")?.takeIf { it.startsWith("http") }?.let { imgs += it }
                         val author = o?.optString("u")?.let { Regex("""/@([A-Za-z0-9._]+)""").find(it)?.groupValues?.get(1) }
                         if (vids.isNotEmpty()) {
-                            result = NjRescue.Found(vids.distinct().take(1), imgs.distinct().take(1), author)
+                            result = NjRescue.Found(vids.distinct().take(1), imgs.distinct().take(if (allImages) 30 else 1), author)
                             return@withContext result
                         }
                         // nach 12 s ohne Video: Bilder genügen (reiner Bild-Beitrag)
-                        if (it >= 12 && imgs.isNotEmpty()) result = NjRescue.Found(emptyList(), imgs.distinct().take(10), author)
+                        if (it >= (if (allImages) 6 else 12) && imgs.isNotEmpty()) {
+                            result = NjRescue.Found(emptyList(), imgs.distinct().take(if (allImages) 30 else 10), author)
+                            // Auswahl-Seite: nicht länger warten als nötig
+                            if (allImages) return@withContext result
+                        }
                     }
                     result
                 } finally {

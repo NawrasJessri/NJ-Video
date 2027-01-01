@@ -193,6 +193,12 @@
             android:theme="@style/Theme.Seal" />
 
         <activity
+            android:name=".ui.page.nj.NjPostPickActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false"
+            android:theme="@style/Theme.Seal" />
+
+        <activity
             android:name=".ui.page.nj.NjFbStoriesActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:windowSoftInputMode="adjustResize"

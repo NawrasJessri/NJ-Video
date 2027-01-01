@@ -173,6 +173,14 @@ class NjShareSheetActivity : ComponentActivity() {
                     last = NjSharePrefs.last(),
                     showPin = NjSharePrefs.showPinHint(),
                     onPick = { mode -> start(urls, mode) },
+                    // 4.28.0: Beitrag mit Bildern → Auswahl
+                    onPhotos =
+                        if (urls.size == 1 && com.junkfood.seal.ui.page.nj.NjPostMedia.canPick(urls.first())) {
+                            {
+                                com.junkfood.seal.ui.page.nj.NjPostPickActivity.open(applicationContext, urls.first())
+                                close()
+                            }
+                        } else null,
                     onAdvanced = {
                         openInApp(urls)
                         close()
@@ -225,6 +233,7 @@ fun NjShareSheetUi(
     onAdvanced: () -> Unit,
     onDismiss: () -> Unit,
     frozen: Boolean = false,
+    onPhotos: (() -> Unit)? = null,
 ) {
     var pill by remember { mutableStateOf(startInstant) }
     BackHandler { onDismiss() }
@@ -240,7 +249,7 @@ fun NjShareSheetUi(
             label = "ss",
         ) { isPill ->
             if (isPill) NjSharePill(info, last, frozen, onPick = onPick, onChange = { pill = false })
-            else NjShareSheet(info, last, showPin, onPick, onAdvanced)
+            else NjShareSheet(info, last, showPin, onPick, onAdvanced, onPhotos)
         }
     }
 }
@@ -301,7 +310,7 @@ private fun NjSharePill(info: NjShareInfo, mode: String, frozen: Boolean, onPick
 }
 
 @Composable
-private fun NjShareSheet(info: NjShareInfo, last: String, showPin: Boolean, onPick: (String) -> Unit, onAdvanced: () -> Unit) {
+private fun NjShareSheet(info: NjShareInfo, last: String, showPin: Boolean, onPick: (String) -> Unit, onAdvanced: () -> Unit, onPhotos: (() -> Unit)?) {
     var instant by remember { mutableStateOf(NjSharePrefs.instant()) }
     var pin by remember { mutableStateOf(showPin) }
     Column(
@@ -339,6 +348,25 @@ private fun NjShareSheet(info: NjShareInfo, last: String, showPin: Boolean, onPi
             ModeButton("🎬", stringResource(R.string.nj_ss_video), info.quality, last == NjPasteActivity.MODE_VIDEO) { onPick(NjPasteActivity.MODE_VIDEO) }
             ModeButton("🎵", stringResource(R.string.nj_ss_audio), "MP3", last == NjPasteActivity.MODE_AUDIO) { onPick(NjPasteActivity.MODE_AUDIO) }
             ModeButton("📱", stringResource(R.string.nj_ss_status), stringResource(R.string.nj_ss_status_sub), last == NjPasteActivity.MODE_STATUS) { onPick(NjPasteActivity.MODE_STATUS) }
+        }
+        if (onPhotos != null) {
+            Spacer(Modifier.height(10.dp))
+            Row(
+                Modifier.fillMaxWidth()
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(SsGold.copy(alpha = 0.16f))
+                    .border(1.5.dp, SsGold, RoundedCornerShape(20.dp))
+                    .clickable { onPhotos() }
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("🖼️", fontSize = 24.sp)
+                Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                    Text(stringResource(R.string.nj_ss_photos), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.5.sp, lineHeight = 19.sp)
+                    Text(stringResource(R.string.nj_ss_photos_sub), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, lineHeight = 16.sp)
+                }
+                Text("›", color = SsGold, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            }
         }
         Spacer(Modifier.height(12.dp))
         Row(

@@ -706,6 +706,8 @@ fun NjHomePage(
                 icon = Icons.Outlined.Image,
             ) {
                 if (imgBusy) return@GlassPrimaryButton
+                // 4.28.0: ein Beitrag → Bilder einzeln auswählen
+                urls.singleOrNull()?.takeIf(NjPostMedia::canPick)?.let { NjPostPickActivity.open(context, it); return@GlassPrimaryButton }
                 imgBusy = true
                 scope.launch {
                     var n = 0
