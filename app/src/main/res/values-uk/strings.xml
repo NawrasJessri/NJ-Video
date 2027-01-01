@@ -1970,7 +1970,7 @@
     <string name="nj_post_all">Усе</string>
     <string name="nj_post_photos">Лише фото</string>
     <string name="nj_post_save_n">Зберегти вибране (%1$d)</string>
-    <string name="nj_post_saved">✓ Збережено: %1$d</string>
+    <string name="nj_post_saved">Збережено: %1$d</string>
     <string name="nj_post_some_failed">Не збережено: %1$d</string>
     <string name="nj_post_where_photos">Фото: Pictures › NJ Video</string>
     <string name="nj_post_where_videos">Відео: Мої файли</string>

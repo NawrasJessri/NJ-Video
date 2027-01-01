@@ -1970,7 +1970,7 @@
     <string name="nj_post_all">All</string>
     <string name="nj_post_photos">Photos only</string>
     <string name="nj_post_save_n">Save selected (%1$d)</string>
-    <string name="nj_post_saved">✓ Saved: %1$d</string>
+    <string name="nj_post_saved">Saved: %1$d</string>
     <string name="nj_post_some_failed">Not saved: %1$d</string>
     <string name="nj_post_where_photos">Photos: Pictures › NJ Video</string>
     <string name="nj_post_where_videos">Videos: My files</string>

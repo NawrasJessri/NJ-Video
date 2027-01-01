@@ -224,3 +224,8 @@ Design steht in `docs/DESIGN.md`, Sicherheit und Datenschutz in `docs/SECURITY.m
 - 4.25.0 „الحركة الحية“: `ui/page/nj/NjLive.kt` (`njShared`/`njMediaKey`, `NjPageFrame`, `NjRollingText`, `rememberNjTilt`/`njParallax`, `NjTint`/`njAmbientGlow`, `NjEmptyState`), `NjDupSheet.kt`, `NjQueueOrder.kt` (+ Reihenfolge in `DownloaderV2.doYourWork`), Haze-Glas `njBarGlass` in `GlassLux.kt`, neues `NjSplash`. Vorschau `Nj425LiveShotTest`.
 - 4.27.0 „سينما الموسيقى“: Kinolicht + `njBreathHalo` in `NjMusic419Ui.kt`/`NjMusicPlayer.kt`, `NjAvatar` < 80 dp → `drawable-nodpi/nj_profile_small.webp`. Vorschau `Nj427ShotTest`.
 - 4.26.0 „وضع السينما“: `ui/page/nj/NjCinema.kt` (`NjFrameGrab`, `NjCinema.colors`, `NjCinemaBackdrop`, `NjSeekPreview`), Kinomodus/Abdunkeln/Vorschau in `NjPlayerPage`, `NjDayTone`+`rememberNjHour` in `glass/Glass.kt`, Plex-Überschriften in `theme/Type.kt` (`res/font/plex_arabic_bold.ttf`). Vorschau `Nj426CinemaShotTest`.
+
+## Arbeitszweig feature/bilder-auswahl (für 4.28.0, noch nicht veröffentlicht)
+- Bilder eines Beitrags auswählen: `NjPostMedia` (Lesen/Speichern), `NjPostPickActivity` (Auswahl), Knopf „صور المنشور“ im Teilen-Blatt (`onPhotos`) und auf der Startseite. Instagram-API/GraphQL in Beitragsreihenfolge inkl. Videos, Threads nur der verlinkte Beitrag, Facebook/TikTok über Vorschau + unsichtbaren Browser, X nur Vorschaubild.
+- „حفظ صورة الفيديو كملف منفصل“ (`THUMBNAIL`) jetzt unter Einstellungen › Download. Ursache der Nachfrage: „تنزيل متقدّم“ merkt sich diesen Schalter dauerhaft.
+- Auf dem Gerät prüfen: echte Instagram-/Facebook-Beiträge (öffentlich, mit mehreren Bildern), Teilen aus der Auswahl, „عرض“.

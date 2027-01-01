@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
@@ -164,9 +165,11 @@ private fun Pick(post: NjPostMedia.Post, url: String, saving: NjPostMedia.Saving
         verticalArrangement = Arrangement.spacedBy(8.dp),
         contentPadding = PaddingValues(bottom = 8.dp),
     ) {
-        itemsIndexed(items) { i, m ->
+        // ungerade Anzahl: letztes Bild über die ganze Breite (Grundsatz des Nutzers: keine Löcher in Rastern)
+        val wide = { i: Int -> items.size > 1 && items.size % 2 == 1 && i == items.lastIndex }
+        itemsIndexed(items, span = { i, _ -> GridItemSpan(if (wide(i)) 2 else 1) }) { i, m ->
             val on = i in picked
-            PickTile(m, i + 1, on, enabled = saving == null) { picked = if (on) picked - i else picked + i }
+            PickTile(m, i + 1, on, enabled = saving == null, ratio = if (wide(i)) 2.05f else 1f) { picked = if (on) picked - i else picked + i }
         }
     }
     if (saving != null) {
@@ -262,14 +265,14 @@ private fun PickChip(text: String, on: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun PickTile(m: NjPostMedia.Item, number: Int, on: Boolean, enabled: Boolean, onClick: () -> Unit) {
+private fun PickTile(m: NjPostMedia.Item, number: Int, on: Boolean, enabled: Boolean, ratio: Float, onClick: () -> Unit) {
     val shape = RoundedCornerShape(18.dp)
     // leichte Auswahl-Bewegung; still bei reduzierter Bewegung
     val scale by animateFloatAsState(if (on) 1f else .95f, if (rememberNjReducedMotion()) snap() else NjMotion.responsive(), label = "pick")
     val label = (if (m.isVideo) "▶ " else "") + number
     Box(
         Modifier.fillMaxWidth()
-            .aspectRatio(1f)
+            .aspectRatio(ratio)
             .scale(scale)
             .clip(shape)
             .background(Color(0x22888888))

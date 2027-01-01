@@ -1966,7 +1966,7 @@
     <string name="nj_post_all">Todo</string>
     <string name="nj_post_photos">Solo fotos</string>
     <string name="nj_post_save_n">Guardar selección (%1$d)</string>
-    <string name="nj_post_saved">✓ Guardados: %1$d</string>
+    <string name="nj_post_saved">Guardados: %1$d</string>
     <string name="nj_post_some_failed">Sin guardar: %1$d</string>
     <string name="nj_post_where_photos">Fotos: Pictures › NJ Video</string>
     <string name="nj_post_where_videos">Vídeos: Archivos</string>

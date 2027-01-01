@@ -1980,7 +1980,7 @@
     <string name="nj_post_all">الكل</string>
     <string name="nj_post_photos">الصور فقط</string>
     <string name="nj_post_save_n">حفظ المحدد (%1$d)</string>
-    <string name="nj_post_saved">✓ تم الحفظ: %1$d</string>
+    <string name="nj_post_saved">تم الحفظ: %1$d</string>
     <string name="nj_post_some_failed">لم يُحفظ: %1$d</string>
     <string name="nj_post_where_photos">الصور: الصور › NJ Video</string>
     <string name="nj_post_where_videos">الفيديو: ملفاتي</string>
