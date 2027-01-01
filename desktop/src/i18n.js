@@ -1027,16 +1027,16 @@ Object.assign(window.NJ_I18N.en, {
 // 1.14.0 – Was ist neu
 Object.assign(window.NJ_I18N.ar, {
   wn_sub: "الإصدار 1.14.0:",
-  whats_new_body: "• 🎬 وضع السينما: ألوان المشهد تنتشر حول الفيديو، والأزرار تخفت أثناء المشاهدة\n• 🖼️ صورة اللقطة فوق المؤشر عند المرور على شريط التقدّم\n• 🌅 خلفية البرنامج تتلوّن بهدوء مع وقت اليوم\n• ✍️ خط أرقى للعناوين",
+  whats_new_body: "• 🎬 وضع السينما: ألوان المشهد تنتشر حول الفيديو، والأزرار تخفت أثناء المشاهدة\n• 🖼️ صورة اللقطة فوق المؤشر عند المرور على شريط التقدّم\n• 🎵 غلاف الأغنية يظهر كبيراً في المشغّل مع هالة ذهبية\n• 🌅 خلفية البرنامج تتلوّن بهدوء مع وقت اليوم\n• ✍️ خط أرقى للعناوين",
   whats_new_hl: "🎬|وضع السينما|ألوان المشهد\n🖼️|صورة اللقطة|على شريط التقدّم\n🌅|خلفية حيّة|مع وقت اليوم",
 });
 Object.assign(window.NJ_I18N.de, {
   wn_sub: "Version 1.14.0:",
-  whats_new_body: "• 🎬 Kinomodus: die Farben der Szene leuchten um das Video, die Bedienung tritt beim Schauen zurück\n• 🖼️ Vorschaubild über dem Mauszeiger auf der Zeitleiste\n• 🌅 Der Hintergrund färbt sich sanft mit der Tageszeit\n• ✍️ Elegantere Schrift für Überschriften",
+  whats_new_body: "• 🎬 Kinomodus: die Farben der Szene leuchten um das Video, die Bedienung tritt beim Schauen zurück\n• 🖼️ Vorschaubild über dem Mauszeiger auf der Zeitleiste\n• 🎵 Das Cover des Liedes groß im Player, mit goldenem Schein\n• 🌅 Der Hintergrund färbt sich sanft mit der Tageszeit\n• ✍️ Elegantere Schrift für Überschriften",
   whats_new_hl: "🎬|Kinomodus|Farben der Szene\n🖼️|Vorschaubild|Auf der Zeitleiste\n🌅|Lebendiger Hintergrund|Nach Tageszeit",
 });
 Object.assign(window.NJ_I18N.en, {
   wn_sub: "Version 1.14.0:",
-  whats_new_body: "• 🎬 Cinema mode: the scene’s colours glow around the video, controls fade while you watch\n• 🖼️ A preview frame above the pointer on the timeline\n• 🌅 The background changes gently with the time of day\n• ✍️ A more elegant font for headings",
+  whats_new_body: "• 🎬 Cinema mode: the scene’s colours glow around the video, controls fade while you watch\n• 🖼️ A preview frame above the pointer on the timeline\n• 🎵 The song’s cover shown large in the player, with a golden glow\n• 🌅 The background changes gently with the time of day\n• ✍️ A more elegant font for headings",
   whats_new_hl: "🎬|Cinema mode|Scene colours\n🖼️|Preview frame|On the timeline\n🌅|Living background|By time of day",
 });

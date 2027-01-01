@@ -152,7 +152,7 @@
     const a = shown ? age(shown) : '';
     el.innerHTML = `
       ${night ? '<i class="stars"></i>' : ''}
-      <img class="skyph" src="assets/photo.png" alt="">
+      <img class="skyph" src="assets/photo_small.jpg" alt="">
       <div class="skytx">
         <b class="hello">${esc(t(g))} ${ge}</b>
         <span class="mood">${esc(t(mood(shown, hour)))}</span>

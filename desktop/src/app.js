@@ -623,6 +623,7 @@
     pvid.src = isAudioPath(path) ? '' : api.fileSrc(path);
     playIco(false);
     cineOn();
+    showCover(path);
     video.playbackRate = 1;
     $$('#speeds button').forEach((x) => x.classList.toggle('on', x.dataset.s === '1'));
     const at = store.get('pos', {})[path];
@@ -653,11 +654,11 @@
     const s2 = Math.min(0.95, Math.max(0.45, sat * 1.25)), v = Math.min(0.95, Math.max(0.55, mx));
     return `hsl(${hh.toFixed(0)} ${(s2 * 100).toFixed(0)}% ${(v * (1 - s2 / 2) * 100).toFixed(0)}%)`;
   }
-  function sampleCine() {
-    if (!video.videoWidth || isAudioPath(playerPath)) return;
+  function sampleCine(src) {
+    if (!(src instanceof HTMLImageElement)) { if (!video.videoWidth || isAudioPath(playerPath)) return; src = video; }
     try {
       const c = cineCanvas.getContext('2d', { willReadFrequently: true });
-      c.drawImage(video, 0, 0, 18, 10);
+      c.drawImage(src, 0, 0, 18, 10);
       const px = c.getImageData(0, 0, 18, 10).data;
       const cols = [0, 1, 2].map((part) => {
         let r = 0, g = 0, b = 0, n = 0;
@@ -667,21 +668,64 @@
       cols.forEach((c2, k) => document.body.style.setProperty('--c' + k, c2));
     } catch { /* Bild nicht lesbar → goldene Standardfarben */ }
   }
+  // 1.14: Titelbild eingebetteter MP3-Dateien (ID3 APIC) – für Audio statt schwarzer Fläche
+  let coverUrl = '';
+  async function readCover(src) {
+    try {
+      const r = await fetch(src, { headers: { Range: 'bytes=0-2097151' } });
+      const b = new Uint8Array(await r.arrayBuffer());
+      if (b[0] !== 0x49 || b[1] !== 0x44 || b[2] !== 0x33) return null;
+      const ver = b[3], ss = (i) => ((b[i] & 127) << 21) | ((b[i + 1] & 127) << 14) | ((b[i + 2] & 127) << 7) | (b[i + 3] & 127);
+      const end = Math.min(b.length, 10 + ss(6));
+      let i = 10;
+      if (b[5] & 0x40) i += ver === 4 ? ss(10) : ((b[10] << 24) | (b[11] << 16) | (b[12] << 8) | b[13]) + 4;
+      while (i + 10 < end) {
+        const id = String.fromCharCode(b[i], b[i + 1], b[i + 2], b[i + 3]);
+        const size = ver === 4 ? ss(i + 4) : (b[i + 4] << 24) | (b[i + 5] << 16) | (b[i + 6] << 8) | b[i + 7];
+        if (!/^[A-Z0-9]{4}$/.test(id) || size <= 0) break;
+        if (id === 'APIC') {
+          const f = b.subarray(i + 10, Math.min(end, i + 10 + size));
+          const enc = f[0]; let k = 1;
+          while (k < f.length && f[k]) k++;
+          const mime = new TextDecoder().decode(f.subarray(1, k)) || 'image/jpeg';
+          k += 2;
+          if (enc === 1 || enc === 2) { while (k + 1 < f.length && (f[k] || f[k + 1])) k += 2; k += 2; } else { while (k < f.length && f[k]) k++; k++; }
+          return URL.createObjectURL(new Blob([f.subarray(k)], { type: mime.includes('/') ? mime : 'image/' + mime.toLowerCase() }));
+        }
+        i += 10 + size;
+      }
+    } catch { /* kein Titelbild */ }
+    return null;
+  }
+  async function showCover(path) {
+    const au = isAudioPath(path);
+    $('#pbox').classList.toggle('au', au);
+    $('#pcover').hidden = !au;
+    if (coverUrl) { URL.revokeObjectURL(coverUrl); coverUrl = ''; }
+    const img = $('#pcoverImg');
+    img.hidden = true; $('#pcoverNote').hidden = false; img.removeAttribute('src');
+    if (!au) return;
+    const url = /\.mp3$/i.test(path) ? await readCover(api.fileSrc(path)) : null;
+    if (path !== playerPath || !url) return;
+    coverUrl = url;
+    img.onload = () => { img.hidden = false; $('#pcoverNote').hidden = true; sampleCine(img); };
+    img.src = url;
+  }
   function cineOn() {
     document.body.classList.add('cine');
     clearInterval(cineT); cineT = setInterval(() => { if (!video.paused) sampleCine(); }, 2600);
     wake();
   }
-  function cineOff() { document.body.classList.remove('cine', 'idle'); clearInterval(cineT); clearTimeout(idleT); }
+  function cineOff() { document.body.classList.remove('cine', 'idle', 'playing'); clearInterval(cineT); clearTimeout(idleT); }
   function wake() {
     document.body.classList.remove('idle');
     clearTimeout(idleT);
     if (playerPath && !video.paused) idleT = setTimeout(() => document.body.classList.add('idle'), 3000);
   }
   ['mousemove', 'mousedown', 'keydown', 'wheel'].forEach((ev) => document.addEventListener(ev, () => { if (document.body.classList.contains('cine')) wake(); }, { passive: true }));
-  video.addEventListener('play', () => { playIco(true); document.body.style.setProperty('--glow', '1'); sampleCine(); wake(); });
-  video.addEventListener('pause', () => { playIco(false); document.body.style.setProperty('--glow', '.35'); wake(); });
-  video.addEventListener('loadeddata', sampleCine);
+  video.addEventListener('play', () => { document.body.classList.add('playing'); playIco(true); document.body.style.setProperty('--glow', '1'); sampleCine(); wake(); });
+  video.addEventListener('pause', () => { document.body.classList.remove('playing'); playIco(false); document.body.style.setProperty('--glow', '.35'); wake(); });
+  video.addEventListener('loadeddata', () => sampleCine());
   video.addEventListener('timeupdate', () => {
     const p = video.duration ? video.currentTime / video.duration : 0;
     $('#pfill').style.width = p * 100 + '%'; $('#pknob').style.left = p * 100 + '%';
@@ -1162,7 +1206,7 @@
       dialog(`<h2 style="margin-bottom:2px">${t('whats_new_title', { v: info.version })}</h2><p class="muted" style="margin-bottom:10px">${t('wn_sub')}</p>
         <div class="hls">${hl}</div>
         <p class="pre" style="margin-top:12px">${esc(t('whats_new_body'))}</p>
-        <div class="greet glg"><img src="assets/photo.png"><i>${t('greeting')}</i><b>${t('name')}</b></div>`,
+        <div class="greet glg"><img src="assets/photo_small.jpg"><i>${t('greeting')}</i><b>${t('name')}</b></div>`,
         [[t('lets_go'), () => store.set('seenVersion', info.version)]], true);
     }
   }

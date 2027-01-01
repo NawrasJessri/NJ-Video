@@ -187,6 +187,15 @@ h3{font-size:14px;color:var(--soft);font-weight:800;margin:18px 6px 8px}
 @property --c1{syntax:'<color>';inherits:true;initial-value:#E86A5C}
 @property --c2{syntax:'<color>';inherits:true;initial-value:#2BB3A9}
 .playerbox{position:relative;transition:box-shadow 1.2s}
+.pcover{display:grid;place-items:center;height:min(52vh,380px);border-radius:12px;background:#05070C}
+.pcv{position:relative;isolation:isolate;width:min(38vh,280px);aspect-ratio:1;border-radius:22px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#F8DC98,#c9781a);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+body.cine.playing .pcv{animation:njbreath 3.4s ease-in-out infinite}
+@keyframes njbreath{0%,100%{box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 40px 6px rgba(242,198,109,.28)}50%{box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 80px 22px rgba(242,198,109,.5)}}
+@media (prefers-reduced-motion:reduce){body.cine.playing .pcv{animation:none;box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 60px 14px rgba(242,198,109,.4)}}
+.pcv img{width:100%;height:100%;object-fit:cover;border-radius:22px;position:relative}
+.pcv span{font-size:96px;color:#0F2A4A;opacity:.75}
+.playerbox.au video{display:none}
 .pctl{display:flex;align-items:center;gap:10px;padding:10px 6px 2px;color:#fff;transition:opacity .4s}
 .pb{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.08);color:#fff;font-weight:800;font-size:13px;flex:none}
 .pb:hover{background:rgba(255,255,255,.16)}.pb.sm{width:auto;min-width:40px;padding:0 8px}

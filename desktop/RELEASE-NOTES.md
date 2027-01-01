@@ -9,6 +9,9 @@
 - **Kinomodus** (wie Android 4.26): Player-Seite dunkel, Licht in den Farben des laufenden Bildes (Canvas-Stichprobe alle 2,6 s, `--c0..--c2` mit `@property` weich überblendet); nach 3 s ohne Maus/Taste treten Seitenleiste, Titel und Karten zurück
 - **Eigene Steuerleiste** statt der Standard-Leiste: Abspielen, ±10 s, Zeit, goldene Zeitleiste, Lautstärke, Vollbild; Leertaste und Pfeiltasten
 - **Vorschaubild auf der Zeitleiste**: beim Überfahren ein Bild der Stelle mit Goldrahmen und Zeit (zweites stummes Video)
+- **Lieder mit Titelbild**: bei Audio statt schwarzer Fläche das eingebettete Cover (ID3-APIC aus den ersten 2 MB, `readCover`), atmender Goldschein beim Abspielen, Kinofarben aus dem Cover; ohne Cover ein goldenes Notenfeld
+- **Kinofarben sicher lesbar**: `crossorigin="anonymous"` an den Videos (das Asset-Protokoll von Tauri sendet `Access-Control-Allow-Origin`)
+- **Kleines Profilbild** (wie Android 4.27, Entwurf 4ب): Seitenleiste, Himmelskarte und Begrüßung nutzen `assets/photo_small.jpg`, „Über“ das vollständige Foto
 - **Hintergrund nach Tageszeit** (`dayTone`): Fajr golden, Tag blau, Abend orange/violett, Nacht Marine
 - **Überschriften in IBM Plex Sans Arabic** (SIL OFL, `assets/plex-OFL.txt`), Fließtext Cairo
 
