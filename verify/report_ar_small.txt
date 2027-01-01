@@ -1,0 +1,80 @@
+ar_small_home_light  scroll=0dp
+    · Tippfläche 46 dp: تطوير نورس جسري
+    · Tippfläche 19 dp: مطر  ·  ↑10°  ↓3°  ·  📍 كوبلنز
+    · Tippfläche 30 dp: ؟
+    · Tippfläche 40 dp: لصق
+ar_small_home_dark  scroll=0dp
+    · Tippfläche 46 dp: تطوير نورس جسري
+    · Tippfläche 19 dp: مطر  ·  ↑10°  ↓3°  ·  📍 كوبلنز
+    · Tippfläche 30 dp: ؟
+    · Tippfläche 40 dp: لصق
+ar_small_homelink_light  scroll=0dp
+    · Tippfläche 40 dp: إزالة
+    · Tippfläche 39 dp: 🎬 فيديو
+    · Tippfläche 39 dp: 🎵 صوت
+    · Tippfläche 31 dp: 📱 جاهز لواتساب
+    · Tippfläche 31 dp: ▶ استمع قبل التنزيل
+    · Tippfläche 31 dp: ⏰ لاحقاً
+    · Tippfläche 27 dp: ⚙ تغيير
+ar_small_homelink_dark  scroll=0dp
+    · Tippfläche 40 dp: إزالة
+    · Tippfläche 39 dp: 🎬 فيديو
+    · Tippfläche 39 dp: 🎵 صوت
+    · Tippfläche 31 dp: 📱 جاهز لواتساب
+    · Tippfläche 31 dp: ▶ استمع قبل التنزيل
+    · Tippfläche 31 dp: ⏰ لاحقاً
+    · Tippfläche 27 dp: ⚙ تغيير
+ar_small_tools_light  scroll=13dp
+ar_small_tools_dark  scroll=13dp
+ar_small_files_light  scroll=0dp
+ar_small_files_dark  scroll=0dp
+ar_small_music_light  scroll=0dp
+    · Tippfläche 40 dp: 🚗
+    · Tippfläche 35 dp: قائمة جديدة
+ar_small_music_dark  scroll=0dp
+    · Tippfläche 40 dp: 🚗
+    · Tippfläche 35 dp: قائمة جديدة
+ar_small_settings_light  scroll=0dp
+    · Tippfläche 38 dp: ♡
+    · Tippfläche 30 dp: شارك كصورة
+    · Tippfläche 19 dp: — نورس جسري
+    · Tippfläche 45 dp: ✏️ نورس
+    · Tippfläche 23 dp: ✨ 4.27.0
+    · Tippfläche 31 dp: 🔄 التحديث
+ar_small_settings_dark  scroll=0dp
+    · Tippfläche 38 dp: ♡
+    · Tippfläche 30 dp: شارك كصورة
+    · Tippfläche 19 dp: — نورس جسري
+    · Tippfläche 45 dp: ✏️ نورس
+    · Tippfläche 23 dp: ✨ 4.27.0
+    · Tippfläche 31 dp: 🔄 التحديث
+ar_small_announce_light  scroll=0dp
+    · Tippfläche 47 dp: تواصل الآن
+    · Tippfläche 47 dp: إغلاق
+ar_small_announce_dark  scroll=0dp
+    · Tippfläche 47 dp: تواصل الآن
+    · Tippfläche 47 dp: إغلاق
+ar_small_postpick_light  scroll=33dp
+    · Tippfläche 40 dp: الكل
+    · Tippfläche 40 dp: الصور فقط
+    · Tippfläche 40 dp: لا شيء
+ar_small_postpick_dark  scroll=33dp
+    · Tippfläche 40 dp: الكل
+    · Tippfläche 40 dp: الصور فقط
+    · Tippfläche 40 dp: لا شيء
+ar_small_postdone_light  scroll=0dp
+ar_small_postdone_dark  scroll=0dp
+ar_small_sharepost_light  scroll=0dp
+    · Tippfläche 32 dp: ?
+    · Tippfläche 36 dp: تنزيل متقدّم ›
+ar_small_sharepost_dark  scroll=0dp
+    · Tippfläche 32 dp: ?
+    · Tippfläche 36 dp: تنزيل متقدّم ›
+ar_small_share_light  scroll=0dp
+    · Tippfläche 32 dp: ?
+    · Tippfläche 29 dp: فهمت
+    · Tippfläche 36 dp: تنزيل متقدّم ›
+ar_small_share_dark  scroll=0dp
+    · Tippfläche 32 dp: ?
+    · Tippfläche 29 dp: فهمت
+    · Tippfläche 36 dp: تنزيل متقدّم ›

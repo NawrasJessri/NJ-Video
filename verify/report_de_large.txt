@@ -1,0 +1,80 @@
+de_large_home_light  scroll=0dp
+    · Tippfläche 46 dp: von Nawras Jessri
+    · Tippfläche 19 dp: Regen  ·  ↑10°  ↓3°  ·  📍 Koblenz
+    · Tippfläche 30 dp: ?
+    · Tippfläche 40 dp: Einfügen
+de_large_home_dark  scroll=0dp
+    · Tippfläche 46 dp: von Nawras Jessri
+    · Tippfläche 19 dp: Regen  ·  ↑10°  ↓3°  ·  📍 Koblenz
+    · Tippfläche 30 dp: ?
+    · Tippfläche 40 dp: Einfügen
+de_large_homelink_light  scroll=0dp
+    · Tippfläche 40 dp: Löschen
+    · Tippfläche 39 dp: 🎬 Video
+    · Tippfläche 39 dp: 🎵 Audio
+    · Tippfläche 31 dp: 📱 Bereit für WhatsApp
+    · Tippfläche 31 dp: ▶ Vor dem Laden anhören
+    · Tippfläche 31 dp: ⏰ Später
+    · Tippfläche 27 dp: ⚙ Ändern
+de_large_homelink_dark  scroll=0dp
+    · Tippfläche 40 dp: Löschen
+    · Tippfläche 39 dp: 🎬 Video
+    · Tippfläche 39 dp: 🎵 Audio
+    · Tippfläche 31 dp: 📱 Bereit für WhatsApp
+    · Tippfläche 31 dp: ▶ Vor dem Laden anhören
+    · Tippfläche 31 dp: ⏰ Später
+    · Tippfläche 27 dp: ⚙ Ändern
+de_large_tools_light  scroll=0dp
+de_large_tools_dark  scroll=0dp
+de_large_files_light  scroll=0dp
+de_large_files_dark  scroll=0dp
+de_large_music_light  scroll=0dp
+    · Tippfläche 40 dp: 🚗
+    · Tippfläche 35 dp: Neue Liste
+de_large_music_dark  scroll=0dp
+    · Tippfläche 40 dp: 🚗
+    · Tippfläche 35 dp: Neue Liste
+de_large_settings_light  scroll=0dp
+    · Tippfläche 38 dp: ♡
+    · Tippfläche 30 dp: Als Bild teilen
+    · Tippfläche 19 dp: — Nawras Jessri
+    · Tippfläche 45 dp: ✏️ Nawras
+    · Tippfläche 23 dp: ✨ 4.27.0
+    · Tippfläche 31 dp: 🔄 Update
+de_large_settings_dark  scroll=0dp
+    · Tippfläche 38 dp: ♡
+    · Tippfläche 30 dp: Als Bild teilen
+    · Tippfläche 19 dp: — Nawras Jessri
+    · Tippfläche 45 dp: ✏️ Nawras
+    · Tippfläche 23 dp: ✨ 4.27.0
+    · Tippfläche 31 dp: 🔄 Update
+de_large_announce_light  scroll=0dp
+    · Tippfläche 47 dp: Kontaktieren
+    · Tippfläche 47 dp: Schließen
+de_large_announce_dark  scroll=0dp
+    · Tippfläche 47 dp: Kontaktieren
+    · Tippfläche 47 dp: Schließen
+de_large_postpick_light  scroll=0dp
+    · Tippfläche 40 dp: Alle
+    · Tippfläche 40 dp: Nur Fotos
+    · Tippfläche 40 dp: Keine
+de_large_postpick_dark  scroll=0dp
+    · Tippfläche 40 dp: Alle
+    · Tippfläche 40 dp: Nur Fotos
+    · Tippfläche 40 dp: Keine
+de_large_postdone_light  scroll=0dp
+de_large_postdone_dark  scroll=0dp
+de_large_sharepost_light  scroll=0dp
+    · Tippfläche 32 dp: ?
+    · Tippfläche 36 dp: Erweitert laden ›
+de_large_sharepost_dark  scroll=0dp
+    · Tippfläche 32 dp: ?
+    · Tippfläche 36 dp: Erweitert laden ›
+de_large_share_light  scroll=0dp
+    · Tippfläche 32 dp: ?
+    · Tippfläche 29 dp: Verstanden
+    · Tippfläche 36 dp: Erweitert laden ›
+de_large_share_dark  scroll=0dp
+    · Tippfläche 32 dp: ?
+    · Tippfläche 29 dp: Verstanden
+    · Tippfläche 36 dp: Erweitert laden ›
