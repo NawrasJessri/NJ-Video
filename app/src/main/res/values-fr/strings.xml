@@ -1917,7 +1917,7 @@
         <item quantity="other">%d titres</item>
     </plurals>
     <string name="nj_note_mother_day">mayL</string>
-    <string name="nj_whats_new_body">• 🎬 Mode cinéma : les couleurs de la scène illuminent la vidéo\n• 🖼️ Un aperçu en faisant glisser la barre\n• 🔅 Les commandes s’estompent pendant la lecture\n• 🌅 Le fond de l’app change doucement selon l’heure\n• ✍️ Une police plus élégante pour les titres</string>
+    <string name="nj_whats_new_body">• 🎵 Mode cinéma sur la page musique : les couleurs de la pochette illuminent la page\n• ✨ Un halo doré respire autour du bouton lecture\n• 👤 Photo de profil plus nette en petit format</string>
     <string name="nj_ss_video">Vidéo</string>
     <string name="nj_ss_audio">Audio</string>
     <string name="nj_ss_status">Statut</string>

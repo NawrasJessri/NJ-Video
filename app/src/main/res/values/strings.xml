@@ -1530,7 +1530,7 @@
     <string name="nj_qbar_status">Status</string>
     <string name="nj_qbar_set_title">Download buttons in notifications</string>
     <string name="nj_qbar_set_desc">Copy a link, pull down notifications and choose Video, Audio or Status – without opening the app</string>
-    <string name="nj_whats_new_body">• 🎬 Cinema mode: the scene’s colours glow around the video\n• 🖼️ A preview frame when you drag the timeline\n• 🔅 Controls fade while you watch\n• 🌅 The app background changes gently with the time of day\n• ✍️ A more elegant font for headings</string>
+    <string name="nj_whats_new_body">• 🎵 Cinema mode on the music page: the cover’s colours light up the page\n• ✨ A golden glow breathes around the play button\n• 👤 A clearer profile photo at small sizes</string>
     <string name="nj_tour_welcome_kicker">Welcome to</string>
     <string name="nj_tour_welcome_body">Download any video with one click – simple, fast and free.</string>
     <string name="nj_tour_by">Idea and development</string>

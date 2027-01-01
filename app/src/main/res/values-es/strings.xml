@@ -1917,7 +1917,7 @@
         <item quantity="other">%d pistas</item>
     </plurals>
     <string name="nj_note_mother_day">may1</string>
-    <string name="nj_whats_new_body">• 🎬 Modo cine: los colores de la escena brillan alrededor del vídeo\n• 🖼️ Vista previa al arrastrar la barra\n• 🔅 Los controles se atenúan mientras ves\n• 🌅 El fondo de la app cambia suavemente con la hora del día\n• ✍️ Una fuente más elegante para los títulos</string>
+    <string name="nj_whats_new_body">• 🎵 Modo cine en la página de música: los colores de la portada iluminan la página\n• ✨ Un halo dorado respira alrededor del botón de reproducir\n• 👤 Foto de perfil más nítida en tamaños pequeños</string>
     <string name="nj_ss_video">Vídeo</string>
     <string name="nj_ss_audio">Audio</string>
     <string name="nj_ss_status">Estado</string>

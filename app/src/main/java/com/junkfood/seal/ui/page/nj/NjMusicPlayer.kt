@@ -314,7 +314,7 @@ fun NjMusicPlayerPage(path: String, title: String, onBack: () -> Unit) {
             }
             // Titelzeile mit Karaoke-Knopf
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-                Thumb(ui?.cover, 46)
+                Box(Modifier.njBreathHalo(playing, 1.25f)) { Thumb(ui?.cover, 46) }
                 Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                     Text(ui?.title.orEmpty(), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(ui?.artist.orEmpty(), color = Color.White.copy(.75f), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -376,7 +376,7 @@ fun NjMusicPlayerPage(path: String, title: String, onBack: () -> Unit) {
                     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                         RoundBtn(Icons.Outlined.Shuffle, 44, active = shuffle) { NjMusic.toggleShuffle(context) }
                         RoundBtn(Icons.Outlined.SkipPrevious, 54) { NjMusic.prev(context) }
-                        PlayBtn(playing, 74) { NjMusic.toggle(context) }
+                        Box(Modifier.njBreathHalo(playing)) { PlayBtn(playing, 74) { NjMusic.toggle(context) } }
                         RoundBtn(Icons.Outlined.SkipNext, 54) { NjMusic.next(context) }
                         RoundBtn(if (repeat == Player.REPEAT_MODE_ONE) Icons.Outlined.RepeatOne else Icons.Outlined.Repeat, 44, active = repeat != Player.REPEAT_MODE_OFF) { NjMusic.cycleRepeat(context) }
                     }

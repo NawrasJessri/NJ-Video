@@ -24,7 +24,9 @@ import com.junkfood.seal.R
 @Composable
 fun NjAvatar(modifier: Modifier = Modifier, size: Dp = 44.dp) {
     Image(
-        painter = painterResource(id = R.drawable.nj_profile),
+        // 4.27.0 (Entwurf 4ب): kleine Größen zeigen nur Gesicht und Schultern mit ruhigem Hintergrund
+        // (Schrift und Band des Vollbilds sind dort unlesbar); ab 80 dp das vollständige Foto.
+        painter = painterResource(id = if (size < 80.dp) R.drawable.nj_profile_small else R.drawable.nj_profile),
         contentDescription = stringResource(R.string.nj_author),
         modifier = modifier.size(size).clip(CircleShape),
     )

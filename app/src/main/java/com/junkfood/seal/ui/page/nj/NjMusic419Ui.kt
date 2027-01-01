@@ -48,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
@@ -366,7 +367,36 @@ fun NjCoverBackground(cover: Bitmap?, accent: Color, playing: Boolean, modifier:
                     },
             )
         }
-        // Lesbarkeit: oben leicht, unten kräftig abdunkeln
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.Black.copy(.12f), .5f to Color.Black.copy(.3f), 1f to Night.copy(.92f))))
+        // 4.27.0 (Entwurf 5): Kinolicht – drei Farben aus dem Cover oben, wie im Videoplayer (NjCinema)
+        val lights = remember(cover) { cover?.let { NjCinema.colors(it) } }
+        val glow by androidx.compose.animation.core.animateFloatAsState(if (playing) 1f else .45f, tween(1200), label = "musicGlow")
+        if (lights != null) {
+            androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                val w = size.width
+                listOf(Triple(.18f, .10f, 0), Triple(.55f, .04f, 1), Triple(.9f, .12f, 2)).forEach { (x, y, i) ->
+                    val c = androidx.compose.ui.geometry.Offset(w * x, size.height * y)
+                    drawCircle(Brush.radialGradient(listOf(lights[i].copy(.5f * glow), Color.Transparent), c, w * .62f), w * .62f, c)
+                }
+            }
+        }
+        // Lesbarkeit: oben leicht, unten kräftig abdunkeln (4.27: unten etwas dunkler für die Tasten)
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.Black.copy(.12f), .5f to Color.Black.copy(.34f), .8f to Night.copy(.86f), 1f to Night.copy(.96f))))
+    }
+}
+
+/** 4.27.0 (Entwurf 5): ruhig atmender Goldschein hinter Play und kleinem Cover, nur beim Abspielen; still bei reduzierter Bewegung. */
+@Composable
+fun Modifier.njBreathHalo(playing: Boolean, spread: Float = 1.35f): Modifier {
+    val reduced = rememberNjReducedMotion()
+    val on by androidx.compose.animation.core.animateFloatAsState(if (playing) 1f else 0f, tween(600), label = "haloOn")
+    val beat = remember { Animatable(0f) }
+    LaunchedEffect(playing, reduced) {
+        if (!playing || reduced) { beat.snapTo(.5f); return@LaunchedEffect }
+        while (true) { beat.animateTo(1f, tween(1700)); beat.animateTo(0f, tween(1700)) }
+    }
+    return this.drawBehind {
+        if (on <= .01f) return@drawBehind
+        val r = size.minDimension / 2f * (spread + .12f * beat.value)
+        drawCircle(Brush.radialGradient(listOf(Color(0xFFF2C66D).copy(.55f * on * (.7f + .3f * beat.value)), Color.Transparent), center, r), r, center)
     }
 }

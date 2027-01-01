@@ -1,3 +1,11 @@
+## NJ Video 4.27.0 – „سينما الموسيقى“
+
+- **Musikseite im Kinolicht** (Entwurf 5): drei Lichter in den Cover-Farben oben (`NjCinema.colors` in `NjCoverBackground`), beim Abspielen heller, unten etwas dunkler für die Tasten.
+- **Atmender Goldschein** (`Modifier.njBreathHalo`) hinter Play und kleinem Cover, nur beim Abspielen, ruhiger fester Takt (kein Mikrofon), still bei reduzierter Bewegung.
+- **Saubere kleine Profilbilder** (Entwurf 4ب): unter 80 dp `nj_profile_small.webp` – Gesicht und Schultern, ruhiger unscharfer Hintergrund, ohne Band/Schrift; ab 80 dp (Start, „حول“) das vollständige Foto.
+
+Tests `Nj427ShotTest`.
+
 ## NJ Video 4.26.0 – „وضع السينما“
 
 Vier Entwürfe (أ ج د هـ), Auswahl dem Entwickler überlassen:

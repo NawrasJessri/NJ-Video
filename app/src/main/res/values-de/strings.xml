@@ -1525,7 +1525,7 @@
     <string name="nj_qbar_status">Status</string>
     <string name="nj_qbar_set_title">Download-Knöpfe in der Benachrichtigung</string>
     <string name="nj_qbar_set_desc">Link kopieren, Benachrichtigungen herunterziehen und Video, Ton oder Status wählen – ohne die App zu öffnen</string>
-    <string name="nj_whats_new_body">• 🎬 Kinomodus: die Farben der Szene leuchten um das Video\n• 🖼️ Vorschaubild beim Ziehen der Zeitleiste\n• 🔅 Bedienelemente blenden sich beim Schauen aus\n• 🌅 Der Hintergrund färbt sich sanft mit der Tageszeit\n• ✍️ Elegantere Schrift für Überschriften</string>
+    <string name="nj_whats_new_body">• 🎵 Kinomodus auf der Musikseite: die Farben des Covers erhellen die Seite\n• ✨ Ein goldener Schein atmet um die Play-Taste\n• 👤 Klareres Profilbild in kleinen Größen</string>
     <string name="nj_tour_welcome_kicker">Willkommen bei</string>
     <string name="nj_tour_welcome_body">Lade jedes Video mit einem Klick – einfach, schnell und kostenlos.</string>
     <string name="nj_tour_by">Idee und Entwicklung</string>

@@ -1921,7 +1921,7 @@
         <item quantity="other">%d треку</item>
     </plurals>
     <string name="nj_note_mother_day">may2</string>
-    <string name="nj_whats_new_body">• 🎬 Режим кіно: кольори сцени сяють навколо відео\n• 🖼️ Попередній кадр, коли тягнете шкалу\n• 🔅 Кнопки згасають під час перегляду\n• 🌅 Тло застосунку м’яко змінюється з часом доби\n• ✍️ Елегантніший шрифт заголовків</string>
+    <string name="nj_whats_new_body">• 🎵 Режим кіно на сторінці музики: кольори обкладинки освітлюють сторінку\n• ✨ Золоте сяйво дихає навколо кнопки відтворення\n• 👤 Чіткіше фото профілю в малих розмірах</string>
     <string name="nj_ss_video">Відео</string>
     <string name="nj_ss_audio">Аудіо</string>
     <string name="nj_ss_status">Статус</string>
